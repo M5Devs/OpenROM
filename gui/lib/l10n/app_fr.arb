@@ -27,7 +27,6 @@
   "statusConverting": "Conversion en cours...",
   "statusDone": "Terminé",
   "statusFailed": "Échec",
-  "aboutTitle": "À propos d'OpenROM",
   "settingsScreen": "Paramètres",
   "aboutScreen": "À propos",
   "themeScreen": "Thèmes",
@@ -159,7 +158,6 @@
   "dreamcastIpbinRegionJapan": "Japon",
   "dreamcastIpbinRegionUSA": "États-Unis",
   "dreamcastIpbinRegionEurope": "Europe",
-  "dreamcastIpbinRegionFree": "Toutes régions",
   "dreamcastIpbinVga": "Activer VGA",
   "dreamcastIpbinSaveSuccess": "IP.BIN enregistré avec succès !",
   "dreamcastGdiFile": "Fichier GDI",
@@ -215,15 +213,6 @@
     }
   },
   "raHashNotFound": "⚠️ Not found on RetroAchievements",
-  "raHashError": "Error: {msg}",
-  "@raHashError": {
-    "placeholders": {
-      "msg": {
-        "type": "String"
-      }
-    }
-  },
-  "raViewGame": "View on RA",
   "raSaveCredentials": "Save",
   "navPatch": "Patch",
   "navTools": "Tools",
@@ -405,8 +394,6 @@
   "studioOpenProjectTitle": "Select a plugin project folder",
   "studioDefaultName": "My Tool",
   "themeEditorTitle": "Theme Editor",
-  "themeCustomSkin": "Custom Skin",
-  "themeCustomTheme": "Custom Theme",
   "themeThemeName": "Theme Name",
   "themePickWallpaper": "Choose a wallpaper (GIF, PNG, JPG or WebP)",
   "themePickDropzone": "Choose a dropzone illustration (GIF or PNG)",
