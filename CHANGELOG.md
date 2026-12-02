@@ -2,12 +2,364 @@
 
 All notable changes to OpenROM are documented in this file.
 
-## v4.1.1 — 2026-12-02
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [v4.1.1] - 2026-12-02
+
+### Added
+- **MAME / arcade auditing** — a native, pure-Dart MAME/Logiqx DAT auditor that streams the XML instead of loading it as a DOM. It verifies required BIOS zips (`romof`), split-set parent zips for clones, and CHD disks (beside the zip or in a `<machine>/<disk>.chd` folder). New `--audit-mame` CLI with `--dat`, `--folder`, `--json`, `--only-present`, `--no-crc-check` and `--include-bios`, plus a new Arcade/MAME Manager tab with a library-health dashboard, filterable results and per-game missing-chip details.
+- **ZSO output** — `--format=zso` with `--use-lz4brute` and a `.zso` extension. ISO → ZSO is now an advertised route in detection, CLI help and docs. DEFLATE methods remain CSO-only.
 
 ### Fixed
-- **CSO/ZSO on PSP/PS Vita Adrenaline**: force `--block=2048` when producing CSO/ZSO images so they load correctly on Adrenaline hardware. (#201)
-- **BIN/CUE merging**: preserve each track's `INDEX` offsets when merging multi-BIN CUE sheets, keeping the merged cue sheets valid. Thanks @jayhemnani9910. (#202)
+- **CSO/ZSO on PSP/PS Vita Adrenaline** — CSO/ZSO output now always passes `--block=2048`. maxcso previously raised the block size on large ISOs (e.g. 16384), which PSP firmware and PS Vita Adrenaline cannot read. (#201)
+- **BIN/CUE merging** — each track's `INDEX` offsets are now preserved when merging multi-BIN CUE sheets. Thanks @jayhemnani9910! (#202)
 
-### Chores / CI
-- Dependency updates: `file_picker` 13.4.1, `window_manager` 0.7.1, and GitHub Actions bumps (`actions/checkout` v7, `actions/upload-pages-artifact` v5).
-- CI: Quality Gate now runs on Flutter 3.50.1 (Dart 3.14) with the GTK/X11 headers required by `window_manager`'s native asset build.
+### Changed
+- `window_manager` 0.7.1, `file_picker` 13.4.1 and `desktop_drop` 0.8.0.
+- `tools_screen.dart` split into per-tab files (internal refactor, no behavior change).
+
+### CI & Tooling
+- Quality Gate now runs on Flutter 3.50.1 (Dart 3.14) with the GTK/X11 headers required by `window_manager`'s native asset build; Flutter 3.50 `material.dart` deprecation notices are non-fatal. (#207)
+- `actions/checkout` v7 (#206) and `actions/upload-pages-artifact` v5 (#205).
+
+## [v4.1.0] - 2026-11-10
+
+### Added
+- **Hasheous lookup** — key-free ROM identification by SHA-1/MD5/CRC32, with an `--identify` CLI flag and an "Identify Game (Hasheous)" card in the ROM Hasher tab (opt-in; only the hash is sent).
+- **Space-saved metrics** — per-job original/output sizes and batch totals, with a ROMéo celebration dialog showing bytes and percentage reclaimed.
+- **Watch Folder daemon** — `--watch` and `--settle-seconds` CLI flags with size-stability debounce and clean Ctrl+C shutdown, plus a GUI "Watch Folder" tab with live log.
+- **ROMéo mascot** — animated GIFs across processing, success and error states.
+- **`.orskin` v2** — runtime custom fonts, animated GIF wallpapers and dropzones, custom icon packs, and hidden-tab modular navigation.
+- Localized the 4.x plugin, theme and tools UI (English, Simplified and Traditional Chinese).
+- `snapcraft.yml` for Snap packaging.
+
+### Changed
+- Adopted the `window_manager` 0.6 native API and the `file_picker` 13 API.
+- Fixed the Traditional Chinese label in the language picker.
+
+### Fixed
+- Formatting and quality-gate violations in core.
+
+## [v4.0.0] - 2026-11-06
+
+### Added
+- **Advanced skinning engine** — wallpapers with opacity/blur, secondary accent and border colors, and geometry (border radius) driven by the palette.
+- **`.orskin` bundle format** — documented in `docs/orskin-spec.md`; import/export in the Theme Editor with Zip-Slip-safe, atomic handling.
+- **Plugin Builder Studio** — visual `.orplug` builder (manifest, scaffold, per-platform binary scan, route/argv mapping).
+- **Live storefront** — registry-first catalogue with on-disk cache fallback, search and category filters.
+- **`openrom://` deep links** — `openrom://install/<id>` parsing plus platform registration (NSIS, Flatpak, macOS, Android).
+
+### Changed
+- **Desktop-only** — Android moved to the separate OpenROM-Android repository; Android sources and workflow removed.
+- **Decoupled specialized tools** — nkit, saturn-patcher, XGDTool and extract-xiso are now community `.orplug` extensions. Core bundles only chdman, nodtool, maxcso, xdelta3, ecm and unecm.
+- Chocolatey workflow/nuspec version handling and metadata updated.
+
+## [v3.9.9] - 2026-11-04
+
+### Added
+- **Streamed ROM hasher** — single-pass CRC32/MD5/SHA-1/SHA-256 over a 1 MiB buffer; `openrom-core --hash <rom> [--json]` and a GUI ROM Hasher tab with copy buttons.
+- **`orplug-builder` CLI** — `--plugin-init`, `--plugin-validate` and `--plugin-pack` for the `.orplug` Manifest v2 workflow.
+
+## [v3.9.8] - 2026-11-02
+
+### Fixed
+- CLI now recognizes `--help` and prints usage. (#191)
+
+### CI & Tooling
+- `openrom_core` 3.9.7 (#189) and `crypto` 3.0.8 (#190).
+
+## [v3.9.7] - 2026-11-02
+
+### Added
+- System/Light/Dark theme support (stored preference plus `ThemeMode.system`).
+- macOS `.dmg` published directly (no ZIP wrapper) for Homebrew cask use.
+- Chocolatey packaging (nuspec, install script, publish workflow).
+
+### Fixed
+- CUE platform detection now parses the `FILE` entry, resolves the BIN relative to the CUE and reads magic bytes (PS1, Dreamcast, Saturn, Sega CD, PC-Engine CD, Neo Geo CD, PS2).
+- Conversion no longer hangs: CD images map to `createcd` unless `--media dvd` is explicit, and the CLI emits an explicit error payload when no job can be dispatched.
+- M3U generator orders all discs sequentially and preserves on-disk filename casing.
+
+## [v3.9.5] - 2026-10-31
+
+### Added
+- **`.orplug` plugin engine** and **Plugins dashboard/Store UI** with drag-and-drop install, verified-publisher badges and one-click install. (#161, #162)
+- **Dynamic version resolution** via `AppVersion` (dart-define → VERSION file → fallback).
+- RetroArch Ozone theme and a responsive mobile layout (bottom navigation, 48 dp touch targets). (#159)
+- Android ARM64-v8a and universal APK builds, with ROMeo as the launcher icon. (#157, #158)
+- Traditional Chinese (zh_TW) localization. (#144)
+
+### Changed
+- **Hardened plugin subsystem** — declarative Manifest v2, no shell execution, executable containment, SHA-256 verification, Zip-Slip-safe atomic install, and optional execution timeouts.
+- xdelta3 and other bundled tools resolve via config override → bundled assets → OS PATH; the About/CLI version is no longer hardcoded. (#176)
+- 1G1R clustering fixes (multi-disc tags, companion files, pre-release ranking), streamed ZIP extraction, and CLI/README archive docs. (#168)
+- SourceForge-hosted binaries, split Linux x86_64/ARM64 releases, and a macOS-compatible `fetch-binaries.sh`.
+
+### Fixed
+- Data loss in `header_remover` during in-place removal. (#167)
+- Frozen conversion queue and missing progress updates during CUE→CHD conversion. (#155)
+
+## [v3.9.0] - 2026-10-09
+
+### Added
+- WUA support and strict media routing. (#141)
+- CHD CD-audio codec selection (FLAC vs Vorbis) in the CLI and Settings. (#135)
+- 1G1R collection filter with `--1g1r` and `--priority`. (#135)
+
+### Fixed
+- UNKNOWN platform fallback and DAT index collisions (composite `crc32_size` key). (#133)
+- Unmapped platforms in CHD routing now require `--media cd|dvd`. (#134)
+- Architecture hardening and bug fixes. (#130)
+
+### CI & Tooling
+- Supply-chain CI hardening and CRLF normalization in checksum verification. (#142, #143)
+
+## [v3.8.0] - 2026-10-05
+
+### Added
+- Opt-in online features: update checks, RetroAchievements hash checks, settings toggles, home-screen badges and localization. (#125)
+
+### CI & Tooling
+- Fixed Node.js deprecation warnings in GitHub Actions. (#127)
+
+## [v3.7.5] - 2026-10-04
+
+### Added
+- Base ROM identity manifests in generated patches. (#123)
+
+### Fixed
+- Hardened DCP patching and release reliability. (#121)
+
+### CI & Tooling
+- Aligned formatter and quality-gate toolchains. (#122)
+
+## [v3.7.0] - 2026-10-03
+
+### Added
+- **Patch Builder** — create patches from two ROMs (xdelta3, IPS, BPS). (#108)
+- IPS32, EBP and UPS patch builders. (#109)
+- DCP patch builder compatible with UDP v2.1.7. (#117)
+- SSP (Sega Saturn Patcher) builder in pure Dart (bsdiff 4.0, EDC/ECC, ZIP packaging). (#118)
+
+### Fixed
+- FilePicker API usage across all screens. (#115, #119)
+
+### CI & Tooling
+- Dependency and Actions bumps, plus Crowdin updates. (#95, #103, #104, #112, #113, #114)
+
+## [v3.6.1] - 2026-09-26
+
+### Fixed
+- Added `splitCommas` to CLI multi-options.
+
+## [v3.6.0] - 2026-09-25
+
+### Added
+- Xbox 360 CCI/ZAR support via XGDTool, with a pre-flight tool check.
+- CDI format detection.
+
+### Changed
+- Flatpak build overhauled for the Flutter/Dart app (SDK/runtime install, symlink, `StartupNotify`, `Exec`).
+- Assets directory included in release packages.
+- Translation platform moved from Weblate to Crowdin.
+
+## [v3.5.0] - 2026-09-24
+
+### Added
+- `ThemeEditorScreen` with live preview and HSV color picker; custom theme save/load.
+- Crowdin translations across many languages.
+
+### Changed
+- Removed Python/Nuitka; core is built with `dart compile exe`.
+- Flutter package renamed to `gui`; imports updated.
+- Refactored `gui/lib/core` into `utils`, `widgets` and `models`.
+- `file_picker` 13.1.0; macOS signing/packaging improvements.
+
+### Fixed
+- Duplicate settings screen replaced; assorted GUI bugs.
+
+## [v3.0.0] - 2026-09-22
+
+### Added
+- Dreamcast DCP patcher and IP.BIN editor, with a Dreamcast screen (Apply DCP, IP.BIN Editor, GDI Info).
+- SSP (Sega Saturn Patcher) support.
+- NKit support (NKit, WUD, WUX).
+- ROM Renamer and DAT Checker (`--import-dat`, `--list-dats`, `--scan-roms`, `--rename-roms`, `--dry-run`).
+- Compression preview, CUE editor and queue manager.
+- Auto-fix/format and daily code-review workflows.
+
+### Changed
+- Relicensed strictly under GNU GPLv3.
+- Third-party binaries removed from the repo and fetched from OpenROM-bins at build time.
+- `flutter_lints` 6 and `window_manager` 0.5.2.
+
+### Fixed
+- Zip Slip in `DcpPatcher`; INDEX 00 pregaps and sub-indexes in multi-BIN merging; CUE sector-mode sniffing; SNES header double-stripping; `.bak` preservation; Shift-JIS/CP932 in the IP.BIN editor; streamed DAT parsing; subprocess stderr/exit codes; bundled-tool execute permissions.
+- Python core bugs in config, converter, compressor, header remover and ROM renamer.
+
+## [v2.8.0] - 2026-09-18
+
+### Added
+- Linux ARM64 build job; Linux assets split into x86_64/arm64.
+- Dependabot configuration.
+
+### Changed
+- Flutter 3.47.1, `intl` 0.20.3, Nuitka ≥4.2.1, `zstandard`, `py7zr`, and Actions bumps.
+
+### Removed
+- Winget packaging.
+
+### Fixed
+- Thread race (`threading.Event`), config caching, header remover, CUE output location, SNES header detection, macOS architecture detection and `.bak` overwrite behavior.
+
+## [v2.7.3] - 2026-09-17
+
+### Added
+- Windows NSIS installer with ImageMagick-generated BMP/ICO assets and the EnVar plugin.
+
+### Changed
+- Rebuilt/fixed `Release.yml`; Windows packaging restored.
+- Version bumped 2.7.0 → 2.7.3.
+
+## [v2.7.2] - 2026-09-16
+
+### Added
+- `--force-platform` CLI flag for modded/patched ISOs.
+- Dynamic version read from `VERSION` and injected at build time.
+
+### Changed
+- Split CHD compression presets for `createcd` vs `createdvd`.
+- macOS entitlements and ad-hoc code signing.
+
+### Fixed
+- Added a regression test proving `cdlz` never reaches `createdvd`.
+
+## [v2.7.0] - 2026-09-13
+
+### Added
+- Saturn, Sega CD, PC-Engine CD and Neo Geo CD platform detection.
+- Project website (HTML, sitemap, robots.txt, Pages workflow).
+
+### Changed
+- Completed the PyInstaller → Nuitka migration in the local build scripts and requirements.
+- Security policy/checksum docs and README branding updates.
+
+### Fixed
+- ISO → CHD command selection and Xbox magic detection.
+
+## [v2.6.0] - 2026-09-08
+
+### Added
+- CUE Generator, BIN Merger and Header Remover tools.
+- Tools tab with ROM Compressor and M3U Generator.
+
+### Changed
+- Release workflow switched from PyInstaller to Nuitka.
+- Translation status badge.
+
+## [v2.5.5] - 2026-09-07
+
+### Added
+- ROM Patcher tab in the sidebar/navigation.
+- i18n support and a language selector.
+- Centralized error handling.
+- xdelta3 tool.
+
+### Changed
+- `intl` pinned to ^0.19.0.
+
+### Fixed
+- macOS config handling.
+
+## [v2.5.1] - 2026-09-07
+
+### Changed
+- Release packaging: per-platform README files; workflow renamed to `Release.yml`.
+- README banner/screenshot updates.
+
+## [v2.5.0] - 2026-09-07
+
+### Changed
+- Replaced the CustomTkinter UI with a Flutter Desktop frontend (headless Python core with `--json`/`--detect` IPC).
+- Added themes (default, cyberpunk, terminal, minimal).
+- Improved platform detection via magic bytes/headers and updated the XISO conversion map.
+- Improved progress parsing across output formats and tuned CHD compression presets.
+- Multi-platform release workflow and documentation updates.
+
+## [v2.2.3] - 2026-08-23
+
+### Added
+- Flatpak packaging (manifest, workflow, `python-deps.json`).
+
+### CI & Tooling
+- Multiple Flatpak workflow/manifest iterations.
+
+## [v2.2.2] - 2026-08-21
+
+### Added
+- RVZ conversion via nodtool; additional file formats and conversion commands.
+
+### Changed
+- Tool names normalized in config.
+
+## [v2.2.1] - 2026-08-21
+
+### Added
+- Xbox ISO detection via magic strings at known offsets.
+- `THANKS.md`.
+
+### Changed
+- Detector and converter refactors; scrollable settings card.
+
+## [v2.2.0] - 2026-08-20
+
+### Added
+- Per-job progress bar and CHD info panel.
+- Privacy policy.
+
+### Changed
+- Project renamed to OpenROM.
+- Release workflow refactored for versioning/packaging; CLI path fixed.
+
+### Fixed
+- Executable permissions.
+
+## [v2.1.0] - 2026-08-20
+
+### Added
+- OpenROM CLI for universal ROM compression.
+- File-detection result caching.
+- Drag-and-drop unavailable notice.
+- `FUNDING.yml` (GitHub Sponsors, Patreon).
+
+### Changed
+- License changed to GPL v3 + Commons Clause.
+- Refined file processing and UI updates.
+
+## [v2.0.5] - 2026-08-18
+
+### Added
+- Terminal log UI with clear button.
+- Output folder selection in Settings.
+
+### Changed
+- README: SourceForge badge/download links, feature list and screenshot.
+
+### Removed
+- `--windowed` option from the PyInstaller/release build.
+
+## [v2.0.0] - 2026-08-18
+
+### Added
+- First tagged release (development since 2026-08-07): CustomTkinter desktop app with a dark two-column layout.
+- Complete conversion matrix: ISO, BIN, CUE, GDI, IMG, CHD, CSO, ZSO, ECM and XISO.
+- Native menu bar, manual input/output overrides and configurable tool paths.
+- Live terminal output and file logging in `logs/`; config-directory logging.
+- Automatic CUE generation for BIN files and automatic ECM output detection.
+- GitHub API update checker.
+- USDT TRC20 donation QR code in About.
+- Windows, Linux and macOS (x86_64/arm64) build assets.
+
+### Fixed
+- Extension detection and ECM output naming.
