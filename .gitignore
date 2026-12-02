@@ -36,3 +36,8 @@ assets/windows/
 # Agent workspace (OpenHands memory, scratch files)
 .openhands/
 .agent_tmp/
+
+# Flatpak build outputs
+.flatpak-builder/
+flatpak-build/
+OpenROM*.flatpak
