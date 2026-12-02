@@ -44,7 +44,7 @@ if [[ ! "$BINS_REF" =~ ^[A-Za-z0-9._/-]{1,100}$ ]]; then
     echo "Error: invalid OPENROM_BINS_REF: $BINS_REF" >&2
     exit 1
 fi
-CHECKSUMS_URL="${OPENROM_BINS_CHECKSUMS_URL:-https://raw.githubusercontent.com/M5Devs/OpenROM-bins/${BINS_REF}/checksums.sha256}"
+CHECKSUMS_URL="${OPENROM_BINS_CHECKSUMS_URL:-https://raw.githubusercontent.com/OpenROMs/bins/${BINS_REF}/checksums.sha256}"
 
 OS=""
 ARCH=""
