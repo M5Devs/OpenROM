@@ -1,12 +1,14 @@
 [Desktop Entry]
 Name=OpenROM
 GenericName=ROM Converter
-Comment=Universal ROM Compression Suite for retro gaming
-Exec=gui %u
+Comment=Universal Retro Gaming Toolkit for ROM conversion, patching and management
+Exec=openrom %u
+TryExec=openrom
 Icon=io.github.M5Devs.OpenROM
 Terminal=false
 Type=Application
 Categories=Utility;Game;
 Keywords=ROM;CHD;ISO;PSP;PS1;PS2;GameCube;Wii;Xbox;retro;emulation;
 StartupNotify=true
+StartupWMClass=io.github.M5Devs.OpenROM
 MimeType=x-scheme-handler/openrom;

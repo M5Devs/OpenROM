@@ -50,12 +50,13 @@
   <url type="bugtracker">https://github.com/M5Devs/OpenROM/issues</url>
   <url type="vcs-browser">https://github.com/M5Devs/OpenROM</url>
 
-  <developer id="io.github.M5Devs">
+  <developer id="io.github.m5devs">
     <name>M5 Dev</name>
   </developer>
 
   <provides>
-    <binary>openrom-wrapper.sh</binary>
+    <binary>openrom</binary>
+    <binary>openrom-core</binary>
   </provides>
 
   <categories>

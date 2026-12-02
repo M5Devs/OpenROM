@@ -70,7 +70,8 @@ OpenROM/
 │   └── icons/                  # icon.png/.ico/.icns, banner, screenshots
 │   (assets/{windows,linux,macos}/ are GITIGNORED — injected at build time)
 │
-├── flatpak/                    # Flatpak manifest, .desktop, metainfo, wrapper
+├── io.github.M5Devs.OpenROM.yml # Flatpak manifest (runtime 26.08)
+├── flatpak/                    # Flatpak .desktop, metainfo, launcher
 ├── themes/                     # theme JSON (mirror of gui/themes)
 ├── scripts/fetch-binaries.sh   # ★ download + SHA-256 verify native tools
 ├── scripts/update_website.py   # pushes docs/ to SourceForge
@@ -437,7 +438,7 @@ Workflows live in `.github/workflows/`:
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | `Release.yml` | `workflow_dispatch` (version input) | Build + publish all desktop release artifacts |
-| `Flatpak.yml` | `workflow_dispatch` (version input) | Build a `.flatpak` bundle and attach to the release |
+| `Flatpak.yml` | `workflow_dispatch` / called by `Release.yml` | Build a `.flatpak` bundle with Flathub embedded as the runtime repo and attach it to the release |
 | `quality.yml` | PR/push to `main`, manual | Version consistency + format/analyze/test for `gui` and `core` |
 | `auto_fix.yml` | manual | `dart format` both packages and auto-commit |
 | `pages.yml` | push to `docs/**` | Deploy the docs site to GitHub Pages |
@@ -497,10 +498,12 @@ build-windows   build-linux   build-linux-arm64  build-macos (matrix:   │
 | **Linux x86_64** | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Build **AppDir** (`AppRun`, `.desktop`, icon), `appimagetool` → standalone **AppImage**; plus a **Core CLI ZIP** (`openrom-core` + light tools: xdelta3, ecm, unecm) | `OpenROM_Linux` → `…_Linux_x86_64.AppImage`, `OpenROM-Core-…_Linux_x86_64.zip` |
 | **Linux ARM64** | `ubuntu-24.04-arm` | `flutter build linux` (manual Flutter clone + `precache --linux`) | `openrom-core` | Same as x86_64: standalone **AppImage** + **Core CLI ZIP** (light tools only — heavy conversions need x86_64) | `OpenROM_Linux_arm64` → `…_Linux_arm64.AppImage`, `OpenROM-Core-…_Linux_arm64.zip` |
 | **macOS** | matrix `macos-15` (arm64) / `macos-15-intel` (x86_64) | `flutter build macos` | `openrom-core` | Embed core/VERSION/themes/assets into `*.app/Contents/MacOS`, **ad-hoc codesign** with `macos_entitlements.plist`, `hdiutil` → **DMG** (published directly) | `OpenROM_macOS_arm64`, `OpenROM_macOS_x86_64` |
-| **Flatpak** (`Flatpak.yml`) | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Install bundle + core + tools into `/app`, `flatpak-builder` → **.flatpak** | attached to release |
+| **Flatpak** (`Flatpak.yml`) | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Install bundle + core + tools into `/app`, `flatpak-builder` → **.flatpak** (runtime 26.08, `--runtime-repo` = Flathub) | `OpenROM_Flatpak` → `OpenROM.flatpak` + versioned copy |
 
 The final `release` job downloads all artifacts and publishes them to a GitHub
-Release tagged `v<version>` with the download table in the body.
+Release tagged `v<version>` with the download table in the body. It also attaches
+stable `latest` aliases (`OpenROM.flatpak`, `OpenROM_Windows_Portable.zip`, …) so
+the store can link directly to `releases/latest/download/<asset>`.
 
 > **Linux split (Issue #174).** Linux releases no longer ship a redundant ZIP
 > that duplicates the AppImage. Each arch publishes two clean artifacts: the
@@ -541,4 +544,4 @@ On every PR/push to `main` it:
 - **All tool discovery is `core/lib/src/config.dart`.** Change it there; both the CLI and the GUI pick it up.
 - **Adding a conversion route:** add the extension/format to `detector.dart` maps, add a handler in `converter.dart:_dispatch`, and a tool to `config.dart` `defaultConfig`. Plugins can add routes without touching core (`plugin_registry.dart`).
 - **Adding a screen:** create `gui/lib/screens/<x>_screen.dart`, add it to the `screens` list and nav items in `app.dart` (+ `sidebar.dart` icons, `_mobileScreenIndices` if mobile-visible).
-- **Releasing:** follow the checklist in [AGENTS.md §4](../AGENTS.md#4-release--version-bump-checklist) (`VERSION`, both pubspecs + lock, `AppVersion.fallback`/test, Chocolatey, Flatpak metainfo, `CHANGELOG.md`, Snap), commit to `main`, then dispatch `Release.yml` (and `Flatpak.yml` / `chocolatey.yml` as needed) with the version input.
+- **Releasing:** follow the checklist in [AGENTS.md §4](../AGENTS.md#4-release--version-bump-checklist) (`VERSION`, both pubspecs + lock, `AppVersion.fallback`/test, Chocolatey, Flatpak metainfo, `CHANGELOG.md`, Snap), commit to `main`, then dispatch `Release.yml` (which now builds the Flatpak bundle too) and `chocolatey.yml` as needed with the version input.

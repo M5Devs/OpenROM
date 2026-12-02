@@ -20,7 +20,7 @@ GPL-3.0-only.
 | `gui/lib/` | `screens/` (incl. `screens/tools/` per-tab files), `services/` (IPC via `core_bridge.dart`), `controllers/`, `models/`, `widgets/`, `utils/`, `patcher/`, `l10n/`. |
 | `packaging/chocolatey/` | Chocolatey `openrom.nuspec` and `tools/chocolateyInstall.ps1` (auto-patched by `chocolatey.yml` at publish time). |
 | `openrom.nsi` | Windows NSIS installer. `APP_VERSION` is injected by `makensis /DAPP_VERSION=…` from `Release.yml`. |
-| `flatpak/` | Flatpak manifest, desktop entry and metainfo (release history lives in `*.metainfo.xml`). |
+| `flatpak/` | Flatpak desktop entry, metainfo and launcher (release history lives in `*.metainfo.xml`). The manifest is `io.github.M5Devs.OpenROM.yml` at the repo root. |
 | `snap/` | `snapcraft.yml` (Snap packaging). |
 | `scripts/` | `fetch-binaries.sh` (downloads third-party tools from OpenROM-bins and verifies checksums), `update_website.py`, etc. |
 | `docs/` | `DEVELOPER_ONBOARDING.md` (architecture deep-dive), `orskin-spec.md` (theme bundle spec), website. |
@@ -132,7 +132,7 @@ Every release (`X.Y.Z`) must keep these in sync:
 Notes:
 
 - `openrom.nsi` needs no edit: `Release.yml` passes `APP_VERSION` to `makensis`.
-- `flatpak/io.github.M5Devs.OpenROM.yml` has no app version; the Flatpak workflow writes `VERSION` at build time.
+- `io.github.M5Devs.OpenROM.yml` has no app version; the Flatpak workflow writes `VERSION` at build time.
 - `README.md`, `docs/index.html` and `docs/DEVELOPER_ONBOARDING.md` contain historical version strings; update them only when the change is user-facing.
 - `Release.yml` is **`workflow_dispatch`-only** (inputs: `version`, `bins_ref`). It patches `VERSION`/`gui/pubspec.yaml` at build time, then creates the tag and GitHub Release via `GITHUB_TOKEN`:
 

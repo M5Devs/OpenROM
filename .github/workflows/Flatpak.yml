@@ -7,6 +7,21 @@ on:
         description: "Version (e.g., 3.5.0)"
         required: true
         default: "3.5.0"
+      publish:
+        description: "Attach the bundle to the GitHub release"
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      version:
+        description: "Version (e.g., 3.5.0)"
+        required: true
+        type: string
+      publish:
+        description: "Attach the bundle to the GitHub release"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,12 +36,11 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set version
-        run: echo "${{ github.event.inputs.version }}" > VERSION
+        run: echo "${{ inputs.version }}" > VERSION
 
       - name: Patch pubspec version
         run: |
-          VERSION="${{ github.event.inputs.version }}"
-          sed -i "s/^version: .*/version: ${VERSION}+1/" gui/pubspec.yaml
+          sed -i "s/^version: .*/version: ${{ inputs.version }}+1/" gui/pubspec.yaml
 
       - name: Install Linux build dependencies
         run: |
@@ -39,31 +53,29 @@ jobs:
             libgtk-3-dev \
             flatpak \
             flatpak-builder \
-            appstream \
-            appstream-compose \
             elfutils
 
       - name: Configure Flathub
         run: |
           sudo flatpak --system remote-add --if-not-exists \
             flathub \
-            https://dl.flathub.org/repo/flathub.flatpakrepo
+            https://flathub.org/repo/flathub.flatpakrepo
 
           sudo flatpak --system update -y
 
       - name: Install Flatpak SDK and runtimes
         run: |
           sudo flatpak --system install -y --noninteractive flathub \
-            org.freedesktop.Sdk/x86_64/24.08 \
-            org.freedesktop.Sdk.Locale/x86_64/24.08 \
-            org.freedesktop.Platform/x86_64/24.08 \
-            org.freedesktop.Platform.Locale/x86_64/24.08
+            org.freedesktop.Sdk/x86_64/26.08 \
+            org.freedesktop.Sdk.Locale/x86_64/26.08 \
+            org.freedesktop.Platform/x86_64/26.08 \
+            org.freedesktop.Platform.Locale/x86_64/26.08
 
       - name: Verify Flatpak SDK installation
         run: |
           sudo flatpak --system list --runtime
-          sudo flatpak --system info org.freedesktop.Sdk//24.08
-          sudo flatpak --system info org.freedesktop.Platform//24.08
+          sudo flatpak --system info org.freedesktop.Sdk//26.08
+          sudo flatpak --system info org.freedesktop.Platform//26.08
 
       - name: Fetch binaries from SourceForge
         run: |
@@ -100,9 +112,10 @@ jobs:
           test -x flatpak-build/openrom-core
           test -d flatpak-build/bundle
           test -x flatpak-build/bundle/gui
-          test -f flatpak/io.github.M5Devs.OpenROM.yml
+          test -f io.github.M5Devs.OpenROM.yml
           test -f flatpak/io.github.M5Devs.OpenROM.desktop
           test -f flatpak/io.github.M5Devs.OpenROM.metainfo.xml
+          test -x flatpak/openrom-wrapper.sh
           test -f assets/icons/icon.png
 
           for tool in \
@@ -115,17 +128,50 @@ jobs:
             test -x "assets/linux/x86_64/$tool"
           done
 
-      - name: Build Flatpak
+      - name: Build Flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          bundle: OpenROM-v${{ github.event.inputs.version }}.flatpak
-          manifest-path: flatpak/io.github.M5Devs.OpenROM.yml
+          bundle: OpenROM.flatpak
+          manifest-path: io.github.M5Devs.OpenROM.yml
+          # flatpak-builder runs: flatpak build-bundle <repo> <bundle> \
+          #   --runtime-repo=<repository-url> ...
+          repository-url: https://flathub.org/repo/flathub.flatpakrepo
+          build-dir: /tmp/openrom-flatpak/build
+          repo-dir: /tmp/openrom-flatpak/repo
+          state-dir: /tmp/openrom-flatpak/state
           cache-key: flatpak-builder-${{ github.sha }}
+          upload-artifact: false
+
+      - name: Create versioned bundle copy
+        run: cp OpenROM.flatpak "OpenROM-v${{ inputs.version }}.flatpak"
+
+      - name: Upload Flatpak artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_Flatpak
+          path: |
+            OpenROM.flatpak
+            OpenROM-v${{ inputs.version }}.flatpak
+
+  publish:
+    name: Attach Flatpak to release
+    needs: flatpak
+    if: inputs.publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Flatpak artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: OpenROM_Flatpak
+          path: dist
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ github.event.inputs.version }}
-          files: OpenROM-v${{ github.event.inputs.version }}.flatpak
+          tag_name: v${{ inputs.version }}
+          files: |
+            dist/OpenROM.flatpak
+            dist/OpenROM-v${{ inputs.version }}.flatpak
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
