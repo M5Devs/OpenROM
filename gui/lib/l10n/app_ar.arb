@@ -4,13 +4,6 @@
   "appSubtitle": "حزمة تحويل ROM الشاملة",
   "convertButton": "تحويل",
   "convertButtonWithCount": "تحويل ({count} ملفات)",
-  "@convertButtonWithCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dropZoneHint": "اسحب وافلت ملفات ROM هنا",
   "dropZoneSubHint": "أو اضغط للتصفح",
   "settingsTitle": "إعدادات التحويل",
@@ -27,7 +20,6 @@
   "statusConverting": "جاري التحويل...",
   "statusDone": "تم",
   "statusFailed": "فشل",
-  "aboutTitle": "عن OpenROM",
   "settingsScreen": "الإعدادات",
   "aboutScreen": "عن التطبيق",
   "themeScreen": "المظاهر",
@@ -72,57 +64,22 @@
   "compressorDeleteSource": "حذف المصدر بعد الانتهاء",
   "compressorSameFolder": "نفس مجلد المصدر",
   "compressorButton": "ضغط ({count} ملفات)",
-  "@compressorButton": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "compressorSkipped": "تم التخطي (مضغوط بالفعل)",
   "m3uTitle": "مولد قائمة M3U",
   "m3uDropHint": "أفلت ملفات الأقراص هنا",
   "m3uOutputLabel": "مجلد الإخراج",
   "m3uButton": "إنشاء M3U",
   "m3uSuccess": "تم الإنشاء: {filename}",
-  "@m3uSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "cueGeneratorTitle": "مولد CUE",
   "cueGeneratorBinFile": "ملف BIN",
   "cueGeneratorDetectedMode": "النمط المكتشف",
   "cueGeneratorButton": "إنشاء CUE",
   "cueGeneratorSuccess": "تم الإنشاء: {filename}",
-  "@cueGeneratorSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "binMergerTitle": "دمج BIN",
   "binMergerCueFile": "ملف CUE (متعدد المسارات)",
   "binMergerDetected": "تم اكتشاف: {count} ملفات BIN",
-  "@binMergerDetected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "binMergerButton": "دمج ملفات BIN",
   "binMergerSuccess": "تم الدمج: {filename}",
-  "@binMergerSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "headerRemoverTitle": "مزيل الترويسة",
   "headerRemoverSystem": "النظام",
   "headerRemoverFound": "تم العثور على ترويسة",
@@ -131,13 +88,6 @@
   "headerRemoverBackup": "الاحتفاظ بنسخة احتياطية (.bak)",
   "headerRemoverButton": "إزالة الترويسة",
   "headerRemoverSuccess": "ROM نظيف: {filename}",
-  "@headerRemoverSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "headerRemoverNoHeader": "لم يتم اكتشاف ترويسة ناسخة.",
   "dreamcastTitle": "دريم كاست",
   "dreamcastDcpTab": "تطبيق DCP",
@@ -159,7 +109,6 @@
   "dreamcastIpbinRegionJapan": "اليابان",
   "dreamcastIpbinRegionUSA": "الولايات المتحدة",
   "dreamcastIpbinRegionEurope": "أوروبا",
-  "dreamcastIpbinRegionFree": "كل المناطق",
   "dreamcastIpbinVga": "تفعيل VGA",
   "dreamcastIpbinSaveSuccess": "تم حفظ IP.BIN بنجاح!",
   "dreamcastGdiFile": "ملف GDI",
@@ -180,21 +129,7 @@
   "autoUpdateSub": "يتحقق من GitHub عند بدء التشغيل للكشف عن إصدار أحدث",
   "autoUpdateCheckNow": "تحقق الآن",
   "autoUpdateUpToDate": "أنت تستخدم أحدث إصدار ({version})",
-  "@autoUpdateUpToDate": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "autoUpdateAvailable": "تحديث متاح: v{version}",
-  "@autoUpdateAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "autoUpdateDownload": "تنزيل",
   "raSection": "RetroAchievements",
   "raEnabledTitle": "تفعيل فحص hash لـ RetroAchievements",
@@ -204,25 +139,201 @@
   "raApiKeyHint": "احصل على مفتاحك من retroachievements.org/settings",
   "raHashChecking": "جارٍ فحص الـ hash...",
   "raHashFound": "✅ مدعوم — {title} ({count} إنجاز)",
-  "@raHashFound": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "raHashNotFound": "⚠️ غير موجود على RetroAchievements",
-  "raHashError": "خطأ: {msg}",
-  "@raHashError": {
-    "placeholders": {
-      "msg": {
-        "type": "String"
-      }
-    }
-  },
-  "raViewGame": "عرض على RA",
-  "raSaveCredentials": "حفظ"
+  "raSaveCredentials": "حفظ",
+  "navPatch": "تصحيح",
+  "navTools": "الأدوات",
+  "navPlugins": "الإضافات",
+  "mediaTypeTitle": "نوع وسيط غير معروف",
+  "mediaTypeBody": "نوع وسيط غير معروف: هل هذه اللعبة قرص CD أم DVD؟\n\nالملف: {file}",
+  "mediaCd": "CD",
+  "mediaDvd": "DVD",
+  "commonCancel": "إلغاء",
+  "commonOk": "موافق",
+  "commonAdd": "إضافة",
+  "commonDone": "تم",
+  "commonApply": "تطبيق",
+  "commonRemove": "إزالة",
+  "commonInstall": "تثبيت",
+  "pluginsTabInstalled": "الإضافات المثبّتة 📦",
+  "pluginsTabStore": "متجر الإضافات 🌐🛒",
+  "pluginsTabStudio": "إنشاء / الاستوديو 🛠️",
+  "pluginsDropTitle": "اسحب وأفلت أرشيف .orplug هنا",
+  "pluginsDropSubtitle": "ثبّت أدوات ROM وإضافات وتنسيقات مخصصة",
+  "pluginsBrowse": "استعراض ملف .orplug",
+  "pluginsInstalledHeading": "الإضافات المثبّتة ({count})",
+  "pluginsEmptyTitle": "لم يتم تثبيت أي إضافات بعد",
+  "pluginsEmptyBody": "أفلت حزمة .orplug أعلاه أو استكشف إضافات المجتمع في المتجر.",
+  "pluginsUninstall": "إلغاء التثبيت",
+  "pluginsUninstallTitle": "إلغاء تثبيت الإضافة",
+  "pluginsUninstallBody": "هل أنت متأكد من إلغاء تثبيت \"{name}\" ({id})؟",
+  "pluginsInstallFailed": "فشل التثبيت",
+  "pluginsAlreadyInstalled": "{name} مثبّتة بالفعل",
+  "pluginsInstalledToast": "تم تثبيت {name}",
+  "storeTitle": "سوق الإضافات",
+  "storeRefresh": "تحديث الكتالوج",
+  "storeSubtitleLive": "إضافات رسمية ومجتمعية تُقدَّم مباشرةً من المتجر.",
+  "storeSubtitleCached": "يُعرض آخر كتالوج مخزّن مؤقتًا. أعد الاتصال للتحديث.",
+  "storeBadgeLive": "مباشر",
+  "storeBadgeOffline": "غير متصل",
+  "storeSearchHint": "ابحث عن إضافات أو ناشرين أو مسارات…",
+  "storeAll": "الكل",
+  "storeOfflineTitle": "ROMéo غير متصل",
+  "storeEmptyTitle": "لم تُنشر أي إضافات بعد",
+  "storeNoMatchTitle": "لا توجد إضافات تطابق عوامل التصفية",
+  "storeOfflineBody": "تعذّر الوصول إلى المتجر ولا توجد نسخة مخزّنة. تحقق من اتصالك وحدّث.",
+  "storeEmptyBody": "عد قريبًا — تُضاف إضافات جديدة باستمرار.",
+  "storeNoMatchBody": "جرّب مصطلح بحث أو فئة مختلفة.",
+  "storeVerifiedPublisher": "ناشر موثّق",
+  "storeInstalled": "مثبّتة",
+  "storeByPublisher": "بواسطة {name}",
+  "storeCoreMin": "النواة ≥ {version}",
+  "deepLinkTitle": "تثبيت الإضافة من الرابط؟",
+  "deepLinkBody": "يريد رابط openrom:// تثبيت إضافة. راجعه قبل المتابعة.",
+  "deepLinkPlugin": "الإضافة",
+  "deepLinkId": "المعرّف",
+  "deepLinkVersion": "الإصدار",
+  "deepLinkPublisher": "الناشر",
+  "deepLinkCategory": "الفئة",
+  "deepLinkRequiresCore": "يتطلب النواة",
+  "deepLinkVerified": "يتم التحقق من التنزيل مقابل SHA-256 المنشور قبل التثبيت.",
+  "deepLinkNotFoundTitle": "الإضافة غير موجودة",
+  "deepLinkNotFoundBody": "لم يتم العثور على إضافة بالمعرّف \"{id}\" في كتالوج المتجر.",
+  "studioTitle": "استوديو إنشاء .orplug المرئي",
+  "studioIntro": "ابدأ إضافة جديدة أو افتح مجلد مشروع موجود.",
+  "studioNew": "جديد",
+  "studioOpen": "فتح",
+  "studioRescan": "إعادة فحص المشروع",
+  "studioIdentity": "الهوية",
+  "studioPluginId": "معرّف الإضافة",
+  "studioDisplayName": "الاسم المعروض",
+  "studioVersion": "الإصدار (SemVer)",
+  "studioMinCore": "الحد الأدنى لإصدار النواة",
+  "studioCategory": "الفئة",
+  "studioPublisher": "الناشر",
+  "studioPublisherId": "معرّف الناشر",
+  "studioPublisherName": "اسم الناشر",
+  "studioVerified": "موثّق",
+  "studioVerifiedTip": "يحصل الناشرون الموثّقون على علامة التحقق الزرقاء في المتجر",
+  "studioDescriptionRoutes": "الوصف والمسارات",
+  "studioDescription": "الوصف",
+  "studioRouteHint": "إضافة مسار (مثال: ISO -> WUA)",
+  "studioNoRoutes": "لا توجد مسارات بعد.",
+  "studioBinaries": "الملفات الثنائية",
+  "studioBinariesHelp": "أرفق ملفًا تنفيذيًا واحدًا لكل منصة. تُحسب تجزئات SHA-256 تلقائيًا عند الحفظ أو البناء.",
+  "studioNotSet": "غير محدد",
+  "studioReplace": "استبدال",
+  "studioExecutionArgs": "وسائط التنفيذ",
+  "studioPlaceholders": "العناصر النائبة: bin (الملف التنفيذي) · in (الإدخال) · out (الإخراج) · outdir (مجلد الإخراج) · cue (ورقة CUE)",
+  "studioArgsTemplate": "قالب الوسائط",
+  "studioBuild": "بناء",
+  "studioSaveManifest": "حفظ البيان",
+  "studioValidate": "تحقق",
+  "studioBuildPackage": "بناء .orplug",
+  "studioLastBuild": "آخر بناء: {path} · sha256 {sha}",
+  "studioCopyMarketplace": "نسخ JSON السوق",
+  "studioMarketplaceCopied": "تم نسخ JSON السوق",
+  "studioManifestValid": "البيان صالح",
+  "studioValidationIssues": "مشكلات التحقق",
+  "studioBuiltTitle": "تم بناء .orplug",
+  "studioArchive": "الأرشيف",
+  "studioSize": "الحجم",
+  "studioSizeBytes": "{bytes} بايت",
+  "studioMarketplaceEntry": "مدخل السوق (الصقه في كتالوج المتجر):",
+  "studioCopyJson": "نسخ JSON",
+  "studioNewProjectTitle": "اختر مكان إنشاء الإضافة",
+  "studioOpenProjectTitle": "اختر مجلد مشروع الإضافة",
+  "studioDefaultName": "أداتي",
+  "themeEditorTitle": "محرر السمات",
+  "themeThemeName": "اسم السمة",
+  "themePickWallpaper": "اختر خلفية (GIF أو PNG أو JPG أو WebP)",
+  "themePickDropzone": "اختر رسمًا لمنطقة الإفلات (GIF أو PNG)",
+  "themePickFont": "اختر خط الواجهة (TTF أو OTF)",
+  "themeImportSkinBundle": "استيراد حزمة .orskin",
+  "themeExportSkinBundle": "تصدير حزمة .orskin",
+  "themeImportShort": "استيراد .orskin",
+  "themeExportShort": "تصدير .orskin",
+  "themeImportFailed": "فشل الاستيراد: {error}",
+  "themeExportFailed": "فشل التصدير: {error}",
+  "themeImported": "تم استيراد المظهر \"{name}\"",
+  "themeExported": "تم التصدير إلى {path}",
+  "themePickColor": "اختيار اللون",
+  "themeHue": "تدرّج اللون",
+  "themeSaturation": "التشبّع",
+  "themeValue": "القيمة",
+  "themeColors": "الألوان",
+  "themeBackground": "الخلفية",
+  "themeSurface": "السطح",
+  "themeAccent": "اللون المميز",
+  "themeTextPrimary": "النص الأساسي",
+  "themeTextSecondary": "النص الثانوي",
+  "themeSidebarBg": "خلفية الشريط الجانبي",
+  "themeCardBg": "خلفية البطاقات",
+  "themeTerminalBg": "خلفية الطرفية",
+  "themeTerminalText": "نص الطرفية",
+  "themeGeometry": "هندسة المظهر والخلفية",
+  "themeCornerRadius": "نصف قطر الزوايا",
+  "themeWallpaperOpacity": "عتامة الخلفية",
+  "themeWallpaperBlur": "تمويه الخلفية",
+  "themeChooseWallpaper": "اختيار الخلفية",
+  "themeChooseDropzone": "اختيار منطقة الإفلات",
+  "themeChooseFont": "اختيار الخط",
+  "themeSidebarTabs": "علامات تبويب الشريط الجانبي",
+  "themeSidebarTabsHelp": "ألغِ تحديد علامة تبويب لإخفائها من الشريط الجانبي والتنقل.",
+  "themeSaveTheme": "حفظ السمة",
+  "themeLivePreview": "معاينة مباشرة",
+  "settingsLanguage": "اللغة",
+  "settingsAudioCodec": "ترميز صوت CD (CHD)",
+  "settingsCodecFlac": "بلا فقد (FLAC) - موصى به",
+  "settingsCodecVorbis": "أقصى ضغط (Vorbis)",
+  "settingsVerifySub": "يشغّل chdman verify على ملفات CHD المنشأة حديثًا",
+  "settingsSameFolder": "نفس مجلد الملف المصدر",
+  "settingsSelectDir": "اختيار مجلد...",
+  "settingsThemeSystem": "النظام",
+  "settingsThemeLight": "فاتح",
+  "settingsThemeDark": "داكن",
+  "settingsUpdateError": "خطأ أثناء التحقق من التحديثات",
+  "settingsRaSaved": "تم حفظ بيانات اعتماد RetroAchievements",
+  "settingsHasheous": "Hasheous",
+  "settingsHasheousEnable": "تفعيل البحث عن التجزئة في Hasheous",
+  "settingsHasheousSub": "يتعرّف على الألعاب بإرسال SHA-1 للعبة ROM إلى hasheous.org. معطّل افتراضيًا؛ يُرسل تجزئة الملف فقط.",
+  "batchTitle": "اكتملت الدفعة! 🎉",
+  "batchSaved": "لقد وفّرت {amount}",
+  "batchSavedDetail": "(تخفيض بنسبة {percent}) عبر {count} {count, plural, =1{لعبة} other{ألعاب}}!",
+  "batchAllProcessed": "تمت معالجة {count} {count, plural, =1{ملف} other{ملفات}} بنجاح!",
+  "batchAwesome": "رائع!",
+  "hasheousUnknown": "عنوان غير معروف",
+  "hasheousMore": "+ {count} أخرى",
+  "hasheousVerifiedIn": "تم التحقق في {source}",
+  "hasheousNoMatch": "لم يتم العثور على تطابق في قواعد بيانات الحفظ.",
+  "toolsTabCue": "محرر CUE",
+  "toolsTabRenamer": "معيد تسمية ROM",
+  "toolsTab1g1r": "منظّف 1G1R",
+  "toolsTabHasher": "حاسب تجزئة ROM",
+  "toolsWatchTitle": "مراقبة المجلد",
+  "toolsArcadeTitle": "الأركيد / MAME",
+  "toolsHasherIntro": "احسب CRC32 وMD5 وSHA-1 وSHA-256 في تمريرة بث واحدة.",
+  "toolsHasherDrop": "اسحب لعبة ROM هنا أو انقر للاستعراض",
+  "toolsChooseFile": "اختيار ملف",
+  "toolsComputeHashes": "حساب التجزئات",
+  "toolsResults": "النتائج",
+  "toolsCopyAll": "نسخ الكل",
+  "toolsFileSize": "حجم الملف",
+  "toolsIdentifying": "جارٍ التعرّف…",
+  "toolsIdentifyGame": "التعرّف على اللعبة (Hasheous)",
+  "toolsHasheousHint": "يرسل SHA-1 للملف إلى hasheous.org. فعّله في الإعدادات → الميزات عبر الإنترنت.",
+  "toolsWatchStopped": "تم إيقاف المراقبة.",
+  "toolsWatchNeedFolders": "اختر مجلد الإدخال ومجلد الإخراج أولاً.",
+  "toolsChooseFolder": "اختيار مجلد…",
+  "toolsWatchIntro": "حوّل ألعاب ROM تلقائيًا عند وصولها إلى مجلد.",
+  "toolsInputFolder": "مجلد الإدخال",
+  "toolsOutputFolder": "مجلد الإخراج",
+  "toolsTargetFormat": "التنسيق الهدف",
+  "toolsDeleteSource": "حذف المصدر بعد التحويل",
+  "toolsStopWatching": "إيقاف المراقبة",
+  "toolsStartWatching": "بدء المراقبة",
+  "toolsActive": "نشط",
+  "toolsLiveLog": "سجل مباشر",
+  "toolsNoActivity": "لا يوجد نشاط بعد.",
+  "themeSaved": "تم حفظ السمة \"{name}\"!"
 }

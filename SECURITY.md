@@ -29,11 +29,12 @@ You can delete these files at any time.
 
 ### Network Access
 OpenROM makes no network requests by default.
-Two optional online features exist, both disabled
+Three optional online features exist, all disabled
 by default and requiring explicit user opt-in:
 - Auto-update check (GitHub releases API)
 - RetroAchievements hash lookup (retroachievements.org API)
-Neither feature collects personal data. No telemetry,
+- Hasheous hash lookup (hasheous.org API — only the ROM SHA-1 is sent)
+None of these features collect personal data. No telemetry,
 no analytics, no cloud sync — ever.
 
 ---
@@ -55,7 +56,7 @@ All of these are normal behaviors for emulation and ROM tools — not indicators
 |---------|-----------------|-------|
 | v2.6.0 (PyInstaller) | 27/67 | PyInstaller heuristic |
 | v2.6.1 (Nuitka) | 14/67 | Nuitka onefile heuristic |
-| v3.5.0+ (Dart) | 0-2/67 | Dart native binary — near zero flags |
+| v3.5.0+ (Dart, through v4.1.1) | 0-2/67 | Dart native binary — near zero flags |
 
 ### Which Tools Are Flagged and Why
 | Tool | Flagged By | Reason |

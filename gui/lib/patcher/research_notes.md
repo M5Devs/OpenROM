@@ -26,11 +26,13 @@ This document evaluates the feasibility of implementing patch builders (patch cr
 ---
 
 ## Format 4: SSP (Sega Saturn Patch)
-- **Status**: ❌ NOT FEASIBLE — Binary tool limitation.
-- **Reason**: SSP patches are handled via the external `saturn-patcher` binary (`https://github.com/knees/saturn-patcher`). The `saturn-patcher` CLI only accepts `saturn-patcher <patch.ssp> <track1.bin>` for patch application; it does not provide an encode/create mode or CLI option for patch creation.
+- **Status**: ✅ FEASIBLE — Implemented in `core/lib/src/ssp_builder.dart`.
+- **Details**: `SspBuilder` parses raw 2352-byte sector ISO9660 directory records, validates same-size in-place replacements, generates bsdiff 4.0 deltas, recalculates Mode-1 EDC/ECC, and packages `changes.md5`, `version.txt` and `._DFR` files into a ZIP.
+- **Note**: Applying an existing `.ssp` patch still uses the community `saturn-patcher` extension; creating patches is native.
 
 ---
 
 ## Format 5: DCP (Dreamcast Patch Container)
-- **Status**: ❌ NOT FEASIBLE — High-level container format, not a byte-level diff.
-- **Reason**: DCP is OpenROM's archive container format (`.dcp`) for Dreamcast games. It is a ZIP archive containing extracted directory structures, modified files, `IP.BIN` boot sectors, and/or nested `xdelta/` patch files. It is not a single-file byte-level binary diff builder format like IPS/BPS/PPF.
+- **Status**: ✅ FEASIBLE — Implemented in `core/lib/src/dcp_builder.dart`.
+- **Details**: `DcpBuilder` builds Universal Dreamcast Patcher (UDP) v2.1.7-compatible `.dcp` archives from original and modified disc trees; see `core/test/dcp_builder_test.dart`.
+- **Format**: DCP is a ZIP archive containing extracted directory structures, modified files, `IP.BIN` boot sectors and/or nested `xdelta/` patches — not a single-file byte-level diff like IPS/BPS/PPF.
