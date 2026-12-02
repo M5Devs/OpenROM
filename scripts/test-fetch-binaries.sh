@@ -106,7 +106,7 @@ echo "── OPENROM_BINS_REF is used in the default URL ───────�
 unset OPENROM_BINS_CHECKSUMS_URL
 out=$(OPENROM_BINS_REF=custom-ref bash "$SCRIPT" --os macos --dest "$WORK/out5" 2>&1)
 echo "$out" | head -1
-if echo "$out" | grep -q "OpenROM-bins/custom-ref/checksums.sha256"; then
+if echo "$out" | grep -q "OpenROMs/bins/custom-ref/checksums.sha256"; then
     echo "ok   - custom ref appears in checksums URL"
 else
     echo "FAIL - custom ref not used"
