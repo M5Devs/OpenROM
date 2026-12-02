@@ -498,12 +498,12 @@ build-windows   build-linux   build-linux-arm64  build-macos (matrix:   │
 | **Linux x86_64** | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Build **AppDir** (`AppRun`, `.desktop`, icon), `appimagetool` → standalone **AppImage**; plus a **Core CLI ZIP** (`openrom-core` + light tools: xdelta3, ecm, unecm) | `OpenROM_Linux` → `…_Linux_x86_64.AppImage`, `OpenROM-Core-…_Linux_x86_64.zip` |
 | **Linux ARM64** | `ubuntu-24.04-arm` | `flutter build linux` (manual Flutter clone + `precache --linux`) | `openrom-core` | Same as x86_64: standalone **AppImage** + **Core CLI ZIP** (light tools only — heavy conversions need x86_64) | `OpenROM_Linux_arm64` → `…_Linux_arm64.AppImage`, `OpenROM-Core-…_Linux_arm64.zip` |
 | **macOS** | matrix `macos-15` (arm64) / `macos-15-intel` (x86_64) | `flutter build macos` | `openrom-core` | Embed core/VERSION/themes/assets into `*.app/Contents/MacOS`, **ad-hoc codesign** with `macos_entitlements.plist`, `hdiutil` → **DMG** (published directly) | `OpenROM_macOS_arm64`, `OpenROM_macOS_x86_64` |
-| **Flatpak** (`Flatpak.yml`) | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Install bundle + core + tools into `/app`, `flatpak-builder` → **.flatpak** (runtime 26.08, `--runtime-repo` = Flathub) | `OpenROM_Flatpak` → `OpenROM.flatpak` + versioned copy |
+| **Flatpak** (`Flatpak.yml`) | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Install bundle + core + tools into `/app`, `flatpak-builder` → **.flatpak** (runtime 26.08, `--runtime-repo` = Flathub) | `OpenROM_Flatpak` → `OpenROM-v<version>.flatpak` |
 
-The final `release` job downloads all artifacts and publishes them to a GitHub
-Release tagged `v<version>` with the download table in the body. It also attaches
-stable `latest` aliases (`OpenROM.flatpak`, `OpenROM_Windows_Portable.zip`, …) so
-the store can link directly to `releases/latest/download/<asset>`.
+The final `release` job downloads all artifacts and publishes only versioned
+filenames to a GitHub Release tagged `v<version>` with the download table in the
+body. The store links through `https://openrom-store.pages.dev/dl/<target>`,
+which resolves the latest versioned asset through the GitHub API.
 
 > **Linux split (Issue #174).** Linux releases no longer ship a redundant ZIP
 > that duplicates the AppImage. Each arch publishes two clean artifacts: the

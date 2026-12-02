@@ -131,7 +131,7 @@ jobs:
       - name: Build Flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          bundle: OpenROM.flatpak
+          bundle: OpenROM-v${{ inputs.version }}.flatpak
           manifest-path: io.github.M5Devs.OpenROM.yml
           # flatpak-builder runs: flatpak build-bundle <repo> <bundle> \
           #   --runtime-repo=<repository-url> ...
@@ -142,16 +142,11 @@ jobs:
           cache-key: flatpak-builder-${{ github.sha }}
           upload-artifact: false
 
-      - name: Create versioned bundle copy
-        run: cp OpenROM.flatpak "OpenROM-v${{ inputs.version }}.flatpak"
-
       - name: Upload Flatpak artifact
         uses: actions/upload-artifact@v7
         with:
           name: OpenROM_Flatpak
-          path: |
-            OpenROM.flatpak
-            OpenROM-v${{ inputs.version }}.flatpak
+          path: OpenROM-v${{ inputs.version }}.flatpak
 
   publish:
     name: Attach Flatpak to release
@@ -171,7 +166,6 @@ jobs:
         with:
           tag_name: v${{ inputs.version }}
           files: |
-            dist/OpenROM.flatpak
             dist/OpenROM-v${{ inputs.version }}.flatpak
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
