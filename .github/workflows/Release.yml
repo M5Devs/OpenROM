@@ -644,7 +644,6 @@ jobs:
             artifacts/OpenROM_Linux_arm64/OpenROM-Core-v${{ github.event.inputs.version }}_Linux_arm64.zip
             artifacts/OpenROM_macOS_arm64/OpenROM-v${{ github.event.inputs.version }}_macOS_arm64.dmg
             artifacts/OpenROM_macOS_x86_64/OpenROM-v${{ github.event.inputs.version }}_macOS_x86_64.dmg
-            artifacts/OpenROM_Flatpak/OpenROM.flatpak
             artifacts/OpenROM_Flatpak/OpenROM-v${{ github.event.inputs.version }}.flatpak
             stable/OpenROM_Windows_Portable.zip
             stable/OpenROM_Windows_Setup.exe
