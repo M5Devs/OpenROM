@@ -31,8 +31,9 @@ All translation files are located in `gui/lib/l10n/`.
    Translate all string values into your target language.
 
    > **Important Rules**:
-   > - Do **NOT** translate: `"OpenROM"`, `"ROMeo"`, format names (`CHD`, `ISO`, `CSO`, `ECM`, `RVZ`, `XISO`), or platform names (`PS1`, `PS2`, `GameCube`, `Xbox`, `PSP`).
-   > - Preserve placeholder variables such as `{count}` without modifying the variable name inside brackets.
+   > - Do **NOT** translate: `"OpenROM"`, `"ROMeo"`, format/tool names (`CHD`, `ISO`, `CSO`, `ZSO`, `ECM`, `RVZ`, `XISO`, `MAME`, `BIOS`, `DAT`, `Hasheous`, `RetroAchievements`, `FLAC`, `Vorbis`, `.orplug`, `.orskin`), or platform names (`PS1`, `PS2`, `GameCube`, `Xbox`, `PSP`).
+   > - Preserve placeholders (`{count}`, `{name}`, `{version}`, …) and ICU plural blocks exactly; translate only the surrounding text and plural-case words.
+   > - Keep the ARB valid JSON and do not add or remove `@key` metadata blocks unless you are changing the template.
 
 4. **Add Locale to `LocaleProvider`**:
    In `gui/lib/providers/locale_provider.dart`:
@@ -55,14 +56,15 @@ Special thanks to the community members contributing localizations:
 |----------|------|--------|------------|
 | English | `en` | ✅ Complete | OpenROM Team |
 | Arabic | `ar` | ✅ Complete | [@clausvalcatd](https://github.com/clausvalcatd) |
-| French | `fr` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| Spanish | `es` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| Japanese | `ja` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| Portuguese | `pt` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| German | `de` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| Italian | `it` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| Russian | `ru` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| Turkish | `tr` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
-| Chinese Simplified | `zh` | 🔴 Need Translation — native review welcome! | [Contribute →](https://crowdin.com/project/openrom) |
+| French | `fr` | ✅ Complete | [Contribute →](https://crowdin.com/project/openrom) |
+| Spanish | `es` | ✅ Complete | [Contribute →](https://crowdin.com/project/openrom) |
+| Japanese | `ja` | ✅ Complete | [Contribute →](https://crowdin.com/project/openrom) |
+| Portuguese | `pt` | ✅ Complete | [Contribute →](https://crowdin.com/project/openrom) |
+| Chinese Simplified | `zh` | ✅ Complete | [Contribute →](https://crowdin.com/project/openrom) |
+| Chinese Traditional | `zh_TW` | ✅ Complete | [Contribute →](https://crowdin.com/project/openrom) |
+| German | `de` | 🔴 Not started — not yet in the language picker | [Contribute →](https://crowdin.com/project/openrom) |
+| Italian | `it` | 🔴 Not started — not yet in the language picker | [Contribute →](https://crowdin.com/project/openrom) |
+| Russian | `ru` | 🔴 Not started — not yet in the language picker | [Contribute →](https://crowdin.com/project/openrom) |
+| Turkish | `tr` | 🔴 Not started — not yet in the language picker | [Contribute →](https://crowdin.com/project/openrom) |
 
 > **Want to maintain a language?** Translate via Crowdin or open a PR and your name will be listed here

@@ -71,9 +71,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get statusFailed => '失敗';
 
   @override
-  String get aboutTitle => 'OpenROM について';
-
-  @override
   String get settingsScreen => '設定';
 
   @override
@@ -354,9 +351,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dreamcastIpbinRegionEurope => '欧州';
 
   @override
-  String get dreamcastIpbinRegionFree => 'リージョンフリー';
-
-  @override
   String get dreamcastIpbinVga => 'VGAを有効化';
 
   @override
@@ -456,31 +450,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raHashNotFound => '⚠️ RetroAchievements で見つかりません';
 
   @override
-  String raHashError(String msg) {
-    return 'エラー: $msg';
-  }
-
-  @override
-  String get raViewGame => 'RAで表示';
-
-  @override
   String get raSaveCredentials => '保存';
 
   @override
-  String get navPatch => 'Patch';
+  String get navPatch => 'パッチ';
 
   @override
-  String get navTools => 'Tools';
+  String get navTools => 'ツール';
 
   @override
-  String get navPlugins => 'Plugins';
+  String get navPlugins => 'プラグイン';
 
   @override
-  String get mediaTypeTitle => 'Unrecognized Media Type';
+  String get mediaTypeTitle => '認識できないメディア種別';
 
   @override
   String mediaTypeBody(String file) {
-    return 'Unrecognized Media Type: Is this game a CD or DVD?\n\nFile: $file';
+    return '認識できないメディア種別です。このゲームは CD ですか、DVD ですか？\n\nファイル: $file';
   }
 
   @override
@@ -490,505 +476,489 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mediaDvd => 'DVD';
 
   @override
-  String get commonCancel => 'Cancel';
+  String get commonCancel => 'キャンセル';
 
   @override
   String get commonOk => 'OK';
 
   @override
-  String get commonAdd => 'Add';
+  String get commonAdd => '追加';
 
   @override
-  String get commonDone => 'Done';
+  String get commonDone => '完了';
 
   @override
-  String get commonApply => 'Apply';
+  String get commonApply => '適用';
 
   @override
-  String get commonRemove => 'Remove';
+  String get commonRemove => '削除';
 
   @override
-  String get commonInstall => 'Install';
+  String get commonInstall => 'インストール';
 
   @override
-  String get pluginsTabInstalled => 'Installed Plugins 📦';
+  String get pluginsTabInstalled => 'インストール済みプラグイン 📦';
 
   @override
-  String get pluginsTabStore => 'Plugin Store 🌐🛒';
+  String get pluginsTabStore => 'プラグインストア 🌐🛒';
 
   @override
-  String get pluginsTabStudio => 'Create / Studio 🛠️';
+  String get pluginsTabStudio => '作成 / スタジオ 🛠️';
 
   @override
-  String get pluginsDropTitle => 'Drag & Drop .orplug Archive Here';
+  String get pluginsDropTitle => 'ここに .orplug アーカイブをドラッグ＆ドロップ';
 
   @override
-  String get pluginsDropSubtitle =>
-      'Install custom ROM tools, extensions, and formats';
+  String get pluginsDropSubtitle => 'カスタム ROM ツール、拡張機能、フォーマットをインストール';
 
   @override
-  String get pluginsBrowse => 'Browse .orplug File';
+  String get pluginsBrowse => '.orplug ファイルを参照';
 
   @override
   String pluginsInstalledHeading(int count) {
-    return 'Installed Plugins ($count)';
+    return 'インストール済みプラグイン ($count)';
   }
 
   @override
-  String get pluginsEmptyTitle => 'No Plugins Installed Yet';
+  String get pluginsEmptyTitle => 'プラグインはまだインストールされていません';
 
   @override
   String get pluginsEmptyBody =>
-      'Drop an .orplug package above or explore community plugins in the Plugin Store.';
+      '上に .orplug パッケージをドロップするか、ストアでコミュニティプラグインを探してください。';
 
   @override
-  String get pluginsUninstall => 'Uninstall';
+  String get pluginsUninstall => 'アンインストール';
 
   @override
-  String get pluginsUninstallTitle => 'Uninstall Plugin';
+  String get pluginsUninstallTitle => 'プラグインをアンインストール';
 
   @override
   String pluginsUninstallBody(String name, String id) {
-    return 'Are you sure you want to uninstall \"$name\" ($id)?';
+    return '「$name」($id) をアンインストールしてもよろしいですか？';
   }
 
   @override
-  String get pluginsInstallFailed => 'Install failed';
+  String get pluginsInstallFailed => 'インストールに失敗しました';
 
   @override
   String pluginsAlreadyInstalled(String name) {
-    return '$name is already installed';
+    return '$name はすでにインストールされています';
   }
 
   @override
   String pluginsInstalledToast(String name) {
-    return '$name installed';
+    return '$name をインストールしました';
   }
 
   @override
-  String get storeTitle => 'Plugin Marketplace';
+  String get storeTitle => 'プラグインマーケットプレイス';
 
   @override
-  String get storeRefresh => 'Refresh catalogue';
+  String get storeRefresh => 'カタログを更新';
 
   @override
-  String get storeSubtitleLive =>
-      'Official and community plugins, served live from the store.';
+  String get storeSubtitleLive => '公式およびコミュニティのプラグインをストアからライブ配信しています。';
 
   @override
-  String get storeSubtitleCached =>
-      'Showing the last cached catalogue. Reconnect to refresh.';
+  String get storeSubtitleCached => '最後にキャッシュされたカタログを表示しています。再接続して更新してください。';
 
   @override
-  String get storeBadgeLive => 'Live';
+  String get storeBadgeLive => 'ライブ';
 
   @override
-  String get storeBadgeOffline => 'Offline';
+  String get storeBadgeOffline => 'オフライン';
 
   @override
-  String get storeSearchHint => 'Search plugins, publishers, routes…';
+  String get storeSearchHint => 'プラグイン、発行元、ルートを検索…';
 
   @override
-  String get storeAll => 'All';
+  String get storeAll => 'すべて';
 
   @override
-  String get storeOfflineTitle => 'ROMéo is offline';
+  String get storeOfflineTitle => 'ROMéo はオフラインです';
 
   @override
-  String get storeEmptyTitle => 'No plugins published yet';
+  String get storeEmptyTitle => '公開されているプラグインはまだありません';
 
   @override
-  String get storeNoMatchTitle => 'No plugins match your filters';
+  String get storeNoMatchTitle => 'フィルターに一致するプラグインはありません';
 
   @override
-  String get storeOfflineBody =>
-      'The store could not be reached and no cached copy exists. Check your connection and refresh.';
+  String get storeOfflineBody => 'ストアに接続できず、キャッシュもありません。接続を確認して更新してください。';
 
   @override
-  String get storeEmptyBody => 'Check back soon — new plugins land often.';
+  String get storeEmptyBody => '新しいプラグインは頻繁に追加されます。またお越しください。';
 
   @override
-  String get storeNoMatchBody => 'Try a different search term or category.';
+  String get storeNoMatchBody => '別の検索語またはカテゴリをお試しください。';
 
   @override
-  String get storeVerifiedPublisher => 'Verified publisher';
+  String get storeVerifiedPublisher => '認証済み発行元';
 
   @override
-  String get storeInstalled => 'Installed';
+  String get storeInstalled => 'インストール済み';
 
   @override
   String storeByPublisher(String name) {
-    return 'by $name';
+    return '$name 作';
   }
 
   @override
   String storeCoreMin(String version) {
-    return 'core ≥ $version';
+    return 'コア ≥ $version';
   }
 
   @override
-  String get deepLinkTitle => 'Install plugin from link?';
+  String get deepLinkTitle => 'リンクからプラグインをインストールしますか？';
 
   @override
   String get deepLinkBody =>
-      'An openrom:// link wants to install a plugin. Review it before continuing.';
+      'openrom:// リンクがプラグインをインストールしようとしています。続行する前に確認してください。';
 
   @override
-  String get deepLinkPlugin => 'Plugin';
+  String get deepLinkPlugin => 'プラグイン';
 
   @override
   String get deepLinkId => 'ID';
 
   @override
-  String get deepLinkVersion => 'Version';
+  String get deepLinkVersion => 'バージョン';
 
   @override
-  String get deepLinkPublisher => 'Publisher';
+  String get deepLinkPublisher => '発行元';
 
   @override
-  String get deepLinkCategory => 'Category';
+  String get deepLinkCategory => 'カテゴリ';
 
   @override
-  String get deepLinkRequiresCore => 'Requires core';
+  String get deepLinkRequiresCore => '必要なコア';
 
   @override
-  String get deepLinkVerified =>
-      'The download is verified against the published SHA-256 before installation.';
+  String get deepLinkVerified => 'インストール前に、ダウンロードが公開された SHA-256 と照合されます。';
 
   @override
-  String get deepLinkNotFoundTitle => 'Plugin not found';
+  String get deepLinkNotFoundTitle => 'プラグインが見つかりません';
 
   @override
   String deepLinkNotFoundBody(String id) {
-    return 'No plugin with the id \"$id\" was found in the store catalogue.';
+    return 'ID「$id」のプラグインはストアカタログに見つかりませんでした。';
   }
 
   @override
-  String get studioTitle => 'Visual .orplug Builder Studio';
+  String get studioTitle => 'ビジュアル .orplug ビルダースタジオ';
 
   @override
-  String get studioIntro =>
-      'Start a new plugin or open an existing project folder.';
+  String get studioIntro => '新しいプラグインを開始するか、既存のプロジェクトフォルダーを開きます。';
 
   @override
-  String get studioNew => 'New';
+  String get studioNew => '新規';
 
   @override
-  String get studioOpen => 'Open';
+  String get studioOpen => '開く';
 
   @override
-  String get studioRescan => 'Rescan project';
+  String get studioRescan => 'プロジェクトを再スキャン';
 
   @override
-  String get studioIdentity => 'Identity';
+  String get studioIdentity => '識別情報';
 
   @override
-  String get studioPluginId => 'Plugin ID';
+  String get studioPluginId => 'プラグイン ID';
 
   @override
-  String get studioDisplayName => 'Display Name';
+  String get studioDisplayName => '表示名';
 
   @override
-  String get studioVersion => 'Version (SemVer)';
+  String get studioVersion => 'バージョン (SemVer)';
 
   @override
-  String get studioMinCore => 'Min Core Version';
+  String get studioMinCore => '最小コアバージョン';
 
   @override
-  String get studioCategory => 'Category';
+  String get studioCategory => 'カテゴリ';
 
   @override
-  String get studioPublisher => 'Publisher';
+  String get studioPublisher => '発行元';
 
   @override
-  String get studioPublisherId => 'Publisher ID';
+  String get studioPublisherId => '発行元 ID';
 
   @override
-  String get studioPublisherName => 'Publisher Name';
+  String get studioPublisherName => '発行元名';
 
   @override
-  String get studioVerified => 'Verified';
+  String get studioVerified => '認証済み';
 
   @override
-  String get studioVerifiedTip =>
-      'Verified publishers get the blue check in the store';
+  String get studioVerifiedTip => '認証済み発行元はストアで青いチェックが付きます';
 
   @override
-  String get studioDescriptionRoutes => 'Description & Routes';
+  String get studioDescriptionRoutes => '説明とルート';
 
   @override
-  String get studioDescription => 'Description';
+  String get studioDescription => '説明';
 
   @override
-  String get studioRouteHint => 'Add route (e.g. ISO -> WUA)';
+  String get studioRouteHint => 'ルートを追加 (例: ISO -> WUA)';
 
   @override
-  String get studioNoRoutes => 'No routes yet.';
+  String get studioNoRoutes => 'ルートはまだありません。';
 
   @override
-  String get studioBinaries => 'Binaries';
+  String get studioBinaries => 'バイナリ';
 
   @override
   String get studioBinariesHelp =>
-      'Attach one executable per platform. SHA-256 hashes are computed automatically when you save or build.';
+      'プラットフォームごとに実行ファイルを1つ添付してください。保存またはビルド時に SHA-256 ハッシュが自動計算されます。';
 
   @override
-  String get studioNotSet => 'not set';
+  String get studioNotSet => '未設定';
 
   @override
-  String get studioReplace => 'Replace';
+  String get studioReplace => '置換';
 
   @override
-  String get studioExecutionArgs => 'Execution Arguments';
+  String get studioExecutionArgs => '実行引数';
 
   @override
   String get studioPlaceholders =>
-      'Placeholders: bin (executable) · in (input) · out (output) · outdir (output dir) · cue (cue sheet)';
+      'プレースホルダー: bin (実行ファイル) · in (入力) · out (出力) · outdir (出力ディレクトリ) · cue (CUE シート)';
 
   @override
-  String get studioArgsTemplate => 'Argument template';
+  String get studioArgsTemplate => '引数テンプレート';
 
   @override
-  String get studioBuild => 'Build';
+  String get studioBuild => 'ビルド';
 
   @override
-  String get studioSaveManifest => 'Save Manifest';
+  String get studioSaveManifest => 'マニフェストを保存';
 
   @override
-  String get studioValidate => 'Validate';
+  String get studioValidate => '検証';
 
   @override
-  String get studioBuildPackage => 'Build .orplug';
+  String get studioBuildPackage => '.orplug をビルド';
 
   @override
   String studioLastBuild(String path, String sha) {
-    return 'Last build: $path · sha256 $sha';
+    return '最終ビルド: $path · sha256 $sha';
   }
 
   @override
-  String get studioCopyMarketplace => 'Copy marketplace JSON';
+  String get studioCopyMarketplace => 'マーケットプレイス JSON をコピー';
 
   @override
-  String get studioMarketplaceCopied => 'Marketplace JSON copied';
+  String get studioMarketplaceCopied => 'マーケットプレイス JSON をコピーしました';
 
   @override
-  String get studioManifestValid => 'Manifest is valid';
+  String get studioManifestValid => 'マニフェストは有効です';
 
   @override
-  String get studioValidationIssues => 'Validation issues';
+  String get studioValidationIssues => '検証の問題';
 
   @override
-  String get studioBuiltTitle => 'Built .orplug';
+  String get studioBuiltTitle => '.orplug をビルドしました';
 
   @override
-  String get studioArchive => 'Archive';
+  String get studioArchive => 'アーカイブ';
 
   @override
-  String get studioSize => 'Size';
+  String get studioSize => 'サイズ';
 
   @override
   String studioSizeBytes(int bytes) {
-    return '$bytes bytes';
+    return '$bytes バイト';
   }
 
   @override
-  String get studioMarketplaceEntry =>
-      'Marketplace entry (paste into the store catalogue):';
+  String get studioMarketplaceEntry => 'マーケットプレイス項目 (ストアカタログに貼り付け):';
 
   @override
-  String get studioCopyJson => 'Copy JSON';
+  String get studioCopyJson => 'JSON をコピー';
 
   @override
-  String get studioNewProjectTitle => 'Select where to create the plugin';
+  String get studioNewProjectTitle => 'プラグインを作成する場所を選択';
 
   @override
-  String get studioOpenProjectTitle => 'Select a plugin project folder';
+  String get studioOpenProjectTitle => 'プラグインプロジェクトのフォルダーを選択';
 
   @override
-  String get studioDefaultName => 'My Tool';
+  String get studioDefaultName => 'マイツール';
 
   @override
-  String get themeEditorTitle => 'Theme Editor';
+  String get themeEditorTitle => 'テーマエディター';
 
   @override
-  String get themeCustomSkin => 'Custom Skin';
+  String get themeThemeName => 'テーマ名';
 
   @override
-  String get themeCustomTheme => 'Custom Theme';
+  String get themePickWallpaper => '壁紙を選択 (GIF、PNG、JPG、WebP)';
 
   @override
-  String get themeThemeName => 'Theme Name';
+  String get themePickDropzone => 'ドロップゾーンの画像を選択 (GIF または PNG)';
 
   @override
-  String get themePickWallpaper => 'Choose a wallpaper (GIF, PNG, JPG or WebP)';
+  String get themePickFont => 'UI フォントを選択 (TTF または OTF)';
 
   @override
-  String get themePickDropzone => 'Choose a dropzone illustration (GIF or PNG)';
+  String get themeImportSkinBundle => '.orskin バンドルをインポート';
 
   @override
-  String get themePickFont => 'Choose a UI font (TTF or OTF)';
+  String get themeExportSkinBundle => '.orskin バンドルをエクスポート';
 
   @override
-  String get themeImportSkinBundle => 'Import an .orskin bundle';
+  String get themeImportShort => '.orskin をインポート';
 
   @override
-  String get themeExportSkinBundle => 'Export .orskin bundle';
-
-  @override
-  String get themeImportShort => 'Import .orskin';
-
-  @override
-  String get themeExportShort => 'Export .orskin';
+  String get themeExportShort => '.orskin をエクスポート';
 
   @override
   String themeImportFailed(String error) {
-    return 'Import failed: $error';
+    return 'インポートに失敗しました: $error';
   }
 
   @override
   String themeExportFailed(String error) {
-    return 'Export failed: $error';
+    return 'エクスポートに失敗しました: $error';
   }
 
   @override
   String themeImported(String name) {
-    return 'Imported skin \"$name\"';
+    return 'スキン「$name」をインポートしました';
   }
 
   @override
   String themeExported(String path) {
-    return 'Exported $path';
+    return '$path にエクスポートしました';
   }
 
   @override
-  String get themePickColor => 'Pick Color';
+  String get themePickColor => '色を選択';
 
   @override
-  String get themeHue => 'Hue';
+  String get themeHue => '色相';
 
   @override
-  String get themeSaturation => 'Saturation';
+  String get themeSaturation => '彩度';
 
   @override
-  String get themeValue => 'Value';
+  String get themeValue => '明度';
 
   @override
-  String get themeColors => 'Colors';
+  String get themeColors => '色';
 
   @override
-  String get themeBackground => 'Background';
+  String get themeBackground => '背景';
 
   @override
-  String get themeSurface => 'Surface';
+  String get themeSurface => 'サーフェス';
 
   @override
-  String get themeAccent => 'Accent';
+  String get themeAccent => 'アクセント';
 
   @override
-  String get themeTextPrimary => 'Text Primary';
+  String get themeTextPrimary => 'プライマリテキスト';
 
   @override
-  String get themeTextSecondary => 'Text Secondary';
+  String get themeTextSecondary => 'セカンダリテキスト';
 
   @override
-  String get themeSidebarBg => 'Sidebar Background';
+  String get themeSidebarBg => 'サイドバー背景';
 
   @override
-  String get themeCardBg => 'Card Background';
+  String get themeCardBg => 'カード背景';
 
   @override
-  String get themeTerminalBg => 'Terminal Background';
+  String get themeTerminalBg => 'ターミナル背景';
 
   @override
-  String get themeTerminalText => 'Terminal Text';
+  String get themeTerminalText => 'ターミナルテキスト';
 
   @override
-  String get themeGeometry => 'Skin Geometry & Wallpaper';
+  String get themeGeometry => 'スキンの形状と壁紙';
 
   @override
-  String get themeCornerRadius => 'Corner Radius';
+  String get themeCornerRadius => '角の半径';
 
   @override
-  String get themeWallpaperOpacity => 'Wallpaper Opacity';
+  String get themeWallpaperOpacity => '壁紙の不透明度';
 
   @override
-  String get themeWallpaperBlur => 'Wallpaper Blur';
+  String get themeWallpaperBlur => '壁紙のぼかし';
 
   @override
-  String get themeChooseWallpaper => 'Choose Wallpaper';
+  String get themeChooseWallpaper => '壁紙を選択';
 
   @override
-  String get themeChooseDropzone => 'Choose Dropzone';
+  String get themeChooseDropzone => 'ドロップゾーンを選択';
 
   @override
-  String get themeChooseFont => 'Choose Font';
+  String get themeChooseFont => 'フォントを選択';
 
   @override
-  String get themeSidebarTabs => 'Sidebar Tabs';
+  String get themeSidebarTabs => 'サイドバータブ';
 
   @override
-  String get themeSidebarTabsHelp =>
-      'Uncheck a tab to hide it from the sidebar and navigation.';
+  String get themeSidebarTabsHelp => 'タブのチェックを外すと、サイドバーとナビゲーションから非表示になります。';
 
   @override
-  String get themeSaveTheme => 'Save Theme';
+  String get themeSaveTheme => 'テーマを保存';
 
   @override
-  String get themeLivePreview => 'Live Preview';
+  String get themeLivePreview => 'ライブプレビュー';
 
   @override
-  String get settingsLanguage => 'Language';
+  String get settingsLanguage => '言語';
 
   @override
-  String get settingsAudioCodec => 'CD Audio Codec (CHD)';
+  String get settingsAudioCodec => 'CD オーディオコーデック (CHD)';
 
   @override
-  String get settingsCodecFlac => 'Lossless (FLAC) - Recommended';
+  String get settingsCodecFlac => 'ロスレス (FLAC) - 推奨';
 
   @override
-  String get settingsCodecVorbis => 'Max Compression (Vorbis)';
+  String get settingsCodecVorbis => '最大圧縮 (Vorbis)';
 
   @override
-  String get settingsVerifySub =>
-      'Runs chdman verify on newly created CHD files';
+  String get settingsVerifySub => '新しく作成した CHD ファイルで chdman verify を実行します';
 
   @override
-  String get settingsSameFolder => 'Same folder as source file';
+  String get settingsSameFolder => 'ソースファイルと同じフォルダー';
 
   @override
-  String get settingsSelectDir => 'Select directory...';
+  String get settingsSelectDir => 'ディレクトリを選択...';
 
   @override
-  String get settingsThemeSystem => 'System';
+  String get settingsThemeSystem => 'システム';
 
   @override
-  String get settingsThemeLight => 'Light';
+  String get settingsThemeLight => 'ライト';
 
   @override
-  String get settingsThemeDark => 'Dark';
+  String get settingsThemeDark => 'ダーク';
 
   @override
-  String get settingsUpdateError => 'Error checking for updates';
+  String get settingsUpdateError => 'アップデートの確認中にエラーが発生しました';
 
   @override
-  String get settingsRaSaved => 'RetroAchievements credentials saved';
+  String get settingsRaSaved => 'RetroAchievements の認証情報を保存しました';
 
   @override
   String get settingsHasheous => 'Hasheous';
 
   @override
-  String get settingsHasheousEnable => 'Enable Hasheous hash lookup';
+  String get settingsHasheousEnable => 'Hasheous ハッシュ検索を有効にする';
 
   @override
   String get settingsHasheousSub =>
-      'Identifies games by transmitting the ROM SHA-1 to hasheous.org. Off by default; only your file hash is sent.';
+      'ROM の SHA-1 を hasheous.org に送信してゲームを識別します。デフォルトではオフで、送信されるのはファイルのハッシュのみです。';
 
   @override
-  String get batchTitle => 'Batch Complete! 🎉';
+  String get batchTitle => 'バッチ完了！ 🎉';
 
   @override
   String batchSaved(String amount) {
-    return 'You just saved $amount';
+    return '$amount 節約しました';
   }
 
   @override
@@ -996,10 +966,10 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'games',
-      one: 'game',
+      other: 'ゲーム',
+      one: 'ゲーム',
     );
-    return '($percent reduction) across $count $_temp0!';
+    return '($percent 削減) $count $_temp0!';
   }
 
   @override
@@ -1007,124 +977,121 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'files',
-      one: 'file',
+      other: 'ファイル',
+      one: 'ファイル',
     );
-    return 'All $count $_temp0 processed successfully!';
+    return '$count $_temp0 すべて正常に処理されました！';
   }
 
   @override
-  String get batchAwesome => 'Awesome!';
+  String get batchAwesome => '素晴らしい！';
 
   @override
-  String get hasheousUnknown => 'Unknown title';
+  String get hasheousUnknown => '不明なタイトル';
 
   @override
   String hasheousMore(int count) {
-    return '+ $count more';
+    return '他 $count 件';
   }
 
   @override
   String hasheousVerifiedIn(String source) {
-    return 'Verified in $source';
+    return '$source で確認済み';
   }
 
   @override
-  String get hasheousNoMatch => 'No match found in preservation databases.';
+  String get hasheousNoMatch => '保存データベースに一致するものは見つかりませんでした。';
 
   @override
-  String get toolsTabCue => 'CUE Editor';
+  String get toolsTabCue => 'CUE エディター';
 
   @override
-  String get toolsTabRenamer => 'ROM Renamer';
+  String get toolsTabRenamer => 'ROM リネーマー';
 
   @override
-  String get toolsTab1g1r => '1G1R Cleaner';
+  String get toolsTab1g1r => '1G1R クリーナー';
 
   @override
-  String get toolsTabHasher => 'ROM Hasher';
+  String get toolsTabHasher => 'ROM ハッシャー';
 
   @override
-  String get toolsWatchTitle => 'Watch Folder';
+  String get toolsWatchTitle => 'フォルダー監視';
 
   @override
-  String get toolsArcadeTitle => 'Arcade / MAME';
+  String get toolsArcadeTitle => 'アーケード / MAME';
 
   @override
-  String get toolsHasherIntro =>
-      'Compute CRC32, MD5, SHA-1 and SHA-256 in a single streaming pass.';
+  String get toolsHasherIntro => 'CRC32、MD5、SHA-1、SHA-256 を1回のストリーミングパスで計算します。';
 
   @override
-  String get toolsHasherDrop => 'Drag & drop a ROM here, or click to browse';
+  String get toolsHasherDrop => 'ここに ROM をドラッグ＆ドロップするか、クリックして参照';
 
   @override
-  String get toolsChooseFile => 'Choose File';
+  String get toolsChooseFile => 'ファイルを選択';
 
   @override
-  String get toolsComputeHashes => 'Compute Hashes';
+  String get toolsComputeHashes => 'ハッシュを計算';
 
   @override
-  String get toolsResults => 'Results';
+  String get toolsResults => '結果';
 
   @override
-  String get toolsCopyAll => 'Copy All';
+  String get toolsCopyAll => 'すべてコピー';
 
   @override
-  String get toolsFileSize => 'File Size';
+  String get toolsFileSize => 'ファイルサイズ';
 
   @override
-  String get toolsIdentifying => 'Identifying…';
+  String get toolsIdentifying => '識別中…';
 
   @override
-  String get toolsIdentifyGame => 'Identify Game (Hasheous)';
+  String get toolsIdentifyGame => 'ゲームを識別 (Hasheous)';
 
   @override
   String get toolsHasheousHint =>
-      'Sends the file SHA-1 to hasheous.org. Enable in Settings → Online Features.';
+      'ファイルの SHA-1 を hasheous.org に送信します。設定 → オンライン機能で有効にしてください。';
 
   @override
-  String get toolsWatchStopped => 'Watch stopped.';
+  String get toolsWatchStopped => '監視を停止しました。';
 
   @override
-  String get toolsWatchNeedFolders =>
-      'Select both an input and an output folder first.';
+  String get toolsWatchNeedFolders => '先に入力フォルダーと出力フォルダーの両方を選択してください。';
 
   @override
-  String get toolsChooseFolder => 'Choose folder…';
+  String get toolsChooseFolder => 'フォルダーを選択…';
 
   @override
-  String get toolsWatchIntro =>
-      'Automatically convert ROMs as they land in a folder.';
+  String get toolsWatchIntro => 'フォルダーに到着した ROM を自動的に変換します。';
 
   @override
-  String get toolsInputFolder => 'Input Folder';
+  String get toolsInputFolder => '入力フォルダー';
 
   @override
-  String get toolsOutputFolder => 'Output Folder';
+  String get toolsOutputFolder => '出力フォルダー';
 
   @override
-  String get toolsTargetFormat => 'Target Format';
+  String get toolsTargetFormat => '変換先フォーマット';
 
   @override
-  String get toolsDeleteSource => 'Delete source after conversion';
+  String get toolsDeleteSource => '変換後にソースを削除';
 
   @override
-  String get toolsStopWatching => 'Stop Watching';
+  String get toolsStopWatching => '監視を停止';
 
   @override
-  String get toolsStartWatching => 'Start Watching';
+  String get toolsStartWatching => '監視を開始';
 
   @override
-  String get toolsActive => 'Active';
+  String get toolsActive => 'アクティブ';
 
   @override
-  String get toolsLiveLog => 'Live Log';
+  String get toolsLiveLog => 'ライブログ';
 
   @override
-  String get toolsNoActivity => 'No activity yet.';
+  String get toolsNoActivity => 'まだアクティビティはありません。';
 
   @override
   String themeSaved(String name) {
-    return 'Theme \"$name\" saved!';
+    return 'テーマ「$name」を保存しました！';
   }
 }

@@ -4,13 +4,6 @@
   "appSubtitle": "ユニバーサルROM変換スイート",
   "convertButton": "変換",
   "convertButtonWithCount": "変換 ({count}個のファイル)",
-  "@convertButtonWithCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dropZoneHint": "ここにROMファイルをドラッグ＆ドロップ",
   "dropZoneSubHint": "またはクリックして参照",
   "settingsTitle": "変換設定",
@@ -27,7 +20,6 @@
   "statusConverting": "変換中...",
   "statusDone": "完了",
   "statusFailed": "失敗",
-  "aboutTitle": "OpenROM について",
   "settingsScreen": "設定",
   "aboutScreen": "情報",
   "themeScreen": "テーマ",
@@ -72,57 +64,22 @@
   "compressorDeleteSource": "完了後に元ファイルを削除",
   "compressorSameFolder": "元ファイルと同じフォルダ",
   "compressorButton": "圧縮 ({count} 個のファイル)",
-  "@compressorButton": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "compressorSkipped": "スキップ (圧縮済み)",
   "m3uTitle": "M3U プレイリスト生成",
   "m3uDropHint": "ディスクファイルをここにドロップ",
   "m3uOutputLabel": "出力フォルダ",
   "m3uButton": "M3U を生成",
   "m3uSuccess": "作成完了: {filename}",
-  "@m3uSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "cueGeneratorTitle": "CUE 生成",
   "cueGeneratorBinFile": "BIN ファイル",
   "cueGeneratorDetectedMode": "検出されたモード",
   "cueGeneratorButton": "CUE を生成",
   "cueGeneratorSuccess": "作成完了: {filename}",
-  "@cueGeneratorSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "binMergerTitle": "BIN 結合",
   "binMergerCueFile": "CUE ファイル (マルチトラック)",
   "binMergerDetected": "検出: {count} 個の BIN ファイル",
-  "@binMergerDetected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "binMergerButton": "BIN を結合",
   "binMergerSuccess": "結合完了: {filename}",
-  "@binMergerSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "headerRemoverTitle": "ヘッダー削除",
   "headerRemoverSystem": "システム",
   "headerRemoverFound": "ヘッダー検出",
@@ -131,13 +88,6 @@
   "headerRemoverBackup": "バックアップを保持 (.bak)",
   "headerRemoverButton": "ヘッダーを削除",
   "headerRemoverSuccess": "クリーン ROM: {filename}",
-  "@headerRemoverSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "headerRemoverNoHeader": "コピアヘッダーは検出されませんでした。",
   "dreamcastTitle": "ドリームキャスト",
   "dreamcastDcpTab": "DCP適用",
@@ -159,7 +109,6 @@
   "dreamcastIpbinRegionJapan": "日本",
   "dreamcastIpbinRegionUSA": "北米",
   "dreamcastIpbinRegionEurope": "欧州",
-  "dreamcastIpbinRegionFree": "リージョンフリー",
   "dreamcastIpbinVga": "VGAを有効化",
   "dreamcastIpbinSaveSuccess": "IP.BINが正常に保存されました！",
   "dreamcastGdiFile": "GDIファイル",
@@ -180,21 +129,7 @@
   "autoUpdateSub": "起動時にGitHubで新しいバージョンを確認します",
   "autoUpdateCheckNow": "今すぐ確認",
   "autoUpdateUpToDate": "最新バージョンです ({version})",
-  "@autoUpdateUpToDate": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "autoUpdateAvailable": "利用可能なアップデート: v{version}",
-  "@autoUpdateAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "autoUpdateDownload": "ダウンロード",
   "raSection": "RetroAchievements",
   "raEnabledTitle": "RetroAchievements ハッシュチェックを有効化",
@@ -204,25 +139,201 @@
   "raApiKeyHint": "retroachievements.org/settings でキーを取得",
   "raHashChecking": "ハッシュをチェック中...",
   "raHashFound": "✅ サポート済み — {title} ({count} 実績)",
-  "@raHashFound": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "raHashNotFound": "⚠️ RetroAchievements で見つかりません",
-  "raHashError": "エラー: {msg}",
-  "@raHashError": {
-    "placeholders": {
-      "msg": {
-        "type": "String"
-      }
-    }
-  },
-  "raViewGame": "RAで表示",
-  "raSaveCredentials": "保存"
+  "raSaveCredentials": "保存",
+  "navPatch": "パッチ",
+  "navTools": "ツール",
+  "navPlugins": "プラグイン",
+  "mediaTypeTitle": "認識できないメディア種別",
+  "mediaTypeBody": "認識できないメディア種別です。このゲームは CD ですか、DVD ですか？\n\nファイル: {file}",
+  "mediaCd": "CD",
+  "mediaDvd": "DVD",
+  "commonCancel": "キャンセル",
+  "commonOk": "OK",
+  "commonAdd": "追加",
+  "commonDone": "完了",
+  "commonApply": "適用",
+  "commonRemove": "削除",
+  "commonInstall": "インストール",
+  "pluginsTabInstalled": "インストール済みプラグイン 📦",
+  "pluginsTabStore": "プラグインストア 🌐🛒",
+  "pluginsTabStudio": "作成 / スタジオ 🛠️",
+  "pluginsDropTitle": "ここに .orplug アーカイブをドラッグ＆ドロップ",
+  "pluginsDropSubtitle": "カスタム ROM ツール、拡張機能、フォーマットをインストール",
+  "pluginsBrowse": ".orplug ファイルを参照",
+  "pluginsInstalledHeading": "インストール済みプラグイン ({count})",
+  "pluginsEmptyTitle": "プラグインはまだインストールされていません",
+  "pluginsEmptyBody": "上に .orplug パッケージをドロップするか、ストアでコミュニティプラグインを探してください。",
+  "pluginsUninstall": "アンインストール",
+  "pluginsUninstallTitle": "プラグインをアンインストール",
+  "pluginsUninstallBody": "「{name}」({id}) をアンインストールしてもよろしいですか？",
+  "pluginsInstallFailed": "インストールに失敗しました",
+  "pluginsAlreadyInstalled": "{name} はすでにインストールされています",
+  "pluginsInstalledToast": "{name} をインストールしました",
+  "storeTitle": "プラグインマーケットプレイス",
+  "storeRefresh": "カタログを更新",
+  "storeSubtitleLive": "公式およびコミュニティのプラグインをストアからライブ配信しています。",
+  "storeSubtitleCached": "最後にキャッシュされたカタログを表示しています。再接続して更新してください。",
+  "storeBadgeLive": "ライブ",
+  "storeBadgeOffline": "オフライン",
+  "storeSearchHint": "プラグイン、発行元、ルートを検索…",
+  "storeAll": "すべて",
+  "storeOfflineTitle": "ROMéo はオフラインです",
+  "storeEmptyTitle": "公開されているプラグインはまだありません",
+  "storeNoMatchTitle": "フィルターに一致するプラグインはありません",
+  "storeOfflineBody": "ストアに接続できず、キャッシュもありません。接続を確認して更新してください。",
+  "storeEmptyBody": "新しいプラグインは頻繁に追加されます。またお越しください。",
+  "storeNoMatchBody": "別の検索語またはカテゴリをお試しください。",
+  "storeVerifiedPublisher": "認証済み発行元",
+  "storeInstalled": "インストール済み",
+  "storeByPublisher": "{name} 作",
+  "storeCoreMin": "コア ≥ {version}",
+  "deepLinkTitle": "リンクからプラグインをインストールしますか？",
+  "deepLinkBody": "openrom:// リンクがプラグインをインストールしようとしています。続行する前に確認してください。",
+  "deepLinkPlugin": "プラグイン",
+  "deepLinkId": "ID",
+  "deepLinkVersion": "バージョン",
+  "deepLinkPublisher": "発行元",
+  "deepLinkCategory": "カテゴリ",
+  "deepLinkRequiresCore": "必要なコア",
+  "deepLinkVerified": "インストール前に、ダウンロードが公開された SHA-256 と照合されます。",
+  "deepLinkNotFoundTitle": "プラグインが見つかりません",
+  "deepLinkNotFoundBody": "ID「{id}」のプラグインはストアカタログに見つかりませんでした。",
+  "studioTitle": "ビジュアル .orplug ビルダースタジオ",
+  "studioIntro": "新しいプラグインを開始するか、既存のプロジェクトフォルダーを開きます。",
+  "studioNew": "新規",
+  "studioOpen": "開く",
+  "studioRescan": "プロジェクトを再スキャン",
+  "studioIdentity": "識別情報",
+  "studioPluginId": "プラグイン ID",
+  "studioDisplayName": "表示名",
+  "studioVersion": "バージョン (SemVer)",
+  "studioMinCore": "最小コアバージョン",
+  "studioCategory": "カテゴリ",
+  "studioPublisher": "発行元",
+  "studioPublisherId": "発行元 ID",
+  "studioPublisherName": "発行元名",
+  "studioVerified": "認証済み",
+  "studioVerifiedTip": "認証済み発行元はストアで青いチェックが付きます",
+  "studioDescriptionRoutes": "説明とルート",
+  "studioDescription": "説明",
+  "studioRouteHint": "ルートを追加 (例: ISO -> WUA)",
+  "studioNoRoutes": "ルートはまだありません。",
+  "studioBinaries": "バイナリ",
+  "studioBinariesHelp": "プラットフォームごとに実行ファイルを1つ添付してください。保存またはビルド時に SHA-256 ハッシュが自動計算されます。",
+  "studioNotSet": "未設定",
+  "studioReplace": "置換",
+  "studioExecutionArgs": "実行引数",
+  "studioPlaceholders": "プレースホルダー: bin (実行ファイル) · in (入力) · out (出力) · outdir (出力ディレクトリ) · cue (CUE シート)",
+  "studioArgsTemplate": "引数テンプレート",
+  "studioBuild": "ビルド",
+  "studioSaveManifest": "マニフェストを保存",
+  "studioValidate": "検証",
+  "studioBuildPackage": ".orplug をビルド",
+  "studioLastBuild": "最終ビルド: {path} · sha256 {sha}",
+  "studioCopyMarketplace": "マーケットプレイス JSON をコピー",
+  "studioMarketplaceCopied": "マーケットプレイス JSON をコピーしました",
+  "studioManifestValid": "マニフェストは有効です",
+  "studioValidationIssues": "検証の問題",
+  "studioBuiltTitle": ".orplug をビルドしました",
+  "studioArchive": "アーカイブ",
+  "studioSize": "サイズ",
+  "studioSizeBytes": "{bytes} バイト",
+  "studioMarketplaceEntry": "マーケットプレイス項目 (ストアカタログに貼り付け):",
+  "studioCopyJson": "JSON をコピー",
+  "studioNewProjectTitle": "プラグインを作成する場所を選択",
+  "studioOpenProjectTitle": "プラグインプロジェクトのフォルダーを選択",
+  "studioDefaultName": "マイツール",
+  "themeEditorTitle": "テーマエディター",
+  "themeThemeName": "テーマ名",
+  "themePickWallpaper": "壁紙を選択 (GIF、PNG、JPG、WebP)",
+  "themePickDropzone": "ドロップゾーンの画像を選択 (GIF または PNG)",
+  "themePickFont": "UI フォントを選択 (TTF または OTF)",
+  "themeImportSkinBundle": ".orskin バンドルをインポート",
+  "themeExportSkinBundle": ".orskin バンドルをエクスポート",
+  "themeImportShort": ".orskin をインポート",
+  "themeExportShort": ".orskin をエクスポート",
+  "themeImportFailed": "インポートに失敗しました: {error}",
+  "themeExportFailed": "エクスポートに失敗しました: {error}",
+  "themeImported": "スキン「{name}」をインポートしました",
+  "themeExported": "{path} にエクスポートしました",
+  "themePickColor": "色を選択",
+  "themeHue": "色相",
+  "themeSaturation": "彩度",
+  "themeValue": "明度",
+  "themeColors": "色",
+  "themeBackground": "背景",
+  "themeSurface": "サーフェス",
+  "themeAccent": "アクセント",
+  "themeTextPrimary": "プライマリテキスト",
+  "themeTextSecondary": "セカンダリテキスト",
+  "themeSidebarBg": "サイドバー背景",
+  "themeCardBg": "カード背景",
+  "themeTerminalBg": "ターミナル背景",
+  "themeTerminalText": "ターミナルテキスト",
+  "themeGeometry": "スキンの形状と壁紙",
+  "themeCornerRadius": "角の半径",
+  "themeWallpaperOpacity": "壁紙の不透明度",
+  "themeWallpaperBlur": "壁紙のぼかし",
+  "themeChooseWallpaper": "壁紙を選択",
+  "themeChooseDropzone": "ドロップゾーンを選択",
+  "themeChooseFont": "フォントを選択",
+  "themeSidebarTabs": "サイドバータブ",
+  "themeSidebarTabsHelp": "タブのチェックを外すと、サイドバーとナビゲーションから非表示になります。",
+  "themeSaveTheme": "テーマを保存",
+  "themeLivePreview": "ライブプレビュー",
+  "settingsLanguage": "言語",
+  "settingsAudioCodec": "CD オーディオコーデック (CHD)",
+  "settingsCodecFlac": "ロスレス (FLAC) - 推奨",
+  "settingsCodecVorbis": "最大圧縮 (Vorbis)",
+  "settingsVerifySub": "新しく作成した CHD ファイルで chdman verify を実行します",
+  "settingsSameFolder": "ソースファイルと同じフォルダー",
+  "settingsSelectDir": "ディレクトリを選択...",
+  "settingsThemeSystem": "システム",
+  "settingsThemeLight": "ライト",
+  "settingsThemeDark": "ダーク",
+  "settingsUpdateError": "アップデートの確認中にエラーが発生しました",
+  "settingsRaSaved": "RetroAchievements の認証情報を保存しました",
+  "settingsHasheous": "Hasheous",
+  "settingsHasheousEnable": "Hasheous ハッシュ検索を有効にする",
+  "settingsHasheousSub": "ROM の SHA-1 を hasheous.org に送信してゲームを識別します。デフォルトではオフで、送信されるのはファイルのハッシュのみです。",
+  "batchTitle": "バッチ完了！ 🎉",
+  "batchSaved": "{amount} 節約しました",
+  "batchSavedDetail": "({percent} 削減) {count} {count, plural, =1{ゲーム} other{ゲーム}}!",
+  "batchAllProcessed": "{count} {count, plural, =1{ファイル} other{ファイル}} すべて正常に処理されました！",
+  "batchAwesome": "素晴らしい！",
+  "hasheousUnknown": "不明なタイトル",
+  "hasheousMore": "他 {count} 件",
+  "hasheousVerifiedIn": "{source} で確認済み",
+  "hasheousNoMatch": "保存データベースに一致するものは見つかりませんでした。",
+  "toolsTabCue": "CUE エディター",
+  "toolsTabRenamer": "ROM リネーマー",
+  "toolsTab1g1r": "1G1R クリーナー",
+  "toolsTabHasher": "ROM ハッシャー",
+  "toolsWatchTitle": "フォルダー監視",
+  "toolsArcadeTitle": "アーケード / MAME",
+  "toolsHasherIntro": "CRC32、MD5、SHA-1、SHA-256 を1回のストリーミングパスで計算します。",
+  "toolsHasherDrop": "ここに ROM をドラッグ＆ドロップするか、クリックして参照",
+  "toolsChooseFile": "ファイルを選択",
+  "toolsComputeHashes": "ハッシュを計算",
+  "toolsResults": "結果",
+  "toolsCopyAll": "すべてコピー",
+  "toolsFileSize": "ファイルサイズ",
+  "toolsIdentifying": "識別中…",
+  "toolsIdentifyGame": "ゲームを識別 (Hasheous)",
+  "toolsHasheousHint": "ファイルの SHA-1 を hasheous.org に送信します。設定 → オンライン機能で有効にしてください。",
+  "toolsWatchStopped": "監視を停止しました。",
+  "toolsWatchNeedFolders": "先に入力フォルダーと出力フォルダーの両方を選択してください。",
+  "toolsChooseFolder": "フォルダーを選択…",
+  "toolsWatchIntro": "フォルダーに到着した ROM を自動的に変換します。",
+  "toolsInputFolder": "入力フォルダー",
+  "toolsOutputFolder": "出力フォルダー",
+  "toolsTargetFormat": "変換先フォーマット",
+  "toolsDeleteSource": "変換後にソースを削除",
+  "toolsStopWatching": "監視を停止",
+  "toolsStartWatching": "監視を開始",
+  "toolsActive": "アクティブ",
+  "toolsLiveLog": "ライブログ",
+  "toolsNoActivity": "まだアクティビティはありません。",
+  "themeSaved": "テーマ「{name}」を保存しました！"
 }

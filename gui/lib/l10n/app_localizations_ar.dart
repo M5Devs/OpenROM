@@ -71,9 +71,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusFailed => 'فشل';
 
   @override
-  String get aboutTitle => 'عن OpenROM';
-
-  @override
   String get settingsScreen => 'الإعدادات';
 
   @override
@@ -356,9 +353,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dreamcastIpbinRegionEurope => 'أوروبا';
 
   @override
-  String get dreamcastIpbinRegionFree => 'كل المناطق';
-
-  @override
   String get dreamcastIpbinVga => 'تفعيل VGA';
 
   @override
@@ -461,31 +455,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get raHashNotFound => '⚠️ غير موجود على RetroAchievements';
 
   @override
-  String raHashError(String msg) {
-    return 'خطأ: $msg';
-  }
-
-  @override
-  String get raViewGame => 'عرض على RA';
-
-  @override
   String get raSaveCredentials => 'حفظ';
 
   @override
-  String get navPatch => 'Patch';
+  String get navPatch => 'تصحيح';
 
   @override
-  String get navTools => 'Tools';
+  String get navTools => 'الأدوات';
 
   @override
-  String get navPlugins => 'Plugins';
+  String get navPlugins => 'الإضافات';
 
   @override
-  String get mediaTypeTitle => 'Unrecognized Media Type';
+  String get mediaTypeTitle => 'نوع وسيط غير معروف';
 
   @override
   String mediaTypeBody(String file) {
-    return 'Unrecognized Media Type: Is this game a CD or DVD?\n\nFile: $file';
+    return 'نوع وسيط غير معروف: هل هذه اللعبة قرص CD أم DVD؟\n\nالملف: $file';
   }
 
   @override
@@ -495,505 +481,496 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mediaDvd => 'DVD';
 
   @override
-  String get commonCancel => 'Cancel';
+  String get commonCancel => 'إلغاء';
 
   @override
-  String get commonOk => 'OK';
+  String get commonOk => 'موافق';
 
   @override
-  String get commonAdd => 'Add';
+  String get commonAdd => 'إضافة';
 
   @override
-  String get commonDone => 'Done';
+  String get commonDone => 'تم';
 
   @override
-  String get commonApply => 'Apply';
+  String get commonApply => 'تطبيق';
 
   @override
-  String get commonRemove => 'Remove';
+  String get commonRemove => 'إزالة';
 
   @override
-  String get commonInstall => 'Install';
+  String get commonInstall => 'تثبيت';
 
   @override
-  String get pluginsTabInstalled => 'Installed Plugins 📦';
+  String get pluginsTabInstalled => 'الإضافات المثبّتة 📦';
 
   @override
-  String get pluginsTabStore => 'Plugin Store 🌐🛒';
+  String get pluginsTabStore => 'متجر الإضافات 🌐🛒';
 
   @override
-  String get pluginsTabStudio => 'Create / Studio 🛠️';
+  String get pluginsTabStudio => 'إنشاء / الاستوديو 🛠️';
 
   @override
-  String get pluginsDropTitle => 'Drag & Drop .orplug Archive Here';
+  String get pluginsDropTitle => 'اسحب وأفلت أرشيف .orplug هنا';
 
   @override
-  String get pluginsDropSubtitle =>
-      'Install custom ROM tools, extensions, and formats';
+  String get pluginsDropSubtitle => 'ثبّت أدوات ROM وإضافات وتنسيقات مخصصة';
 
   @override
-  String get pluginsBrowse => 'Browse .orplug File';
+  String get pluginsBrowse => 'استعراض ملف .orplug';
 
   @override
   String pluginsInstalledHeading(int count) {
-    return 'Installed Plugins ($count)';
+    return 'الإضافات المثبّتة ($count)';
   }
 
   @override
-  String get pluginsEmptyTitle => 'No Plugins Installed Yet';
+  String get pluginsEmptyTitle => 'لم يتم تثبيت أي إضافات بعد';
 
   @override
   String get pluginsEmptyBody =>
-      'Drop an .orplug package above or explore community plugins in the Plugin Store.';
+      'أفلت حزمة .orplug أعلاه أو استكشف إضافات المجتمع في المتجر.';
 
   @override
-  String get pluginsUninstall => 'Uninstall';
+  String get pluginsUninstall => 'إلغاء التثبيت';
 
   @override
-  String get pluginsUninstallTitle => 'Uninstall Plugin';
+  String get pluginsUninstallTitle => 'إلغاء تثبيت الإضافة';
 
   @override
   String pluginsUninstallBody(String name, String id) {
-    return 'Are you sure you want to uninstall \"$name\" ($id)?';
+    return 'هل أنت متأكد من إلغاء تثبيت \"$name\" ($id)؟';
   }
 
   @override
-  String get pluginsInstallFailed => 'Install failed';
+  String get pluginsInstallFailed => 'فشل التثبيت';
 
   @override
   String pluginsAlreadyInstalled(String name) {
-    return '$name is already installed';
+    return '$name مثبّتة بالفعل';
   }
 
   @override
   String pluginsInstalledToast(String name) {
-    return '$name installed';
+    return 'تم تثبيت $name';
   }
 
   @override
-  String get storeTitle => 'Plugin Marketplace';
+  String get storeTitle => 'سوق الإضافات';
 
   @override
-  String get storeRefresh => 'Refresh catalogue';
+  String get storeRefresh => 'تحديث الكتالوج';
 
   @override
   String get storeSubtitleLive =>
-      'Official and community plugins, served live from the store.';
+      'إضافات رسمية ومجتمعية تُقدَّم مباشرةً من المتجر.';
 
   @override
   String get storeSubtitleCached =>
-      'Showing the last cached catalogue. Reconnect to refresh.';
+      'يُعرض آخر كتالوج مخزّن مؤقتًا. أعد الاتصال للتحديث.';
 
   @override
-  String get storeBadgeLive => 'Live';
+  String get storeBadgeLive => 'مباشر';
 
   @override
-  String get storeBadgeOffline => 'Offline';
+  String get storeBadgeOffline => 'غير متصل';
 
   @override
-  String get storeSearchHint => 'Search plugins, publishers, routes…';
+  String get storeSearchHint => 'ابحث عن إضافات أو ناشرين أو مسارات…';
 
   @override
-  String get storeAll => 'All';
+  String get storeAll => 'الكل';
 
   @override
-  String get storeOfflineTitle => 'ROMéo is offline';
+  String get storeOfflineTitle => 'ROMéo غير متصل';
 
   @override
-  String get storeEmptyTitle => 'No plugins published yet';
+  String get storeEmptyTitle => 'لم تُنشر أي إضافات بعد';
 
   @override
-  String get storeNoMatchTitle => 'No plugins match your filters';
+  String get storeNoMatchTitle => 'لا توجد إضافات تطابق عوامل التصفية';
 
   @override
   String get storeOfflineBody =>
-      'The store could not be reached and no cached copy exists. Check your connection and refresh.';
+      'تعذّر الوصول إلى المتجر ولا توجد نسخة مخزّنة. تحقق من اتصالك وحدّث.';
 
   @override
-  String get storeEmptyBody => 'Check back soon — new plugins land often.';
+  String get storeEmptyBody => 'عد قريبًا — تُضاف إضافات جديدة باستمرار.';
 
   @override
-  String get storeNoMatchBody => 'Try a different search term or category.';
+  String get storeNoMatchBody => 'جرّب مصطلح بحث أو فئة مختلفة.';
 
   @override
-  String get storeVerifiedPublisher => 'Verified publisher';
+  String get storeVerifiedPublisher => 'ناشر موثّق';
 
   @override
-  String get storeInstalled => 'Installed';
+  String get storeInstalled => 'مثبّتة';
 
   @override
   String storeByPublisher(String name) {
-    return 'by $name';
+    return 'بواسطة $name';
   }
 
   @override
   String storeCoreMin(String version) {
-    return 'core ≥ $version';
+    return 'النواة ≥ $version';
   }
 
   @override
-  String get deepLinkTitle => 'Install plugin from link?';
+  String get deepLinkTitle => 'تثبيت الإضافة من الرابط؟';
 
   @override
   String get deepLinkBody =>
-      'An openrom:// link wants to install a plugin. Review it before continuing.';
+      'يريد رابط openrom:// تثبيت إضافة. راجعه قبل المتابعة.';
 
   @override
-  String get deepLinkPlugin => 'Plugin';
+  String get deepLinkPlugin => 'الإضافة';
 
   @override
-  String get deepLinkId => 'ID';
+  String get deepLinkId => 'المعرّف';
 
   @override
-  String get deepLinkVersion => 'Version';
+  String get deepLinkVersion => 'الإصدار';
 
   @override
-  String get deepLinkPublisher => 'Publisher';
+  String get deepLinkPublisher => 'الناشر';
 
   @override
-  String get deepLinkCategory => 'Category';
+  String get deepLinkCategory => 'الفئة';
 
   @override
-  String get deepLinkRequiresCore => 'Requires core';
+  String get deepLinkRequiresCore => 'يتطلب النواة';
 
   @override
   String get deepLinkVerified =>
-      'The download is verified against the published SHA-256 before installation.';
+      'يتم التحقق من التنزيل مقابل SHA-256 المنشور قبل التثبيت.';
 
   @override
-  String get deepLinkNotFoundTitle => 'Plugin not found';
+  String get deepLinkNotFoundTitle => 'الإضافة غير موجودة';
 
   @override
   String deepLinkNotFoundBody(String id) {
-    return 'No plugin with the id \"$id\" was found in the store catalogue.';
+    return 'لم يتم العثور على إضافة بالمعرّف \"$id\" في كتالوج المتجر.';
   }
 
   @override
-  String get studioTitle => 'Visual .orplug Builder Studio';
+  String get studioTitle => 'استوديو إنشاء .orplug المرئي';
 
   @override
-  String get studioIntro =>
-      'Start a new plugin or open an existing project folder.';
+  String get studioIntro => 'ابدأ إضافة جديدة أو افتح مجلد مشروع موجود.';
 
   @override
-  String get studioNew => 'New';
+  String get studioNew => 'جديد';
 
   @override
-  String get studioOpen => 'Open';
+  String get studioOpen => 'فتح';
 
   @override
-  String get studioRescan => 'Rescan project';
+  String get studioRescan => 'إعادة فحص المشروع';
 
   @override
-  String get studioIdentity => 'Identity';
+  String get studioIdentity => 'الهوية';
 
   @override
-  String get studioPluginId => 'Plugin ID';
+  String get studioPluginId => 'معرّف الإضافة';
 
   @override
-  String get studioDisplayName => 'Display Name';
+  String get studioDisplayName => 'الاسم المعروض';
 
   @override
-  String get studioVersion => 'Version (SemVer)';
+  String get studioVersion => 'الإصدار (SemVer)';
 
   @override
-  String get studioMinCore => 'Min Core Version';
+  String get studioMinCore => 'الحد الأدنى لإصدار النواة';
 
   @override
-  String get studioCategory => 'Category';
+  String get studioCategory => 'الفئة';
 
   @override
-  String get studioPublisher => 'Publisher';
+  String get studioPublisher => 'الناشر';
 
   @override
-  String get studioPublisherId => 'Publisher ID';
+  String get studioPublisherId => 'معرّف الناشر';
 
   @override
-  String get studioPublisherName => 'Publisher Name';
+  String get studioPublisherName => 'اسم الناشر';
 
   @override
-  String get studioVerified => 'Verified';
+  String get studioVerified => 'موثّق';
 
   @override
   String get studioVerifiedTip =>
-      'Verified publishers get the blue check in the store';
+      'يحصل الناشرون الموثّقون على علامة التحقق الزرقاء في المتجر';
 
   @override
-  String get studioDescriptionRoutes => 'Description & Routes';
+  String get studioDescriptionRoutes => 'الوصف والمسارات';
 
   @override
-  String get studioDescription => 'Description';
+  String get studioDescription => 'الوصف';
 
   @override
-  String get studioRouteHint => 'Add route (e.g. ISO -> WUA)';
+  String get studioRouteHint => 'إضافة مسار (مثال: ISO -> WUA)';
 
   @override
-  String get studioNoRoutes => 'No routes yet.';
+  String get studioNoRoutes => 'لا توجد مسارات بعد.';
 
   @override
-  String get studioBinaries => 'Binaries';
+  String get studioBinaries => 'الملفات الثنائية';
 
   @override
   String get studioBinariesHelp =>
-      'Attach one executable per platform. SHA-256 hashes are computed automatically when you save or build.';
+      'أرفق ملفًا تنفيذيًا واحدًا لكل منصة. تُحسب تجزئات SHA-256 تلقائيًا عند الحفظ أو البناء.';
 
   @override
-  String get studioNotSet => 'not set';
+  String get studioNotSet => 'غير محدد';
 
   @override
-  String get studioReplace => 'Replace';
+  String get studioReplace => 'استبدال';
 
   @override
-  String get studioExecutionArgs => 'Execution Arguments';
+  String get studioExecutionArgs => 'وسائط التنفيذ';
 
   @override
   String get studioPlaceholders =>
-      'Placeholders: bin (executable) · in (input) · out (output) · outdir (output dir) · cue (cue sheet)';
+      'العناصر النائبة: bin (الملف التنفيذي) · in (الإدخال) · out (الإخراج) · outdir (مجلد الإخراج) · cue (ورقة CUE)';
 
   @override
-  String get studioArgsTemplate => 'Argument template';
+  String get studioArgsTemplate => 'قالب الوسائط';
 
   @override
-  String get studioBuild => 'Build';
+  String get studioBuild => 'بناء';
 
   @override
-  String get studioSaveManifest => 'Save Manifest';
+  String get studioSaveManifest => 'حفظ البيان';
 
   @override
-  String get studioValidate => 'Validate';
+  String get studioValidate => 'تحقق';
 
   @override
-  String get studioBuildPackage => 'Build .orplug';
+  String get studioBuildPackage => 'بناء .orplug';
 
   @override
   String studioLastBuild(String path, String sha) {
-    return 'Last build: $path · sha256 $sha';
+    return 'آخر بناء: $path · sha256 $sha';
   }
 
   @override
-  String get studioCopyMarketplace => 'Copy marketplace JSON';
+  String get studioCopyMarketplace => 'نسخ JSON السوق';
 
   @override
-  String get studioMarketplaceCopied => 'Marketplace JSON copied';
+  String get studioMarketplaceCopied => 'تم نسخ JSON السوق';
 
   @override
-  String get studioManifestValid => 'Manifest is valid';
+  String get studioManifestValid => 'البيان صالح';
 
   @override
-  String get studioValidationIssues => 'Validation issues';
+  String get studioValidationIssues => 'مشكلات التحقق';
 
   @override
-  String get studioBuiltTitle => 'Built .orplug';
+  String get studioBuiltTitle => 'تم بناء .orplug';
 
   @override
-  String get studioArchive => 'Archive';
+  String get studioArchive => 'الأرشيف';
 
   @override
-  String get studioSize => 'Size';
+  String get studioSize => 'الحجم';
 
   @override
   String studioSizeBytes(int bytes) {
-    return '$bytes bytes';
+    return '$bytes بايت';
   }
 
   @override
-  String get studioMarketplaceEntry =>
-      'Marketplace entry (paste into the store catalogue):';
+  String get studioMarketplaceEntry => 'مدخل السوق (الصقه في كتالوج المتجر):';
 
   @override
-  String get studioCopyJson => 'Copy JSON';
+  String get studioCopyJson => 'نسخ JSON';
 
   @override
-  String get studioNewProjectTitle => 'Select where to create the plugin';
+  String get studioNewProjectTitle => 'اختر مكان إنشاء الإضافة';
 
   @override
-  String get studioOpenProjectTitle => 'Select a plugin project folder';
+  String get studioOpenProjectTitle => 'اختر مجلد مشروع الإضافة';
 
   @override
-  String get studioDefaultName => 'My Tool';
+  String get studioDefaultName => 'أداتي';
 
   @override
-  String get themeEditorTitle => 'Theme Editor';
+  String get themeEditorTitle => 'محرر السمات';
 
   @override
-  String get themeCustomSkin => 'Custom Skin';
+  String get themeThemeName => 'اسم السمة';
 
   @override
-  String get themeCustomTheme => 'Custom Theme';
+  String get themePickWallpaper => 'اختر خلفية (GIF أو PNG أو JPG أو WebP)';
 
   @override
-  String get themeThemeName => 'Theme Name';
+  String get themePickDropzone => 'اختر رسمًا لمنطقة الإفلات (GIF أو PNG)';
 
   @override
-  String get themePickWallpaper => 'Choose a wallpaper (GIF, PNG, JPG or WebP)';
+  String get themePickFont => 'اختر خط الواجهة (TTF أو OTF)';
 
   @override
-  String get themePickDropzone => 'Choose a dropzone illustration (GIF or PNG)';
+  String get themeImportSkinBundle => 'استيراد حزمة .orskin';
 
   @override
-  String get themePickFont => 'Choose a UI font (TTF or OTF)';
+  String get themeExportSkinBundle => 'تصدير حزمة .orskin';
 
   @override
-  String get themeImportSkinBundle => 'Import an .orskin bundle';
+  String get themeImportShort => 'استيراد .orskin';
 
   @override
-  String get themeExportSkinBundle => 'Export .orskin bundle';
-
-  @override
-  String get themeImportShort => 'Import .orskin';
-
-  @override
-  String get themeExportShort => 'Export .orskin';
+  String get themeExportShort => 'تصدير .orskin';
 
   @override
   String themeImportFailed(String error) {
-    return 'Import failed: $error';
+    return 'فشل الاستيراد: $error';
   }
 
   @override
   String themeExportFailed(String error) {
-    return 'Export failed: $error';
+    return 'فشل التصدير: $error';
   }
 
   @override
   String themeImported(String name) {
-    return 'Imported skin \"$name\"';
+    return 'تم استيراد المظهر \"$name\"';
   }
 
   @override
   String themeExported(String path) {
-    return 'Exported $path';
+    return 'تم التصدير إلى $path';
   }
 
   @override
-  String get themePickColor => 'Pick Color';
+  String get themePickColor => 'اختيار اللون';
 
   @override
-  String get themeHue => 'Hue';
+  String get themeHue => 'تدرّج اللون';
 
   @override
-  String get themeSaturation => 'Saturation';
+  String get themeSaturation => 'التشبّع';
 
   @override
-  String get themeValue => 'Value';
+  String get themeValue => 'القيمة';
 
   @override
-  String get themeColors => 'Colors';
+  String get themeColors => 'الألوان';
 
   @override
-  String get themeBackground => 'Background';
+  String get themeBackground => 'الخلفية';
 
   @override
-  String get themeSurface => 'Surface';
+  String get themeSurface => 'السطح';
 
   @override
-  String get themeAccent => 'Accent';
+  String get themeAccent => 'اللون المميز';
 
   @override
-  String get themeTextPrimary => 'Text Primary';
+  String get themeTextPrimary => 'النص الأساسي';
 
   @override
-  String get themeTextSecondary => 'Text Secondary';
+  String get themeTextSecondary => 'النص الثانوي';
 
   @override
-  String get themeSidebarBg => 'Sidebar Background';
+  String get themeSidebarBg => 'خلفية الشريط الجانبي';
 
   @override
-  String get themeCardBg => 'Card Background';
+  String get themeCardBg => 'خلفية البطاقات';
 
   @override
-  String get themeTerminalBg => 'Terminal Background';
+  String get themeTerminalBg => 'خلفية الطرفية';
 
   @override
-  String get themeTerminalText => 'Terminal Text';
+  String get themeTerminalText => 'نص الطرفية';
 
   @override
-  String get themeGeometry => 'Skin Geometry & Wallpaper';
+  String get themeGeometry => 'هندسة المظهر والخلفية';
 
   @override
-  String get themeCornerRadius => 'Corner Radius';
+  String get themeCornerRadius => 'نصف قطر الزوايا';
 
   @override
-  String get themeWallpaperOpacity => 'Wallpaper Opacity';
+  String get themeWallpaperOpacity => 'عتامة الخلفية';
 
   @override
-  String get themeWallpaperBlur => 'Wallpaper Blur';
+  String get themeWallpaperBlur => 'تمويه الخلفية';
 
   @override
-  String get themeChooseWallpaper => 'Choose Wallpaper';
+  String get themeChooseWallpaper => 'اختيار الخلفية';
 
   @override
-  String get themeChooseDropzone => 'Choose Dropzone';
+  String get themeChooseDropzone => 'اختيار منطقة الإفلات';
 
   @override
-  String get themeChooseFont => 'Choose Font';
+  String get themeChooseFont => 'اختيار الخط';
 
   @override
-  String get themeSidebarTabs => 'Sidebar Tabs';
+  String get themeSidebarTabs => 'علامات تبويب الشريط الجانبي';
 
   @override
   String get themeSidebarTabsHelp =>
-      'Uncheck a tab to hide it from the sidebar and navigation.';
+      'ألغِ تحديد علامة تبويب لإخفائها من الشريط الجانبي والتنقل.';
 
   @override
-  String get themeSaveTheme => 'Save Theme';
+  String get themeSaveTheme => 'حفظ السمة';
 
   @override
-  String get themeLivePreview => 'Live Preview';
+  String get themeLivePreview => 'معاينة مباشرة';
 
   @override
-  String get settingsLanguage => 'Language';
+  String get settingsLanguage => 'اللغة';
 
   @override
-  String get settingsAudioCodec => 'CD Audio Codec (CHD)';
+  String get settingsAudioCodec => 'ترميز صوت CD (CHD)';
 
   @override
-  String get settingsCodecFlac => 'Lossless (FLAC) - Recommended';
+  String get settingsCodecFlac => 'بلا فقد (FLAC) - موصى به';
 
   @override
-  String get settingsCodecVorbis => 'Max Compression (Vorbis)';
+  String get settingsCodecVorbis => 'أقصى ضغط (Vorbis)';
 
   @override
   String get settingsVerifySub =>
-      'Runs chdman verify on newly created CHD files';
+      'يشغّل chdman verify على ملفات CHD المنشأة حديثًا';
 
   @override
-  String get settingsSameFolder => 'Same folder as source file';
+  String get settingsSameFolder => 'نفس مجلد الملف المصدر';
 
   @override
-  String get settingsSelectDir => 'Select directory...';
+  String get settingsSelectDir => 'اختيار مجلد...';
 
   @override
-  String get settingsThemeSystem => 'System';
+  String get settingsThemeSystem => 'النظام';
 
   @override
-  String get settingsThemeLight => 'Light';
+  String get settingsThemeLight => 'فاتح';
 
   @override
-  String get settingsThemeDark => 'Dark';
+  String get settingsThemeDark => 'داكن';
 
   @override
-  String get settingsUpdateError => 'Error checking for updates';
+  String get settingsUpdateError => 'خطأ أثناء التحقق من التحديثات';
 
   @override
-  String get settingsRaSaved => 'RetroAchievements credentials saved';
+  String get settingsRaSaved => 'تم حفظ بيانات اعتماد RetroAchievements';
 
   @override
   String get settingsHasheous => 'Hasheous';
 
   @override
-  String get settingsHasheousEnable => 'Enable Hasheous hash lookup';
+  String get settingsHasheousEnable => 'تفعيل البحث عن التجزئة في Hasheous';
 
   @override
   String get settingsHasheousSub =>
-      'Identifies games by transmitting the ROM SHA-1 to hasheous.org. Off by default; only your file hash is sent.';
+      'يتعرّف على الألعاب بإرسال SHA-1 للعبة ROM إلى hasheous.org. معطّل افتراضيًا؛ يُرسل تجزئة الملف فقط.';
 
   @override
-  String get batchTitle => 'Batch Complete! 🎉';
+  String get batchTitle => 'اكتملت الدفعة! 🎉';
 
   @override
   String batchSaved(String amount) {
-    return 'You just saved $amount';
+    return 'لقد وفّرت $amount';
   }
 
   @override
@@ -1001,10 +978,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'games',
-      one: 'game',
+      other: 'ألعاب',
+      one: 'لعبة',
     );
-    return '($percent reduction) across $count $_temp0!';
+    return '(تخفيض بنسبة $percent) عبر $count $_temp0!';
   }
 
   @override
@@ -1012,124 +989,123 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'files',
-      one: 'file',
+      other: 'ملفات',
+      one: 'ملف',
     );
-    return 'All $count $_temp0 processed successfully!';
+    return 'تمت معالجة $count $_temp0 بنجاح!';
   }
 
   @override
-  String get batchAwesome => 'Awesome!';
+  String get batchAwesome => 'رائع!';
 
   @override
-  String get hasheousUnknown => 'Unknown title';
+  String get hasheousUnknown => 'عنوان غير معروف';
 
   @override
   String hasheousMore(int count) {
-    return '+ $count more';
+    return '+ $count أخرى';
   }
 
   @override
   String hasheousVerifiedIn(String source) {
-    return 'Verified in $source';
+    return 'تم التحقق في $source';
   }
 
   @override
-  String get hasheousNoMatch => 'No match found in preservation databases.';
+  String get hasheousNoMatch =>
+      'لم يتم العثور على تطابق في قواعد بيانات الحفظ.';
 
   @override
-  String get toolsTabCue => 'CUE Editor';
+  String get toolsTabCue => 'محرر CUE';
 
   @override
-  String get toolsTabRenamer => 'ROM Renamer';
+  String get toolsTabRenamer => 'معيد تسمية ROM';
 
   @override
-  String get toolsTab1g1r => '1G1R Cleaner';
+  String get toolsTab1g1r => 'منظّف 1G1R';
 
   @override
-  String get toolsTabHasher => 'ROM Hasher';
+  String get toolsTabHasher => 'حاسب تجزئة ROM';
 
   @override
-  String get toolsWatchTitle => 'Watch Folder';
+  String get toolsWatchTitle => 'مراقبة المجلد';
 
   @override
-  String get toolsArcadeTitle => 'Arcade / MAME';
+  String get toolsArcadeTitle => 'الأركيد / MAME';
 
   @override
   String get toolsHasherIntro =>
-      'Compute CRC32, MD5, SHA-1 and SHA-256 in a single streaming pass.';
+      'احسب CRC32 وMD5 وSHA-1 وSHA-256 في تمريرة بث واحدة.';
 
   @override
-  String get toolsHasherDrop => 'Drag & drop a ROM here, or click to browse';
+  String get toolsHasherDrop => 'اسحب لعبة ROM هنا أو انقر للاستعراض';
 
   @override
-  String get toolsChooseFile => 'Choose File';
+  String get toolsChooseFile => 'اختيار ملف';
 
   @override
-  String get toolsComputeHashes => 'Compute Hashes';
+  String get toolsComputeHashes => 'حساب التجزئات';
 
   @override
-  String get toolsResults => 'Results';
+  String get toolsResults => 'النتائج';
 
   @override
-  String get toolsCopyAll => 'Copy All';
+  String get toolsCopyAll => 'نسخ الكل';
 
   @override
-  String get toolsFileSize => 'File Size';
+  String get toolsFileSize => 'حجم الملف';
 
   @override
-  String get toolsIdentifying => 'Identifying…';
+  String get toolsIdentifying => 'جارٍ التعرّف…';
 
   @override
-  String get toolsIdentifyGame => 'Identify Game (Hasheous)';
+  String get toolsIdentifyGame => 'التعرّف على اللعبة (Hasheous)';
 
   @override
   String get toolsHasheousHint =>
-      'Sends the file SHA-1 to hasheous.org. Enable in Settings → Online Features.';
+      'يرسل SHA-1 للملف إلى hasheous.org. فعّله في الإعدادات → الميزات عبر الإنترنت.';
 
   @override
-  String get toolsWatchStopped => 'Watch stopped.';
+  String get toolsWatchStopped => 'تم إيقاف المراقبة.';
 
   @override
-  String get toolsWatchNeedFolders =>
-      'Select both an input and an output folder first.';
+  String get toolsWatchNeedFolders => 'اختر مجلد الإدخال ومجلد الإخراج أولاً.';
 
   @override
-  String get toolsChooseFolder => 'Choose folder…';
+  String get toolsChooseFolder => 'اختيار مجلد…';
 
   @override
-  String get toolsWatchIntro =>
-      'Automatically convert ROMs as they land in a folder.';
+  String get toolsWatchIntro => 'حوّل ألعاب ROM تلقائيًا عند وصولها إلى مجلد.';
 
   @override
-  String get toolsInputFolder => 'Input Folder';
+  String get toolsInputFolder => 'مجلد الإدخال';
 
   @override
-  String get toolsOutputFolder => 'Output Folder';
+  String get toolsOutputFolder => 'مجلد الإخراج';
 
   @override
-  String get toolsTargetFormat => 'Target Format';
+  String get toolsTargetFormat => 'التنسيق الهدف';
 
   @override
-  String get toolsDeleteSource => 'Delete source after conversion';
+  String get toolsDeleteSource => 'حذف المصدر بعد التحويل';
 
   @override
-  String get toolsStopWatching => 'Stop Watching';
+  String get toolsStopWatching => 'إيقاف المراقبة';
 
   @override
-  String get toolsStartWatching => 'Start Watching';
+  String get toolsStartWatching => 'بدء المراقبة';
 
   @override
-  String get toolsActive => 'Active';
+  String get toolsActive => 'نشط';
 
   @override
-  String get toolsLiveLog => 'Live Log';
+  String get toolsLiveLog => 'سجل مباشر';
 
   @override
-  String get toolsNoActivity => 'No activity yet.';
+  String get toolsNoActivity => 'لا يوجد نشاط بعد.';
 
   @override
   String themeSaved(String name) {
-    return 'Theme \"$name\" saved!';
+    return 'تم حفظ السمة \"$name\"!';
   }
 }

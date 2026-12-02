@@ -4,8 +4,8 @@
 > wrapped around a pure-Dart backend engine (`openrom-core`) that orchestrates
 > native third-party tools (`chdman`, `maxcso`, `xdelta3`, …).
 
-Version at time of writing: **4.0.0** (`VERSION`, `core/pubspec.yaml`,
-`gui/pubspec.yaml` = `4.0.0+1`).
+Version at time of writing: **4.1.1** (`VERSION`, `core/pubspec.yaml`,
+`gui/pubspec.yaml` = `4.1.1+1`).
 
 ---
 
@@ -225,8 +225,7 @@ Trace: *user drops `game.bin` in the GUI and clicks Convert to CHD.*
           CHD   → _toChd()      → chdman createcd|createdvd  (codec per platform)
           ISO   → _fromChd()    → chdman extractcd|extractdvd
           CSO   → _toCso()      → maxcso --block=2048 --threads=N
-          ZSO   → _toCso()        [--use-zopfli|--use-zlib]  (CSO only)
-                                  [--format=zso --use-lz4brute]  (ZSO)
+          ZSO   → _toCso()      → maxcso --format=zso --block=2048 --use-lz4brute
           RVZ   → _toRvz()      → nodtool convert
           ECM   → _toEcm()/_fromEcm() → ecm / unecm
           XISO / WUD… / WUX… / WUA / CCI / ZAR / NKIT
@@ -401,12 +400,21 @@ All screens live in an `IndexedStack` (kept alive, not rebuilt).
 |---|--------|------|----------|
 | 0 | Home / Convert | `home_screen.dart` | ROM queue, drop zone, ROM cards, progress, terminal panel, core-presence check on startup |
 | 1 | Patcher | `patcher_screen.dart` | 2 tabs — **Apply Patch**, **Build Patch** (IPS/IPS32/UPS/BPS/PPF/APS/EBP/DPS/xdelta/SSP/DCP) |
-| 2 | Tools | `tools_screen.dart` | 9 tabs — Compressor, M3U, CUE Generator, BIN Merger, Header Remover, CUE Editor, ROM Renamer, 1G1R Cleaner, ROM Hasher |
+| 2 | Tools | `tools_screen.dart` + `tools/tabs/` | 11 tabs — Compressor, M3U, CUE Generator, BIN Merger, Header Remover, CUE Editor, ROM Renamer, 1G1R Cleaner, ROM Hasher, Watch Folder, Arcade / MAME |
 | 3 | Dreamcast | `dreamcast_screen.dart` | 3 tabs — DCP Apply, IP.BIN Editor, GDI Info |
 | 4 | Plugins | `plugins_screen.dart` | 3 tabs — installed plugins, live storefront, and the visual `.orplug` Builder Studio; drag-drop `.orplug` install; handles `openrom://` links |
 | 5 | Settings | `settings_screen.dart` | Format/compression/verify/output/audio-codec (pushed up via `onSettingsChanged`), theme, locale, update check, online features |
 | 6 | About | `about_screen.dart` | version (from `AppVersion.current` / `CoreBridge.getVersion()`), links |
 | 7 | Theme Editor | `theme_editor_screen.dart` | edit/save custom theme JSON (HSV picker), wallpaper + geometry, import/export `.orskin` (spec: `docs/orskin-spec.md`) |
+
+Newer core subsystems (pure Dart, CLI-first):
+
+| Module | Purpose |
+|--------|---------|
+| `mame_auditor.dart` | MAME/Logiqx DAT auditor with BIOS, parent and CHD checks (`--audit-mame`) |
+| `hasher.dart` + `hasheous_client.dart` | Streaming CRC32/MD5/SHA-1/SHA-256 and opt-in Hasheous lookup (`--hash`, `--identify`) |
+| `watch_folder.dart` | Size-stable watch-folder daemon (`--watch`, `--settle-seconds`) |
+| `one_g_one_r.dart` | 1G1R collection filter (`--1g1r`, `--priority`) |
 
 Supporting widgets: `Sidebar`, `TopBar`, `TerminalPanel`, `RomCard`, `DropZone`,
 `ErrorDialog`, `WallpaperBackground` (composites an `.orskin` wallpaper).
@@ -513,7 +521,7 @@ separate `OpenROM-Android` Kotlin repository, and this repo is desktop-only
 On every PR/push to `main` it:
 - asserts `VERSION` == `core/pubspec.yaml` version and == `gui/pubspec.yaml` `+1`
   (the same invariant the release jobs patch),
-- `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test` (gui),
+- `dart format --set-exit-if-changed`, `flutter analyze --no-fatal-infos`, `flutter test` (gui),
 - `dart format`, `dart analyze`, `dart test` (core).
 
 > **Formatter gotcha.** The formatter style (short vs. tall) is decided by the
@@ -533,4 +541,4 @@ On every PR/push to `main` it:
 - **All tool discovery is `core/lib/src/config.dart`.** Change it there; both the CLI and the GUI pick it up.
 - **Adding a conversion route:** add the extension/format to `detector.dart` maps, add a handler in `converter.dart:_dispatch`, and a tool to `config.dart` `defaultConfig`. Plugins can add routes without touching core (`plugin_registry.dart`).
 - **Adding a screen:** create `gui/lib/screens/<x>_screen.dart`, add it to the `screens` list and nav items in `app.dart` (+ `sidebar.dart` icons, `_mobileScreenIndices` if mobile-visible).
-- **Releasing:** bump `VERSION` + both `pubspec.yaml` versions (and `AppVersion.fallback`), commit to `main`, then dispatch `Release.yml` and `Flatpak.yml` with the version input.
+- **Releasing:** follow the checklist in [AGENTS.md §4](../AGENTS.md#4-release--version-bump-checklist) (`VERSION`, both pubspecs + lock, `AppVersion.fallback`/test, Chocolatey, Flatpak metainfo, `CHANGELOG.md`, Snap), commit to `main`, then dispatch `Release.yml` (and `Flatpak.yml` / `chocolatey.yml` as needed) with the version input.

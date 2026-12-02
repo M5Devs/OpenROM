@@ -237,12 +237,6 @@ abstract class AppLocalizations {
   /// **'Failed'**
   String get statusFailed;
 
-  /// No description provided for @aboutTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'About OpenROM'**
-  String get aboutTitle;
-
   /// No description provided for @settingsScreen.
   ///
   /// In en, this message translates to:
@@ -777,12 +771,6 @@ abstract class AppLocalizations {
   /// **'Europe'**
   String get dreamcastIpbinRegionEurope;
 
-  /// No description provided for @dreamcastIpbinRegionFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Region Free'**
-  String get dreamcastIpbinRegionFree;
-
   /// No description provided for @dreamcastIpbinVga.
   ///
   /// In en, this message translates to:
@@ -968,18 +956,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'⚠️ Not found on RetroAchievements'**
   String get raHashNotFound;
-
-  /// No description provided for @raHashError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {msg}'**
-  String raHashError(String msg);
-
-  /// No description provided for @raViewGame.
-  ///
-  /// In en, this message translates to:
-  /// **'View on RA'**
-  String get raViewGame;
 
   /// No description provided for @raSaveCredentials.
   ///
@@ -1610,18 +1586,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme Editor'**
   String get themeEditorTitle;
-
-  /// No description provided for @themeCustomSkin.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Skin'**
-  String get themeCustomSkin;
-
-  /// No description provided for @themeCustomTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Theme'**
-  String get themeCustomTheme;
 
   /// No description provided for @themeThemeName.
   ///

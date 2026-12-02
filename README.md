@@ -36,12 +36,12 @@ OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to
 
 | Platform | GitHub Release | SourceForge Mirror |
 |----------|---------------|-------------------|
-| 🪟 Windows (Installer) | [OpenROM-Windows-Setup.exe](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
-| 🪟 Windows (Portable) | [OpenROM_Windows_Portable.zip](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
-| 🐧 Linux x86_64 | [OpenROM_Linux_x86_64.AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
-| 🐧 Linux ARM64 | [OpenROM_Linux_arm64.AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
-| 🍎 macOS Apple Silicon | [OpenROM_macOS_arm64.dmg](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
-| 🍎 macOS Intel | [OpenROM_macOS_x86_64.dmg](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
+| 🪟 Windows (Installer) | [Windows Setup (.exe)](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
+| 🪟 Windows (Portable) | [Windows Portable (.zip)](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
+| 🐧 Linux x86_64 | [Linux x86_64 AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI ZIP](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
+| 🐧 Linux ARM64 | [Linux ARM64 AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI ZIP](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
+| 🍎 macOS Apple Silicon | [macOS arm64 DMG](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
+| 🍎 macOS Intel | [macOS x86_64 DMG](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 
 Each release includes the **Flutter GUI** (`OpenROM`) and the **headless CLI** (`openrom-core`).
 
@@ -52,12 +52,17 @@ Each release includes the **Flutter GUI** (`OpenROM`) and the **headless CLI** (
 ## 🎮 Features
 
 ### 🔁 ROM Conversion
-- **20+ conversion paths** — ISO, BIN, CUE, GDI, IMG, ECM, CHD, CSO, ZSO, XISO, RVZ, WIA, WBFS, GCZ and more.
+- **Built-in conversion paths** — ISO, BIN, CUE, GDI, CDI, IMG, ECM, CHD, CSO, ZSO, RVZ, WIA, WBFS and GCZ. Xbox (XISO), Wii U (WUD/WUX/WUA), NKit and Sega Saturn SSP ship as community **`.orplug`** extensions.
 - **Smart Platform Detection** — Magic byte detection for PS1, PS2, PSP, Xbox, GameCube, Wii, Dreamcast, Saturn, Sega CD — not size guessing.
 - **Real CHD Header Parsing** — Reads actual CHD v4/v5 headers to determine CD vs DVD type accurately.
 - **Correct CHD Codec Routing** — `createcd` for PS1/Dreamcast/Saturn/Sega CD, `createdvd` for PS2/GameCube/Wii/Xbox — never mixed up.
 - **Auto CUE Generation** — Generates CUE sheets for standalone BIN files with correct track mode detection (MODE1/MODE2/AUDIO) via sector header inspection.
 - **Integrity Verification** — Post-conversion CHD integrity check via `chdman verify`.
+
+### 🕹️ Arcade / MAME Auditor
+- **Pure-Dart MAME/Logiqx auditor** — stream-audits `mame.xml` or Logiqx DATs without loading them into memory.
+- **BIOS, parent and CHD checks** — verifies required BIOS zips (`romof`), split-set parents for clones, and CHD disks beside the zip or in a `<machine>/<disk>.chd` folder.
+- **CLI + GUI** — `openrom-core --audit-mame --dat mame.xml --folder /roms [--json]`, plus an **Arcade / MAME** tab with a library-health dashboard and per-game missing-chip details.
 
 ### 🩹 ROM Patching
 - **11 patch formats** — IPS, IPS32, UPS, BPS, PPF, APS, EBP, DPS, xdelta3, **SSP (Sega Saturn)**, **DCP (Dreamcast)**.
@@ -102,17 +107,32 @@ not supported and fail fast.
 - **CUE Sheet Editor** — Open, edit, and save `.cue` files directly inside OpenROM.
 - **Batch Processing** — Drop a whole folder, process everything at once.
 
+### 🧹 1G1R Cleaner
+- **1 Game 1 ROM** — filters duplicate titles in a folder using a regional priority order (`--1g1r`, `--priority`).
+- **Multi-disc aware** — preserves Disc/CD tags and ignores companion files (`.cue`, `.m3u`, `.sav`).
+- **Pre-release ranking** — prefers commercial releases over beta/proto/demo builds.
+
+### 👁️ Watch Folder
+- **Automatic conversion** — `--watch <folder> --output <folder> --format CHD` converts files as they arrive.
+- **Size-stability debounce** — waits for a file to stop changing (`--settle-seconds`, default 3 s) before starting.
+- **GUI tab** — live log, start/stop controls, and input/output folder pickers.
+
 ### 🏷️ ROM Renamer
 - **No-Intro + Redump DAT support** — Import any DAT file from datomatic.no-intro.org or redump.org.
 - **CRC32 matching** — Identifies ROMs by hash, not filename.
 - **Dry run mode** — Preview renames before applying.
 - **DAT library** — Import multiple DATs and OpenROM stores them locally for reuse.
-- **Event-based XML parser** — Parses DAT metadata without building a full DOM tree; a streaming file decoder is planned for extremely large DAT files.
+- **Event-based streaming parser** — Parses DAT and MAME XML without building a full DOM tree, so multi-hundred-MB DATs stay memory-safe.
 - **100% offline** — No network requests, no API keys.
 
 ### 📊 Queue & Preview
 - **Queue Manager** — Drag to reorder conversion jobs before running. Clear completed jobs with one click.
 - **Compression Preview** — See estimated output size before converting, based on format and compression level.
+
+### 🔎 ROM Hasher & Identification
+- **Streaming hashes** — CRC32, MD5, SHA-1 and SHA-256 in a single pass over a 1 MiB buffer, even for multi-GB ISOs (`--hash`).
+- **Hasheous lookup** — optional, key-free game identification by hash (`--identify`); off by default and only the file hash is sent.
+- **GUI tab** — drag-and-drop, per-field copy buttons, and an illustrated Hasheous result card.
 
 ### 🖥️ UI & Workflow
 - **Gaming Dashboard UI** — Flutter-powered dark interface inspired by PS5/Xbox aesthetics, with ROM cards, platform badges, and real-time progress.
@@ -120,8 +140,14 @@ not supported and fail fast.
 - **Real-time Terminal Log** — Live process output with timestamps, slides up during conversion.
 - **Drag & Drop** — Native drag and drop for files and folders.
 - **Full Headless CLI** — `openrom-core` for scripting, automation, and Flutter IPC.
-- **6 Languages** — English, Arabic, Spanish, French, Japanese, Portuguese.
+- **8 Languages** — English, Arabic, Spanish, French, Japanese, Portuguese, Chinese (Simplified) and Chinese (Traditional).
 - **Privacy-first** — No telemetry, no analytics, no accounts. Optional online features (update checks, RetroAchievements) are opt-in and clearly disclosed.
+
+### 🧩 Plugins & Extensions
+- **`.orplug` extensions** — community routes and tools (XISO, WUD/WUX/WUA, NKit, SSP, CCI/ZAR) install without rebuilding the core.
+- **Plugin Store** — live catalogue with search, categories, verified publishers and one-click install.
+- **Visual Builder Studio** — scaffold, validate and pack `.orplug` projects from the GUI (`--plugin-init`, `--plugin-validate`, `--plugin-pack` in the CLI).
+- **`openrom://` deep links** — `openrom://install/<id>` opens the store with a confirmation dialog; downloads are SHA-256 verified.
 
 ### 🌐 Online Features (Optional)
 - **Auto-update check** — Checks GitHub on startup for a newer version. Disabled by default, enable in Settings.
@@ -192,7 +218,24 @@ openrom-core --folder /roms/ --format CHD --compression Max
 # Convert with verification
 openrom-core --input game.iso --format CHD --verify
 
-# Apply a patch
+# Convert to ZSO (PSP / PS Vita Adrenaline-safe)
+openrom-core --input game.iso --format ZSO
+
+# Force CD/DVD routing for an unrecognized image
+openrom-core --input unknown.img --format CHD --media cd
+
+# Choose the CD-audio codec for CHD
+openrom-core --input game.cue --format CHD --audio-codec flac
+
+# Audit a MAME / Logiqx collection (BIOS, parent and CHD checks)
+openrom-core --audit-mame --dat mame.xml --folder /roms --json
+
+# Watch a folder and convert new files automatically
+openrom-core --watch /inbox --output /out --format CHD --settle-seconds 10
+
+# Build a 1G1R set with a regional priority order
+openrom-core --1g1r /roms --priority "USA,Europe,Japan"
+
 # Apply a Dreamcast DCP patch
 openrom-core --dcp patch.dcp --disc-dir /disc/ --output /out/
 
@@ -219,12 +262,28 @@ openrom-core --remove-header game.smc
 # Generate M3U for multi-disc game
 openrom-core --m3u /roms/Metal\ Gear\ Solid/
 
+# Generate a CUE for a BIN, or merge a multi-track CUE
+openrom-core --generate-cue game.bin
+openrom-core --merge-bins game.cue
+
+# DAT library and renamer
+openrom-core --import-dat nointro.dat
+openrom-core --list-dats
+openrom-core --scan-roms /roms
+openrom-core --rename-roms /roms --dry-run
+
+# Plugin management
+openrom-core --list-plugins
+openrom-core --install-plugin ./my-tool.orplug
+openrom-core --remove-plugin my-tool
+
 # Verify a CHD
 openrom-core --input game.chd --verify-only
 
 # Hash a ROM (CRC32 / MD5 / SHA-1 / SHA-256)
 openrom-core --hash game.iso
 openrom-core --json --hash game.iso
+openrom-core --json --hash game.iso --identify
 
 # Plugin developer tooling (orplug-builder)
 openrom-core --plugin-init ./my-tool --name "My Tool" --id my-tool --category Utility
@@ -292,8 +351,10 @@ All tools are open source and verifiable. See [SECURITY.md](SECURITY.md) for SHA
 ## 🚀 Building from Source
 
 ### Requirements
-- Dart SDK 3.0+
-- Flutter SDK (stable channel)
+- **Dart 3.14+** and **Flutter 3.50+** (stable channel; CI pins Flutter 3.50.1)
+- **Linux:** GTK/X11 headers for the desktop build and tests:
+  `sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev clang pkg-config`
+- **7Z support (optional):** `p7zip-full` (`7z`) on Linux, `sevenzip` (`7zz`) on macOS, or 7-Zip on Windows
 
 ### Run Flutter UI from source
 ```bash
@@ -331,23 +392,29 @@ build_windows.bat
 - [x] Magic byte platform detection
 - [x] CHD header parsing
 - [x] Theme system
-- [x] ROM Patcher — IPS, BPS, UPS, xdelta3, PPF, SSP and more (v2.5.0)
+- [x] ROM Patcher — IPS, BPS, UPS, xdelta3, PPF, SSP and more (v2.5.5)
 - [x] ZIP compression & extraction (no external tools needed)
 - [x] 7Z compression & extraction (requires an installed 7-Zip — `7zz`/`7z`, or `OPENROM_7Z`; not bundled)
 - [x] ROM header removal — NES, SNES, GB/GBC
 - [x] M3U playlist generator
-- [x] NKit / WUD / WUX support (v2.8.0)
-- [x] SSP Sega Saturn Patcher (v2.8.0)
+- [x] NKit / WUD / WUX support (v3.0.0; now a community `.orplug` extension)
+- [x] SSP Sega Saturn Patcher (v3.0.0; SSP builder in v3.7.0)
 - [x] Linux ARM64 builds (v2.8.0)
-- [x] CUE Sheet Editor (v2.9.0)
-- [x] Queue Manager + Compression Preview (v2.9.0)
+- [x] CUE Sheet Editor (v3.0.0)
+- [x] Queue Manager + Compression Preview (v3.0.0)
 - [x] ROM Renamer — No-Intro + Redump DAT support (v3.0.0)
 - [x] Dreamcast DCP Patch Applier (v3.0.0)
 - [x] IP.BIN Editor — region, VGA, Shift-JIS (v3.0.0)
 - [x] GDI Track Inspector (v3.0.0)
-- [x] DCP Patch Builder 🔨
+- [x] DCP Patch Builder (v3.7.0)
 - [x] maxcso ARM64 build
 - [x] RetroAchievements hash verification (v3.8.0)
+- [x] WUA support, CHD audio codec selection and 1G1R filter (v3.9.0)
+- [x] Plugins (`.orplug` engine + Store) (v3.9.5)
+- [x] Streamed ROM Hasher + `orplug-builder` CLI (v3.9.9)
+- [x] Desktop-only build, `.orskin` bundles, Plugin Builder Studio and `openrom://` links (v4.0.0)
+- [x] Hasheous lookup, Watch Folder, space-saved metrics and `.orskin` v2 (v4.1.0)
+- [x] MAME / arcade auditor (BIOS/parent/CHD) and ZSO output (v4.1.1)
 
 ---
 

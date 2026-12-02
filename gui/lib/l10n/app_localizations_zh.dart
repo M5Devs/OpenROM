@@ -71,9 +71,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get statusFailed => '失败';
 
   @override
-  String get aboutTitle => '关于 OpenROM';
-
-  @override
   String get settingsScreen => '设置';
 
   @override
@@ -353,9 +350,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dreamcastIpbinRegionEurope => '欧洲';
 
   @override
-  String get dreamcastIpbinRegionFree => '全区';
-
-  @override
   String get dreamcastIpbinVga => '启用 VGA';
 
   @override
@@ -453,14 +447,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get raHashNotFound => '⚠️ 在 RetroAchievements 上未找到';
-
-  @override
-  String raHashError(String msg) {
-    return '错误：$msg';
-  }
-
-  @override
-  String get raViewGame => '在 RA 上查看';
 
   @override
   String get raSaveCredentials => '保存';
@@ -797,12 +783,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeEditorTitle => '主题编辑器';
-
-  @override
-  String get themeCustomSkin => '自定义外观';
-
-  @override
-  String get themeCustomTheme => '自定义主题';
 
   @override
   String get themeThemeName => '主题名称';
@@ -1167,9 +1147,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get statusFailed => '失敗';
 
   @override
-  String get aboutTitle => '關於 OpenROM';
-
-  @override
   String get settingsScreen => '設定';
 
   @override
@@ -1449,9 +1426,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get dreamcastIpbinRegionEurope => '歐洲';
 
   @override
-  String get dreamcastIpbinRegionFree => '全區';
-
-  @override
   String get dreamcastIpbinVga => '啟用 VGA';
 
   @override
@@ -1549,14 +1523,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get raHashNotFound => '⚠️ 在 RetroAchievements 上找不到';
-
-  @override
-  String raHashError(String msg) {
-    return '錯誤：$msg';
-  }
-
-  @override
-  String get raViewGame => '在 RA 上檢視';
 
   @override
   String get raSaveCredentials => '儲存';
@@ -1893,12 +1859,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get themeEditorTitle => '主題編輯器';
-
-  @override
-  String get themeCustomSkin => '自訂外觀';
-
-  @override
-  String get themeCustomTheme => '自訂主題';
 
   @override
   String get themeThemeName => '主題名稱';

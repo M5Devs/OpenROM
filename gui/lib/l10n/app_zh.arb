@@ -27,7 +27,6 @@
   "statusConverting": "转换中...",
   "statusDone": "完成",
   "statusFailed": "失败",
-  "aboutTitle": "关于 OpenROM",
   "settingsScreen": "设置",
   "aboutScreen": "关于",
   "themeScreen": "主题",
@@ -159,7 +158,6 @@
   "dreamcastIpbinRegionJapan": "日本",
   "dreamcastIpbinRegionUSA": "美国",
   "dreamcastIpbinRegionEurope": "欧洲",
-  "dreamcastIpbinRegionFree": "全区",
   "dreamcastIpbinVga": "启用 VGA",
   "dreamcastIpbinSaveSuccess": "IP.BIN 保存成功！",
   "dreamcastGdiFile": "GDI 文件",
@@ -215,15 +213,6 @@
     }
   },
   "raHashNotFound": "⚠️ 在 RetroAchievements 上未找到",
-  "raHashError": "错误：{msg}",
-  "@raHashError": {
-    "placeholders": {
-      "msg": {
-        "type": "String"
-      }
-    }
-  },
-  "raViewGame": "在 RA 上查看",
   "raSaveCredentials": "保存",
   "navPatch": "应用补丁",
   "navTools": "工具",
@@ -329,8 +318,6 @@
   "studioOpenProjectTitle": "选择插件项目文件夹",
   "studioDefaultName": "我的工具",
   "themeEditorTitle": "主题编辑器",
-  "themeCustomSkin": "自定义外观",
-  "themeCustomTheme": "自定义主题",
   "themeThemeName": "主题名称",
   "themePickWallpaper": "选择壁纸（GIF、PNG、JPG 或 WebP）",
   "themePickDropzone": "选择拖放区插图（GIF 或 PNG）",

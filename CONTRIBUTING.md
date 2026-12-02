@@ -30,8 +30,8 @@ When opening a bug report, include:
 - **Expected behavior** vs **what actually happened**
 - **Log file** — found in:
   - Windows: `%APPDATA%\OpenROM\logs\`
-  - Linux: `~/.config/openrom/logs\`
-  - macOS: `~/Library/Application Support/OpenROM/logs\`
+  - Linux: `~/.config/OpenROM/logs/`
+  - macOS: `~/Library/Application Support/OpenROM/logs/`
 
 ---
 
@@ -72,19 +72,19 @@ OpenROM's conversion logic lives in two files:
 
 | File | What to edit |
 |------|-------------|
-| `core/lib/src/detector.dart` | Add the new extension to `SUPPORTED_INPUT`, `CONVERSION_MAP`, and `COMMAND_TEMPLATES` |
+| `core/lib/src/detector.dart` | Add the new extension to `builtinSupportedInput` and `builtinConversionMap`, plus a route in `builtinCommandTemplates`. The public `supportedInput` / `conversionMap` / `commandTemplates` getters merge these with `.orplug` routes. |
 | `core/lib/src/converter.dart` | Add the conversion route in `_dispatch()` and implement the method |
 
 ### Example — adding a new input format `XYZ`:
 
 **`core/lib/src/detector.dart`:**
 ```dart
-const Map<String, String> supportedInput = {
+const Map<String, String> builtinSupportedInput = {
   // ...
   '.xyz': 'XYZ',
 };
 
-const Map<String, List<String>> conversionMap = {
+const Map<String, List<String>> builtinConversionMap = {
   // ...
   'XYZ': ['CHD', 'ISO'],
 };
@@ -161,12 +161,12 @@ cp maxcso ../assets/linux/maxcso
 
 OpenROM follows a few simple conventions:
 
-- **Dart 3.0+** — use modern syntax (patterns, records, sealed classes)
+- **Dart 3.14+ / Flutter 3.50+** — use modern syntax (patterns, records, sealed classes)
 - **Type hints** on all function signatures
 - **Log everything** through `core/lib/src/logger.dart` — never use bare `print()` in core logic
 - **No hardcoded paths** — always use `core/lib/src/config.dart` for tool and directory resolution
-- **One class per file** in `ui/` — keep windows self-contained
-- **Thread safety** — any background operation goes in a thread; never block the UI
+- **One class per file** in `gui/lib/screens/` — keep screens self-contained
+- **Concurrency** — use `async`/`await` or isolates for background work; never block the UI thread
 
 ---
 

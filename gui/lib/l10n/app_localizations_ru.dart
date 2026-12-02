@@ -71,9 +71,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusFailed => 'Failed';
 
   @override
-  String get aboutTitle => 'About OpenROM';
-
-  @override
   String get settingsScreen => 'Settings';
 
   @override
@@ -360,9 +357,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dreamcastIpbinRegionEurope => 'Europe';
 
   @override
-  String get dreamcastIpbinRegionFree => 'Region Free';
-
-  @override
   String get dreamcastIpbinVga => 'Enable VGA';
 
   @override
@@ -461,14 +455,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get raHashNotFound => '⚠️ Not found on RetroAchievements';
-
-  @override
-  String raHashError(String msg) {
-    return 'Error: $msg';
-  }
-
-  @override
-  String get raViewGame => 'View on RA';
 
   @override
   String get raSaveCredentials => 'Save';
@@ -816,12 +802,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get themeEditorTitle => 'Theme Editor';
-
-  @override
-  String get themeCustomSkin => 'Custom Skin';
-
-  @override
-  String get themeCustomTheme => 'Custom Theme';
 
   @override
   String get themeThemeName => 'Theme Name';
