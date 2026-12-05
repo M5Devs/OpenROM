@@ -53,6 +53,8 @@ winget install M5Dev.OpenROM
 
 Each release includes the **Flutter GUI** (`OpenROM`) and the **headless CLI** (`openrom-core`).
 
+🌐 **Website:** [openroms.github.io](https://openroms.github.io/) — the project home page with install commands, feature tour and downloads.
+
 📖 **Guides & Docs:** [openroms.github.io/Docs](https://openroms.github.io/Docs/) — installation, format conversion, patching, CLI reference, Steam Deck and FAQs.
 
 🛒 **Marketplace:** [openrom-store.pages.dev](https://openrom-store.pages.dev/) — community `.orplug` plugins and `.orskin` themes.

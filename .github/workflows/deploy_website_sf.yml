@@ -17,10 +17,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Dependencies
-        run: pip install requests
-
-      - name: Generate Website HTML
+      - name: Generate Redirect Page
         run: python scripts/update_website.py
 
       - name: Setup SSH Key for SourceForge

@@ -74,7 +74,7 @@ OpenROM/
 ├── flatpak/                    # Flatpak .desktop, metainfo, launcher
 ├── themes/                     # theme JSON (mirror of gui/themes)
 ├── scripts/fetch-binaries.sh   # ★ download + SHA-256 verify native tools
-├── scripts/update_website.py   # pushes docs/ to SourceForge
+├── scripts/update_website.py   # generates the SourceForge redirect page
 ├── docs/                       # GitHub Pages site (index.html)
 └── .github/workflows/          # CI/CD (see §4)
 ```
