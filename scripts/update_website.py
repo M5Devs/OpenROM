@@ -133,9 +133,17 @@ nav .wrap {{ display: flex; align-items: center; justify-content: space-between;
   gap: 8px;
 }}
 .nav-logo span {{ color: var(--red); }}
-.nav-links {{ display: flex; gap: 24px; font-size: .9rem; }}
+.nav-links {{ display: flex; align-items: center; gap: 24px; font-size: .9rem; }}
 .nav-links a {{ color: var(--muted); }}
 .nav-links a:hover {{ color: var(--text); text-decoration: none; }}
+.nav-links a.nav-dl {{
+  color: #fff;
+  background: var(--red);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: 600;
+}}
+.nav-links a.nav-dl:hover {{ background: #c1121f; color: #fff; }}
 
 .hero {{ padding: 75px 0 55px; border-bottom: 1px solid var(--border); }}
 .hero-eyebrow {{
@@ -315,8 +323,10 @@ footer a:hover {{ color: var(--text); }}
       <a href="#features">Features</a>
       <a href="#matrix">Formats</a>
       <a href="#cli">CLI</a>
-      <a href="https://github.com/M5Devs/OpenROM/releases">Releases</a>
+      <a href="https://openroms.github.io/Docs/">Docs</a>
+      <a href="https://openrom-store.pages.dev/">Marketplace</a>
       <a href="https://github.com/M5Devs/OpenROM">GitHub</a>
+      <a href="https://openrom-store.pages.dev/download" class="nav-dl">Download</a>
     </div>
   </div>
 </nav>
@@ -328,6 +338,12 @@ footer a:hover {{ color: var(--text); }}
     <h1>Universal Retro<br><em>Gaming Toolkit.</em></h1>
     <p class="hero-sub">One modern app to convert, patch, compress, and organize your entire ROM library.
     From PS1 & Dreamcast to Wii U — 100% offline, zero telemetry, zero nonsense.</p>
+
+    <div class="btn-row">
+      <a href="https://openrom-store.pages.dev/download" class="btn primary">↓ Download OpenROM</a>
+      <a href="https://openroms.github.io/Docs/" class="btn">Documentation</a>
+      <a href="https://openrom-store.pages.dev/" class="btn">Browse the Marketplace</a>
+    </div>
 
     <div class="pill-row">
       <span class="pill active">🪟 Windows</span>
@@ -342,16 +358,17 @@ footer a:hover {{ color: var(--text); }}
     </div>
 
     <div class="dl-grid">
-      {'<a href="' + win_installer_url + '" class="dl-btn"><span class="os">Windows Setup</span><span>Installer (.exe)</span><span class="sz">' + win_installer_sz + '</span></a>' if win_installer_url != '#' else ''}
-      {'<a href="' + win_portable_url + '" class="dl-btn"><span class="os">Windows Portable</span><span>Portable (.zip)</span><span class="sz">' + win_portable_sz + '</span></a>' if win_portable_url != '#' else ''}
-      {'<a href="' + linux_x64_url + '" class="dl-btn"><span class="os">Linux x86_64</span><span>Native Bundle</span><span class="sz">' + linux_x64_sz + '</span></a>' if linux_x64_url != '#' else ''}
-      {'<a href="' + linux_arm_url + '" class="dl-btn"><span class="os">Linux ARM64</span><span>Steam Deck / Pi</span><span class="sz">' + linux_arm_sz + '</span></a>' if linux_arm_url != '#' else ''}
-      {'<a href="' + mac_arm_url + '" class="dl-btn"><span class="os">macOS Apple Silicon</span><span>M1 / M2 / M3 / M4</span><span class="sz">' + mac_arm_sz + '</span></a>' if mac_arm_url != '#' else ''}
-      {'<a href="' + mac_intel_url + '" class="dl-btn"><span class="os">macOS Intel</span><span>x86_64 Mac</span><span class="sz">' + mac_intel_sz + '</span></a>' if mac_intel_url != '#' else ''}
+      <a href="https://openrom-store.pages.dev/dl/windows-setup" class="dl-btn"><span class="os">Windows Setup</span><span>Installer (.exe)</span><span class="sz">{win_installer_sz}</span></a>
+      <a href="https://openrom-store.pages.dev/dl/windows-portable" class="dl-btn"><span class="os">Windows Portable</span><span>Portable (.zip)</span><span class="sz">{win_portable_sz}</span></a>
+      <a href="https://openrom-store.pages.dev/dl/linux-appimage" class="dl-btn"><span class="os">Linux x86_64</span><span>AppImage</span><span class="sz">{linux_x64_sz}</span></a>
+      <a href="https://openrom-store.pages.dev/dl/linux-appimage-arm64" class="dl-btn"><span class="os">Linux ARM64</span><span>Steam Deck / Pi</span><span class="sz">{linux_arm_sz}</span></a>
+      <a href="https://openrom-store.pages.dev/dl/macos-arm64" class="dl-btn"><span class="os">macOS Apple Silicon</span><span>M1 / M2 / M3 / M4</span><span class="sz">{mac_arm_sz}</span></a>
+      <a href="https://openrom-store.pages.dev/dl/macos-x86_64" class="dl-btn"><span class="os">macOS Intel</span><span>x86_64 Mac</span><span class="sz">{mac_intel_sz}</span></a>
     </div>
     <p class="dl-note">
-      Also mirrored on <a href="https://sourceforge.net/projects/openrom/">SourceForge</a> ·
-      <a href="https://github.com/M5Devs/OpenROM/releases">All Releases on GitHub</a> ·
+      These links always resolve to the latest release ·
+      <a href="https://openrom-store.pages.dev/download">All download options</a> ·
+      <a href="https://openroms.github.io/Docs/getting-started/installation/">Install guides</a> ·
       <a href="https://github.com/M5Devs/OpenROM/blob/main/SECURITY.md">SHA256 Checksums</a>
     </p>
   </div>
@@ -479,6 +496,10 @@ footer a:hover {{ color: var(--text); }}
       Every release package is verifiable via SHA256 checksums documented in
       <a href="https://github.com/M5Devs/OpenROM/blob/main/SECURITY.md">SECURITY.md</a>.
     </p>
+    <div class="btn-row">
+      <a href="https://openrom-store.pages.dev/download" class="btn primary">Download the latest release</a>
+      <a href="https://openroms.github.io/Docs/getting-started/installation/" class="btn">Installation guide</a>
+    </div>
   </div>
 </section>
 
@@ -506,6 +527,8 @@ footer a:hover {{ color: var(--text); }}
   <div class="wrap">
     <span>⬡ OpenROM {version} · Maintained by M5 Dev · GPL-3.0</span>
     <span>
+      <a href="https://openrom-store.pages.dev/">Marketplace</a> ·
+      <a href="https://openroms.github.io/Docs/">Documentation</a> ·
       <a href="https://github.com/M5Devs/OpenROM">GitHub</a> ·
       <a href="https://sourceforge.net/projects/openrom/">SourceForge</a> ·
       <a href="https://huggingface.co/collections/M5-Dev/m5-nostalgia-archive">Nostalgia Archive</a>
