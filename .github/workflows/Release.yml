@@ -635,3 +635,15 @@ jobs:
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ── WinGet ───────────────────────────────────────────────
+  # Reuses winget.yml so the manual (`workflow_dispatch`) and automated paths
+  # stay in sync. The WINGET_TOKEN presence guard lives inside that workflow;
+  # `secrets` cannot be read from a job-level `if`.
+  winget:
+    name: Publish to WinGet
+    needs: [release]
+    uses: ./.github/workflows/winget.yml
+    with:
+      version: ${{ github.event.inputs.version }}
+    secrets: inherit

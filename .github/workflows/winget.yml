@@ -1,0 +1,61 @@
+name: Publish to WinGet
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (without the v prefix, e.g. 4.1.1)'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version to publish (without the v prefix, e.g. 4.1.1)'
+        required: true
+        type: string
+    secrets:
+      WINGET_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Submit WinGet manifest
+    runs-on: ubuntu-latest
+    env:
+      # `secrets` cannot be referenced from `if` conditions. Mirror the
+      # presence check into a job-level boolean instead; an unset secret
+      # resolves to an empty string.
+      HAS_WINGET_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
+    steps:
+      - name: Resolve version
+        id: version
+        shell: bash
+        env:
+          RAW_VERSION: ${{ inputs.version }}
+        run: |
+          version="${RAW_VERSION#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]; then
+            echo "Invalid version: '$RAW_VERSION'" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Skip when WINGET_TOKEN is not configured
+        if: env.HAS_WINGET_TOKEN != 'true'
+        run: echo "WINGET_TOKEN is not set; skipping the WinGet submission."
+
+      - name: Publish to WinGet
+        if: env.HAS_WINGET_TOKEN == 'true'
+        uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: M5Dev.OpenROM
+          version: ${{ steps.version.outputs.version }}
+          release-tag: v${{ steps.version.outputs.version }}
+          installers-regex: '\.exe$'
+          # The winget-pkgs fork lives under the maintainer account, not the
+          # M5Devs organisation.
+          fork-user: ClausValcaTD
+          token: ${{ secrets.WINGET_TOKEN }}

@@ -43,6 +43,14 @@ OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to
 | 🍎 macOS Apple Silicon | [macOS arm64 DMG](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 | 🍎 macOS Intel | [macOS x86_64 DMG](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 
+### 🪟 Windows (Winget)
+
+Install the latest release from the Windows Package Manager:
+
+```powershell
+winget install M5Dev.OpenROM
+```
+
 Each release includes the **Flutter GUI** (`OpenROM`) and the **headless CLI** (`openrom-core`).
 
 📖 **Guides & Docs:** [Official Wiki](https://github.com/M5Devs/OpenROM/wiki) — setup, Steam Deck, FAQs.
