@@ -7,6 +7,7 @@ import '../../../widgets/error_dialog.dart';
 import '../../../models/theme_config.dart';
 import '../../../services/core_bridge.dart';
 import '../../../services/tools_service.dart';
+import '../../../l10n/app_localizations.dart';
 
 class OneGOneRCleanerTab extends StatefulWidget {
   final ThemeConfig theme;
@@ -64,6 +65,7 @@ class _OneGOneRCleanerTabState extends State<OneGOneRCleanerTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = widget.theme;
 
     return Padding(
@@ -89,7 +91,7 @@ class _OneGOneRCleanerTabState extends State<OneGOneRCleanerTab> {
 
           // Folder Selection
           Text(
-            'ROM Collection Folder',
+            l10n.toolsRomCollectionFolder,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -102,7 +104,7 @@ class _OneGOneRCleanerTabState extends State<OneGOneRCleanerTab> {
               ElevatedButton.icon(
                 onPressed: _pickFolder,
                 icon: const Icon(Icons.folder_open, size: 16),
-                label: const Text('Select Folder'),
+                label: Text(l10n.toolsSelectFolder),
               ),
               const SizedBox(width: 12),
               if (_romFolder != null)
@@ -119,7 +121,7 @@ class _OneGOneRCleanerTabState extends State<OneGOneRCleanerTab> {
 
           // Region Priority
           Text(
-            'Region Priority Order',
+            l10n.toolsRegionPriorityOrder,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -164,7 +166,7 @@ class _OneGOneRCleanerTabState extends State<OneGOneRCleanerTab> {
                 onChanged: (v) => setState(() => _dryRun = v ?? true),
               ),
               Text(
-                'Dry Run / Preview',
+                l10n.toolsDryRunPreview,
                 style: TextStyle(color: theme.textPrimary),
               ),
               const Spacer(),

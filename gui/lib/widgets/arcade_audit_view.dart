@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../models/theme_config.dart';
 import '../services/tools_service.dart';
+import '../l10n/app_localizations.dart';
 
 /// Filter applied to the results table.
 enum ArcadeFilter { all, complete, missingBios, incomplete, missingChd }
@@ -173,9 +174,13 @@ class _ArcadeAuditViewState extends State<ArcadeAuditView> {
                 ],
                 if (game.missingDisks.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  _detailHeader('Missing CHD Disks', theme),
+                  _detailHeader(
+                      AppLocalizations.of(context).toolsMissingChdDisks, theme),
                   ...game.missingDisks.map(
-                    (m) => _detailRow(m.name, 'required CHD image', theme),
+                    (m) => _detailRow(
+                        m.name,
+                        AppLocalizations.of(context).toolsRequiredChdImage,
+                        theme),
                   ),
                 ],
               ],
@@ -185,7 +190,7 @@ class _ArcadeAuditViewState extends State<ArcadeAuditView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(AppLocalizations.of(context).closeButton),
           ),
         ],
       ),

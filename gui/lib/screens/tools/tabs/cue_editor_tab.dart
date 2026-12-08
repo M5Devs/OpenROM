@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../../models/theme_config.dart';
+import '../../../l10n/app_localizations.dart';
 
 class CueEditorTab extends StatefulWidget {
   final ThemeConfig theme;
@@ -55,6 +56,7 @@ class _CueEditorTabState extends State<CueEditorTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -65,7 +67,7 @@ class _CueEditorTabState extends State<CueEditorTab> {
               ElevatedButton.icon(
                 onPressed: _pickCueFile,
                 icon: const Icon(Icons.folder_open, size: 16),
-                label: const Text('Open .cue'),
+                label: Text(l10n.toolsOpenCue),
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
@@ -77,7 +79,7 @@ class _CueEditorTabState extends State<CueEditorTab> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save, size: 16),
-                label: const Text('Save'),
+                label: Text(l10n.toolsSave),
               ),
               if (_cuePath != null) ...[
                 const SizedBox(width: 12),

@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../../models/theme_config.dart';
 import '../../../services/tools_service.dart';
+import '../../../l10n/app_localizations.dart';
 
 class RomRenamerTab extends StatefulWidget {
   final ThemeConfig theme;
@@ -44,9 +45,11 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
     try {
       await _service.importDat(result!.path!);
       await _loadDats();
-      setState(() => _statusMsg = 'DAT imported successfully');
+      setState(
+          () => _statusMsg = AppLocalizations.of(context).toolsDatImported);
     } catch (e) {
-      setState(() => _statusMsg = 'Import failed: $e');
+      setState(() =>
+          _statusMsg = AppLocalizations.of(context).toolsImportFailed('$e'));
     }
   }
 
@@ -65,7 +68,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
     setState(() {
       _isScanning = true;
       _scanResults = [];
-      _statusMsg = 'Scanning...';
+      _statusMsg = AppLocalizations.of(context).toolsScanning;
     });
     try {
       final results = await _service.scanRoms(_romFolder!);
@@ -74,7 +77,8 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
         _statusMsg = '';
       });
     } catch (e) {
-      setState(() => _statusMsg = 'Scan failed: $e');
+      setState(() =>
+          _statusMsg = AppLocalizations.of(context).toolsScanFailed('$e'));
     } finally {
       setState(() => _isScanning = false);
     }
@@ -84,19 +88,22 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
     if (_romFolder == null) return;
     setState(() {
       _isRenaming = true;
-      _statusMsg = _dryRun ? 'Simulating...' : 'Renaming...';
+      _statusMsg = _dryRun
+          ? AppLocalizations.of(context).toolsSimulating
+          : AppLocalizations.of(context).toolsRenaming;
     });
     try {
       final results = await _service.renameRoms(_romFolder!, dryRun: _dryRun);
       final count = results.where((r) => r['success'] == true).length;
       setState(
         () => _statusMsg = _dryRun
-            ? '$count files would be renamed (dry run)'
-            : '$count files renamed successfully',
+            ? AppLocalizations.of(context).toolsFilesWouldBeRenamed(count)
+            : AppLocalizations.of(context).toolsFilesRenamed(count),
       );
       if (!_dryRun) await _scan();
     } catch (e) {
-      setState(() => _statusMsg = 'Rename failed: $e');
+      setState(() =>
+          _statusMsg = AppLocalizations.of(context).toolsRenameFailed('$e'));
     } finally {
       setState(() => _isRenaming = false);
     }
@@ -104,6 +111,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final matched = _scanResults.where((r) => r['matched'] == true).length;
     final unmatched = _scanResults.length - matched;
 
@@ -114,7 +122,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
         children: [
           // ── DAT Library ──────────────────────────────────────────────
           Text(
-            'DAT Library',
+            l10n.toolsDatLibrary,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -127,14 +135,14 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
               ElevatedButton.icon(
                 onPressed: _importDat,
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('Import DAT'),
+                label: Text(l10n.toolsImportDat),
               ),
             ],
           ),
           const SizedBox(height: 8),
           if (_dats.isEmpty)
             Text(
-              'No DATs imported yet. Import a No-Intro or Redump DAT file.',
+              l10n.toolsNoDatsImported,
               style: TextStyle(color: widget.theme.textSecondary, fontSize: 12),
             )
           else
@@ -171,7 +179,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
 
           // ── ROM Folder ───────────────────────────────────────────────
           Text(
-            'ROM Folder',
+            l10n.toolsRomFolder,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -184,7 +192,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
               ElevatedButton.icon(
                 onPressed: _pickFolder,
                 icon: const Icon(Icons.folder_open, size: 16),
-                label: const Text('Select Folder'),
+                label: Text(l10n.toolsSelectFolder),
               ),
               const SizedBox(width: 12),
               if (_romFolder != null)
@@ -214,7 +222,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.search, size: 16),
-                label: const Text('Scan'),
+                label: Text(l10n.toolsScan),
               ),
               const SizedBox(width: 8),
               Row(
@@ -223,7 +231,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
                     value: _dryRun,
                     onChanged: (v) => setState(() => _dryRun = v ?? true),
                   ),
-                  const Text('Dry run', style: TextStyle(fontSize: 13)),
+                  Text(l10n.toolsDryRun, style: const TextStyle(fontSize: 13)),
                 ],
               ),
               const SizedBox(width: 8),
@@ -239,7 +247,8 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.drive_file_rename_outline, size: 16),
-                label: Text(_dryRun ? 'Preview Rename' : 'Rename'),
+                label:
+                    Text(_dryRun ? l10n.toolsPreviewRename : l10n.toolsRename),
               ),
             ],
           ),
@@ -260,7 +269,7 @@ class _RomRenamerTabState extends State<RomRenamerTab> {
           if (_scanResults.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              'Results: $matched matched · $unmatched unmatched',
+              l10n.toolsResultsSummary(matched, unmatched),
               style: TextStyle(fontSize: 12, color: widget.theme.textSecondary),
             ),
             const SizedBox(height: 8),

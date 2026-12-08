@@ -1078,6 +1078,129 @@ class AppLocalizationsZh extends AppLocalizations {
   String themeSaved(String name) {
     return '已保存主题“$name”！';
   }
+
+  @override
+  String get toolsClearCompleted => '清除已完成';
+
+  @override
+  String get toolsOpenCue => '打开 .cue';
+
+  @override
+  String get toolsSave => '保存';
+
+  @override
+  String get toolsSelectMameDat => '选择 MAME XML / DAT 文件';
+
+  @override
+  String get toolsNoDatSelected => '尚未选择 DAT';
+
+  @override
+  String get toolsSelectArcadeRomsFolder => '选择街机 ROM 文件夹';
+
+  @override
+  String get toolsNoFolderSelected => '尚未选择文件夹';
+
+  @override
+  String get toolsAuditArcadeCollection => '审计街机收藏';
+
+  @override
+  String get toolsArcadeIntro =>
+      '根据 MAME XML / Logiqx DAT 审计街机 ROM 集，检查芯片 CRC、BIOS/父集依赖与 CHD 镜像。';
+
+  @override
+  String get toolsArcadeManagerTitle => '街机 / MAME 管理器';
+
+  @override
+  String get toolsAuditingCollection => '正在审计收藏…';
+
+  @override
+  String toolsAuditFailed(String error) {
+    return '审计失败：$error';
+  }
+
+  @override
+  String get toolsSelectFolder => '选择文件夹';
+
+  @override
+  String get toolsImportDat => '导入 DAT';
+
+  @override
+  String get toolsRomCollectionFolder => 'ROM 收藏文件夹';
+
+  @override
+  String get toolsDatLibrary => 'DAT 库';
+
+  @override
+  String get toolsRomFolder => 'ROM 文件夹';
+
+  @override
+  String get toolsScan => '扫描';
+
+  @override
+  String get toolsDryRun => '试运行';
+
+  @override
+  String get toolsDryRunPreview => '试运行/预览';
+
+  @override
+  String get toolsNoDatsImported => '尚未导入 DAT。请导入 No-Intro 或 Redump DAT 文件。';
+
+  @override
+  String get toolsRegionPriorityOrder => '地区优先顺序';
+
+  @override
+  String get toolsDatImported => 'DAT 导入成功';
+
+  @override
+  String toolsImportFailed(String error) {
+    return '导入失败：$error';
+  }
+
+  @override
+  String get toolsScanning => '扫描中...';
+
+  @override
+  String toolsScanFailed(String error) {
+    return '扫描失败：$error';
+  }
+
+  @override
+  String get toolsSimulating => '模拟中...';
+
+  @override
+  String get toolsRenaming => '重命名中...';
+
+  @override
+  String toolsFilesWouldBeRenamed(int count) {
+    return '$count 个文件将被重命名（试运行）';
+  }
+
+  @override
+  String toolsFilesRenamed(int count) {
+    return '已成功重命名 $count 个文件';
+  }
+
+  @override
+  String toolsRenameFailed(String error) {
+    return '重命名失败：$error';
+  }
+
+  @override
+  String get toolsPreviewRename => '预览重命名';
+
+  @override
+  String get toolsRename => '重命名';
+
+  @override
+  String toolsResultsSummary(int matched, int unmatched) {
+    return '结果：$matched 个匹配 · $unmatched 个不匹配';
+  }
+
+  @override
+  String get toolsMissingChdDisks => '缺少 CHD 磁盘';
+
+  @override
+  String get toolsRequiredChdImage => '必需的 CHD 镜像';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2154,4 +2277,127 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String themeSaved(String name) {
     return '已儲存主題「$name」！';
   }
+
+  @override
+  String get toolsClearCompleted => '清除已完成';
+
+  @override
+  String get toolsOpenCue => '開啟 .cue';
+
+  @override
+  String get toolsSave => '儲存';
+
+  @override
+  String get toolsSelectMameDat => '選擇 MAME XML / DAT 檔案';
+
+  @override
+  String get toolsNoDatSelected => '尚未選擇 DAT';
+
+  @override
+  String get toolsSelectArcadeRomsFolder => '選擇街機 ROM 資料夾';
+
+  @override
+  String get toolsNoFolderSelected => '尚未選擇資料夾';
+
+  @override
+  String get toolsAuditArcadeCollection => '稽核街機收藏';
+
+  @override
+  String get toolsArcadeIntro =>
+      '依 MAME XML / Logiqx DAT 稽核街機 ROM 組，檢查晶片 CRC、BIOS／父集相依性與 CHD 映像檔。';
+
+  @override
+  String get toolsArcadeManagerTitle => '街機 / MAME 管理器';
+
+  @override
+  String get toolsAuditingCollection => '正在稽核收藏…';
+
+  @override
+  String toolsAuditFailed(String error) {
+    return '稽核失敗：$error';
+  }
+
+  @override
+  String get toolsSelectFolder => '選擇資料夾';
+
+  @override
+  String get toolsImportDat => '匯入 DAT';
+
+  @override
+  String get toolsRomCollectionFolder => 'ROM 收藏資料夾';
+
+  @override
+  String get toolsDatLibrary => 'DAT 資料庫';
+
+  @override
+  String get toolsRomFolder => 'ROM 資料夾';
+
+  @override
+  String get toolsScan => '掃描';
+
+  @override
+  String get toolsDryRun => '試執行';
+
+  @override
+  String get toolsDryRunPreview => '試執行／預覽';
+
+  @override
+  String get toolsNoDatsImported => '尚未匯入 DAT。請匯入 No-Intro 或 Redump DAT 檔案。';
+
+  @override
+  String get toolsRegionPriorityOrder => '地區優先順序';
+
+  @override
+  String get toolsDatImported => 'DAT 匯入成功';
+
+  @override
+  String toolsImportFailed(String error) {
+    return '匯入失敗：$error';
+  }
+
+  @override
+  String get toolsScanning => '掃描中...';
+
+  @override
+  String toolsScanFailed(String error) {
+    return '掃描失敗：$error';
+  }
+
+  @override
+  String get toolsSimulating => '模擬中...';
+
+  @override
+  String get toolsRenaming => '重新命名中...';
+
+  @override
+  String toolsFilesWouldBeRenamed(int count) {
+    return '$count 個檔案將會重新命名（試執行）';
+  }
+
+  @override
+  String toolsFilesRenamed(int count) {
+    return '已成功重新命名 $count 個檔案';
+  }
+
+  @override
+  String toolsRenameFailed(String error) {
+    return '重新命名失敗：$error';
+  }
+
+  @override
+  String get toolsPreviewRename => '預覽重新命名';
+
+  @override
+  String get toolsRename => '重新命名';
+
+  @override
+  String toolsResultsSummary(int matched, int unmatched) {
+    return '結果：$matched 個相符 · $unmatched 個不相符';
+  }
+
+  @override
+  String get toolsMissingChdDisks => '缺少 CHD 磁碟';
+
+  @override
+  String get toolsRequiredChdImage => '必要的 CHD 映像檔';
 }
