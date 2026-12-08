@@ -2132,6 +2132,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme \"{name}\" saved!'**
   String themeSaved(String name);
+
+  /// No description provided for @toolsClearCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear completed'**
+  String get toolsClearCompleted;
+
+  /// No description provided for @toolsOpenCue.
+  ///
+  /// In en, this message translates to:
+  /// **'Open .cue'**
+  String get toolsOpenCue;
+
+  /// No description provided for @toolsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get toolsSave;
+
+  /// No description provided for @toolsSelectMameDat.
+  ///
+  /// In en, this message translates to:
+  /// **'Select MAME XML / DAT file'**
+  String get toolsSelectMameDat;
+
+  /// No description provided for @toolsNoDatSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No DAT selected'**
+  String get toolsNoDatSelected;
+
+  /// No description provided for @toolsSelectArcadeRomsFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Arcade ROMs Folder'**
+  String get toolsSelectArcadeRomsFolder;
+
+  /// No description provided for @toolsNoFolderSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder selected'**
+  String get toolsNoFolderSelected;
+
+  /// No description provided for @toolsAuditArcadeCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit Arcade Collection'**
+  String get toolsAuditArcadeCollection;
+
+  /// No description provided for @toolsArcadeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit arcade ROM sets against a MAME XML / Logiqx DAT — checks chip CRCs, BIOS / parent dependencies and CHD images.'**
+  String get toolsArcadeIntro;
+
+  /// No description provided for @toolsArcadeManagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arcade / MAME Manager'**
+  String get toolsArcadeManagerTitle;
+
+  /// No description provided for @toolsAuditingCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Auditing collection…'**
+  String get toolsAuditingCollection;
+
+  /// No description provided for @toolsAuditFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit failed: {error}'**
+  String toolsAuditFailed(String error);
+
+  /// No description provided for @toolsSelectFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Folder'**
+  String get toolsSelectFolder;
+
+  /// No description provided for @toolsImportDat.
+  ///
+  /// In en, this message translates to:
+  /// **'Import DAT'**
+  String get toolsImportDat;
+
+  /// No description provided for @toolsRomCollectionFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'ROM Collection Folder'**
+  String get toolsRomCollectionFolder;
+
+  /// No description provided for @toolsDatLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'DAT Library'**
+  String get toolsDatLibrary;
+
+  /// No description provided for @toolsRomFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'ROM Folder'**
+  String get toolsRomFolder;
+
+  /// No description provided for @toolsScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get toolsScan;
+
+  /// No description provided for @toolsDryRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry run'**
+  String get toolsDryRun;
+
+  /// No description provided for @toolsDryRunPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Dry Run / Preview'**
+  String get toolsDryRunPreview;
+
+  /// No description provided for @toolsNoDatsImported.
+  ///
+  /// In en, this message translates to:
+  /// **'No DATs imported yet. Import a No-Intro or Redump DAT file.'**
+  String get toolsNoDatsImported;
+
+  /// No description provided for @toolsRegionPriorityOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Region Priority Order'**
+  String get toolsRegionPriorityOrder;
+
+  /// No description provided for @toolsDatImported.
+  ///
+  /// In en, this message translates to:
+  /// **'DAT imported successfully'**
+  String get toolsDatImported;
+
+  /// No description provided for @toolsImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String toolsImportFailed(String error);
+
+  /// No description provided for @toolsScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning...'**
+  String get toolsScanning;
+
+  /// No description provided for @toolsScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan failed: {error}'**
+  String toolsScanFailed(String error);
+
+  /// No description provided for @toolsSimulating.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulating...'**
+  String get toolsSimulating;
+
+  /// No description provided for @toolsRenaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming...'**
+  String get toolsRenaming;
+
+  /// No description provided for @toolsFilesWouldBeRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files would be renamed (dry run)'**
+  String toolsFilesWouldBeRenamed(int count);
+
+  /// No description provided for @toolsFilesRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files renamed successfully'**
+  String toolsFilesRenamed(int count);
+
+  /// No description provided for @toolsRenameFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename failed: {error}'**
+  String toolsRenameFailed(String error);
+
+  /// No description provided for @toolsPreviewRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview Rename'**
+  String get toolsPreviewRename;
+
+  /// No description provided for @toolsRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get toolsRename;
+
+  /// No description provided for @toolsResultsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Results: {matched} matched · {unmatched} unmatched'**
+  String toolsResultsSummary(int matched, int unmatched);
+
+  /// No description provided for @toolsMissingChdDisks.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing CHD Disks'**
+  String get toolsMissingChdDisks;
+
+  /// No description provided for @toolsRequiredChdImage.
+  ///
+  /// In en, this message translates to:
+  /// **'required CHD image'**
+  String get toolsRequiredChdImage;
 }
 
 class _AppLocalizationsDelegate

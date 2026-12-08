@@ -1129,4 +1129,129 @@ class AppLocalizationsEs extends AppLocalizations {
   String themeSaved(String name) {
     return '¡Tema \"$name\" guardado!';
   }
+
+  @override
+  String get toolsClearCompleted => 'Borrar completados';
+
+  @override
+  String get toolsOpenCue => 'Abrir .cue';
+
+  @override
+  String get toolsSave => 'Guardar';
+
+  @override
+  String get toolsSelectMameDat => 'Seleccionar archivo MAME XML / DAT';
+
+  @override
+  String get toolsNoDatSelected => 'Ningún DAT seleccionado';
+
+  @override
+  String get toolsSelectArcadeRomsFolder =>
+      'Seleccionar carpeta de ROMs de arcade';
+
+  @override
+  String get toolsNoFolderSelected => 'Ninguna carpeta seleccionada';
+
+  @override
+  String get toolsAuditArcadeCollection => 'Auditar colección de arcade';
+
+  @override
+  String get toolsArcadeIntro =>
+      'Audita conjuntos de ROMs de arcade con un MAME XML / Logiqx DAT: comprueba los CRC de los chips, las dependencias de BIOS / padre y las imágenes CHD.';
+
+  @override
+  String get toolsArcadeManagerTitle => 'Administrador de Arcade / MAME';
+
+  @override
+  String get toolsAuditingCollection => 'Auditando colección…';
+
+  @override
+  String toolsAuditFailed(String error) {
+    return 'Error de auditoría: $error';
+  }
+
+  @override
+  String get toolsSelectFolder => 'Seleccionar carpeta';
+
+  @override
+  String get toolsImportDat => 'Importar DAT';
+
+  @override
+  String get toolsRomCollectionFolder => 'Carpeta de colección de ROMs';
+
+  @override
+  String get toolsDatLibrary => 'Biblioteca de DAT';
+
+  @override
+  String get toolsRomFolder => 'Carpeta de ROMs';
+
+  @override
+  String get toolsScan => 'Escanear';
+
+  @override
+  String get toolsDryRun => 'Simulación';
+
+  @override
+  String get toolsDryRunPreview => 'Simulación / Vista previa';
+
+  @override
+  String get toolsNoDatsImported =>
+      'Aún no se han importado DAT. Importa un archivo DAT de No-Intro o Redump.';
+
+  @override
+  String get toolsRegionPriorityOrder => 'Orden de prioridad de regiones';
+
+  @override
+  String get toolsDatImported => 'DAT importado correctamente';
+
+  @override
+  String toolsImportFailed(String error) {
+    return 'Error de importación: $error';
+  }
+
+  @override
+  String get toolsScanning => 'Escaneando...';
+
+  @override
+  String toolsScanFailed(String error) {
+    return 'Error de escaneo: $error';
+  }
+
+  @override
+  String get toolsSimulating => 'Simulando...';
+
+  @override
+  String get toolsRenaming => 'Renombrando...';
+
+  @override
+  String toolsFilesWouldBeRenamed(int count) {
+    return 'Se renombrarían $count archivos (simulación)';
+  }
+
+  @override
+  String toolsFilesRenamed(int count) {
+    return '$count archivos renombrados correctamente';
+  }
+
+  @override
+  String toolsRenameFailed(String error) {
+    return 'Error de renombrado: $error';
+  }
+
+  @override
+  String get toolsPreviewRename => 'Vista previa del renombrado';
+
+  @override
+  String get toolsRename => 'Renombrar';
+
+  @override
+  String toolsResultsSummary(int matched, int unmatched) {
+    return 'Resultados: $matched coincidentes · $unmatched no coincidentes';
+  }
+
+  @override
+  String get toolsMissingChdDisks => 'Discos CHD faltantes';
+
+  @override
+  String get toolsRequiredChdImage => 'imagen CHD requerida';
 }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../widgets/arcade_audit_view.dart';
 import '../../../models/theme_config.dart';
 import '../../../services/tools_service.dart';
+import '../../../l10n/app_localizations.dart';
 
 class MameAuditorTab extends StatefulWidget {
   final ThemeConfig theme;
@@ -49,7 +50,7 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
     if (_datPath == null || _romFolder == null) return;
     setState(() {
       _isAuditing = true;
-      _statusMsg = 'Auditing collection…';
+      _statusMsg = AppLocalizations.of(context).toolsAuditingCollection;
       _report = null;
     });
     try {
@@ -64,7 +65,9 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _statusMsg = 'Audit failed: $e');
+      setState(
+        () => _statusMsg = AppLocalizations.of(context).toolsAuditFailed('$e'),
+      );
     } finally {
       if (mounted) setState(() => _isAuditing = false);
     }
@@ -73,6 +76,7 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme;
+    final l10n = AppLocalizations.of(context);
     final report = _report;
 
     return Padding(
@@ -81,7 +85,7 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Arcade / MAME Manager',
+            l10n.toolsArcadeManagerTitle,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -90,8 +94,7 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Audit arcade ROM sets against a MAME XML / Logiqx DAT — checks '
-            'chip CRCs, BIOS / parent dependencies and CHD images.',
+            l10n.toolsArcadeIntro,
             style: TextStyle(fontSize: 12, color: theme.textSecondary),
           ),
           const SizedBox(height: 16),
@@ -102,12 +105,12 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
               ElevatedButton.icon(
                 onPressed: _isAuditing ? null : _pickDat,
                 icon: const Icon(Icons.description_outlined, size: 16),
-                label: const Text('Select MAME XML / DAT file'),
+                label: Text(l10n.toolsSelectMameDat),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  _datPath ?? 'No DAT selected',
+                  _datPath ?? l10n.toolsNoDatSelected,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
@@ -127,12 +130,12 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
               ElevatedButton.icon(
                 onPressed: _isAuditing ? null : _pickFolder,
                 icon: const Icon(Icons.folder_open, size: 16),
-                label: const Text('Select Arcade ROMs Folder'),
+                label: Text(l10n.toolsSelectArcadeRomsFolder),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  _romFolder ?? 'No folder selected',
+                  _romFolder ?? l10n.toolsNoFolderSelected,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
@@ -159,7 +162,7 @@ class _MameAuditorTabState extends State<MameAuditorTab> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.search, size: 16),
-            label: const Text('Audit Arcade Collection'),
+            label: Text(l10n.toolsAuditArcadeCollection),
           ),
 
           if (_statusMsg.isNotEmpty) ...[

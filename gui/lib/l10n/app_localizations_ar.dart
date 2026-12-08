@@ -1108,4 +1108,128 @@ class AppLocalizationsAr extends AppLocalizations {
   String themeSaved(String name) {
     return 'تم حفظ السمة \"$name\"!';
   }
+
+  @override
+  String get toolsClearCompleted => 'مسح المكتمل';
+
+  @override
+  String get toolsOpenCue => 'فتح .cue';
+
+  @override
+  String get toolsSave => 'حفظ';
+
+  @override
+  String get toolsSelectMameDat => 'اختيار ملف MAME XML / DAT';
+
+  @override
+  String get toolsNoDatSelected => 'لم يتم اختيار DAT';
+
+  @override
+  String get toolsSelectArcadeRomsFolder => 'اختيار مجلد ROMs الأركيد';
+
+  @override
+  String get toolsNoFolderSelected => 'لم يتم اختيار مجلد';
+
+  @override
+  String get toolsAuditArcadeCollection => 'تدقيق مجموعة الأركيد';
+
+  @override
+  String get toolsArcadeIntro =>
+      'يدقق مجموعات ROMs الأركيد مقابل MAME XML / Logiqx DAT: يفحص CRC للشرائح وتبعيات BIOS / المجموعة الأصلية وصور CHD.';
+
+  @override
+  String get toolsArcadeManagerTitle => 'مدير الأركيد / MAME';
+
+  @override
+  String get toolsAuditingCollection => 'جارٍ تدقيق المجموعة…';
+
+  @override
+  String toolsAuditFailed(String error) {
+    return 'فشل التدقيق: $error';
+  }
+
+  @override
+  String get toolsSelectFolder => 'اختيار مجلد';
+
+  @override
+  String get toolsImportDat => 'استيراد DAT';
+
+  @override
+  String get toolsRomCollectionFolder => 'مجلد مجموعة ROMs';
+
+  @override
+  String get toolsDatLibrary => 'مكتبة DAT';
+
+  @override
+  String get toolsRomFolder => 'مجلد ROMs';
+
+  @override
+  String get toolsScan => 'فحص';
+
+  @override
+  String get toolsDryRun => 'تشغيل تجريبي';
+
+  @override
+  String get toolsDryRunPreview => 'تشغيل تجريبي / معاينة';
+
+  @override
+  String get toolsNoDatsImported =>
+      'لم يتم استيراد أي DAT بعد. استورد ملف DAT من No-Intro أو Redump.';
+
+  @override
+  String get toolsRegionPriorityOrder => 'ترتيب أولوية المناطق';
+
+  @override
+  String get toolsDatImported => 'تم استيراد DAT بنجاح';
+
+  @override
+  String toolsImportFailed(String error) {
+    return 'فشل الاستيراد: $error';
+  }
+
+  @override
+  String get toolsScanning => 'جارٍ الفحص...';
+
+  @override
+  String toolsScanFailed(String error) {
+    return 'فشل الفحص: $error';
+  }
+
+  @override
+  String get toolsSimulating => 'جارٍ المحاكاة...';
+
+  @override
+  String get toolsRenaming => 'جارٍ إعادة التسمية...';
+
+  @override
+  String toolsFilesWouldBeRenamed(int count) {
+    return 'ستتم إعادة تسمية $count ملفات (تشغيل تجريبي)';
+  }
+
+  @override
+  String toolsFilesRenamed(int count) {
+    return 'تمت إعادة تسمية $count ملفات بنجاح';
+  }
+
+  @override
+  String toolsRenameFailed(String error) {
+    return 'فشل إعادة التسمية: $error';
+  }
+
+  @override
+  String get toolsPreviewRename => 'معاينة إعادة التسمية';
+
+  @override
+  String get toolsRename => 'إعادة تسمية';
+
+  @override
+  String toolsResultsSummary(int matched, int unmatched) {
+    return 'النتائج: $matched متطابق · $unmatched غير متطابق';
+  }
+
+  @override
+  String get toolsMissingChdDisks => 'أقراص CHD المفقودة';
+
+  @override
+  String get toolsRequiredChdImage => 'صورة CHD المطلوبة';
 }

@@ -122,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Icons.cleaning_services_outlined,
                       size: 16,
                     ),
-                    label: const Text('Clear completed'),
+                    label: Text(l10n.toolsClearCompleted),
                   ),
                 ],
               ),

@@ -1094,4 +1094,128 @@ class AppLocalizationsJa extends AppLocalizations {
   String themeSaved(String name) {
     return 'テーマ「$name」を保存しました！';
   }
+
+  @override
+  String get toolsClearCompleted => '完了済みをクリア';
+
+  @override
+  String get toolsOpenCue => '.cue を開く';
+
+  @override
+  String get toolsSave => '保存';
+
+  @override
+  String get toolsSelectMameDat => 'MAME XML / DAT ファイルを選択';
+
+  @override
+  String get toolsNoDatSelected => 'DAT が選択されていません';
+
+  @override
+  String get toolsSelectArcadeRomsFolder => 'アーケード ROM フォルダーを選択';
+
+  @override
+  String get toolsNoFolderSelected => 'フォルダーが選択されていません';
+
+  @override
+  String get toolsAuditArcadeCollection => 'アーケードコレクションを監査';
+
+  @override
+  String get toolsArcadeIntro =>
+      'MAME XML / Logiqx DAT に対してアーケード ROM セットを監査します。チップ CRC、BIOS / 親セットの依存関係、CHD イメージを確認します。';
+
+  @override
+  String get toolsArcadeManagerTitle => 'アーケード / MAME マネージャー';
+
+  @override
+  String get toolsAuditingCollection => 'コレクションを監査中…';
+
+  @override
+  String toolsAuditFailed(String error) {
+    return '監査に失敗しました: $error';
+  }
+
+  @override
+  String get toolsSelectFolder => 'フォルダーを選択';
+
+  @override
+  String get toolsImportDat => 'DAT をインポート';
+
+  @override
+  String get toolsRomCollectionFolder => 'ROM コレクションフォルダー';
+
+  @override
+  String get toolsDatLibrary => 'DAT ライブラリ';
+
+  @override
+  String get toolsRomFolder => 'ROM フォルダー';
+
+  @override
+  String get toolsScan => 'スキャン';
+
+  @override
+  String get toolsDryRun => 'ドライラン';
+
+  @override
+  String get toolsDryRunPreview => 'ドライラン / プレビュー';
+
+  @override
+  String get toolsNoDatsImported =>
+      'DAT はまだインポートされていません。No-Intro または Redump の DAT ファイルをインポートしてください。';
+
+  @override
+  String get toolsRegionPriorityOrder => 'リージョン優先順位';
+
+  @override
+  String get toolsDatImported => 'DAT を正常にインポートしました';
+
+  @override
+  String toolsImportFailed(String error) {
+    return 'インポートに失敗しました: $error';
+  }
+
+  @override
+  String get toolsScanning => 'スキャン中...';
+
+  @override
+  String toolsScanFailed(String error) {
+    return 'スキャンに失敗しました: $error';
+  }
+
+  @override
+  String get toolsSimulating => 'シミュレーション中...';
+
+  @override
+  String get toolsRenaming => '名前変更中...';
+
+  @override
+  String toolsFilesWouldBeRenamed(int count) {
+    return '$count ファイルが名前変更されます (ドライラン)';
+  }
+
+  @override
+  String toolsFilesRenamed(int count) {
+    return '$count ファイルを正常に名前変更しました';
+  }
+
+  @override
+  String toolsRenameFailed(String error) {
+    return '名前変更に失敗しました: $error';
+  }
+
+  @override
+  String get toolsPreviewRename => '名前変更をプレビュー';
+
+  @override
+  String get toolsRename => '名前変更';
+
+  @override
+  String toolsResultsSummary(int matched, int unmatched) {
+    return '結果: $matched 件一致 · $unmatched 件不一致';
+  }
+
+  @override
+  String get toolsMissingChdDisks => '不足している CHD ディスク';
+
+  @override
+  String get toolsRequiredChdImage => '必須の CHD イメージ';
 }
