@@ -557,5 +557,93 @@
         "type": "String"
       }
     }
-  }
+  },
+  "toolsClearCompleted": "Clear completed",
+  "toolsOpenCue": "Open .cue",
+  "toolsSave": "Save",
+  "toolsSelectMameDat": "Select MAME XML / DAT file",
+  "toolsNoDatSelected": "No DAT selected",
+  "toolsSelectArcadeRomsFolder": "Select Arcade ROMs Folder",
+  "toolsNoFolderSelected": "No folder selected",
+  "toolsAuditArcadeCollection": "Audit Arcade Collection",
+  "toolsArcadeIntro": "Audit arcade ROM sets against a MAME XML / Logiqx DAT — checks chip CRCs, BIOS / parent dependencies and CHD images.",
+  "toolsArcadeManagerTitle": "Arcade / MAME Manager",
+  "toolsAuditingCollection": "Auditing collection…",
+  "toolsAuditFailed": "Audit failed: {error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSelectFolder": "Select Folder",
+  "toolsImportDat": "Import DAT",
+  "toolsRomCollectionFolder": "ROM Collection Folder",
+  "toolsDatLibrary": "DAT Library",
+  "toolsRomFolder": "ROM Folder",
+  "toolsScan": "Scan",
+  "toolsDryRun": "Dry run",
+  "toolsDryRunPreview": "Dry Run / Preview",
+  "toolsNoDatsImported": "No DATs imported yet. Import a No-Intro or Redump DAT file.",
+  "toolsRegionPriorityOrder": "Region Priority Order",
+  "toolsDatImported": "DAT imported successfully",
+  "toolsImportFailed": "Import failed: {error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsScanning": "Scanning...",
+  "toolsScanFailed": "Scan failed: {error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSimulating": "Simulating...",
+  "toolsRenaming": "Renaming...",
+  "toolsFilesWouldBeRenamed": "{count} files would be renamed (dry run)",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsFilesRenamed": "{count} files renamed successfully",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsRenameFailed": "Rename failed: {error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPreviewRename": "Preview Rename",
+  "toolsRename": "Rename",
+  "toolsResultsSummary": "Results: {matched} matched · {unmatched} unmatched",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsMissingChdDisks": "Missing CHD Disks",
+  "toolsRequiredChdImage": "required CHD image"
 }
