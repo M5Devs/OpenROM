@@ -3,9 +3,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gui/l10n/app_localizations.dart';
 import 'package:gui/models/theme_config.dart';
 import 'package:gui/services/tools_service.dart';
-import 'package:gui/l10n/app_localizations.dart';
 import 'package:gui/widgets/arcade_audit_view.dart';
 
 ArcadeGameAudit _game({

@@ -1131,126 +1131,127 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get toolsClearCompleted => 'Clear completed';
+  String get toolsClearCompleted => 'Borrar completados';
 
   @override
-  String get toolsOpenCue => 'Open .cue';
+  String get toolsOpenCue => 'Abrir .cue';
 
   @override
-  String get toolsSave => 'Save';
+  String get toolsSave => 'Guardar';
 
   @override
-  String get toolsSelectMameDat => 'Select MAME XML / DAT file';
+  String get toolsSelectMameDat => 'Seleccionar archivo MAME XML / DAT';
 
   @override
-  String get toolsNoDatSelected => 'No DAT selected';
+  String get toolsNoDatSelected => 'Ningún DAT seleccionado';
 
   @override
-  String get toolsSelectArcadeRomsFolder => 'Select Arcade ROMs Folder';
+  String get toolsSelectArcadeRomsFolder =>
+      'Seleccionar carpeta de ROMs de arcade';
 
   @override
-  String get toolsNoFolderSelected => 'No folder selected';
+  String get toolsNoFolderSelected => 'Ninguna carpeta seleccionada';
 
   @override
-  String get toolsAuditArcadeCollection => 'Audit Arcade Collection';
+  String get toolsAuditArcadeCollection => 'Auditar colección de arcade';
 
   @override
   String get toolsArcadeIntro =>
-      'Audit arcade ROM sets against a MAME XML / Logiqx DAT — checks chip CRCs, BIOS / parent dependencies and CHD images.';
+      'Audita conjuntos de ROMs de arcade con un MAME XML / Logiqx DAT: comprueba los CRC de los chips, las dependencias de BIOS / padre y las imágenes CHD.';
 
   @override
-  String get toolsArcadeManagerTitle => 'Arcade / MAME Manager';
+  String get toolsArcadeManagerTitle => 'Administrador de Arcade / MAME';
 
   @override
-  String get toolsAuditingCollection => 'Auditing collection…';
+  String get toolsAuditingCollection => 'Auditando colección…';
 
   @override
   String toolsAuditFailed(String error) {
-    return 'Audit failed: $error';
+    return 'Error de auditoría: $error';
   }
 
   @override
-  String get toolsSelectFolder => 'Select Folder';
+  String get toolsSelectFolder => 'Seleccionar carpeta';
 
   @override
-  String get toolsImportDat => 'Import DAT';
+  String get toolsImportDat => 'Importar DAT';
 
   @override
-  String get toolsRomCollectionFolder => 'ROM Collection Folder';
+  String get toolsRomCollectionFolder => 'Carpeta de colección de ROMs';
 
   @override
-  String get toolsDatLibrary => 'DAT Library';
+  String get toolsDatLibrary => 'Biblioteca de DAT';
 
   @override
-  String get toolsRomFolder => 'ROM Folder';
+  String get toolsRomFolder => 'Carpeta de ROMs';
 
   @override
-  String get toolsScan => 'Scan';
+  String get toolsScan => 'Escanear';
 
   @override
-  String get toolsDryRun => 'Dry run';
+  String get toolsDryRun => 'Simulación';
 
   @override
-  String get toolsDryRunPreview => 'Dry Run / Preview';
+  String get toolsDryRunPreview => 'Simulación / Vista previa';
 
   @override
   String get toolsNoDatsImported =>
-      'No DATs imported yet. Import a No-Intro or Redump DAT file.';
+      'Aún no se han importado DAT. Importa un archivo DAT de No-Intro o Redump.';
 
   @override
-  String get toolsRegionPriorityOrder => 'Region Priority Order';
+  String get toolsRegionPriorityOrder => 'Orden de prioridad de regiones';
 
   @override
-  String get toolsDatImported => 'DAT imported successfully';
+  String get toolsDatImported => 'DAT importado correctamente';
 
   @override
   String toolsImportFailed(String error) {
-    return 'Import failed: $error';
+    return 'Error de importación: $error';
   }
 
   @override
-  String get toolsScanning => 'Scanning...';
+  String get toolsScanning => 'Escaneando...';
 
   @override
   String toolsScanFailed(String error) {
-    return 'Scan failed: $error';
+    return 'Error de escaneo: $error';
   }
 
   @override
-  String get toolsSimulating => 'Simulating...';
+  String get toolsSimulating => 'Simulando...';
 
   @override
-  String get toolsRenaming => 'Renaming...';
+  String get toolsRenaming => 'Renombrando...';
 
   @override
   String toolsFilesWouldBeRenamed(int count) {
-    return '$count files would be renamed (dry run)';
+    return 'Se renombrarían $count archivos (simulación)';
   }
 
   @override
   String toolsFilesRenamed(int count) {
-    return '$count files renamed successfully';
+    return '$count archivos renombrados correctamente';
   }
 
   @override
   String toolsRenameFailed(String error) {
-    return 'Rename failed: $error';
+    return 'Error de renombrado: $error';
   }
 
   @override
-  String get toolsPreviewRename => 'Preview Rename';
+  String get toolsPreviewRename => 'Vista previa del renombrado';
 
   @override
-  String get toolsRename => 'Rename';
+  String get toolsRename => 'Renombrar';
 
   @override
   String toolsResultsSummary(int matched, int unmatched) {
-    return 'Results: $matched matched · $unmatched unmatched';
+    return 'Resultados: $matched coincidentes · $unmatched no coincidentes';
   }
 
   @override
-  String get toolsMissingChdDisks => 'Missing CHD Disks';
+  String get toolsMissingChdDisks => 'Discos CHD faltantes';
 
   @override
-  String get toolsRequiredChdImage => 'required CHD image';
+  String get toolsRequiredChdImage => 'imagen CHD requerida';
 }
