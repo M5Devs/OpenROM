@@ -17,6 +17,12 @@ add_library(openrom SHARED
   src/zip.cpp
   src/compressor.cpp
   src/dcp.cpp
+  src/xml.cpp
+  src/config.cpp
+  src/mame_auditor.cpp
+  src/renamer.cpp
+  src/plugin.cpp
+  src/watch_folder.cpp
   third_party/miniz/miniz.c
   third_party/miniz/miniz_tdef.c
   third_party/miniz/miniz_tinfl.c
@@ -24,7 +30,7 @@ add_library(openrom SHARED
 )
 target_include_directories(openrom
   PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz ${CMAKE_CURRENT_SOURCE_DIR}/third_party
 )
 target_compile_definitions(openrom PRIVATE OPENROM_CORE_BUILD)
 set_target_properties(openrom PROPERTIES
@@ -76,8 +82,13 @@ add_executable(openrom_core_tests
   tests/test_process.cpp
   tests/test_tools.cpp
   tests/test_c_api.cpp
+  tests/test_mame_auditor.cpp
+  tests/test_renamer.cpp
+  tests/test_plugin.cpp
+  tests/test_watch_folder.cpp
+  tests/test_phase3_c_api.cpp
 )
-target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 target_link_libraries(openrom_core_tests PRIVATE openrom)
 
 add_test(NAME cpp_unit COMMAND openrom_core_tests)

@@ -196,6 +196,49 @@ OPENROM_CORE_API int openrom_extract_archive(const char* archive,
 OPENROM_CORE_API char* openrom_tool_path(const char* tool);
 OPENROM_CORE_API int openrom_tool_simd_available(void);
 
+/* Phase 3: auditing, renaming, plugins and watch folders. */
+OPENROM_CORE_API char* openrom_mame_dat_json(const char* dat_path);
+OPENROM_CORE_API char* openrom_mame_audit_json(const char* dat_path,
+                                                const char* folder,
+                                                int verify_crc,
+                                                int report_missing_sets,
+                                                int only_present_sets,
+                                                int include_bios_sets);
+OPENROM_CORE_API char* openrom_dat_header_json(const char* dat_path);
+OPENROM_CORE_API char* openrom_rom_scan_json(const char* folder,
+                                             const char* const* dat_paths,
+                                             int dat_count);
+OPENROM_CORE_API char* openrom_rename_roms_json(const char* scan_json,
+                                                 int dry_run);
+OPENROM_CORE_API char* openrom_1g1r_json(const char* folder,
+                                         const char* region_priority_csv,
+                                         int dry_run, int move_duplicates);
+OPENROM_CORE_API char* openrom_plugin_init_json(const char* target_dir,
+                                                const char* name,
+                                                const char* id,
+                                                const char* category,
+                                                const char* core_version);
+OPENROM_CORE_API char* openrom_plugin_validate_json(const char* path,
+                                                    const char* core_version);
+OPENROM_CORE_API char* openrom_plugin_pack_json(const char* source_dir,
+                                                const char* output_path,
+                                                const char* core_version);
+OPENROM_CORE_API char* openrom_plugin_list_json(const char* plugins_dir,
+                                                const char* core_version);
+OPENROM_CORE_API char* openrom_plugin_install_json(
+    const char* archive_path, const char* plugins_dir,
+    const char* expected_sha256, const char* expected_id,
+    const char* expected_version, const char* core_version);
+OPENROM_CORE_API char* openrom_plugin_uninstall_json(const char* plugins_dir,
+                                                     const char* plugin_id);
+OPENROM_CORE_API char* openrom_plugin_run_json(
+    const char* plugins_dir, const char* plugin_id, const char* from,
+    const char* to, const char* input_path, const char* output_dir,
+    const char* cue_path);
+OPENROM_CORE_API int openrom_watch_folder_run(
+    const char* input_dir, const char* output_dir, const char* target_format,
+    const char* compression, int verify, int delete_source, int settle_seconds);
+
 #ifdef __cplusplus
 }
 #endif

@@ -390,4 +390,53 @@ bool hash_file_impl(const std::string& path, size_t chunk_size, HashResult& out,
   return true;
 }
 
+bool sha256_file(const std::string& path, std::string& out_hex,
+                 std::string& error) {
+  std::ifstream in(from_utf8(path), std::ios::binary);
+  if (!in) {
+    error = "File not found: " + path;
+    return false;
+  }
+  Sha256 sha;
+  std::vector<uint8_t> buffer(1024 * 1024);
+  while (in) {
+    in.read(reinterpret_cast<char*>(buffer.data()),
+            static_cast<std::streamsize>(buffer.size()));
+    const auto got = in.gcount();
+    if (got <= 0) break;
+    sha.update(buffer.data(), static_cast<size_t>(got));
+  }
+  if (in.bad()) {
+    error = "Failed to read file: " + path;
+    return false;
+  }
+  const auto digest = sha.final();
+  out_hex = hex_lower(digest.data(), digest.size());
+  return true;
+}
+
+bool crc32_file(const std::string& path, uint32_t& out_crc,
+                std::string& error) {
+  std::ifstream in(from_utf8(path), std::ios::binary);
+  if (!in) {
+    error = "File not found: " + path;
+    return false;
+  }
+  Crc32 crc;
+  std::vector<uint8_t> buffer(1024 * 1024);
+  while (in) {
+    in.read(reinterpret_cast<char*>(buffer.data()),
+            static_cast<std::streamsize>(buffer.size()));
+    const auto got = in.gcount();
+    if (got <= 0) break;
+    crc.update(buffer.data(), static_cast<size_t>(got));
+  }
+  if (in.bad()) {
+    error = "Failed to read file: " + path;
+    return false;
+  }
+  out_crc = crc.final();
+  return true;
+}
+
 }  // namespace openrom

@@ -116,6 +116,8 @@ bool zip_list(const std::string& path, std::vector<ZipEntry>& entries,
     ZipEntry entry;
     entry.name = normalized_name(stat.m_filename);
     entry.is_dir = mz_zip_reader_is_file_a_directory(&archive, i) != 0;
+    entry.is_symlink =
+        ((stat.m_external_attr >> 16) & 0xF000u) == 0xA000u;
     if (!entry.is_dir) {
       size_t size = 0;
       void* data = mz_zip_reader_extract_to_heap(&archive, i, &size, 0);
@@ -149,6 +151,10 @@ bool zip_extract_to_dir(
   const size_t total = entries.empty() ? 1 : entries.size();
   for (size_t i = 0; i < entries.size(); ++i) {
     const auto& entry = entries[i];
+    if (entry.is_symlink) {
+      error = "Malicious archive entry detected (symlink): " + entry.name;
+      return false;
+    }
     if (!is_safe_zip_path(entry.name)) {
       error = "Malicious archive entry detected (Zip Slip): " + entry.name;
       return false;
@@ -172,6 +178,36 @@ bool zip_extract_to_dir(
     }
     if (progress) progress(i + 1, total);
   }
+  return true;
+}
+
+bool zip_list_meta(const std::string& path, std::vector<ZipEntryMeta>& entries,
+                   std::string& error) {
+  entries.clear();
+  mz_zip_archive archive{};
+  if (!mz_zip_reader_init_file(&archive, path.c_str(), 0)) {
+    error = "Cannot open ZIP archive: " + path;
+    return false;
+  }
+  const mz_uint count = mz_zip_reader_get_num_files(&archive);
+  entries.reserve(static_cast<size_t>(count));
+  for (mz_uint i = 0; i < count; ++i) {
+    mz_zip_archive_file_stat stat{};
+    if (!mz_zip_reader_file_stat(&archive, i, &stat)) {
+      mz_zip_reader_end(&archive);
+      error = "Cannot read ZIP central directory: " + path;
+      return false;
+    }
+    ZipEntryMeta entry;
+    entry.name = stat.m_filename;
+    entry.crc = stat.m_crc32;
+    entry.size = stat.m_uncomp_size;
+    entry.is_dir = stat.m_is_directory != 0;
+    entry.is_symlink =
+        ((stat.m_external_attr >> 16) & 0xF000u) == 0xA000u;
+    entries.push_back(std::move(entry));
+  }
+  mz_zip_reader_end(&archive);
   return true;
 }
 

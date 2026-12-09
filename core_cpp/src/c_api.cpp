@@ -16,6 +16,11 @@
 #include "dcp.h"
 #include "patcher.h"
 #include "tools.h"
+#include "mame_auditor.h"
+#include "renamer.h"
+#include "plugin.h"
+#include "watch_folder.h"
+#include "nlohmann/json.hpp"
 
 namespace {
 
@@ -722,5 +727,455 @@ int openrom_tool_simd_available(void) {
     return 0;
   }
 }
+
+namespace {
+
+nlohmann::json scan_result_json(const openrom::RomScanResult& result) {
+  return {{"filepath", result.filepath},
+          {"filename", result.filename},
+          {"crc32", result.crc32},
+          {"matched", result.matched},
+          {"canonical_name", result.canonical_name},
+          {"rom_name", result.rom_name},
+          {"dat_source", result.dat_source},
+          {"error", result.error},
+          {"suggested_filename", result.suggested_filename()}};
+}
+
+std::string error_json(const std::string& message) {
+  return nlohmann::json{{"error", message}}.dump();
+}
+
+openrom::SemVer parse_core_version(const char* value) {
+  if (value) {
+    if (auto parsed = openrom::SemVer::try_parse_loose(value)) return *parsed;
+  }
+  return openrom::SemVer{3, 9, 0, {}, {}};
+}
+
+}  // namespace
+
+char* openrom_mame_dat_json(const char* dat_path) {
+  openrom::clear_error();
+  if (!dat_path) {
+    openrom::set_error("dat_path must not be null");
+    return dup_string(error_json("dat_path must not be null"));
+  }
+  openrom::MameDat dat;
+  std::string error;
+  try {
+    if (!openrom::parse_mame_dat(dat_path, dat, error)) {
+      openrom::set_error(error);
+      return dup_string(error_json(error));
+    }
+    return dup_string(dat.to_json().dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_mame_audit_json(const char* dat_path, const char* folder,
+                              int verify_crc, int report_missing_sets,
+                              int only_present_sets, int include_bios_sets) {
+  openrom::clear_error();
+  if (!dat_path || !folder) {
+    openrom::set_error("dat_path and folder must not be null");
+    return dup_string(error_json("dat_path and folder must not be null"));
+  }
+  try {
+    openrom::MameAuditOptions options;
+    options.verify_crc = verify_crc != 0;
+    options.report_missing_sets = report_missing_sets != 0;
+    options.only_present_sets = only_present_sets != 0;
+    options.include_bios_sets = include_bios_sets != 0;
+    openrom::MameAuditReport report;
+    std::string error;
+    if (!openrom::audit_mame_collection(dat_path, folder, options, report,
+                                        error)) {
+      openrom::set_error(error);
+      return dup_string(error_json(error));
+    }
+    return dup_string(report.to_json().dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_dat_header_json(const char* dat_path) {
+  openrom::clear_error();
+  if (!dat_path) {
+    openrom::set_error("dat_path must not be null");
+    return dup_string(error_json("dat_path must not be null"));
+  }
+  openrom::DatHeaderInfo header;
+  std::string error;
+  try {
+    if (!openrom::read_dat_header(dat_path, header, error)) {
+      openrom::set_error(error);
+      return dup_string(error_json(error));
+    }
+    return dup_string(nlohmann::json{{"name", header.name},
+                                     {"source", header.source},
+                                     {"game_count", header.game_count},
+                                     {"url", header.url}}
+                          .dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_rom_scan_json(const char* folder, const char* const* dat_paths,
+                            int dat_count) {
+  openrom::clear_error();
+  if (!folder || dat_count < 0 || (dat_count > 0 && !dat_paths)) {
+    openrom::set_error("folder and dat_paths must be valid");
+    return dup_string(error_json("folder and dat_paths must be valid"));
+  }
+  try {
+    std::vector<std::string> paths;
+    for (int i = 0; i < dat_count; ++i) {
+      if (dat_paths[i]) paths.push_back(dat_paths[i]);
+    }
+    std::vector<openrom::RomScanResult> results;
+    std::string error;
+    if (!openrom::scan_folder(folder, paths, results, error)) {
+      openrom::set_error(error);
+      return dup_string(error_json(error));
+    }
+    nlohmann::json files = nlohmann::json::array();
+    int matched = 0;
+    for (const auto& result : results) {
+      if (result.matched) ++matched;
+      files.push_back(scan_result_json(result));
+    }
+    return dup_string(nlohmann::json{{"files", files},
+                                     {"total", results.size()},
+                                     {"matched", matched},
+                                     {"unmatched",
+                                      static_cast<int>(results.size()) - matched}}
+                          .dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_rename_roms_json(const char* scan_json, int dry_run) {
+  openrom::clear_error();
+  if (!scan_json) {
+    openrom::set_error("scan_json must not be null");
+    return dup_string(error_json("scan_json must not be null"));
+  }
+  try {
+    const auto parsed = nlohmann::json::parse(scan_json);
+    std::vector<openrom::RomScanResult> results;
+    if (parsed.contains("files") && parsed["files"].is_array()) {
+      for (const auto& item : parsed["files"]) {
+        openrom::RomScanResult result;
+        result.filepath = item.value("filepath", "");
+        result.filename = item.value("filename", "");
+        result.crc32 = item.value("crc32", "");
+        result.matched = item.value("matched", false);
+        result.canonical_name = item.value("canonical_name", "");
+        result.rom_name = item.value("rom_name", "");
+        result.dat_source = item.value("dat_source", "");
+        result.error = item.value("error", "");
+        results.push_back(std::move(result));
+      }
+    }
+    const auto renames = openrom::rename_roms(results, dry_run != 0);
+    nlohmann::json list = nlohmann::json::array();
+    int success = 0;
+    for (const auto& rename : renames) {
+      if (rename.success) ++success;
+      list.push_back({{"original_path", rename.original_path},
+                      {"new_path", rename.new_path},
+                      {"success", rename.success},
+                      {"error", rename.error}});
+    }
+    return dup_string(nlohmann::json{{"dry_run", dry_run != 0},
+                                     {"renames", list},
+                                     {"success_count", success},
+                                     {"failed_count",
+                                      static_cast<int>(renames.size()) - success}}
+                          .dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_1g1r_json(const char* folder, const char* region_priority_csv,
+                        int dry_run, int move_duplicates) {
+  openrom::clear_error();
+  if (!folder) {
+    openrom::set_error("folder must not be null");
+    return dup_string(error_json("folder must not be null"));
+  }
+  try {
+    std::vector<std::string> priority;
+    if (region_priority_csv && *region_priority_csv) {
+      std::stringstream stream(region_priority_csv);
+      std::string part;
+      while (std::getline(stream, part, ',')) {
+        priority.push_back(openrom::trim(part));
+      }
+    }
+    openrom::OneGOneRSummary summary;
+    std::string error;
+    if (!openrom::filter_1g1r(folder, priority, dry_run != 0,
+                              move_duplicates != 0, summary, error)) {
+      openrom::set_error(error);
+      return dup_string(error_json(error));
+    }
+    return dup_string(summary.to_json().dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_init_json(const char* target_dir, const char* name,
+                               const char* id, const char* category,
+                               const char* core_version) {
+  openrom::clear_error();
+  if (!target_dir) {
+    openrom::set_error("target_dir must not be null");
+    return dup_string(error_json("target_dir must not be null"));
+  }
+  try {
+    openrom::OrplugBuilder builder(parse_core_version(core_version));
+    const auto result = builder.init(
+        target_dir, name ? name : "", id ? id : "", category ? category : "");
+    nlohmann::json json{{"success", result.success},
+                        {"error", result.error},
+                        {"warnings", result.warnings},
+                        {"output_path", result.output_path}};
+    if (result.manifest) json["manifest"] = result.manifest->to_json();
+    return dup_string(json.dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_validate_json(const char* path, const char* core_version) {
+  openrom::clear_error();
+  if (!path) {
+    openrom::set_error("path must not be null");
+    return dup_string(error_json("path must not be null"));
+  }
+  try {
+    openrom::OrplugBuilder builder(parse_core_version(core_version));
+    const auto result = builder.validate(path);
+    return dup_string(result.to_json().dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_pack_json(const char* source_dir, const char* output_path,
+                               const char* core_version) {
+  openrom::clear_error();
+  if (!source_dir) {
+    openrom::set_error("source_dir must not be null");
+    return dup_string(error_json("source_dir must not be null"));
+  }
+  try {
+    openrom::OrplugBuilder builder(parse_core_version(core_version));
+    const auto result =
+        builder.pack(source_dir, output_path ? output_path : "");
+    nlohmann::json json{{"success", result.success},
+                        {"error", result.error},
+                        {"warnings", result.warnings},
+                        {"output_path", result.output_path},
+                        {"archive_sha256", result.archive_sha256},
+                        {"archive_size", result.archive_size}};
+    if (result.manifest) json["manifest"] = result.manifest->to_json();
+    if (result.marketplace_entry) json["marketplace_entry"] = *result.marketplace_entry;
+    return dup_string(json.dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_list_json(const char* plugins_dir,
+                               const char* core_version) {
+  openrom::clear_error();
+  if (!plugins_dir) {
+    openrom::set_error("plugins_dir must not be null");
+    return dup_string(error_json("plugins_dir must not be null"));
+  }
+  try {
+    const openrom::SemVer core = parse_core_version(core_version);
+    const openrom::fs::path root = openrom::from_utf8(plugins_dir);
+    std::error_code ec;
+    std::vector<openrom::fs::path> dirs;
+    if (openrom::fs::is_directory(root, ec)) {
+      for (const auto& entry : openrom::fs::directory_iterator(root, ec)) {
+        if (entry.is_directory(ec)) dirs.push_back(entry.path());
+      }
+    }
+    std::sort(dirs.begin(), dirs.end());
+    nlohmann::json plugins = nlohmann::json::array();
+    for (const auto& dir : dirs) {
+      const auto manifest_path = dir / "plugin.json";
+      if (!openrom::fs::exists(manifest_path, ec)) continue;
+      std::ifstream in(manifest_path, std::ios::binary);
+      if (!in) continue;
+      try {
+        const auto manifest =
+            openrom::PluginManifest::from_json(nlohmann::json::parse(in));
+        if (!manifest.validate().empty()) continue;
+        if (manifest.min_core_version && core < *manifest.min_core_version) {
+          continue;
+        }
+        plugins.push_back(manifest.to_json());
+      } catch (...) {
+      }
+    }
+    return dup_string(nlohmann::json{{"plugins", plugins},
+                                     {"count", plugins.size()}}
+                          .dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_install_json(
+    const char* archive_path, const char* plugins_dir,
+    const char* expected_sha256, const char* expected_id,
+    const char* expected_version, const char* core_version) {
+  openrom::clear_error();
+  if (!archive_path || !plugins_dir) {
+    openrom::set_error("archive_path and plugins_dir must not be null");
+    return dup_string(error_json("archive_path and plugins_dir must not be null"));
+  }
+  try {
+    openrom::PluginInstaller installer(
+        plugins_dir, parse_core_version(core_version));
+    std::optional<openrom::SemVer> version;
+    if (expected_version && *expected_version) {
+      version = openrom::SemVer::try_parse_loose(expected_version);
+    }
+    const auto result = installer.install_from_archive(
+        archive_path, expected_sha256 ? expected_sha256 : "",
+        expected_id ? expected_id : "", version);
+    nlohmann::json json{{"success", result.success}, {"error", result.error}};
+    if (result.manifest) json["manifest"] = result.manifest->to_json();
+    return dup_string(json.dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_uninstall_json(const char* plugins_dir,
+                                    const char* plugin_id) {
+  openrom::clear_error();
+  if (!plugins_dir || !plugin_id) {
+    openrom::set_error("plugins_dir and plugin_id must not be null");
+    return dup_string(error_json("plugins_dir and plugin_id must not be null"));
+  }
+  try {
+    std::error_code ec;
+    const openrom::fs::path target =
+        openrom::from_utf8(plugins_dir) / openrom::from_utf8(plugin_id);
+    if (!openrom::fs::exists(target, ec)) {
+      return dup_string(nlohmann::json{{"success", false},
+                                       {"error", "Plugin not found"}}
+                            .dump());
+    }
+    openrom::fs::remove_all(target, ec);
+    return dup_string(nlohmann::json{{"success", !ec},
+                                     {"error", ec ? ec.message() : ""}}
+                          .dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_run_json(
+    const char* plugins_dir, const char* plugin_id, const char* from,
+    const char* to, const char* input_path, const char* output_dir,
+    const char* cue_path) {
+  openrom::clear_error();
+  if (!plugins_dir || !plugin_id || !from || !to || !input_path || !output_dir) {
+    openrom::set_error("plugins_dir, plugin_id, from, to, input_path and output_dir must not be null");
+    return dup_string(error_json(
+        "plugins_dir, plugin_id, from, to, input_path and output_dir must not be null"));
+  }
+  try {
+    const openrom::fs::path manifest_path =
+        openrom::from_utf8(plugins_dir) / openrom::from_utf8(plugin_id) /
+        "plugin.json";
+    std::ifstream in(manifest_path, std::ios::binary);
+    if (!in) {
+      openrom::set_error("Plugin not found");
+      return dup_string(error_json("Plugin not found"));
+    }
+    const auto manifest =
+        openrom::PluginManifest::from_json(nlohmann::json::parse(in));
+    openrom::RegisteredConversion conversion;
+    conversion.plugin_id = manifest.id;
+    conversion.from = openrom::upper_ascii(from);
+    conversion.to = openrom::upper_ascii(to);
+    conversion.manifest = manifest;
+    if (const auto env = manifest.execution.current_environment()) {
+      conversion.executable_rel_path = env->executable;
+    }
+    const std::string output_path =
+        openrom::to_utf8(openrom::from_utf8(output_dir) /
+                         (openrom::from_utf8(input_path).stem().string() + "." +
+                          openrom::lower_ascii(to)));
+    openrom::PluginExecutor executor(plugins_dir);
+    const auto result = executor.run(
+        conversion, input_path, output_path, output_dir,
+        cue_path ? cue_path : "", nullptr, nullptr);
+    return dup_string(nlohmann::json{{"success", result.success},
+                                     {"exit_code", result.exit_code},
+                                     {"error", result.error},
+                                     {"output_path", output_path}}
+                          .dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+int openrom_watch_folder_run(const char* input_dir, const char* output_dir,
+                             const char* target_format,
+                             const char* compression, int verify,
+                             int delete_source, int settle_seconds) {
+  openrom::clear_error();
+  if (!input_dir || !output_dir) {
+    openrom::set_error("input_dir and output_dir must not be null");
+    return 0;
+  }
+  try {
+    openrom::WatchFolderOptions options;
+    options.input_dir = input_dir;
+    options.output_dir = output_dir;
+    if (target_format && *target_format) options.target_format = target_format;
+    if (compression && *compression) options.compression = compression;
+    options.verify = verify != 0;
+    options.delete_source = delete_source != 0;
+    if (settle_seconds > 0) options.settle_seconds = settle_seconds;
+    openrom::WatchFolderDaemon daemon(options);
+    daemon.start();
+    return 1;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return 0;
+  }
+}
+
 
 }  // extern "C"

@@ -73,4 +73,9 @@ bool hash_file_impl(const std::string& path, size_t chunk_size, HashResult& out,
                     void (*callback)(double, void*), void* user_data,
                     std::string& error);
 
+bool sha256_file(const std::string& path, std::string& out_hex,
+                 std::string& error);
+bool crc32_file(const std::string& path, uint32_t& out_crc,
+                std::string& error);
+
 }  // namespace openrom

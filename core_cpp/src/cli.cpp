@@ -34,6 +34,21 @@ void print_help() {
       << "  --dcp-apply <dcp> <disc> <out> [--ignore-checksum]\n"
       << "  --compress <file> --output <dir> [--format zip|7z] [--level fast|normal|ultra]\n"
       << "  --extract <archive> --output <dir> [--delete-source]\n"
+      << "  --mame-audit <dat> <folder> [--include-bios] [--only-present]\n"
+      << "                                  [--no-crc] [--no-missing-sets]\n"
+      << "  --mame-dat <dat>                Parse a MAME/Logiqx DAT (JSON)\n"
+      << "  --dat-header <dat>              Read a DAT header (JSON)\n"
+      << "  --scan-roms <folder> [--dat <dat>]... [--rename] [--dry-run]\n"
+      << "  --1g1r <folder> [--priority USA,Europe,Japan] [--apply] [--json]\n"
+      << "  --plugin-init <dir> [--id <id>] [--name <name>] [--category <c>]\n"
+      << "  --plugin-validate <path>        Validate a plugin folder or .orplug\n"
+      << "  --plugin-pack <dir> [--output <file>]\n"
+      << "  --plugin-install <archive> [--plugins-dir <dir>] [--sha256 <hex>]\n"
+      << "  --plugin-list [--plugins-dir <dir>]\n"
+      << "  --plugin-uninstall <id> [--plugins-dir <dir>]\n"
+      << "  --plugin-run <id> <from> <to> <input> --output <dir> [--cue <cue>]\n"
+      << "  --watch <input> <output> [--format CHD] [--compression Normal]\n"
+      << "                                  [--verify] [--delete-source] [--settle 3]\n"
       << "  --tool <name>                   Resolve a bundled/external tool path\n"
       << "  --simd-available                Report chdman-simd availability\n"
       << "  --extension <name>              Resolve a known extension\n"
@@ -58,6 +73,27 @@ std::string option_value(const std::vector<std::string>& args,
     if (args[i] == option) return args[i + 1];
   }
   return {};
+}
+
+std::vector<std::string> option_values(const std::vector<std::string>& args,
+                                       const std::string& option) {
+  std::vector<std::string> values;
+  for (size_t i = 0; i + 1 < args.size(); ++i) {
+    if (args[i] == option) values.push_back(args[i + 1]);
+  }
+  return values;
+}
+
+int emit_json(char* value) {
+  const std::string text = value ? value : "";
+  openrom_free_string(value);
+  if (text.rfind("{\"error\":", 0) == 0 &&
+      text.rfind("{\"error\":\"\"", 0) != 0) {
+    std::cerr << text << "\n";
+    return 1;
+  }
+  std::cout << text << "\n";
+  return 0;
 }
 
 int fail(const std::string& message) {
@@ -89,7 +125,8 @@ int main(int argc, char** argv) {
     char* json = openrom_detect_file_json(args[1].c_str());
     const std::string text = json ? json : "";
     openrom_free_string(json);
-    if (text.find("\"error\"") != std::string::npos) {
+    if (text.rfind("{\"error\":", 0) == 0 &&
+      text.rfind("{\"error\":\"\"", 0) != 0) {
       std::cerr << text << "\n";
       return 1;
     }
@@ -110,7 +147,8 @@ int main(int argc, char** argv) {
       char* json = openrom_hash_file_json(args[1].c_str());
       const std::string text = json ? json : "";
       openrom_free_string(json);
-      if (text.find("\"error\"") != std::string::npos) {
+      if (text.rfind("{\"error\":", 0) == 0 &&
+      text.rfind("{\"error\":\"\"", 0) != 0) {
         std::cerr << text << "\n";
         return 1;
       }
@@ -390,6 +428,126 @@ int main(int argc, char** argv) {
     std::cout << (value ? value : "") << "\n";
     openrom_free_string(value);
     return 0;
+  }
+
+
+  if (command == "--mame-dat" && args.size() >= 2) {
+    return emit_json(openrom_mame_dat_json(args[1].c_str()));
+  }
+
+  if (command == "--mame-audit" && args.size() >= 3) {
+    return emit_json(openrom_mame_audit_json(
+        args[1].c_str(), args[2].c_str(), has_flag(args, "--no-crc") ? 0 : 1,
+        has_flag(args, "--no-missing-sets") ? 0 : 1,
+        has_flag(args, "--only-present") ? 1 : 0,
+        has_flag(args, "--include-bios") ? 1 : 0));
+  }
+
+  if (command == "--dat-header" && args.size() >= 2) {
+    return emit_json(openrom_dat_header_json(args[1].c_str()));
+  }
+
+  if (command == "--scan-roms" && args.size() >= 2) {
+    const auto dats = option_values(args, "--dat");
+    std::vector<const char*> pointers;
+    for (const auto& dat : dats) pointers.push_back(dat.c_str());
+    char* scan = openrom_rom_scan_json(args[1].c_str(),
+                                       pointers.empty() ? nullptr : pointers.data(),
+                                       static_cast<int>(pointers.size()));
+    if (!scan) return fail("ROM scan failed");
+    const std::string scan_json = scan;
+    if (has_flag(args, "--rename")) {
+      char* renamed = openrom_rename_roms_json(
+          scan_json.c_str(), has_flag(args, "--dry-run") ? 1 : 0);
+      openrom_free_string(scan);
+      return emit_json(renamed);
+    }
+    return emit_json(scan);
+  }
+
+  if (command == "--1g1r" && args.size() >= 2) {
+    std::string priority = option_value(args, "--priority");
+    if (priority.empty()) priority = "USA,Europe,Japan";
+    return emit_json(openrom_1g1r_json(
+        args[1].c_str(), priority.c_str(), has_flag(args, "--apply") ? 0 : 1,
+        has_flag(args, "--apply") ? 1 : 0));
+  }
+
+  if (command == "--plugin-init" && args.size() >= 2) {
+    const std::string id = option_value(args, "--id");
+    const std::string name = option_value(args, "--name");
+    const std::string category = option_value(args, "--category");
+    return emit_json(openrom_plugin_init_json(
+        args[1].c_str(), name.empty() ? nullptr : name.c_str(),
+        id.empty() ? nullptr : id.c_str(),
+        category.empty() ? nullptr : category.c_str(), openrom_version()));
+  }
+
+  if (command == "--plugin-validate" && args.size() >= 2) {
+    return emit_json(
+        openrom_plugin_validate_json(args[1].c_str(), openrom_version()));
+  }
+
+  if (command == "--plugin-pack" && args.size() >= 2) {
+    const std::string output = option_value(args, "--output");
+    return emit_json(openrom_plugin_pack_json(
+        args[1].c_str(), output.empty() ? nullptr : output.c_str(),
+        openrom_version()));
+  }
+
+  if (command == "--plugin-install" && args.size() >= 2) {
+    std::string plugins_dir = option_value(args, "--plugins-dir");
+    if (plugins_dir.empty()) plugins_dir = "plugins";
+    const std::string sha = option_value(args, "--sha256");
+    const std::string id = option_value(args, "--id");
+    const std::string version = option_value(args, "--version");
+    return emit_json(openrom_plugin_install_json(
+        args[1].c_str(), plugins_dir.c_str(),
+        sha.empty() ? nullptr : sha.c_str(), id.empty() ? nullptr : id.c_str(),
+        version.empty() ? nullptr : version.c_str(), openrom_version()));
+  }
+
+  if (command == "--plugin-list") {
+    std::string plugins_dir = option_value(args, "--plugins-dir");
+    if (plugins_dir.empty()) plugins_dir = "plugins";
+    return emit_json(
+        openrom_plugin_list_json(plugins_dir.c_str(), openrom_version()));
+  }
+
+  if (command == "--plugin-uninstall" && args.size() >= 2) {
+    std::string plugins_dir = option_value(args, "--plugins-dir");
+    if (plugins_dir.empty()) plugins_dir = "plugins";
+    return emit_json(openrom_plugin_uninstall_json(plugins_dir.c_str(),
+                                                   args[1].c_str()));
+  }
+
+  if (command == "--plugin-run" && args.size() >= 6) {
+    const std::string output = option_value(args, "--output");
+    if (output.empty()) {
+      std::cerr << "--plugin-run requires --output <dir>\n";
+      return 1;
+    }
+    std::string plugins_dir = option_value(args, "--plugins-dir");
+    if (plugins_dir.empty()) plugins_dir = "plugins";
+    const std::string cue = option_value(args, "--cue");
+    return emit_json(openrom_plugin_run_json(
+        plugins_dir.c_str(), args[1].c_str(), args[2].c_str(),
+        args[3].c_str(), args[4].c_str(), output.c_str(),
+        cue.empty() ? nullptr : cue.c_str()));
+  }
+
+  if (command == "--watch" && args.size() >= 3) {
+    const std::string format = option_value(args, "--format");
+    const std::string compression = option_value(args, "--compression");
+    const std::string settle = option_value(args, "--settle");
+    const int result = openrom_watch_folder_run(
+        args[1].c_str(), args[2].c_str(),
+        format.empty() ? nullptr : format.c_str(),
+        compression.empty() ? nullptr : compression.c_str(),
+        has_flag(args, "--verify") ? 1 : 0,
+        has_flag(args, "--delete-source") ? 1 : 0,
+        settle.empty() ? 3 : std::atoi(settle.c_str()));
+    return result ? 0 : fail("watch folder failed");
   }
 
   std::cerr << "Unknown command: " << command << "\n\n";
