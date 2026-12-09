@@ -38,6 +38,10 @@ set_target_properties(openrom PROPERTIES
   VERSION ${PROJECT_VERSION}
   SOVERSION 1
 )
+if(WIN32)
+  # The C++ unit tests exercise internal symbols, so the DLL must export them.
+  set_target_properties(openrom PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
 if(MSVC)
   target_compile_options(openrom PRIVATE /W4)
 else()
