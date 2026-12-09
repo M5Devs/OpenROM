@@ -198,9 +198,9 @@ TEST_CASE("SIMD selects chdman-simd on x86_64 with fallback") {
   job.simd = true;
   Converter converter;
   REQUIRE(converter.convert(job));
-  const auto args = read_lines(tmp.path / "mock_chdman_simd_args.txt");
-  CHECK_FALSE(args.empty());
   if (ToolResolver::is_x86_64()) {
+    const auto args = read_lines(tmp.path / "mock_chdman_simd_args.txt");
+    CHECK_FALSE(args.empty());
     CHECK(testutil::fs::exists(tmp.path / "mock_chdman_simd_args.txt"));
   }
   unset_env("OPENROM_CHDMAN_SIMD");

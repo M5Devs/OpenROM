@@ -168,7 +168,8 @@ bool path_inside(const fs::path& root, const fs::path& child) {
   const std::string root_text = to_utf8(root);
   const std::string child_text = to_utf8(child);
   if (child_text == root_text) return true;
-  const std::string prefix = root_text + fs::path::preferred_separator;
+  const std::string prefix =
+      root_text + static_cast<char>(fs::path::preferred_separator);
   return child_text.rfind(prefix, 0) == 0;
 }
 

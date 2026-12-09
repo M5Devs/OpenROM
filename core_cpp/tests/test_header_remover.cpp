@@ -45,7 +45,8 @@ TEST_CASE("NES in place removal without backup leaves no temp files") {
   testutil::write_bytes(rom, data);
 
   const std::string clean = remove_header(to_utf8(rom), "", false);
-  CHECK(clean == to_utf8(rom));
+  CHECK(testutil::fs::weakly_canonical(testutil::fs::path(clean)) ==
+        testutil::fs::weakly_canonical(rom));
   CHECK(testutil::read_bytes(rom) == body);
   CHECK_FALSE(testutil::fs::exists(testutil::fs::path(to_utf8(rom) + ".bak")));
   CHECK_FALSE(testutil::fs::exists(testutil::fs::path(to_utf8(rom) + ".tmp")));
