@@ -85,7 +85,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure C++ core
+        run: cmake -S core_cpp -B core_cpp/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build C++ core
+        run: cmake --build core_cpp/build --parallel --config Release
+
+      - name: Test C++ core
+        run: ctest --test-dir core_cpp/build --output-on-failure -C Release
+
+  # macOS hosted runners are frequently unavailable and can hang for the full
+  # queue timeout. Run this job on demand; Release.yml still builds macOS.
+  cpp-core-checks-macos:
+    name: C++ core checks (macos-latest)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
