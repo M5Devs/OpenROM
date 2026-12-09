@@ -4,7 +4,7 @@
 
 import 'dart:io';
 
-import 'package:openrom_core/openrom_core.dart' as core;
+import '../ffi/openrom_ffi_service.dart';
 
 import 'patcher.dart';
 
@@ -27,21 +27,20 @@ class DcpBuilder {
   });
 
   Future<void> build() async {
-    final builder = core.DcpBuilder(
-      originalDir: originalDir,
-      modifiedDir: modifiedDir,
-      outputFile: outputFile,
-      useXdelta: useXdelta,
-      onLog: onLog,
-      onProgress: onProgress,
-    );
-
     try {
-      await builder.build();
-    } on FormatException catch (e) {
-      throw PatchException(e.message);
+      final result = await OpenRomFfiService.instance.dcpBuild(
+        originalDir: originalDir.path,
+        modifiedDir: modifiedDir.path,
+        outputPath: outputFile.path,
+        useXdelta: useXdelta,
+      );
+      if (result['success'] != true) {
+        throw PatchException(result['error']?.toString() ?? 'DCP build failed');
+      }
+      onProgress?.call(100);
+    } on PatchException {
+      rethrow;
     } catch (e) {
-      if (e is PatchException) rethrow;
       throw PatchException(e.toString());
     }
   }

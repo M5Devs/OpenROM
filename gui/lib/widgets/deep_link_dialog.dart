@@ -2,7 +2,7 @@
 // M5 Dev | GPL v3
 
 import 'package:flutter/material.dart';
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/theme_config.dart';

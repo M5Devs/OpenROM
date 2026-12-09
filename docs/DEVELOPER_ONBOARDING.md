@@ -1,11 +1,10 @@
 # OpenROM — Mental Map & Developer Onboarding Guide
 
 > Universal Retro Gaming Toolkit (M5 Dev, GPL v3) — a Flutter desktop GUI
-> wrapped around a pure-Dart backend engine (`openrom-core`) that orchestrates
+> wrapped around a C++17 backend engine (`openrom`) that orchestrates
 > native third-party tools (`chdman`, `maxcso`, `xdelta3`, …).
 
-Version at time of writing: **4.1.1** (`VERSION`, `core/pubspec.yaml`,
-`gui/pubspec.yaml` = `4.1.1+1`).
+Version at time of writing: **4.1.1** (`VERSION` and `gui/pubspec.yaml` = `4.1.1+1`).
 
 ---
 
@@ -22,32 +21,23 @@ OpenROM/
 ├── macos_entitlements.plist
 ├── crowdin.yml                 # localization sync config
 │
-├── core/                       # ── BACKEND (pure Dart library + CLI) ──
-│   ├── bin/openrom.dart        # CLI entry point — arg parsing + JSON emitter
-│   ├── lib/openrom_core.dart   # public library barrel (exports all src/*)
-│   └── lib/src/
-│       ├── config.dart         # ★ tool-path resolution, config dir, config.json
-│       ├── detector.dart       # magic-byte format/platform detection, conversion maps
-│       ├── converter.dart      # ★ the conversion state machine (dispatch → tool → parse)
-│       ├── compressor.dart     # ZIP create/extract (pure Dart, archive pkg)
-│       ├── validator.dart      # chdman verify wrapper
-│       ├── cue_generator.dart  # .cue creation + BIN mode detection
-│       ├── bin_merger.dart     # multi-track BIN → single BIN+CUE
-│       ├── header_remover.dart # NES/SNES/GB copier-header stripping
-│       ├── m3u_generator.dart  # multi-disc M3U playlists
-│       ├── rom_renamer.dart    # DAT import + CRC32 rename
-│       ├── one_g_one_r.dart    # 1G1R dedup filter
-│       ├── dcp_builder.dart / dcp_patcher.dart   # Dreamcast DCP
-│       ├── ssp_builder.dart    # Saturn SSP patch build
-│       ├── ipbin_editor.dart   # Dreamcast IP.BIN fields
-│       ├── gdi_reader.dart     # GDI track parser
-│       ├── version_reader.dart # reads VERSION next to exe
-│       ├── online_prefs.dart   # SharedPreferences keys for opt-in online features
-│       ├── logger.dart         # file logger → <config dir>/logs/
-│       └── plugin/             # .orplug plugin subsystem
-│           ├── plugin_manifest.dart   # schema + validation
-│           ├── plugin_registry.dart   # in-memory route/format registry
-│           └── plugin_manager.dart    # install/uninstall/load from disk
+├── core/                       # ── BACKEND (C++17 shared library + CLI) ──
+│   ├── CMakeLists.txt          # builds libopenrom + openrom CLI + tests
+│   ├── include/openrom.h       # stable C ABI consumed by the Flutter GUI
+│   ├── src/cli.cpp             # CLI entry point — arg parsing + JSON output
+│   ├── src/c_api.cpp           # openrom_* C ABI wrappers
+│   ├── src/config.cpp          # ★ tool-path resolution, config dir, config.json
+│   ├── src/detector.cpp        # magic-byte format/platform detection
+│   ├── src/converter.cpp       # ★ conversion state machine (dispatch → tool → parse)
+│   ├── src/compressor.cpp      # ZIP create/extract
+│   ├── src/dcp.cpp             # Dreamcast DCP build/patch
+│   ├── src/patcher.cpp         # IPS/BPS/UPS/xdelta/… patching
+│   ├── src/plugin.cpp          # .orplug manifest, installer, registry, builder
+│   ├── src/hash.cpp            # CRC32/MD5/SHA-1/SHA-256
+│   ├── src/mame_auditor.cpp    # MAME/Logiqx DAT auditing
+│   ├── src/watch_folder.cpp    # folder watcher
+│   ├── src/renamer.cpp         # DAT import + rename
+│   └── tests/                  # Catch2 unit tests (ctest)
 │
 ├── gui/                        # ── FRONTEND (Flutter) ──
 │   ├── lib/
@@ -95,101 +85,28 @@ OpenROM is deliberately split into two independently-shippable artifacts that ar
 
 | Layer | Artifact | Language | Role |
 |-------|----------|----------|------|
-| Frontend | `gui` / `OpenROM` / `gui.exe` | Flutter (Dart) | UI, queue, drag-drop, theme, i18n, in-process patchers |
-| Backend | `openrom-core` / `openrom-core.exe` | Pure Dart (`core/`) | Detection, conversion orchestration, compression, DAT tools, plugins |
+| Frontend | `OpenROM-GUI` / `OpenROM-GUI.exe` / `OpenROM.app` | Flutter (Dart) | UI, queue, drag-drop, theme, i18n, in-process patchers |
+| Backend | `libopenrom` / `openrom.dll` / `openrom` | C++17 (`core/`) | Detection, conversion, compression, hashing, DAT tools, plugins, patching |
 
-`core/` is **also a normal Dart package** (`package:openrom_core`). The GUI depends
-on it via a path dependency:
+The GUI loads `libopenrom` through `dart:ffi`. `gui/lib/ffi/openrom_bindings.dart`
+declares the `openrom_*` C functions and `gui/lib/ffi/openrom_ffi_service.dart`
+dispatches each operation to a worker isolate. There is no Dart package dependency
+and no JSON-lines subprocess for conversion, hashing, patching or plugin work.
 
-```yaml
-# gui/pubspec.yaml
-dependencies:
-  openrom_core:
-    path: ../core
-```
+`CoreBridge` is retained only for small GUI-facing models; the engine is the
+single source of truth for format, tool and plugin behaviour.
 
-So there are **two different ways** the GUI talks to the core, and it is important
-not to confuse them:
+### 1.2 The FFI bridge (`gui/lib/ffi/`)
 
-1. **Subprocess IPC (the primary path).** For all heavy work the GUI *spawns the
-   compiled `openrom-core` binary* and talks to it over a line-delimited JSON
-   protocol on stdout. This is what `CoreBridge` does.
-2. **In-process library calls (a few lightweight paths).** A handful of GUI files
-   `import 'package:openrom_core/openrom_core.dart'` and call functions directly in
-   the same Dart isolate — no subprocess. Examples:
-   - `gui/lib/utils/config.dart` → `core.getToolPath()`
-   - `gui/lib/patcher/dcp_builder.dart` → `core.DcpBuilder`
-   - `gui/lib/widgets/rom_card.dart` → uses core constants (format colors, maps)
-   - `gui/lib/services/plugin_service.dart`, `screens/settings_screen.dart`,
-     `screens/plugins_screen.dart` → `PluginManager` directly
+`OpenRomFfiService` is the single choke point between the GUI and the native
+engine. Synchronous calls (version, tool paths, plugin listing) run on the UI
+isolate; blocking work (conversion, hashing, compression, plugin archives) runs
+in a short-lived worker isolate and streams progress over a `SendPort`.
 
-> Why the split? The CLI is the **contract**: it can be scripted headlessly, and
-> the GUI stays thin. In-process calls are used only where spawning a process
-> would be wasteful (path lookups) or where the code is shared logic (patch
-> building, plugin management).
-
-### 1.2 The IPC / stream bridge (`gui/lib/services/core_bridge.dart`)
-
-`CoreBridge` is the single choke point between GUI and the core binary. It is a
-static class exposing: `detectFile`, `runConversion`, `runCompress`, `runExtract`,
-`generateM3u`, `getToolPath`, `runCore`, `getVersion`, `coreExists`.
-
-**Process discovery.** `getCoreExecutablePath()` resolves the backend binary, in
-order: cached path → `<exeDir>/openrom-core[.exe]` → bare `openrom-core` on `PATH`
-→ legacy `main.py` via `python`/`python3` (dev fallback). The result is cached in
-`_cachedCorePath`.
-
-**Protocol: JSON-lines over stdout.** The GUI starts the process and reads stdout
-line-by-line (`splitStreamLines`, which splits on `\r\n`/`\n` and keeps a partial
-tail), decoding each line as one JSON object with a `type` field:
-
-| `type` | Payload | GUI action |
-|--------|---------|------------|
-| `progress` | `{percent, file?}` | `onProgress(pct)` → job progress bar |
-| `log` | `{message}` | `onLog(msg)` → terminal panel |
-| `done` | `{success, error?, output?}` | `onDone(success, err)` → job final status |
-| `error` | `{message}` | logged as `[ERROR] …` and buffered for the failure reason |
-| `result` | `{file, matched, crc32, canonical_name?, suggested_filename?}` | (scan-roms) |
-| `rename` | `{from, to, success, dry_run, error}` | (rename-roms) |
-
-Any non-JSON stdout line is passed through to the log verbatim (so the CLI's
-human-readable progress bar also works). stderr lines are prefixed `[STDERR]` and
-buffered; on a non-zero exit the buffer becomes the error `details`.
-
-**Exit-code contract:**
-
-| Code | Meaning | GUI mapping |
-|------|---------|-------------|
-| `0` | success | job `Done` |
-| `1` | conversion failed | `OpenROMError.conversionFailed` |
-| `2` | unsupported format / bad usage | `OpenROMError.unsupportedFormat` |
-| other | unknown | `OpenROMError.unknownError` |
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│ Flutter GUI (gui)                                                       │
-│                                                                        │
-│  HomeController.startConversion()                                       │
-│        │  (per job)                                                     │
-│        ▼                                                                │
-│  CoreBridge.runConversion(job, outputDir, onProgress, onLog, onDone)    │
-│        │                                                                │
-│        │  Process.start(corePath, ['--json','--convert',file,          │
-│        │                              '--format',fmt,...])              │
-│        ▼                                                                │
-│   ┌───────────────┐   stdout: {"type":"progress","percent":42.0}\n      │
-│   │ openrom-core  │── stdout: {"type":"log","message":"[CHD] …"}\n      │
-│   │   (child)     │── stdout: {"type":"done","success":true}\n         │
-│   └───────┬───────┘   stderr: raw tool stderr                          │
-│           │                                                             │
-│   splitStreamLines → jsonDecode → onProgress / onLog / onDone          │
-└───────────┼────────────────────────────────────────────────────────────┘
-            │ Process.start  (inside the core)
-            ▼
-   ┌─────────────────┐   stdout progress lines ("... 42.5%")
-   │ chdman/maxcso/… │── stderr
-   └─────────────────┘
-```
+The library is resolved in this order: `OPENROM_LIB_PATH` → next to the
+executable → `lib/` beside the executable → platform bundle (`Contents/MacOS`,
+`../Frameworks`) → the local `core/build` tree. Releases bundle the matching
+`libopenrom` next to the GUI executable.
 
 ### 1.3 Full conversion pipeline (GUI pick → external binary → completion)
 
@@ -258,14 +175,14 @@ Trace: *user drops `game.bin` in the GUI and clicks Convert to CHD.*
 ```
 
 Progress parsing lives in **one** place in the core (`_parseProgress` in
-`converter.dart`) and is re-emitted to the GUI as clean JSON — the GUI never
+`converter.cpp`) and is re-emitted to the GUI as clean JSON — the GUI never
 parses native tool output itself.
 
 ---
 
 ## 2. Binary Resolution & Dependencies
 
-All third-party tool discovery funnels through **`core/lib/src/config.dart` →
+All third-party tool discovery funnels through **`core/src/config.dart` →
 `getToolPath(tool)`**. The GUI calls the same logic either via the CLI
 (`--tool-path <tool>`, used by `CoreBridge.getToolPath`) or directly
 (`gui/lib/utils/config.dart`).
@@ -306,7 +223,7 @@ Architecture folder (`x86_64` vs `arm64`) is inferred from
 
 One naming special-case:
 - **Windows uses `<tool>.exe`, Linux/macOS use the bare name.** See the
-  `winNames`/`unixNames` maps in `config.dart`.
+  `winNames`/`unixNames` maps in `config.cpp`.
 
 The specialized tools (`nkit`, `saturn-patcher`, `XGDTool`, `extract-xiso`) were
 decoupled from Core in v4.0.0 and are distributed as community `.orplug`
@@ -345,7 +262,7 @@ runtime):
 
 ### 2.4 Tool → purpose map
 
-| Tool | Used for | Handler in `converter.dart` |
+| Tool | Used for | Handler in `converter.cpp` |
 |------|----------|-----------------------------|
 | `chdman` | CD/DVD ⇄ CHD, verify | `_toChd`, `_fromChd`, `verifyChd` |
 | `maxcso` | ISO ⇄ CSO/ZSO | `_toCso`, `_csoToIso` |
@@ -408,14 +325,14 @@ All screens live in an `IndexedStack` (kept alive, not rebuilt).
 | 6 | About | `about_screen.dart` | version (from `AppVersion.current` / `CoreBridge.getVersion()`), links |
 | 7 | Theme Editor | `theme_editor_screen.dart` | edit/save custom theme JSON (HSV picker), wallpaper + geometry, import/export `.orskin` (spec: `docs/orskin-spec.md`) |
 
-Newer core subsystems (pure Dart, CLI-first):
+Newer core subsystems (C++17, CLI + FFI):
 
 | Module | Purpose |
 |--------|---------|
-| `mame_auditor.dart` | MAME/Logiqx DAT auditor with BIOS, parent and CHD checks (`--audit-mame`) |
-| `hasher.dart` + `hasheous_client.dart` | Streaming CRC32/MD5/SHA-1/SHA-256 and opt-in Hasheous lookup (`--hash`, `--identify`) |
-| `watch_folder.dart` | Size-stable watch-folder daemon (`--watch`, `--settle-seconds`) |
-| `one_g_one_r.dart` | 1G1R collection filter (`--1g1r`, `--priority`) |
+| `mame_auditor.cpp` | MAME/Logiqx DAT auditor with BIOS, parent and CHD checks (`--audit-mame`) |
+| `hash.cpp` + `hash.cpp (Hasheous lookup)` | Streaming CRC32/MD5/SHA-1/SHA-256 and opt-in Hasheous lookup (`--hash`, `--identify`) |
+| `watch_folder.cpp` | Size-stable watch-folder daemon (`--watch`, `--settle-seconds`) |
+| `one_g_one_r logic in converter.cpp` | 1G1R collection filter (`--1g1r`, `--priority`) |
 
 Supporting widgets: `Sidebar`, `TopBar`, `TerminalPanel`, `RomCard`, `DropZone`,
 `ErrorDialog`, `WallpaperBackground` (composites an `.orskin` wallpaper).
@@ -485,8 +402,8 @@ build-windows   build-linux   build-linux-arm64  build-macos (matrix:   │
 **Common build recipe in every job:**
 1. checkout → `scripts/fetch-binaries.sh … --dest assets/<os>/[<arch>]`
 2. write `VERSION`, patch `gui/pubspec.yaml` version to `<version>+1`
-3. `dart-lang/setup-dart` → `cd core && dart pub get && dart compile exe bin/openrom.dart`
-   → `dist/openrom-core[.exe]`  ← **the backend is a compiled native Dart exe**
+3. `cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release` → `cmake --build core/build`
+   → `libopenrom` + `openrom[.exe]`  ← **the backend is the C++17 shared library and CLI**
 4. `subosito/flutter-action` → `cd gui && flutter pub get && flutter build <target>`
 5. bundle core + `VERSION` + `themes/` + `assets/` next to the GUI
 
@@ -494,11 +411,11 @@ build-windows   build-linux   build-linux-arm64  build-macos (matrix:   │
 
 | Platform | Runner | GUI build | Core | Packaging | Artifact(s) |
 |----------|--------|-----------|------|-----------|-------------|
-| **Windows** | `windows-2022` | `flutter build windows` | `openrom-core.exe` | Copy core/VERSION/themes/assets into `…/Release`, write `README.txt`; `Compress-Archive` → **ZIP**; install NSIS + EnVar plugin + ImageMagick, generate BMP/ICO, `makensis openrom.nsi` → **Setup.exe** | `OpenROM_Windows`, `OpenROM_Windows_Installer` |
-| **Linux x86_64** | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Build **AppDir** (`AppRun`, `.desktop`, icon), `appimagetool` → standalone **AppImage**; plus a **Core CLI ZIP** (`openrom-core` + light tools: xdelta3, ecm, unecm) | `OpenROM_Linux` → `…_Linux_x86_64.AppImage`, `OpenROM-Core-…_Linux_x86_64.zip` |
-| **Linux ARM64** | `ubuntu-24.04-arm` | `flutter build linux` (manual Flutter clone + `precache --linux`) | `openrom-core` | Same as x86_64: standalone **AppImage** + **Core CLI ZIP** (light tools only — heavy conversions need x86_64) | `OpenROM_Linux_arm64` → `…_Linux_arm64.AppImage`, `OpenROM-Core-…_Linux_arm64.zip` |
-| **macOS** | matrix `macos-15` (arm64) / `macos-15-intel` (x86_64) | `flutter build macos` | `openrom-core` | Embed core/VERSION/themes/assets into `*.app/Contents/MacOS`, **ad-hoc codesign** with `macos_entitlements.plist`, `hdiutil` → **DMG** (published directly) | `OpenROM_macOS_arm64`, `OpenROM_macOS_x86_64` |
-| **Flatpak** (`Flatpak.yml`) | `ubuntu-22.04` | `flutter build linux` | `openrom-core` | Install bundle + core + tools into `/app`, `flatpak-builder` → **.flatpak** (runtime 26.08, `--runtime-repo` = Flathub) | `OpenROM_Flatpak` → `OpenROM-v<version>.flatpak` |
+| **Windows** | `windows-2022` | `flutter build windows` | `openrom.dll`, `openrom.exe` | Copy core/VERSION/themes/assets into `…/Release`, write `README.txt`; `Compress-Archive` → **ZIP**; install NSIS + EnVar plugin + ImageMagick, generate BMP/ICO, `makensis openrom.nsi` → **Setup.exe** | `OpenROM_Windows`, `OpenROM_Windows_Installer` |
+| **Linux x86_64** | `ubuntu-22.04` | `flutter build linux` | `libopenrom.so`, `openrom` | Build **AppDir** (`AppRun`, `.desktop`, icon), `appimagetool` → standalone **AppImage**; plus a **Core CLI ZIP** (`openrom` + light tools: xdelta3, ecm, unecm) | `OpenROM_Linux` → `…_Linux_x86_64.AppImage`, `OpenROM-Core-…_Linux_x86_64.zip` |
+| **Linux ARM64** | `ubuntu-24.04-arm` | `flutter build linux` (manual Flutter clone + `precache --linux`) | `libopenrom.so`, `openrom` | Same as x86_64: standalone **AppImage** + **Core CLI ZIP** (light tools only — heavy conversions need x86_64) | `OpenROM_Linux_arm64` → `…_Linux_arm64.AppImage`, `OpenROM-Core-…_Linux_arm64.zip` |
+| **macOS** | matrix `macos-15` (arm64) / `macos-15-intel` (x86_64) | `flutter build macos` | `libopenrom.dylib`, `openrom` | Embed core/VERSION/themes/assets into `*.app/Contents/MacOS`, **ad-hoc codesign** with `macos_entitlements.plist`, `hdiutil` → **DMG** (published directly) | `OpenROM_macOS_arm64`, `OpenROM_macOS_x86_64` |
+| **Flatpak** (`Flatpak.yml`) | `ubuntu-22.04` | `flutter build linux` | `libopenrom.so`, `openrom` | Install bundle + core + tools into `/app`, `flatpak-builder` → **.flatpak** (runtime 26.08, `--runtime-repo` = Flathub) | `OpenROM_Flatpak` → `OpenROM-v<version>.flatpak` |
 
 The final `release` job downloads all artifacts and publishes only versioned
 filenames to a GitHub Release tagged `v<version>` with the download table in the
@@ -522,10 +439,10 @@ separate `OpenROM-Android` Kotlin repository, and this repo is desktop-only
 ### 4.4 `quality.yml` gate
 
 On every PR/push to `main` it:
-- asserts `VERSION` == `core/pubspec.yaml` version and == `gui/pubspec.yaml` `+1`
-  (the same invariant the release jobs patch),
-- `dart format --set-exit-if-changed`, `flutter analyze --no-fatal-infos`, `flutter test` (gui),
-- `dart format`, `dart analyze`, `dart test` (core).
+- asserts `VERSION` matches `gui/pubspec.yaml` `+1`,
+- `dart format --set-exit-if-changed`, `flutter analyze --no-fatal-infos`,
+- builds `core` and runs `flutter test` against the resulting `libopenrom`,
+- configures/builds/tests the C++ core with CMake and CTest.
 
 > **Formatter gotcha.** The formatter style (short vs. tall) is decided by the
 > package *language version*, which comes from `.dart_tool/package_config.json`.
@@ -537,11 +454,11 @@ On every PR/push to `main` it:
 
 ## 5. Quick reference for a new developer
 
-- **Run the GUI (dev):** `cd core && dart pub get && dart compile exe bin/openrom.dart -o ../openrom-core`, then `cd gui && flutter pub get && flutter run`. Place `openrom-core` next to the built `gui` binary (or on `PATH`).
-- **CLI only:** `dart run core/bin/openrom.dart --detect game.iso` / `--input game.iso --format CHD` / `--list-formats`.
+- **Run the GUI (dev):** `cmake -S core -B core/build && cmake --build core/build`, then `cd gui && flutter pub get && OPENROM_CORE_LIB="$PWD/../core/build/libopenrom.so" flutter run`.
+- **CLI only:** `core/build/openrom --detect game.iso` / `--input game.iso --format CHD` / `--list-formats`.
 - **Fetch tools locally:** `bash scripts/fetch-binaries.sh --os linux --arch x86_64 --dest assets/linux/x86_64`.
-- **The contract between layers is the JSON-lines protocol in §1.2.** Change it in `core/bin/openrom.dart` (emit) and `CoreBridge` (consume) together.
-- **All tool discovery is `core/lib/src/config.dart`.** Change it there; both the CLI and the GUI pick it up.
-- **Adding a conversion route:** add the extension/format to `detector.dart` maps, add a handler in `converter.dart:_dispatch`, and a tool to `config.dart` `defaultConfig`. Plugins can add routes without touching core (`plugin_registry.dart`).
+- **The contract between layers is the JSON-lines protocol in §1.2.** Change the C ABI in `core/include/openrom.h` and the Dart binding together.
+- **All tool discovery is `core/src/config.cpp`.** Change it there; both the CLI and the GUI pick it up.
+- **Adding a conversion route:** add the extension/format to `detector.cpp` maps, add a handler in `converter.cpp:_dispatch`, and a tool to `config.cpp` `defaultConfig`. Plugins can add routes without touching core (`plugin.cpp`).
 - **Adding a screen:** create `gui/lib/screens/<x>_screen.dart`, add it to the `screens` list and nav items in `app.dart` (+ `sidebar.dart` icons, `_mobileScreenIndices` if mobile-visible).
-- **Releasing:** follow the checklist in [AGENTS.md §4](../AGENTS.md#4-release--version-bump-checklist) (`VERSION`, both pubspecs + lock, `AppVersion.fallback`/test, Chocolatey, Flatpak metainfo, `CHANGELOG.md`, Snap), commit to `main`, then dispatch `Release.yml` (which now builds the Flatpak bundle too) and `chocolatey.yml` as needed with the version input.
+- **Releasing:** follow the checklist in [AGENTS.md §4](../AGENTS.md#4-release--version-bump-checklist) (`VERSION`, `gui/pubspec.yaml` + lock, `AppVersion.fallback`/test, Chocolatey, Flatpak metainfo, `CHANGELOG.md`, Snap), commit to `main`, then dispatch `Release.yml` (which now builds the Flatpak bundle too) and `chocolatey.yml` as needed with the version input.

@@ -52,7 +52,7 @@ Install the latest release from the Windows Package Manager:
 winget install M5Dev.OpenROM
 ```
 
-Each release includes the **Flutter GUI** (`OpenROM`) and the **headless CLI** (`openrom-core`).
+Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++ CLI** (`openrom`).
 
 🌐 **Website:** [openroms.github.io](https://openroms.github.io/) — the project home page with install commands, feature tour and downloads.
 
@@ -77,9 +77,9 @@ Each release includes the **Flutter GUI** (`OpenROM`) and the **headless CLI** (
   [docs/simd-mode.md](docs/simd-mode.md).
 
 ### 🕹️ Arcade / MAME Auditor
-- **Pure-Dart MAME/Logiqx auditor** — stream-audits `mame.xml` or Logiqx DATs without loading them into memory.
+- **C++ MAME/Logiqx auditor** — stream-audits `mame.xml` or Logiqx DATs without loading them into memory.
 - **BIOS, parent and CHD checks** — verifies required BIOS zips (`romof`), split-set parents for clones, and CHD disks beside the zip or in a `<machine>/<disk>.chd` folder.
-- **CLI + GUI** — `openrom-core --audit-mame --dat mame.xml --folder /roms [--json]`, plus an **Arcade / MAME** tab with a library-health dashboard and per-game missing-chip details.
+- **CLI + GUI** — `openrom --audit-mame --dat mame.xml --folder /roms [--json]`, plus an **Arcade / MAME** tab with a library-health dashboard and per-game missing-chip details.
 
 ### 🩹 ROM Patching
 - **11 patch formats** — IPS, IPS32, UPS, BPS, PPF, APS, EBP, DPS, xdelta3, **SSP (Sega Saturn)**, **DCP (Dreamcast)**.
@@ -156,7 +156,7 @@ not supported and fail fast.
 - **Themeable** — Swap between built-in themes (Gaming Dashboard, Cyberpunk, Terminal, Minimal) or create your own via JSON.
 - **Real-time Terminal Log** — Live process output with timestamps, slides up during conversion.
 - **Drag & Drop** — Native drag and drop for files and folders.
-- **Full Headless CLI** — `openrom-core` for scripting, automation, and Flutter IPC.
+- **Full Headless CLI** — `openrom` for scripting and automation; the GUI shares the same C++ engine through FFI.
 - **8 Languages** — English, Arabic, Spanish, French, Japanese, Portuguese, Chinese (Simplified) and Chinese (Traditional).
 - **Privacy-first** — No telemetry, no analytics, no accounts. Optional online features (update checks, RetroAchievements) are opt-in and clearly disclosed.
 
@@ -221,101 +221,101 @@ not supported and fail fast.
 
 ```bash
 # Show all options
-openrom-core --help
+openrom --help
 
 # Detect file format and platform
-openrom-core --detect game.iso
+openrom --detect game.iso
 
 # Convert a single file
-openrom-core --input game.iso --format CHD
+openrom --input game.iso --format CHD
 
 # Batch convert a folder
-openrom-core --folder /roms/ --format CHD --compression Max
+openrom --folder /roms/ --format CHD --compression Max
 
 # Convert with verification
-openrom-core --input game.iso --format CHD --verify
+openrom --input game.iso --format CHD --verify
 
 # Convert to ZSO (PSP / PS Vita Adrenaline-safe)
-openrom-core --input game.iso --format ZSO
+openrom --input game.iso --format ZSO
 
 # Force CD/DVD routing for an unrecognized image
-openrom-core --input unknown.img --format CHD --media cd
+openrom --input unknown.img --format CHD --media cd
 
 # Choose the CD-audio codec for CHD
-openrom-core --input game.cue --format CHD --audio-codec flac
+openrom --input game.cue --format CHD --audio-codec flac
 
 # Use the optional x86_64 chdman-simd accelerator (falls back safely)
-openrom-core --input game.iso --format CHD --simd
-openrom-core --input game.iso --format CHD --no-simd   # force standard chdman
+openrom --input game.iso --format CHD --simd
+openrom --input game.iso --format CHD --no-simd   # force standard chdman
 
 # Audit a MAME / Logiqx collection (BIOS, parent and CHD checks)
-openrom-core --audit-mame --dat mame.xml --folder /roms --json
+openrom --audit-mame --dat mame.xml --folder /roms --json
 
 # Watch a folder and convert new files automatically
-openrom-core --watch /inbox --output /out --format CHD --settle-seconds 10
+openrom --watch /inbox --output /out --format CHD --settle-seconds 10
 
 # Build a 1G1R set with a regional priority order
-openrom-core --1g1r /roms --priority "USA,Europe,Japan"
+openrom --1g1r /roms --priority "USA,Europe,Japan"
 
 # Apply a Dreamcast DCP patch
-openrom-core --dcp patch.dcp --disc-dir /disc/ --output /out/
+openrom --dcp patch.dcp --disc-dir /disc/ --output /out/
 
 # Generic ROM patching (IPS, BPS, UPS, etc.) is supported via the OpenROM GUI
 
 # Read IP.BIN fields
-openrom-core --read-ipbin IP.BIN
+openrom --read-ipbin IP.BIN
 
 # Edit IP.BIN — region free + enable VGA
-openrom-core --write-ipbin IP.BIN --region-free --set-vga
+openrom --write-ipbin IP.BIN --region-free --set-vga
 
 # Edit IP.BIN — set custom title
-openrom-core --write-ipbin IP.BIN --set-title "MY GAME"
+openrom --write-ipbin IP.BIN --set-title "MY GAME"
 
 # Inspect GDI track structure
-openrom-core --read-gdi disc.gdi
+openrom --read-gdi disc.gdi
 
 # Compress to ZIP
-openrom-core --compress game.iso --format zip --level ultra
+openrom --compress game.iso --format zip --level ultra
 
 # Remove ROM header
-openrom-core --remove-header game.smc
+openrom --remove-header game.smc
 
 # Generate M3U for multi-disc game
-openrom-core --m3u /roms/Metal\ Gear\ Solid/
+openrom --m3u /roms/Metal\ Gear\ Solid/
 
 # Generate a CUE for a BIN, or merge a multi-track CUE
-openrom-core --generate-cue game.bin
-openrom-core --merge-bins game.cue
+openrom --generate-cue game.bin
+openrom --merge-bins game.cue
 
 # DAT library and renamer
-openrom-core --import-dat nointro.dat
-openrom-core --list-dats
-openrom-core --scan-roms /roms
-openrom-core --rename-roms /roms --dry-run
+openrom --import-dat nointro.dat
+openrom --list-dats
+openrom --scan-roms /roms
+openrom --rename-roms /roms --dry-run
 
 # Plugin management
-openrom-core --list-plugins
-openrom-core --install-plugin ./my-tool.orplug
-openrom-core --remove-plugin my-tool
+openrom --list-plugins
+openrom --install-plugin ./my-tool.orplug
+openrom --remove-plugin my-tool
 
 # Verify a CHD
-openrom-core --input game.chd --verify-only
+openrom --input game.chd --verify-only
 
 # Hash a ROM (CRC32 / MD5 / SHA-1 / SHA-256)
-openrom-core --hash game.iso
-openrom-core --json --hash game.iso
-openrom-core --json --hash game.iso --identify
+openrom --hash game.iso
+openrom --json --hash game.iso
+openrom --json --hash game.iso --identify
 
 # Plugin developer tooling (orplug-builder)
-openrom-core --plugin-init ./my-tool --name "My Tool" --id my-tool --category Utility
-openrom-core --plugin-validate ./my-tool
-openrom-core --plugin-pack ./my-tool --out ./my-tool-1.0.0.orplug
+openrom --plugin-init ./my-tool --name "My Tool" --id my-tool --category Utility
+openrom --plugin-validate ./my-tool
+openrom --plugin-pack ./my-tool --out ./my-tool-1.0.0.orplug
 
 # Resolve an openrom:// deep link (store install links)
-openrom-core --deeplink "openrom://install/my-tool"
+openrom --deeplink "openrom://install/my-tool"
 
 # JSON output (for scripting / Flutter IPC)
-openrom-core --json --detect game.iso
+openrom --json --detect game.iso
 ```
 
 ### 🛠️ Visual Plugin Builder (GUI)
@@ -382,15 +382,15 @@ All tools are open source and verifiable. See [SECURITY.md](SECURITY.md) for SHA
 git clone https://github.com/M5Devs/OpenROM
 cd OpenROM
 
-# Build Dart core CLI
-cd core
-dart pub get
-dart compile exe bin/openrom.dart -o ../openrom-core
+# Build the C++ core (shared library + CLI)
+cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+cmake --build core/build --parallel
 
-# Run Flutter UI
+# Run Flutter UI against the local core
 cd gui
 flutter pub get
-flutter run -d windows   # or linux / macos
+OPENROM_CORE_LIB="$PWD/../core/build/libopenrom.so" \
+  flutter run -d linux   # or windows / macos
 ```
 
 ### Build release packages

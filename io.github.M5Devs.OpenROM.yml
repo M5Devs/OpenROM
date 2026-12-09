@@ -26,7 +26,7 @@ modules:
 
       # Launcher and Dart core backend.
       - install -Dm755 flatpak/openrom-wrapper.sh /app/bin/openrom
-      - install -Dm755 flatpak-build/openrom-core /app/bin/openrom-core
+      - install -Dm755 flatpak-build/openrom /app/bin/openrom
       - install -Dm644 VERSION /app/bin/VERSION
       - install -Dm644 VERSION /app/VERSION
 

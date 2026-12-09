@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 import 'package:path/path.dart' as p;
 
 /// The platform keys the studio can build for, in display order.

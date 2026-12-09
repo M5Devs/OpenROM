@@ -1,0 +1,804 @@
+#include "patcher.h"
+
+#include <algorithm>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <set>
+#include <stdexcept>
+
+#include "common.h"
+#include "hash.h"
+#include "process.h"
+
+namespace openrom {
+namespace {
+
+namespace fs = std::filesystem;
+using Bytes = std::vector<uint8_t>;
+
+Bytes read_all(const std::string& path) {
+  std::ifstream in(from_utf8(path), std::ios::binary);
+  if (!in) throw std::runtime_error("File not found: " + path);
+  in.seekg(0, std::ios::end);
+  const auto size = in.tellg();
+  in.seekg(0, std::ios::beg);
+  Bytes data(static_cast<size_t>(size));
+  in.read(reinterpret_cast<char*>(data.data()),
+          static_cast<std::streamsize>(data.size()));
+  return data;
+}
+
+void write_all(const std::string& path, const Bytes& data) {
+  std::ofstream out(from_utf8(path), std::ios::binary | std::ios::trunc);
+  if (!out) throw std::runtime_error("Cannot write output: " + path);
+  out.write(reinterpret_cast<const char*>(data.data()),
+            static_cast<std::streamsize>(data.size()));
+}
+
+uint16_t le16(const Bytes& data, size_t offset) {
+  if (offset + 2 > data.size()) throw std::runtime_error("Truncated patch.");
+  return static_cast<uint16_t>(data[offset]) |
+         static_cast<uint16_t>(data[offset + 1] << 8);
+}
+
+uint32_t le32(const Bytes& data, size_t offset) {
+  if (offset + 4 > data.size()) throw std::runtime_error("Truncated patch.");
+  return static_cast<uint32_t>(data[offset]) |
+         (static_cast<uint32_t>(data[offset + 1]) << 8) |
+         (static_cast<uint32_t>(data[offset + 2]) << 16) |
+         (static_cast<uint32_t>(data[offset + 3]) << 24);
+}
+
+uint64_t le64(const Bytes& data, size_t offset) {
+  if (offset + 8 > data.size()) throw std::runtime_error("Truncated patch.");
+  uint64_t value = 0;
+  for (int i = 0; i < 8; ++i) {
+    value |= static_cast<uint64_t>(data[offset + static_cast<size_t>(i)])
+             << (8 * i);
+  }
+  return value;
+}
+
+uint32_t crc32_bytes(const Bytes& data, size_t length) {
+  Crc32 crc;
+  if (length > 0) crc.update(data.data(), std::min(length, data.size()));
+  return crc.final();
+}
+
+uint16_t crc16_ccitt(const Bytes& data) {
+  uint16_t crc = 0xFFFF;
+  for (uint8_t byte : data) {
+    crc ^= static_cast<uint16_t>(byte) << 8;
+    for (int i = 0; i < 8; ++i) {
+      crc = (crc & 0x8000) ? static_cast<uint16_t>((crc << 1) ^ 0x1021)
+                           : static_cast<uint16_t>(crc << 1);
+    }
+  }
+  return crc;
+}
+
+uint32_t decode_varint(const Bytes& data, size_t& pos) {
+  uint32_t value = 0;
+  uint32_t shift = 1;
+  while (true) {
+    if (pos >= data.size()) throw std::runtime_error("Truncated patch.");
+    const uint8_t byte = data[pos++];
+    value += static_cast<uint32_t>(byte & 0x7F) * shift;
+    if ((byte & 0x80) != 0) break;
+    shift <<= 7;
+    value += shift;
+  }
+  return value;
+}
+
+int64_t decode_signed(uint32_t value) {
+  const int64_t magnitude = static_cast<int64_t>(value >> 1);
+  return (value & 1) ? -magnitude : magnitude;
+}
+
+Bytes read_at(const Bytes& source, size_t offset, size_t length) {
+  Bytes out(length, 0);
+  if (offset < source.size()) {
+    const size_t available = std::min(length, source.size() - offset);
+    std::memcpy(out.data(), source.data() + offset, available);
+  }
+  return out;
+}
+
+void write_at(Bytes& target, size_t offset, const uint8_t* data, size_t length) {
+  if (target.size() < offset + length) target.resize(offset + length, 0);
+  std::memcpy(target.data() + offset, data, length);
+}
+
+void write_at(Bytes& target, size_t offset, const Bytes& data) {
+  write_at(target, offset, data.data(), data.size());
+}
+
+void append_available(Bytes& target, const Bytes& source, size_t offset,
+                      size_t length) {
+  if (offset >= source.size()) return;
+  const size_t available = std::min(length, source.size() - offset);
+  target.insert(target.end(), source.begin() + static_cast<std::ptrdiff_t>(offset),
+                source.begin() + static_cast<std::ptrdiff_t>(offset + available));
+}
+
+PatchCheck check(const std::string& label, bool skipped) {
+  return PatchCheck{label, skipped};
+}
+
+PatchReport apply_ips(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                      const std::string& format, Bytes& output) {
+  (void)ignore_checksum;
+  if (patch.size() < 14) throw std::runtime_error("Patch file is too small or corrupted.");
+  const bool ips32 = patch.size() >= 5 && patch[0] == 'I' && patch[1] == 'P' &&
+                     patch[2] == 'S' && patch[3] == '3' && patch[4] == '2';
+  const bool ips = patch.size() >= 5 && patch[0] == 'P' && patch[1] == 'A' &&
+                   patch[2] == 'T' && patch[3] == 'C' && patch[4] == 'H';
+  if (!ips && !ips32) throw std::runtime_error("Not a valid IPS patch.");
+
+  const size_t offset_bytes = ips32 ? 4 : 3;
+  const uint32_t eof_magic = ips32 ? 0x45454F46u : 0x454F46u;
+  size_t pos = 5;
+  Bytes out;
+  size_t rom_pos = 0;
+  size_t out_pos = 0;
+
+  auto read_offset = [&]() -> std::optional<uint32_t> {
+    if (pos + offset_bytes > patch.size()) return std::nullopt;
+    uint32_t value = 0;
+    for (size_t i = 0; i < offset_bytes; ++i) value = (value << 8) | patch[pos++];
+    return value;
+  };
+
+  while (true) {
+    const auto offset_opt = read_offset();
+    if (!offset_opt.has_value()) break;
+    const uint32_t offset = *offset_opt;
+    if (offset == eof_magic) {
+      if (rom_pos < rom.size()) {
+        size_t tail_size = rom.size() - rom_pos;
+        if (pos + offset_bytes <= patch.size()) {
+          const auto truncate_opt = read_offset();
+          if (truncate_opt.has_value() && *truncate_opt >= rom_pos) {
+            tail_size = *truncate_opt - rom_pos;
+          }
+        }
+        append_available(out, rom, rom_pos, tail_size);
+      }
+      break;
+    }
+
+    if (offset <= rom.size()) {
+      if (out_pos < offset) {
+        const size_t size = offset - out_pos;
+        append_available(out, rom, rom_pos, size);
+        rom_pos += size;
+        out_pos += size;
+      }
+    } else {
+      if (out_pos < rom.size()) {
+        const size_t size = rom.size() - out_pos;
+        append_available(out, rom, rom_pos, size);
+        rom_pos += size;
+        out_pos += size;
+      }
+      if (out_pos < offset) {
+        out.insert(out.end(), offset - out_pos, 0);
+        out_pos = offset;
+      }
+    }
+
+    if (pos + 2 > patch.size()) break;
+    const uint16_t size = static_cast<uint16_t>((patch[pos] << 8) | patch[pos + 1]);
+    pos += 2;
+    if (size == 0) {
+      if (pos + 2 > patch.size()) break;
+      const uint16_t rle_size =
+          static_cast<uint16_t>((patch[pos] << 8) | patch[pos + 1]);
+      pos += 2;
+      if (pos >= patch.size()) break;
+      const uint8_t value = patch[pos++];
+      out.insert(out.end(), rle_size, value);
+      out_pos += rle_size;
+      if (offset <= rom.size()) {
+        rom_pos = std::min(rom.size(), rom_pos + rle_size);
+      }
+    } else {
+      if (pos + size > patch.size()) break;
+      out.insert(out.end(), patch.begin() + static_cast<std::ptrdiff_t>(pos),
+                 patch.begin() + static_cast<std::ptrdiff_t>(pos + size));
+      pos += size;
+      out_pos += size;
+      if (offset <= rom.size()) {
+        rom_pos = std::min(rom.size(), rom_pos + size);
+      }
+    }
+  }
+
+  output = std::move(out);
+  return PatchReport{format, {}};
+}
+
+PatchReport apply_ups(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                      Bytes& output) {
+  if (patch.size() < 18) throw std::runtime_error("Patch file is too small or corrupted.");
+  if (!(patch[0] == 'U' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1')) {
+    throw std::runtime_error("Not a valid UPS patch.");
+  }
+  const size_t length = patch.size();
+  uint32_t input_crc = le32(patch, length - 12);
+  uint32_t output_crc = le32(patch, length - 8);
+  const uint32_t patch_crc = le32(patch, length - 4);
+  if (!ignore_checksum && crc32_bytes(patch, length - 4) != patch_crc) {
+    throw std::runtime_error("Patch file is corrupted (CRC mismatch).");
+  }
+
+  size_t pos = 4;
+  uint32_t x_size = decode_varint(patch, pos);
+  uint32_t y_size = decode_varint(patch, pos);
+  const uint32_t real_crc = crc32_bytes(rom, rom.size());
+
+  if (rom.size() == x_size && real_crc == input_crc) {
+    // forward
+  } else if (rom.size() == y_size && real_crc == output_crc) {
+    std::swap(x_size, y_size);
+    std::swap(input_crc, output_crc);
+  } else if (!ignore_checksum) {
+    throw std::runtime_error("ROM is not compatible with this patch.");
+  }
+
+  Bytes out(y_size, 0);
+  size_t out_pos = 0;
+  size_t rom_cursor = 0;
+  size_t offset = 0;
+  while (pos < length - 12) {
+    offset += decode_varint(patch, pos);
+    if (offset > y_size) continue;
+    const size_t copy_len = offset - out_pos;
+    if (copy_len > 0) {
+      const size_t available = rom.size() - std::min(rom_cursor, rom.size());
+      const size_t n = std::min(copy_len, available);
+      if (n > 0) {
+        std::memcpy(out.data() + out_pos, rom.data() + rom_cursor, n);
+        rom_cursor += n;
+      }
+      out_pos = offset;
+    }
+    for (size_t i = offset; i < y_size; ++i) {
+      if (pos >= length - 12) break;
+      const uint8_t x = patch[pos++];
+      ++offset;
+      if (x == 0) break;
+      uint8_t y = 0;
+      if (i < x_size) {
+        if (rom_cursor < rom.size()) y = rom[rom_cursor];
+        ++rom_cursor;
+      }
+      if (out_pos < out.size()) out[out_pos] = static_cast<uint8_t>(x ^ y);
+      ++out_pos;
+    }
+  }
+
+  const size_t tail = y_size - std::min(out_pos, static_cast<size_t>(y_size));
+  if (tail > 0) {
+    const size_t available = rom.size() - std::min(rom_cursor, rom.size());
+    const size_t n = std::min(tail, available);
+    if (n > 0) std::memcpy(out.data() + out_pos, rom.data() + rom_cursor, n);
+  }
+
+  if (!ignore_checksum && crc32_bytes(out, out.size()) != output_crc) {
+    throw std::runtime_error("Wrong checksum after patching.");
+  }
+  output = std::move(out);
+  const bool skipped = ignore_checksum;
+  return PatchReport{"UPS", {check("Patch (CRC32)", skipped),
+                             check("Source ROM (CRC32)", skipped),
+                             check("Output (CRC32)", skipped)}};
+}
+
+PatchReport apply_bps(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                      Bytes& output) {
+  if (patch.size() < 19) throw std::runtime_error("Patch file is too small or corrupted.");
+  if (!(patch[0] == 'B' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1')) {
+    throw std::runtime_error("Not a valid BPS patch.");
+  }
+  const size_t length = patch.size();
+  const uint32_t source_crc = le32(patch, length - 12);
+  const uint32_t target_crc = le32(patch, length - 8);
+  const uint32_t patch_crc = le32(patch, length - 4);
+  if (!ignore_checksum) {
+    if (crc32_bytes(patch, length - 4) != patch_crc) {
+      throw std::runtime_error("Patch file is corrupted (CRC mismatch).");
+    }
+    if (crc32_bytes(rom, rom.size()) != source_crc) {
+      throw std::runtime_error("ROM is not compatible with this patch.");
+    }
+  }
+
+  size_t pos = 4;
+  decode_varint(patch, pos);
+  const uint32_t target_size = decode_varint(patch, pos);
+  const uint32_t metadata_size = decode_varint(patch, pos);
+  pos += metadata_size;
+
+  Bytes out(target_size, 0);
+  size_t output_pos = 0;
+  size_t rom_rel = 0;
+  size_t out_rel = 0;
+  while (pos < length - 12) {
+    const uint32_t length_field = decode_varint(patch, pos);
+    const uint8_t mode = static_cast<uint8_t>(length_field & 3);
+    const size_t copy_length = (length_field >> 2) + 1;
+    switch (mode) {
+      case 0: {
+        const size_t source_pos = std::min(output_pos, rom.size());
+        const size_t available = std::min(copy_length, rom.size() - source_pos);
+        if (output_pos + available <= out.size()) {
+          std::memcpy(out.data() + output_pos, rom.data() + source_pos, available);
+        }
+        output_pos += copy_length;
+        break;
+      }
+      case 1:
+        if (pos + copy_length <= patch.size() &&
+            output_pos + copy_length <= out.size()) {
+          std::memcpy(out.data() + output_pos, patch.data() + pos, copy_length);
+        }
+        pos += copy_length;
+        output_pos += copy_length;
+        break;
+      case 2: {
+        const int64_t offset = decode_signed(decode_varint(patch, pos));
+        rom_rel = static_cast<size_t>(static_cast<int64_t>(rom_rel) + offset);
+        if (output_pos + copy_length <= out.size() && rom_rel < rom.size()) {
+          const size_t available = std::min(copy_length, rom.size() - rom_rel);
+          std::memcpy(out.data() + output_pos, rom.data() + rom_rel, available);
+        }
+        rom_rel += copy_length;
+        output_pos += copy_length;
+        break;
+      }
+      case 3: {
+        const int64_t offset = decode_signed(decode_varint(patch, pos));
+        out_rel = static_cast<size_t>(static_cast<int64_t>(out_rel) + offset);
+        for (size_t i = 0; i < copy_length && output_pos < out.size(); ++i) {
+          if (out_rel >= out.size()) break;
+          out[output_pos++] = out[out_rel++];
+        }
+        break;
+      }
+    }
+  }
+
+  if (!ignore_checksum && crc32_bytes(out, out.size()) != target_crc) {
+    throw std::runtime_error("Wrong checksum after patching.");
+  }
+  output = std::move(out);
+  const bool skipped = ignore_checksum;
+  return PatchReport{"BPS", {check("Patch (CRC32)", skipped),
+                             check("Source ROM (CRC32)", skipped),
+                             check("Output (CRC32)", skipped)}};
+}
+
+size_t ppf_size_file_id(const Bytes& patch, int version) {
+  const size_t trailer = version == 2 ? 4 : 2;
+  if (patch.size() < 4 + trailer) return 0;
+  const size_t pos = patch.size() - trailer - 4;
+  if (!(patch[pos] == '.' && patch[pos + 1] == 'D' && patch[pos + 2] == 'I' &&
+        patch[pos + 3] == 'Z')) {
+    return 0;
+  }
+  const size_t result =
+      version == 2 ? le32(patch, patch.size() - trailer)
+                   : le16(patch, patch.size() - trailer);
+  return std::min<size_t>(result, 3072);
+}
+
+PatchReport apply_ppf(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                      Bytes& output) {
+  if (patch.size() < 61) throw std::runtime_error("Patch file is too small or corrupted.");
+  if (!(patch[0] == 'P' && patch[1] == 'P' && patch[2] == 'F')) {
+    throw std::runtime_error("Not a valid PPF patch.");
+  }
+  const int version = patch[3] == '1' ? 1 : (patch[3] == '2' ? 2 : (patch[3] == '3' ? 3 : 0));
+  if (version == 0) throw std::runtime_error("Not a valid PPF patch.");
+
+  Bytes out = rom;
+  std::vector<PatchCheck> checks;
+  const bool skipped = ignore_checksum;
+  size_t pos = 56;
+
+  if (version == 1) {
+    while (pos < patch.size()) {
+      if (pos + 5 > patch.size()) break;
+      const uint32_t offset = le32(patch, pos);
+      pos += 4;
+      const uint8_t chunk_size = patch[pos++];
+      if (chunk_size == 0) break;
+      if (pos + chunk_size > patch.size()) break;
+      write_at(out, offset, patch.data() + pos, chunk_size);
+      pos += chunk_size;
+    }
+  } else if (version == 2) {
+    if (pos + 4 > patch.size()) throw std::runtime_error("Truncated patch.");
+    const uint32_t rom_size = le32(patch, pos);
+    pos += 4;
+    if (!ignore_checksum && rom_size != rom.size()) {
+      throw std::runtime_error("ROM is not compatible with this patch.");
+    }
+    if (pos + 1024 > patch.size()) throw std::runtime_error("Truncated patch.");
+    const Bytes patch_block(patch.begin() + static_cast<std::ptrdiff_t>(pos),
+                            patch.begin() + static_cast<std::ptrdiff_t>(pos + 1024));
+    pos += 1024;
+    const Bytes rom_block = read_at(out, 0x9320, 1024);
+    if (!ignore_checksum && patch_block != rom_block) {
+      throw std::runtime_error("ROM is not compatible with this patch.");
+    }
+    checks = {check("ROM size", skipped), check("ROM data block", skipped)};
+    size_t data_end = patch.size();
+    const size_t size_file_id = ppf_size_file_id(patch, 2);
+    if (size_file_id > 0) data_end -= (18 + size_file_id + 16 + 4);
+    pos = 1084;
+    while (pos < data_end) {
+      if (pos + 5 > patch.size()) break;
+      const uint32_t offset = le32(patch, pos);
+      pos += 4;
+      const uint8_t chunk_size = patch[pos++];
+      if (chunk_size == 0) break;
+      if (pos + chunk_size > patch.size()) break;
+      write_at(out, offset, patch.data() + pos, chunk_size);
+      pos += chunk_size;
+    }
+  } else {
+    if (pos + 3 > patch.size()) throw std::runtime_error("Truncated patch.");
+    const uint8_t image_type = patch[pos++];
+    const uint8_t block_check = patch[pos++];
+    const uint8_t undo = patch[pos++];
+    if (block_check == 1) {
+      pos = 60;
+      if (pos + 1024 > patch.size()) throw std::runtime_error("Truncated patch.");
+      const Bytes patch_block(patch.begin() + static_cast<std::ptrdiff_t>(pos),
+                              patch.begin() + static_cast<std::ptrdiff_t>(pos + 1024));
+      pos += 1024;
+      const Bytes rom_block = read_at(out, image_type == 1 ? 0x80A0 : 0x9320, 1024);
+      if (!ignore_checksum && patch_block != rom_block) {
+        throw std::runtime_error("ROM is not compatible with this patch.");
+      }
+      checks.push_back(check("ROM data block", skipped));
+    }
+    size_t data_end = patch.size();
+    const size_t size_file_id = ppf_size_file_id(patch, 3);
+    if (size_file_id > 0) data_end -= (18 + size_file_id + 16 + 2);
+    pos = block_check == 1 ? 1084 : 60;
+    while (pos < data_end) {
+      if (pos + 9 > patch.size()) break;
+      const uint64_t offset = le64(patch, pos);
+      pos += 8;
+      const uint8_t chunk_size = patch[pos++];
+      if (chunk_size == 0) break;
+      if (pos + chunk_size > patch.size()) break;
+      write_at(out, static_cast<size_t>(offset), patch.data() + pos, chunk_size);
+      pos += chunk_size;
+      if (undo == 1) pos += chunk_size;
+    }
+  }
+
+  output = std::move(out);
+  return PatchReport{"PPF", checks};
+}
+
+PatchReport apply_aps_gba(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                          Bytes& output) {
+  if (patch.size() < 12) throw std::runtime_error("Patch file is too small or corrupted.");
+  if (!(patch[0] == 'A' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1')) {
+    throw std::runtime_error("Not a valid APS patch.");
+  }
+  const uint32_t file_size1 = le32(patch, 4);
+  const uint32_t file_size2 = le32(patch, 8);
+  constexpr size_t kChunkSize = 65536;
+  Bytes out = rom;
+  size_t pos = 12;
+  bool is_original = false;
+  bool is_modified = false;
+  while (pos < patch.size()) {
+    if (pos + 8 > patch.size()) break;
+    const uint32_t offset = le32(patch, pos);
+    pos += 4;
+    const uint16_t patch_crc1 = le16(patch, pos);
+    pos += 2;
+    const uint16_t patch_crc2 = le16(patch, pos);
+    pos += 2;
+    if (pos + kChunkSize > patch.size()) throw std::runtime_error("Not a valid APS patch.");
+    Bytes rom_chunk = read_at(out, offset, kChunkSize);
+    const uint16_t crc = crc16_ccitt(rom_chunk);
+    for (size_t i = 0; i < kChunkSize; ++i) rom_chunk[i] ^= patch[pos + i];
+    pos += kChunkSize;
+    if (crc == patch_crc1) {
+      is_original = true;
+    } else if (crc == patch_crc2) {
+      is_modified = true;
+    } else if (!ignore_checksum) {
+      throw std::runtime_error("ROM is not compatible with this patch.");
+    }
+    if (is_original && is_modified) throw std::runtime_error("Not a valid APS patch.");
+    write_at(out, offset, rom_chunk);
+  }
+  if (is_original) {
+    out.resize(file_size2);
+  } else if (is_modified) {
+    out.resize(file_size1);
+  }
+  output = std::move(out);
+  const bool skipped = ignore_checksum;
+  return PatchReport{"APS", {check("ROM (CRC16)", skipped)}};
+}
+
+bool validate_n64_header(const Bytes& rom, uint8_t endianness, uint16_t cart_id,
+                         uint8_t country, const Bytes& crc) {
+  if (rom.empty()) return false;
+  if ((endianness == 1 && rom[0] != 0x80) ||
+      (endianness == 0 && rom[0] != 0x37)) {
+    return false;
+  }
+  if (rom.size() < 0x40) return false;
+  const uint16_t actual_id =
+      endianness == 1
+          ? static_cast<uint16_t>((rom[0x3C] << 8) | rom[0x3D])
+          : static_cast<uint16_t>(rom[0x3C] | (rom[0x3D] << 8));
+  if (actual_id != cart_id) return false;
+  const uint8_t actual_country = endianness == 0 ? rom[0x3F] : rom[0x3E];
+  if (actual_country != country) return false;
+  if (rom.size() < 0x18) return false;
+  Bytes actual_crc(rom.begin() + 0x10, rom.begin() + 0x18);
+  if (endianness == 0) {
+    for (size_t i = 0; i + 1 < actual_crc.size(); i += 2) {
+      std::swap(actual_crc[i], actual_crc[i + 1]);
+    }
+  }
+  return actual_crc == crc;
+}
+
+PatchReport apply_aps_n64(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                          Bytes& output) {
+  if (patch.size() < 61) throw std::runtime_error("Not a valid APS patch.");
+  if (!(patch[0] == 'A' && patch[1] == 'P' && patch[2] == 'S' && patch[3] == '1' &&
+        patch[4] == '0')) {
+    throw std::runtime_error("Not a valid APS patch.");
+  }
+  size_t pos = 5;
+  const uint8_t patch_type = patch[pos++];
+  if (patch_type != 0 && patch_type != 1) throw std::runtime_error("Not a valid APS patch.");
+  const uint8_t encoding = patch[pos++];
+  if (encoding != 0) throw std::runtime_error("Not a valid APS patch.");
+  pos += 50;
+  bool validates_header = false;
+  if (patch_type == 1) {
+    validates_header = true;
+    if (pos + 17 > patch.size()) throw std::runtime_error("Truncated patch.");
+    const uint8_t endianness = patch[pos++];
+    const uint16_t cart_id = static_cast<uint16_t>((patch[pos] << 8) | patch[pos + 1]);
+    pos += 2;
+    const uint8_t country = patch[pos++];
+    Bytes crc(patch.begin() + static_cast<std::ptrdiff_t>(pos),
+              patch.begin() + static_cast<std::ptrdiff_t>(pos + 8));
+    pos += 8;
+    pos += 5;
+    if (!ignore_checksum && !validate_n64_header(rom, endianness, cart_id, country, crc)) {
+      throw std::runtime_error("ROM is not compatible with this patch.");
+    }
+  }
+  if (pos + 4 > patch.size()) throw std::runtime_error("Truncated patch.");
+  const uint32_t out_size = le32(patch, pos);
+  pos += 4;
+
+  Bytes out;
+  size_t rom_pos = 0;
+  size_t out_pos = 0;
+  while (pos < patch.size()) {
+    if (pos + 4 > patch.size()) break;
+    const uint32_t offset = le32(patch, pos);
+    pos += 4;
+    if (offset <= rom.size()) {
+      if (out_pos < offset) {
+        const size_t size = offset - out_pos;
+        append_available(out, rom, rom_pos, size);
+        rom_pos += size;
+        out_pos += size;
+      }
+    } else {
+      if (out_pos < rom.size()) {
+        const size_t size = rom.size() - out_pos;
+        append_available(out, rom, rom_pos, size);
+        rom_pos += size;
+        out_pos += size;
+      }
+      if (out_pos < offset) {
+        out.insert(out.end(), offset - out_pos, 0);
+        out_pos = offset;
+      }
+    }
+    if (pos >= patch.size()) break;
+    const uint8_t size = patch[pos++];
+    if (size != 0) {
+      if (pos + size > patch.size()) break;
+      out.insert(out.end(), patch.begin() + static_cast<std::ptrdiff_t>(pos),
+                 patch.begin() + static_cast<std::ptrdiff_t>(pos + size));
+      pos += size;
+      out_pos += size;
+    } else {
+      if (pos + 2 > patch.size()) break;
+      const uint8_t value = patch[pos++];
+      const uint8_t rle_size = patch[pos++];
+      out.insert(out.end(), rle_size, value);
+      out_pos += rle_size;
+    }
+    if (offset <= rom.size()) rom_pos = std::min(rom.size(), rom_pos + size);
+  }
+  if (out_pos < out_size) append_available(out, rom, rom_pos, out_size - out_pos);
+  out.resize(out_size);
+  output = std::move(out);
+  const bool skipped = ignore_checksum;
+  return PatchReport{"APS", validates_header
+                                 ? std::vector<PatchCheck>{check("ROM header", skipped)}
+                                 : std::vector<PatchCheck>{}};
+}
+
+PatchReport apply_ebp(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                      Bytes& output) {
+  if (patch.size() < 5 || !(patch[0] == 'P' && patch[1] == 'A' && patch[2] == 'T' &&
+                           patch[3] == 'C' && patch[4] == 'H')) {
+    throw std::runtime_error("Not a valid EBP patch.");
+  }
+  PatchReport report = apply_ips(patch, rom, ignore_checksum, "EBP", output);
+  report.format = "EBP";
+  return report;
+}
+
+PatchReport apply_dps(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
+                      Bytes& output) {
+  if (patch.size() < 136) throw std::runtime_error("Patch file is too small or corrupted.");
+  const Bytes header = read_at(patch, 0, 198);
+  if (header[193] != 1) throw std::runtime_error("Not a valid DPS patch.");
+  if (!ignore_checksum && le32(header, 194) != rom.size()) {
+    throw std::runtime_error("ROM is not compatible with this patch.");
+  }
+  Bytes out;
+  size_t pos = 198;
+  while (pos + 5 <= patch.size()) {
+    const uint8_t mode = patch[pos];
+    const uint32_t offset = le32(patch, pos + 1);
+    pos += 5;
+    if (mode == 0) {
+      if (pos + 8 > patch.size()) break;
+      const uint32_t src_offset = le32(patch, pos);
+      const uint32_t length = le32(patch, pos + 4);
+      pos += 8;
+      write_at(out, offset, read_at(rom, src_offset, length));
+    } else if (mode == 1) {
+      if (pos + 4 > patch.size()) break;
+      const uint32_t length = le32(patch, pos);
+      pos += 4;
+      if (pos + length > patch.size()) break;
+      write_at(out, offset, patch.data() + pos, length);
+      pos += length;
+    }
+  }
+  output = std::move(out);
+  const bool skipped = ignore_checksum;
+  return PatchReport{"DPS", {check("ROM size", skipped)}};
+}
+
+PatchReport apply_xdelta(const Bytes& patch, const std::string& patch_path,
+                         const std::string& rom_path,
+                         const std::string& output_path, bool ignore_checksum,
+                         ToolResolver* resolver) {
+  if (patch.size() >= 8) {
+    const std::string magic(reinterpret_cast<const char*>(patch.data()), 8);
+    if (magic == "%XDELTA%" || magic.rfind("%XDZ", 0) == 0) {
+      throw std::runtime_error("XDelta1 patches are not supported.");
+    }
+  }
+  ToolResolver local;
+  ToolResolver* tools = resolver ? resolver : &local;
+  const std::string binary = tools->resolve("xdelta3");
+  std::vector<std::string> args;
+  args.reserve(6);
+  args.emplace_back("-d");
+  if (ignore_checksum) args.emplace_back("-n");
+  args.emplace_back("-s");
+  args.emplace_back(rom_path);
+  args.emplace_back(patch_path);
+  args.emplace_back(output_path);
+  const ProcessResult result = run_process(binary, args, nullptr);
+  if (!result.started || result.exit_code != 0) {
+    const std::string err = !result.stderr_tail.empty() ? result.stderr_tail : result.error;
+    if (err.find("source size") != std::string::npos) {
+      throw std::runtime_error("ROM is not compatible with this patch.");
+    }
+    throw std::runtime_error("xdelta3 failed: " + trim(err));
+  }
+  const bool skipped = ignore_checksum;
+  return PatchReport{"xdelta", {check("VCDIFF integrity", skipped)}};
+}
+
+}  // namespace
+
+std::string patch_format_for_path(const std::string& path) {
+  std::string ext = lower_ascii(to_utf8(from_utf8(path).extension()));
+  if (!ext.empty() && ext.front() == '.') ext.erase(ext.begin());
+  if (ext == "ips") return "IPS";
+  if (ext == "ips32") return "IPS32";
+  if (ext == "ups") return "UPS";
+  if (ext == "bps") return "BPS";
+  if (ext == "ppf") return "PPF";
+  if (ext == "aps") return "APS";
+  if (ext == "ebp") return "EBP";
+  if (ext == "dps") return "DPS";
+  if (ext == "xdelta" || ext == "xdelta3" || ext == "xd" || ext == "vcdiff") {
+    return "xdelta";
+  }
+  if (ext == "ssp") return "SSP (Saturn)";
+  if (ext == "dcp") return "DCP (Dreamcast)";
+  return {};
+}
+
+bool is_supported_patch(const std::string& path) {
+  static const std::set<std::string> supported = {
+      "ips", "ips32", "ups", "bps", "ppf", "aps", "ebp", "dps",
+      "xdelta", "xdelta3", "xd", "vcdiff", "ssp", "dcp"};
+  std::string ext = lower_ascii(to_utf8(from_utf8(path).extension()));
+  if (!ext.empty() && ext.front() == '.') ext.erase(ext.begin());
+  return supported.count(ext) > 0;
+}
+
+PatchResult apply_patch(const std::string& patch_path, const std::string& rom_path,
+                        const std::string& output_path, bool ignore_checksum,
+                        ToolResolver* resolver) {
+  try {
+    const Bytes patch = read_all(patch_path);
+    const Bytes rom = read_all(rom_path);
+    std::string ext = lower_ascii(to_utf8(from_utf8(patch_path).extension()));
+    if (!ext.empty() && ext.front() == '.') ext.erase(ext.begin());
+
+    PatchReport report;
+    Bytes output;
+    if (ext == "ips" || ext == "ips32") {
+      report = apply_ips(patch, rom, ignore_checksum, ext == "ips32" ? "IPS32" : "IPS",
+                         output);
+    } else if (ext == "ups") {
+      report = apply_ups(patch, rom, ignore_checksum, output);
+    } else if (ext == "bps") {
+      report = apply_bps(patch, rom, ignore_checksum, output);
+    } else if (ext == "ppf") {
+      report = apply_ppf(patch, rom, ignore_checksum, output);
+    } else if (ext == "aps") {
+      const bool n64 = patch.size() >= 5 && patch[0] == 'A' && patch[1] == 'P' &&
+                       patch[2] == 'S' && patch[3] == '1' && patch[4] == '0';
+      report = n64 ? apply_aps_n64(patch, rom, ignore_checksum, output)
+                   : apply_aps_gba(patch, rom, ignore_checksum, output);
+    } else if (ext == "ebp") {
+      report = apply_ebp(patch, rom, ignore_checksum, output);
+    } else if (ext == "dps") {
+      report = apply_dps(patch, rom, ignore_checksum, output);
+    } else if (ext == "xdelta" || ext == "xdelta3" || ext == "xd" ||
+               ext == "vcdiff") {
+      report = apply_xdelta(patch, patch_path, rom_path, output_path,
+                            ignore_checksum, resolver);
+      return PatchResult{true, report, {}};
+    } else if (ext == "ssp") {
+      throw std::runtime_error("SSP patches require the saturn-patcher plugin.");
+    } else if (ext == "dcp") {
+      throw std::runtime_error("DCP patches must be applied with the DCP applier.");
+    } else {
+      throw std::runtime_error("Unknown patch format: ." + ext);
+    }
+
+    write_all(output_path, output);
+    return PatchResult{true, report, {}};
+  } catch (const std::exception& error) {
+    return PatchResult{false, {}, error.what()};
+  }
+}
+
+}  // namespace openrom

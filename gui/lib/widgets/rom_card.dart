@@ -2,7 +2,7 @@
 // M5 Dev | GPL v3
 
 import 'package:flutter/material.dart';
-import 'package:openrom_core/openrom_core.dart' hide ConversionJob;
+import 'package:gui/core/core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'error_dialog.dart';

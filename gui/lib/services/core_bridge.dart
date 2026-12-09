@@ -4,8 +4,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 
+import '../ffi/openrom_ffi_service.dart';
 import '../models/batch_stats.dart';
 import '../models/errors.dart';
 import '../models/conversion_job.dart';
@@ -27,115 +28,61 @@ class OpenROMException implements Exception {
   String toString() => 'OpenROMException($error, details: $details)';
 }
 
-Stream<String> splitStreamLines(Stream<List<int>> stream) async* {
-  String buffer = '';
-  await for (final chunk in stream.transform(utf8.decoder)) {
-    buffer += chunk;
-    final parts = buffer.split(RegExp(r'[\r\n]+'));
-    for (int i = 0; i < parts.length - 1; i++) {
-      yield parts[i];
-    }
-    buffer = parts.last;
-  }
-  if (buffer.isNotEmpty) {
-    yield buffer;
-  }
-}
-
+/// Compatibility facade over the C++ core. All heavy work is executed through
+/// [OpenRomFfiService] in worker isolates; no `openrom-core` subprocess is
+/// spawned by the Flutter app.
 class CoreBridge {
-  static String? _cachedCorePath;
+  static final OpenRomFfiService _ffi = OpenRomFfiService.instance;
 
+  /// Resolves the headless CLI used for long-running watch sessions.
+  ///
+  /// Prefer an explicit override, then the bundled CLI, then a local C++ build.
   static Future<String> getCoreExecutablePath() async {
-    if (_cachedCorePath != null && File(_cachedCorePath!).existsSync()) {
-      return _cachedCorePath!;
+    final override = Platform.environment['OPENROM_CLI_PATH'];
+    final exeDir = File(Platform.resolvedExecutable).parent.path;
+    final name = Platform.isWindows ? 'openrom.exe' : 'openrom';
+    final candidates = <String>[
+      if (override != null && override.isNotEmpty) override,
+      '$exeDir${Platform.pathSeparator}$name',
+      '$exeDir${Platform.pathSeparator}..${Platform.pathSeparator}core'
+          '${Platform.pathSeparator}build${Platform.pathSeparator}$name',
+      '${Directory.current.path}${Platform.pathSeparator}..${Platform.pathSeparator}core'
+          '${Platform.pathSeparator}build${Platform.pathSeparator}$name',
+    ];
+    for (final candidate in candidates) {
+      if (File(candidate).existsSync()) return candidate;
     }
-
-    final String exeDir = File(Platform.resolvedExecutable).parent.path;
-    final String binaryName =
-        Platform.isWindows ? 'openrom-core.exe' : 'openrom-core';
-    final String sameDirBinary = '$exeDir${Platform.pathSeparator}$binaryName';
-
-    if (File(sameDirBinary).existsSync()) {
-      _cachedCorePath = sameDirBinary;
-      return _cachedCorePath!;
-    }
-
-    if (File(binaryName).existsSync()) {
-      _cachedCorePath = binaryName;
-      return _cachedCorePath!;
-    }
-
-    if (File('main.py').existsSync()) {
-      _cachedCorePath = Platform.isWindows ? 'python' : 'python3';
-      return _cachedCorePath!;
-    }
-
-    _cachedCorePath = binaryName;
-    return _cachedCorePath!;
+    return name;
   }
 
   static Future<bool> coreExists() async {
-    final corePath = await getCoreExecutablePath();
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      return File('main.py').existsSync();
+    try {
+      _ffi.resolveLibraryPath();
+      return true;
+    } catch (_) {
+      return false;
     }
-    return File(corePath).existsSync();
   }
 
   static Future<RomFile?> detectFile(String filepath) async {
-    if (!await coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
+    if (!await coreExists()) throw OpenROMException(OpenROMError.coreNotFound);
     if (!File(filepath).existsSync()) {
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'Input file not found: $filepath',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'Input file not found: $filepath');
     }
-
     try {
-      final corePath = await getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.addAll(['main.py', '--json', '--detect', filepath]);
-      } else {
-        args.addAll(['--json', '--detect', filepath]);
+      final json = await _ffi.detectFile(filepath);
+      if (json['error'] != null) {
+        throw OpenROMException(OpenROMError.unsupportedFormat,
+            details: json['error'].toString());
       }
-
-      final result = await Process.run(corePath, args);
-      if (result.exitCode == 0) {
-        final lines = LineSplitter.split(
-          result.stdout.toString(),
-        ).where((l) => l.trim().isNotEmpty).toList();
-        if (lines.isNotEmpty) {
-          final Map<String, dynamic> jsonMap = jsonDecode(lines.last);
-          return RomFile.fromJson(jsonMap);
-        }
-      } else if (result.exitCode == 2) {
-        throw OpenROMException(
-          OpenROMError.unsupportedFormat,
-          details: result.stderr.toString(),
-        );
-      } else {
-        throw OpenROMException(
-          OpenROMError.conversionFailed,
-          details: result.stderr.toString(),
-        );
-      }
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      json['filepath'] ??= filepath;
+      return RomFile.fromJson(json);
+    } on OpenROMException {
+      rethrow;
     } catch (e) {
-      if (e is OpenROMException) rethrow;
-      debugPrint('Error running detectFile: $e');
+      throw OpenROMException(_errorFor(e), details: e.toString());
     }
-    return null;
   }
 
   static Future<void> runConversion({
@@ -147,134 +94,50 @@ class CoreBridge {
     BatchDoneCallback? onBatchStats,
   }) async {
     if (!await coreExists()) {
-      onDone(false, 'openrom-core binary missing');
+      onDone(false, 'C++ core library missing');
       throw OpenROMException(OpenROMError.coreNotFound);
     }
-
     if (!File(job.romFile.filepath).existsSync()) {
       onDone(false, 'Input file not found: ${job.romFile.filepath}');
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'File not found: ${job.romFile.filepath}',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'File not found: ${job.romFile.filepath}');
     }
-
-    if (outputDir.isNotEmpty && !Directory(outputDir).existsSync()) {
-      onDone(false, 'Output directory does not exist: $outputDir');
-      throw OpenROMException(
-        OpenROMError.outputDirNotFound,
-        details: 'Output directory not found: $outputDir',
-      );
+    final out = outputDir.isNotEmpty
+        ? outputDir
+        : File(job.romFile.filepath).parent.path;
+    if (!Directory(out).existsSync()) {
+      onDone(false, 'Output directory does not exist: $out');
+      throw OpenROMException(OpenROMError.outputDirNotFound,
+          details: 'Output directory not found: $out');
     }
-
     try {
-      final corePath = await getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
+      final result = await _ffi.convert(
+        input: job.romFile.filepath,
+        outputDir: out,
+        targetFormat: job.targetFormat,
+        compression: job.compression,
+        verify: job.verify,
+        simd: job.simdMode,
+        media: job.media,
+        audioCodec: job.audioCodec,
+        onProgress: (pct) {
+          job.progress = pct;
+          onProgress(pct);
+        },
+      );
+      final original = (result['original_size'] as num?)?.toInt() ?? 0;
+      final output = (result['output_size'] as num?)?.toInt() ?? 0;
+      if (original > 0) {
+        onBatchStats?.call(BatchStats(
+          jobsCompleted: 1,
+          totalOriginalBytes: original,
+          totalOutputBytes: output,
+        ));
       }
-
-      args.addAll([
-        '--json',
-        '--convert',
-        job.romFile.filepath,
-        '--format',
-        job.targetFormat,
-        '--compression',
-        job.compression,
-      ]);
-
-      if (job.verify) {
-        args.add('--verify');
-      }
-
-      if (job.media != null && job.media!.isNotEmpty) {
-        args.addAll(['--media', job.media!]);
-      }
-
-      if (job.audioCodec != null && job.audioCodec!.isNotEmpty) {
-        args.addAll(['--audio-codec', job.audioCodec!]);
-      }
-
-      args.add(job.simdMode ? '--simd' : '--no-simd');
-
-      if (outputDir.isNotEmpty) {
-        args.addAll(['--output', outputDir]);
-      }
-
-      final process = await Process.start(corePath, args);
-      final stderrLog = StringBuffer();
-
-      splitStreamLines(process.stdout).listen((line) {
-        if (line.trim().isEmpty) return;
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          final type = event['type'];
-          if (type == 'progress') {
-            final double pct = (event['percent'] as num).toDouble();
-            onProgress(pct);
-          } else if (type == 'log') {
-            final String msg = event['message'] ?? '';
-            onLog(msg);
-          } else if (type == 'done') {
-            final bool success = event['success'] ?? false;
-            final String? err = event['error'];
-            if (event.containsKey('bytes_saved')) {
-              onBatchStats?.call(BatchStats.fromJson(event));
-            }
-            onDone(success, err);
-          } else if (type == 'error') {
-            final String msg = event['message'] ?? 'Unknown error';
-            onLog('[ERROR] $msg');
-            stderrLog.writeln(msg);
-          }
-        } catch (_) {
-          onLog(line);
-        }
-      });
-
-      splitStreamLines(process.stderr).listen((line) {
-        if (line.trim().isNotEmpty) {
-          onLog('[STDERR] $line');
-          stderrLog.writeln(line);
-        }
-      });
-
-      final exitCode = await process.exitCode;
-      if (exitCode != 0) {
-        final details = stderrLog.isNotEmpty
-            ? stderrLog.toString().trim()
-            : 'Process exited with code $exitCode';
-        onDone(false, details);
-        if (exitCode == 1) {
-          throw OpenROMException(
-            OpenROMError.conversionFailed,
-            details: details,
-          );
-        } else if (exitCode == 2) {
-          throw OpenROMException(
-            OpenROMError.unsupportedFormat,
-            details: details,
-          );
-        } else {
-          throw OpenROMException(OpenROMError.unknownError, details: details);
-        }
-      }
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      onDone(false, e.toString());
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      onDone(false, e.toString());
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      onDone(true, null);
     } catch (e) {
-      if (e is OpenROMException) rethrow;
       onDone(false, e.toString());
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
+      throw OpenROMException(_errorFor(e), details: e.toString());
     }
   }
 
@@ -289,93 +152,34 @@ class CoreBridge {
     DoneCallback? onDone,
   }) async {
     if (!await coreExists()) {
-      onDone?.call(false, 'openrom-core binary missing');
+      onDone?.call(false, 'C++ core library missing');
       throw OpenROMException(OpenROMError.coreNotFound);
     }
-
     try {
-      final corePath = await getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
-      }
-
-      args.addAll([
-        '--json',
-        '--compress',
-        ...files,
-        '--format',
-        format,
-        '--level',
-        level,
-      ]);
-
-      if (deleteSource) {
-        args.add('--delete-source');
-      }
-
-      if (outputDir != null && outputDir.isNotEmpty) {
-        args.addAll(['--output', outputDir]);
-      }
-
-      final process = await Process.start(corePath, args);
-      final stderrLog = StringBuffer();
-
-      splitStreamLines(process.stdout).listen((line) {
-        if (line.trim().isEmpty) return;
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          final type = event['type'];
-          if (type == 'progress') {
-            final double pct = (event['percent'] as num).toDouble();
-            onProgress?.call(pct);
-          } else if (type == 'log') {
-            final String msg = event['message'] ?? '';
-            onLog?.call(msg);
-          } else if (type == 'done') {
-            final bool success = event['success'] ?? false;
-            final String? err = event['error'];
-            onDone?.call(success, err);
-          } else if (type == 'error') {
-            final String msg = event['message'] ?? 'Unknown error';
-            onLog?.call('[ERROR] $msg');
-            stderrLog.writeln(msg);
-          }
-        } catch (_) {
-          onLog?.call(line);
+      for (var i = 0; i < files.length; i++) {
+        final file = files[i];
+        if (!File(file).existsSync()) {
+          throw OpenROMException(OpenROMError.fileNotFound,
+              details: 'File not found: $file');
         }
-      });
-
-      splitStreamLines(process.stderr).listen((line) {
-        if (line.trim().isNotEmpty) {
-          onLog?.call('[STDERR] $line');
-          stderrLog.writeln(line);
-        }
-      });
-
-      final exitCode = await process.exitCode;
-      if (exitCode != 0) {
-        final details = stderrLog.isNotEmpty
-            ? stderrLog.toString().trim()
-            : 'Process exited with code $exitCode';
-        onDone?.call(false, details);
-        throw OpenROMException(OpenROMError.conversionFailed, details: details);
+        final out = (outputDir != null && outputDir.isNotEmpty)
+            ? outputDir
+            : File(file).parent.path;
+        await _ffi.compress(
+          input: file,
+          outputDir: out,
+          format: format,
+          level: level,
+          deleteSource: deleteSource,
+          onProgress: (pct) =>
+              onProgress?.call((i + pct / 100.0) / files.length * 100.0),
+        );
+        onLog?.call('[${format.toUpperCase()}] ${p.basename(file)}');
       }
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      onDone?.call(false, e.toString());
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      onDone?.call(false, e.toString());
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      onDone?.call(true, null);
     } catch (e) {
-      if (e is OpenROMException) rethrow;
       onDone?.call(false, e.toString());
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
+      throw OpenROMException(_errorFor(e), details: e.toString());
     }
   }
 
@@ -388,85 +192,28 @@ class CoreBridge {
     DoneCallback? onDone,
   }) async {
     if (!await coreExists()) {
-      onDone?.call(false, 'openrom-core binary missing');
+      onDone?.call(false, 'C++ core library missing');
       throw OpenROMException(OpenROMError.coreNotFound);
     }
-
     try {
-      final corePath = await getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
+      for (var i = 0; i < files.length; i++) {
+        final file = files[i];
+        final out = (outputDir != null && outputDir.isNotEmpty)
+            ? outputDir
+            : File(file).parent.path;
+        await _ffi.extract(
+          archive: file,
+          outputDir: out,
+          deleteSource: deleteSource,
+          onProgress: (pct) =>
+              onProgress?.call((i + pct / 100.0) / files.length * 100.0),
+        );
+        onLog?.call('[EXTRACT] ${p.basename(file)}');
       }
-
-      args.addAll(['--json', '--extract', ...files]);
-
-      if (deleteSource) {
-        args.add('--delete-source');
-      }
-
-      if (outputDir != null && outputDir.isNotEmpty) {
-        args.addAll(['--output', outputDir]);
-      }
-
-      final process = await Process.start(corePath, args);
-      final stderrLog = StringBuffer();
-
-      splitStreamLines(process.stdout).listen((line) {
-        if (line.trim().isEmpty) return;
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          final type = event['type'];
-          if (type == 'progress') {
-            final double pct = (event['percent'] as num).toDouble();
-            onProgress?.call(pct);
-          } else if (type == 'log') {
-            final String msg = event['message'] ?? '';
-            onLog?.call(msg);
-          } else if (type == 'done') {
-            final bool success = event['success'] ?? false;
-            final String? err = event['error'];
-            onDone?.call(success, err);
-          } else if (type == 'error') {
-            final String msg = event['message'] ?? 'Unknown error';
-            onLog?.call('[ERROR] $msg');
-            stderrLog.writeln(msg);
-          }
-        } catch (_) {
-          onLog?.call(line);
-        }
-      });
-
-      splitStreamLines(process.stderr).listen((line) {
-        if (line.trim().isNotEmpty) {
-          onLog?.call('[STDERR] $line');
-          stderrLog.writeln(line);
-        }
-      });
-
-      final exitCode = await process.exitCode;
-      if (exitCode != 0) {
-        final details = stderrLog.isNotEmpty
-            ? stderrLog.toString().trim()
-            : 'Process exited with code $exitCode';
-        onDone?.call(false, details);
-        throw OpenROMException(OpenROMError.conversionFailed, details: details);
-      }
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      onDone?.call(false, e.toString());
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      onDone?.call(false, e.toString());
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      onDone?.call(true, null);
     } catch (e) {
-      if (e is OpenROMException) rethrow;
       onDone?.call(false, e.toString());
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
+      throw OpenROMException(_errorFor(e), details: e.toString());
     }
   }
 
@@ -475,116 +222,124 @@ class CoreBridge {
     required String outputDir,
     bool relative = true,
   }) async {
-    if (!await coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
+    if (discFiles.isEmpty) {
+      throw OpenROMException(OpenROMError.conversionFailed,
+          details: 'No disc files provided for M3U playlist.');
+    }
+    for (final f in discFiles) {
+      if (!File(f).existsSync()) {
+        throw OpenROMException(OpenROMError.fileNotFound,
+            details: 'Disc file not found: $f');
+      }
+    }
+    final ordered = _orderDiscs(discFiles);
+    final target = Directory(outputDir)..createSync(recursive: true);
+    final clean = p.basename(ordered.first).replaceAll(
+        RegExp(r'\s*\((?:Disc|cd|disk)\s*\d+\)', caseSensitive: false), '');
+    final ext = clean.lastIndexOf('.');
+    final stem = ext == -1 ? clean : clean.substring(0, ext);
+    final m3uPath = p.join(target.path, '$stem.m3u');
+    final m3uDir = p.dirname(p.canonicalize(m3uPath));
+    final buffer = StringBuffer();
+    for (final disc in ordered) {
+      buffer.writeln(relative
+          ? p.relative(p.canonicalize(disc), from: m3uDir)
+          : p.canonicalize(disc));
+    }
+    File(m3uPath).writeAsStringSync(buffer.toString());
+    return m3uPath;
+  }
+
+  static List<String> _orderDiscs(List<String> files) {
+    final indexed = files.asMap().entries.toList();
+    int number(String path) {
+      final m = RegExp(r'(?:disc|disk|cd)[\s\-_]*(\d+)', caseSensitive: false)
+          .firstMatch(p.basename(path));
+      return m == null ? 1 << 30 : int.tryParse(m.group(1)!) ?? 1 << 30;
     }
 
-    try {
-      final corePath = await getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
-      }
-
-      args.addAll(['--json', '--m3u', ...discFiles, '--output', outputDir]);
-
-      if (!relative) {
-        args.add('--absolute');
-      }
-
-      final result = await Process.run(corePath, args);
-      if (result.exitCode == 0) {
-        final lines = LineSplitter.split(
-          result.stdout.toString(),
-        ).where((l) => l.trim().isNotEmpty).toList();
-        for (final line in lines.reversed) {
-          try {
-            final Map<String, dynamic> event = jsonDecode(line);
-            if (event['type'] == 'done' && event['success'] == true) {
-              return event['output'] as String;
-            }
-          } catch (_) {}
-        }
-      }
-      final err = result.stderr.toString().trim();
-      throw OpenROMException(
-        OpenROMError.conversionFailed,
-        details: err.isNotEmpty ? err : 'M3U generation failed',
-      );
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
-    } catch (e) {
-      if (e is OpenROMException) rethrow;
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
-    }
+    indexed.sort((a, b) {
+      final c = number(a.value).compareTo(number(b.value));
+      return c != 0 ? c : a.key.compareTo(b.key);
+    });
+    return indexed.map((e) => e.value).toList();
   }
 
   static Future<String?> getToolPath(String tool) async {
     try {
-      if (await coreExists()) {
-        final corePath = await getCoreExecutablePath();
-        final List<String> args = [];
-        if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-          args.addAll(['main.py', '--json', '--tool-path', tool]);
-        } else {
-          args.addAll(['--json', '--tool-path', tool]);
-        }
-        final result = await Process.run(corePath, args);
-        if (result.exitCode == 0) {
-          final lines = LineSplitter.split(
-            result.stdout.toString(),
-          ).where((l) => l.trim().isNotEmpty).toList();
-          if (lines.isNotEmpty) {
-            final Map<String, dynamic> jsonMap = jsonDecode(lines.last);
-            final p = jsonMap['path'] as String?;
-            if (p != null && p.isNotEmpty) return p;
-          }
-        }
-      }
-    } catch (_) {}
-
-    final binaryName = Platform.isWindows ? '$tool.exe' : tool;
-    final exeDir = File(Platform.resolvedExecutable).parent.path;
-    final localPath = '$exeDir${Platform.pathSeparator}$binaryName';
-    if (File(localPath).existsSync()) return localPath;
-    return binaryName;
+      final path = _ffi.toolPathSync(tool);
+      return path.isEmpty ? null : path;
+    } catch (_) {
+      return null;
+    }
   }
 
+  /// Compatibility entry point for the small set of Dreamcast operations that
+  /// used to build an argv. These now hit the C ABI directly.
   static Future<ProcessResult> runCore(List<String> args) async {
-    final corePath = await getCoreExecutablePath();
-    final List<String> processArgs = [];
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      processArgs.add('main.py');
+    try {
+      if (args.contains('--read-gdi')) {
+        final path = args[args.indexOf('--read-gdi') + 1];
+        return ProcessResult(0, 0, jsonEncode(await _ffi.gdi(path)), '');
+      }
+      if (args.contains('--read-ipbin')) {
+        final path = args[args.indexOf('--read-ipbin') + 1];
+        return ProcessResult(0, 0, jsonEncode(await _ffi.readIpbin(path)), '');
+      }
+      if (args.contains('--write-ipbin')) {
+        final path = args[args.indexOf('--write-ipbin') + 1];
+        String? title;
+        String? region;
+        var vga = false;
+        for (var i = 0; i < args.length; i++) {
+          if (args[i] == '--set-title' && i + 1 < args.length) {
+            title = args[i + 1];
+          }
+          if (args[i] == '--set-region' && i + 1 < args.length) {
+            region = args[i + 1];
+          }
+          if (args[i] == '--set-vga') vga = true;
+        }
+        final result = await _ffi.writeIpbin(
+            path: path, title: title, region: region, vga: vga);
+        return ProcessResult(0, 0, jsonEncode(result), '');
+      }
+      if (args.contains('--dcp')) {
+        final dcp = args[args.indexOf('--dcp') + 1];
+        final disc = args[args.indexOf('--disc-dir') + 1];
+        final out = args[args.indexOf('--output') + 1];
+        final result = await _ffi.dcpApply(
+          dcpPath: dcp,
+          discDir: disc,
+          outputDir: out,
+          ignoreChecksum: args.contains('--ignore-checksum'),
+        );
+        return ProcessResult(0, 0, jsonEncode(result), '');
+      }
+      throw StateError('Unsupported core operation: ${args.join(' ')}');
+    } catch (e) {
+      return ProcessResult(0, 1, '', e.toString());
     }
-    processArgs.addAll(args);
-    return await Process.run(corePath, processArgs);
   }
 
   static Future<String> getVersion() async {
     final fallback = 'OpenROM v${AppVersion.current}';
     try {
-      if (!await coreExists()) {
-        return fallback;
-      }
-      final corePath = await getCoreExecutablePath();
-      final List<String> args = [];
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.addAll(['main.py', '--version']);
-      } else {
-        args.add('--version');
-      }
-      final result = await Process.run(corePath, args);
-      final out = result.stdout.toString().trim();
-      return out.isNotEmpty ? out : fallback;
+      return 'OpenROM v${_ffi.versionSync()}';
     } catch (_) {
       return fallback;
     }
+  }
+
+  static OpenROMError _errorFor(Object e) {
+    final text = e.toString().toLowerCase();
+    if (text.contains('permission')) return OpenROMError.permissionDenied;
+    if (text.contains('not found') || text.contains('no such file')) {
+      return OpenROMError.fileNotFound;
+    }
+    if (text.contains('unsupported') || text.contains('cannot convert')) {
+      return OpenROMError.unsupportedFormat;
+    }
+    return OpenROMError.conversionFailed;
   }
 }

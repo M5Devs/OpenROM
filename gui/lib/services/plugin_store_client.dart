@@ -5,7 +5,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 
 /// Fetches the plugin store registry and downloads verified artifacts.
 ///

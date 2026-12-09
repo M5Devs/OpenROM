@@ -5,7 +5,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:openrom_core/openrom_core.dart'
+import 'package:gui/core/core.dart'
     show HasheousClient, HasheousLookupResult, OnlinePrefs;
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';

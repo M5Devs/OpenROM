@@ -1,7 +1,7 @@
 // OpenROM — Universal ROM Compression Suite
 // M5 Dev | GPL v3
 
-import 'package:openrom_core/openrom_core.dart' as core;
+import 'package:gui/core/core.dart' as core;
 
 class AppConfig {
   /// Resolves a bundled tool binary using the core's standard resolution logic:

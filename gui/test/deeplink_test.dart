@@ -10,7 +10,7 @@ import 'package:gui/screens/plugins_screen.dart';
 import 'package:gui/services/deeplink_service.dart';
 import 'package:gui/services/plugin_service.dart';
 import 'package:gui/widgets/deep_link_dialog.dart';
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _xgdtool = StoreListing(

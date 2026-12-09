@@ -1,7 +1,7 @@
 // OpenROM — Universal ROM Compression Suite
 // M5 Dev | GPL v3
 
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 
 class AppVersion {
   /// Default fallback version matching current release tag.
