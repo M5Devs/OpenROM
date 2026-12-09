@@ -10,6 +10,9 @@
 #include <windows.h>
 
 #include <mutex>
+#ifdef _WIN32
+#include <process.h>
+#endif
 #include <thread>
 #else
 #include <csignal>

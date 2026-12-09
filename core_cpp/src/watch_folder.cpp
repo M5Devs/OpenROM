@@ -6,6 +6,9 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#ifdef _WIN32
+#include <process.h>
+#endif
 #include <thread>
 #include <vector>
 

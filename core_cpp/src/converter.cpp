@@ -9,6 +9,9 @@
 #include <regex>
 #include <sstream>
 #include <stdexcept>
+#ifdef _WIN32
+#include <process.h>
+#endif
 #include <thread>
 
 #include "common.h"
