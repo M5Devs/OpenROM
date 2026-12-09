@@ -49,15 +49,11 @@ else()
 endif()
 
 # The CLI is deliberately not named "openrom" as a CMake target because the
-# shared library owns that target name. Its output binary is "openrom" on Unix
-# and "OpenROM.exe" on Windows.
+# shared library owns that target name. It is always shipped as "openrom"
+# ("openrom.exe" on Windows) so it can never collide with "OpenROM-GUI.exe".
 add_executable(openrom-cli src/cli.cpp)
 target_link_libraries(openrom-cli PRIVATE openrom)
-if(WIN32)
-  set_target_properties(openrom-cli PROPERTIES OUTPUT_NAME OpenROM)
-else()
-  set_target_properties(openrom-cli PROPERTIES OUTPUT_NAME openrom)
-endif()
+set_target_properties(openrom-cli PROPERTIES OUTPUT_NAME openrom)
 
 enable_testing()
 
@@ -65,6 +61,7 @@ include(FetchContent)
 FetchContent_Declare(
   catch2_header
   URL https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp
+  URL_HASH SHA256=3725c0f0a75f376a5005dde31ead0feb8f7da7507644c201b814443de8355170
   DOWNLOAD_NO_EXTRACT TRUE
 )
 FetchContent_MakeAvailable(catch2_header)

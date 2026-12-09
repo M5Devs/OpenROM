@@ -23,7 +23,6 @@ jobs:
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
           test -n "$version"
-          grep -q "^version: $version$" core/pubspec.yaml
           grep -q "^version: $version+1$" gui/pubspec.yaml
 
       - name: Set up Flutter
@@ -54,30 +53,16 @@ jobs:
         working-directory: gui
         run: flutter analyze --no-fatal-infos
 
+      - name: Build C++ core for FFI tests
+        run: |
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --parallel
+
       - name: Test GUI
         working-directory: gui
-        run: flutter test
-
-      - name: Install core dependencies
-        working-directory: core
-        run: dart pub get
-
-      - name: Check core formatting
-        working-directory: core
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Analyze core
-        working-directory: core
-        run: dart analyze
-
-      - name: Install 7-Zip (core 7z support)
-        run: sudo apt-get update && sudo apt-get install -y p7zip-full
-
-      - name: Test core
-        working-directory: core
         env:
-          OPENROM_REQUIRE_7Z: "1"
-        run: dart test
+          OPENROM_LIB_PATH: ${{ github.workspace }}/core/build/libopenrom.so
+        run: flutter test
 
   cpp-core-checks:
     name: C++ core checks (${{ matrix.os }})
@@ -91,13 +76,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Configure C++ core
-        run: cmake -S core_cpp -B core_cpp/build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build C++ core
-        run: cmake --build core_cpp/build --parallel --config Release
+        run: cmake --build core/build --parallel --config Release
 
       - name: Test C++ core
-        run: ctest --test-dir core_cpp/build --output-on-failure -C Release
+        run: ctest --test-dir core/build --output-on-failure -C Release
 
   # macOS hosted runners are frequently unavailable and can hang for the full
   # queue timeout. Run this job on demand; Release.yml still builds macOS.
@@ -110,10 +95,10 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Configure C++ core
-        run: cmake -S core_cpp -B core_cpp/build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build C++ core
-        run: cmake --build core_cpp/build --parallel --config Release
+        run: cmake --build core/build --parallel --config Release
 
       - name: Test C++ core
-        run: ctest --test-dir core_cpp/build --output-on-failure -C Release
+        run: ctest --test-dir core/build --output-on-failure -C Release

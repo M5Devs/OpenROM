@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../core/config.dart';
+import '../ffi/openrom_ffi_service.dart';
 import '../models/errors.dart';
 import 'core_bridge.dart';
 
@@ -358,83 +360,26 @@ class HashResult {
   }
 }
 
-Stream<String> _splitStreamLines(Stream<List<int>> stream) async* {
-  String buffer = '';
-  await for (final chunk in stream.transform(utf8.decoder)) {
-    buffer += chunk;
-    final parts = buffer.split(RegExp(r'[\r\n]+'));
-    for (int i = 0; i < parts.length - 1; i++) {
-      yield parts[i];
-    }
-    buffer = parts.last;
-  }
-  if (buffer.isNotEmpty) {
-    yield buffer;
-  }
-}
-
 class ToolsService {
+  final OpenRomFfiService _ffi = OpenRomFfiService.instance;
+
   Future<CueResult> generateCue({
     required String binPath,
     String? outputDir,
   }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
     if (!File(binPath).existsSync()) {
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'BIN file not found: $binPath',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'BIN file not found: $binPath');
     }
-
     try {
-      final corePath = await CoreBridge.getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
-      }
-
-      args.addAll(['--json', '--generate-cue', binPath]);
-
-      if (outputDir != null && outputDir.isNotEmpty) {
-        args.addAll(['--output', outputDir]);
-      }
-
-      final result = await Process.run(corePath, args);
-      if (result.exitCode == 0) {
-        final lines = LineSplitter.split(
-          result.stdout.toString(),
-        ).where((l) => l.trim().isNotEmpty).toList();
-        for (final line in lines.reversed) {
-          try {
-            final Map<String, dynamic> event = jsonDecode(line);
-            if (event['type'] == 'done' && event['success'] == true) {
-              return CueResult(
-                cuePath: event['output'] as String,
-                detectedMode: event['detected_mode'] as String? ?? 'MODE2/2352',
-              );
-            }
-          } catch (_) {}
-        }
-      }
-      final err = result.stderr.toString().trim();
-      throw OpenROMException(
-        OpenROMError.conversionFailed,
-        details: err.isNotEmpty ? err : 'CUE generation failed',
+      final out = await _ffi.generateCue(
+        binPath: binPath,
+        outputDir: outputDir ?? '',
       );
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      return CueResult(cuePath: out, detectedMode: 'MODE2/2352');
     } catch (e) {
-      if (e is OpenROMException) rethrow;
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
+      throw OpenROMException(OpenROMError.conversionFailed,
+          details: e.toString());
     }
   }
 
@@ -443,202 +388,60 @@ class ToolsService {
     String? outputDir,
     ProgressCallback? onProgress,
   }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
     if (!File(cuePath).existsSync()) {
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'CUE file not found: $cuePath',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'CUE file not found: $cuePath');
     }
-
     try {
-      final corePath = await CoreBridge.getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
-      }
-
-      args.addAll(['--json', '--merge-bins', cuePath]);
-
-      if (outputDir != null && outputDir.isNotEmpty) {
-        args.addAll(['--output', outputDir]);
-      }
-
-      final process = await Process.start(corePath, args);
-      final stderrLog = StringBuffer();
-      BinMergeResult? mergeResult;
-
-      _splitStreamLines(process.stdout).listen((line) {
-        if (line.trim().isEmpty) return;
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          final type = event['type'];
-          if (type == 'progress') {
-            final double pct = (event['percent'] as num).toDouble();
-            onProgress?.call(pct);
-          } else if (type == 'done' && event['success'] == true) {
-            mergeResult = BinMergeResult(
-              mergedBinPath: event['merged_bin'] as String,
-              mergedCuePath: event['merged_cue'] as String,
-              tracksCount: (event['tracks_count'] as num?)?.toInt() ?? 0,
-            );
-          } else if (type == 'error') {
-            stderrLog.writeln(event['message'] ?? '');
-          }
-        } catch (_) {}
-      });
-
-      _splitStreamLines(process.stderr).listen((line) {
-        if (line.trim().isNotEmpty) {
-          stderrLog.writeln(line);
-        }
-      });
-
-      final exitCode = await process.exitCode;
-      if (exitCode == 0 && mergeResult != null) {
-        return mergeResult!;
-      }
-
-      final details = stderrLog.isNotEmpty
-          ? stderrLog.toString().trim()
-          : 'Process exited with code $exitCode';
-      throw OpenROMException(OpenROMError.conversionFailed, details: details);
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      final r = await _ffi.mergeBins(cuePath,
+          outputDir: outputDir, onProgress: onProgress);
+      return BinMergeResult(
+        mergedBinPath: r['merged_bin'] as String? ?? '',
+        mergedCuePath: r['merged_cue'] as String? ?? '',
+        tracksCount: 0,
+      );
     } catch (e) {
-      if (e is OpenROMException) rethrow;
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
+      throw OpenROMException(OpenROMError.conversionFailed,
+          details: e.toString());
     }
   }
 
-  /// Hash a ROM file (CRC32/MD5/SHA-1/SHA-256) via the core CLI.
-  Future<HashResult> hashRom(
-    String romPath, {
-    ProgressCallback? onProgress,
-  }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
+  Future<HashResult> hashRom(String romPath,
+      {ProgressCallback? onProgress}) async {
     if (!File(romPath).existsSync()) {
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'ROM file not found: $romPath',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'ROM file not found: $romPath');
     }
-
     try {
-      final corePath = await CoreBridge.getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
-      }
-
-      args.addAll(['--json', '--hash', romPath]);
-
-      final process = await Process.start(corePath, args);
-      final stderrLog = StringBuffer();
-      HashResult? hashResult;
-
-      _splitStreamLines(process.stdout).listen((line) {
-        if (line.trim().isEmpty) return;
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          final type = event['type'];
-          if (type == 'progress') {
-            onProgress?.call((event['percent'] as num?)?.toDouble() ?? 0);
-          } else if (type == 'result') {
-            hashResult = HashResult.fromJson(romPath, event);
-          } else if (type == 'error') {
-            stderrLog.writeln(event['message'] ?? '');
-          }
-        } catch (_) {}
-      });
-
-      _splitStreamLines(process.stderr).listen((line) {
-        if (line.trim().isNotEmpty) stderrLog.writeln(line);
-      });
-
-      final exitCode = await process.exitCode;
-      if (exitCode == 0 && hashResult != null) {
-        return hashResult!;
-      }
-
-      final details = stderrLog.isNotEmpty
-          ? stderrLog.toString().trim()
-          : 'Hashing failed with code $exitCode';
-      throw OpenROMException(OpenROMError.conversionFailed, details: details);
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      final r = await _ffi.hashFile(romPath, onProgress: onProgress);
+      return HashResult(
+        filePath: romPath,
+        size: (r['size'] as num?)?.toInt() ?? 0,
+        sizeHuman: r['size_human'] as String? ?? '0 B',
+        crc32: r['crc32'] as String? ?? '',
+        md5: r['md5'] as String? ?? '',
+        sha1: r['sha1'] as String? ?? '',
+        sha256: r['sha256'] as String? ?? '',
+      );
     } catch (e) {
-      if (e is OpenROMException) rethrow;
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
+      throw OpenROMException(OpenROMError.conversionFailed,
+          details: e.toString());
     }
   }
 
   Future<HeaderInfo?> detectHeader(String romPath) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
     if (!File(romPath).existsSync()) {
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'ROM file not found: $romPath',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'ROM file not found: $romPath');
     }
-
-    try {
-      final corePath = await CoreBridge.getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
-      }
-
-      args.addAll(['--json', '--detect-header', romPath]);
-
-      final result = await Process.run(corePath, args);
-      if (result.exitCode == 0) {
-        final lines = LineSplitter.split(
-          result.stdout.toString(),
-        ).where((l) => l.trim().isNotEmpty).toList();
-        for (final line in lines.reversed) {
-          try {
-            final Map<String, dynamic> event = jsonDecode(line);
-            if (event['type'] == 'done' && event['success'] == true) {
-              return HeaderInfo.fromJson(event);
-            }
-          } catch (_) {}
-        }
-      }
-      return null;
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
-    } catch (e) {
-      if (e is OpenROMException) rethrow;
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
-    }
+    final r = await _ffi.detectHeader(romPath);
+    if ((r['success'] as num?)?.toInt() == 0) return null;
+    return HeaderInfo(
+      system: r['system'] as String? ?? '',
+      headerSize: (r['header_size'] as num?)?.toInt() ?? 0,
+      hasHeader: r['has_header'] as bool? ?? false,
+      confidence: r['confidence'] as String? ?? 'unlikely',
+    );
   }
 
   Future<String> removeHeader({
@@ -646,305 +449,108 @@ class ToolsService {
     String? outputDir,
     bool backup = true,
   }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
     if (!File(romPath).existsSync()) {
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'ROM file not found: $romPath',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'ROM file not found: $romPath');
     }
-
     try {
-      final corePath = await CoreBridge.getCoreExecutablePath();
-      final List<String> args = [];
-
-      if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-        args.add('main.py');
-      }
-
-      args.addAll(['--json', '--remove-header', romPath]);
-
-      if (!backup) {
-        args.add('--no-backup');
-      }
-
-      if (outputDir != null && outputDir.isNotEmpty) {
-        args.addAll(['--output', outputDir]);
-      }
-
-      final result = await Process.run(corePath, args);
-      if (result.exitCode == 0) {
-        final lines = LineSplitter.split(
-          result.stdout.toString(),
-        ).where((l) => l.trim().isNotEmpty).toList();
-        for (final line in lines.reversed) {
-          try {
-            final Map<String, dynamic> event = jsonDecode(line);
-            if (event['type'] == 'done' && event['success'] == true) {
-              return event['output'] as String;
-            }
-          } catch (_) {}
-        }
-      }
-      final err = result.stderr.toString().trim();
-      throw OpenROMException(
-        OpenROMError.conversionFailed,
-        details: err.isNotEmpty ? err : 'Header removal failed',
-      );
-    } on FileSystemException catch (e) {
-      final err = (e.osError?.errorCode == 13 ||
-              e.message.toLowerCase().contains('permission'))
-          ? OpenROMError.permissionDenied
-          : OpenROMError.fileNotFound;
-      throw OpenROMException(err, details: e.toString());
-    } on ProcessException catch (e) {
-      throw OpenROMException(OpenROMError.toolFailed, details: e.toString());
+      return await _ffi.removeHeader(romPath,
+          outputDir: outputDir, backup: backup);
     } catch (e) {
-      if (e is OpenROMException) rethrow;
-      throw OpenROMException(OpenROMError.unknownError, details: e.toString());
+      throw OpenROMException(OpenROMError.conversionFailed,
+          details: e.toString());
     }
   }
 
-  /// Import a DAT file into OpenROM's config directory.
+  String get _datsDir {
+    final dir = Directory('${getDirectoryConfig()}/dats')
+      ..createSync(recursive: true);
+    return dir.path;
+  }
+
   Future<Map<String, dynamic>> importDat(String datPath) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
+    if (!File(datPath).existsSync()) {
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'DAT file not found: $datPath');
     }
-    final corePath = await CoreBridge.getCoreExecutablePath();
-    final List<String> args = [];
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      args.add('main.py');
-    }
-    args.addAll(['--json', '--import-dat', datPath]);
-
-    final result = await Process.run(corePath, args);
-    if (result.exitCode == 0) {
-      final lines = LineSplitter.split(
-        result.stdout.toString(),
-      ).where((l) => l.trim().isNotEmpty).toList();
-      for (final line in lines.reversed) {
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          if (event['type'] == 'done') {
-            if (event['success'] == true) {
-              return event;
-            } else {
-              throw OpenROMException(
-                OpenROMError.conversionFailed,
-                details: event['error']?.toString(),
-              );
-            }
-          }
-        } catch (e) {
-          if (e is OpenROMException) rethrow;
-        }
-      }
-    }
-    final err = result.stderr.toString().trim();
-    throw OpenROMException(
-      OpenROMError.conversionFailed,
-      details: err.isNotEmpty ? err : 'DAT import failed',
-    );
+    final header = await _ffi.datHeader(datPath);
+    final name = header['name'] as String? ?? 'DAT';
+    final safe = name.replaceAll(RegExp(r'[^a-zA-Z0-9 ._\-\(\)]'), '_');
+    final stored = '$_datsDir/$safe.dat';
+    await File(datPath).copy(stored);
+    return {
+      ...header,
+      'system': name,
+      'stored_path': stored,
+    };
   }
 
-  /// List all imported DAT files.
   Future<List<Map<String, dynamic>>> listDats() async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
+    final result = <Map<String, dynamic>>[];
+    final dir = Directory(_datsDir);
+    if (!dir.existsSync()) return result;
+    final entries = dir.listSync()..sort((a, b) => a.path.compareTo(b.path));
+    for (final entry in entries) {
+      if (entry is! File || !entry.path.toLowerCase().endsWith('.dat'))
+        continue;
+      try {
+        final header = await _ffi.datHeader(entry.path);
+        result.add({
+          ...header,
+          'system': header['name'] ?? '',
+          'stored_path': entry.path
+        });
+      } catch (_) {}
     }
-    final corePath = await CoreBridge.getCoreExecutablePath();
-    final List<String> args = [];
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      args.add('main.py');
-    }
-    args.addAll(['--json', '--list-dats']);
-
-    final result = await Process.run(corePath, args);
-    if (result.exitCode == 0) {
-      final lines = LineSplitter.split(
-        result.stdout.toString(),
-      ).where((l) => l.trim().isNotEmpty).toList();
-      for (final line in lines.reversed) {
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          if (event['type'] == 'done' && event['success'] == true) {
-            final dats = event['dats'] as List<dynamic>? ?? [];
-            return dats.cast<Map<String, dynamic>>();
-          }
-        } catch (_) {}
-      }
-    }
-    return [];
+    return result;
   }
 
-  /// Remove an imported DAT file.
   Future<void> removeDat(String storedPath) async {
     final file = File(storedPath);
-    if (file.existsSync()) {
-      await file.delete();
-    }
+    if (file.existsSync()) await file.delete();
   }
 
-  /// Scan a ROM folder against imported DATs.
   Future<List<Map<String, dynamic>>> scanRoms(
     String folderPath, {
     void Function(String filename, double percent)? onProgress,
   }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
-    final corePath = await CoreBridge.getCoreExecutablePath();
-    final List<String> args = [];
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      args.add('main.py');
-    }
-    args.addAll(['--json', '--scan-roms', folderPath]);
-
-    final results = <Map<String, dynamic>>[];
-    final process = await Process.start(corePath, args);
-    final stderrLog = StringBuffer();
-
-    process.stdout
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      if (line.trim().isEmpty) return;
-      try {
-        final Map<String, dynamic> event = jsonDecode(line);
-        if (event['type'] == 'result') {
-          results.add(Map<String, dynamic>.from(event));
-        } else if (event['type'] == 'progress' && onProgress != null) {
-          onProgress(
-            event['file'] as String? ?? '',
-            (event['percent'] as num?)?.toDouble() ?? 0,
-          );
-        } else if (event['type'] == 'error') {
-          stderrLog.writeln(event['message'] ?? '');
-        }
-      } catch (_) {}
-    });
-
-    process.stderr
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      if (line.trim().isNotEmpty) {
-        stderrLog.writeln(line);
-      }
-    });
-
-    final exitCode = await process.exitCode;
-    if (exitCode != 0 && results.isEmpty) {
-      final details = stderrLog.isNotEmpty
-          ? stderrLog.toString().trim()
-          : 'Scan failed with code $exitCode';
-      throw OpenROMException(OpenROMError.conversionFailed, details: details);
-    }
-    return results;
+    final dats = await listDats();
+    final paths = dats.map((d) => d['stored_path'] as String).toList();
+    final result = await _ffi.romScan(folderPath, paths);
+    final files = (result['files'] as List? ?? const [])
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+    return files;
   }
 
-  /// Rename ROMs in a folder to their canonical DAT names.
   Future<List<Map<String, dynamic>>> renameRoms(
     String folderPath, {
     bool dryRun = true,
   }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
-    final corePath = await CoreBridge.getCoreExecutablePath();
-    final List<String> args = [];
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      args.add('main.py');
-    }
-    args.addAll(['--json', '--rename-roms', folderPath]);
-    if (dryRun) {
-      args.add('--dry-run');
-    }
-
-    final results = <Map<String, dynamic>>[];
-    final process = await Process.start(corePath, args);
-    final stderrLog = StringBuffer();
-
-    process.stdout
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      if (line.trim().isEmpty) return;
-      try {
-        final Map<String, dynamic> event = jsonDecode(line);
-        if (event['type'] == 'rename') {
-          results.add(Map<String, dynamic>.from(event));
-        } else if (event['type'] == 'error') {
-          stderrLog.writeln(event['message'] ?? '');
-        }
-      } catch (_) {}
-    });
-
-    process.stderr
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      if (line.trim().isNotEmpty) {
-        stderrLog.writeln(line);
-      }
-    });
-
-    final exitCode = await process.exitCode;
-    if (exitCode != 0 && results.isEmpty) {
-      final details = stderrLog.isNotEmpty
-          ? stderrLog.toString().trim()
-          : 'Rename failed with code $exitCode';
-      throw OpenROMException(OpenROMError.conversionFailed, details: details);
-    }
-    return results;
+    final scan = await scanRoms(folderPath);
+    final result = await _ffi.renameRoms(
+      jsonEncode({'files': scan}),
+      dryRun: dryRun,
+    );
+    return (result['renames'] as List? ?? const [])
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
-  /// Run 1G1R filter on a ROM collection folder.
   Future<Map<String, dynamic>> filter1G1R({
     required String folderPath,
     List<String>? regionPriority,
     bool dryRun = true,
   }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
-    final corePath = await CoreBridge.getCoreExecutablePath();
-    final List<String> args = [];
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      args.add('main.py');
-    }
-    args.addAll(['--json', '--1g1r', folderPath]);
-    if (regionPriority != null && regionPriority.isNotEmpty) {
-      args.addAll(['--priority', regionPriority.join(',')]);
-    }
-    if (dryRun) {
-      args.add('--dry-run');
-    }
-
-    final result = await Process.run(corePath, args);
-    if (result.exitCode == 0) {
-      final lines = LineSplitter.split(
-        result.stdout.toString(),
-      ).where((l) => l.trim().isNotEmpty).toList();
-      for (final line in lines.reversed) {
-        try {
-          final Map<String, dynamic> event = jsonDecode(line);
-          if (event['type'] == 'done' && event['success'] == true) {
-            return event;
-          }
-        } catch (_) {}
-      }
-    }
-    final err = result.stderr.toString().trim();
-    throw OpenROMException(
-      OpenROMError.conversionFailed,
-      details: err.isNotEmpty ? err : '1G1R filter failed',
+    return _ffi.oneG1R(
+      folder: folderPath,
+      regionPriority: regionPriority,
+      dryRun: dryRun,
     );
   }
 
-  /// Audit an arcade ROM folder against a MAME XML / Logiqx DAT file.
   Future<ArcadeAuditReport> auditMame({
     required String datPath,
     required String folderPath,
@@ -952,73 +558,16 @@ class ToolsService {
     bool includeBios = false,
     void Function(int done, int total)? onProgress,
   }) async {
-    if (!await CoreBridge.coreExists()) {
-      throw OpenROMException(OpenROMError.coreNotFound);
-    }
     if (!File(datPath).existsSync()) {
-      throw OpenROMException(
-        OpenROMError.fileNotFound,
-        details: 'DAT file not found: $datPath',
-      );
+      throw OpenROMException(OpenROMError.fileNotFound,
+          details: 'DAT file not found: $datPath');
     }
-
-    final corePath = await CoreBridge.getCoreExecutablePath();
-    final List<String> args = [];
-    if (corePath.endsWith('python3') || corePath.endsWith('python')) {
-      args.add('main.py');
-    }
-    args.addAll([
-      '--json',
-      '--audit-mame',
-      '--dat',
-      datPath,
-      '--folder',
-      folderPath,
-    ]);
-    if (onlyPresent) args.add('--only-present');
-    if (includeBios) args.add('--include-bios');
-
-    final process = await Process.start(corePath, args);
-    final stderrLog = StringBuffer();
-    Map<String, dynamic>? resultEvent;
-
-    process.stdout
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      if (line.trim().isEmpty) return;
-      try {
-        final Map<String, dynamic> event = jsonDecode(line);
-        if (event['type'] == 'result') {
-          resultEvent = Map<String, dynamic>.from(event);
-        } else if (event['type'] == 'progress' && onProgress != null) {
-          onProgress(
-            (event['done'] as num?)?.toInt() ?? 0,
-            (event['total'] as num?)?.toInt() ?? 0,
-          );
-        } else if (event['type'] == 'error') {
-          stderrLog.writeln(event['message'] ?? '');
-        }
-      } catch (_) {}
-    });
-
-    process.stderr
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen((line) {
-      if (line.trim().isNotEmpty) {
-        stderrLog.writeln(line);
-      }
-    });
-
-    final exitCode = await process.exitCode;
-    final result = resultEvent;
-    if (exitCode != 0 || result == null) {
-      final details = stderrLog.isNotEmpty
-          ? stderrLog.toString().trim()
-          : 'MAME audit failed with code $exitCode';
-      throw OpenROMException(OpenROMError.conversionFailed, details: details);
-    }
+    final result = await _ffi.mameAudit(
+      datPath: datPath,
+      folder: folderPath,
+      onlyPresent: onlyPresent,
+      includeBios: includeBios,
+    );
     return ArcadeAuditReport.fromJson(result);
   }
 }

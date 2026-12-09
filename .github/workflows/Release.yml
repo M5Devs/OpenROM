@@ -17,7 +17,7 @@ permissions:
 
 jobs:
 
-  # ── Windows — Flutter GUI + Dart CLI ────────────────────
+  # ── Windows — Flutter GUI + C++ CLI ────────────────────
   build-windows:
     runs-on: windows-2022
     env:
@@ -58,17 +58,10 @@ jobs:
             -replace '^version: .*', "version: $version+1" |
             Set-Content gui/pubspec.yaml
 
-      - name: Setup Dart SDK
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Build openrom-core (Dart)
+      - name: Build C++ core
         run: |
-          cd core
-          dart pub get
-          New-Item -ItemType Directory -Force -Path ..\dist
-          dart compile exe bin/openrom.dart -o ../dist/openrom-core.exe
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -81,19 +74,22 @@ jobs:
 
       - name: Build Flutter Windows
         working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}\core\build\Release\openrom.dll
         run: flutter build windows --release
 
       - name: Prepare release files
         run: |
           $releaseDir = "gui/build/windows/x64/runner/Release"
 
-          Copy-Item -Force "dist\openrom-core.exe" "$releaseDir\"
+          Copy-Item -Force "core\build\Release\openrom.dll" "$releaseDir\"
+          Copy-Item -Force "core\build\Release\openrom.exe" "$releaseDir\"
           Copy-Item -Force "VERSION" "$releaseDir\"
           Copy-Item -Recurse -Force "themes/" "$releaseDir/themes/"
           Copy-Item -Recurse -Force "assets/" "$releaseDir/assets/"
 
           $version = "$env:RELEASE_VERSION"
-          $readme = "OpenROM v$version - Windows`n======================================================`nRUN THIS: gui.exe`n`nopenrom-core.exe is the backend engine, do NOT run it directly.`n`nDocs: https://github.com/M5Devs/OpenROM"
+          $readme = "OpenROM v$version - Windows`n======================================================`nRUN THIS: OpenROM-GUI.exe`n`nopenrom.exe is the headless CLI engine; the GUI bundles the C++ core library automatically.`n`nDocs: https://github.com/M5Devs/OpenROM"
           Set-Content -Path "$releaseDir/README.txt" -Value $readme
 
           New-Item -ItemType Directory -Path dist\release -Force
@@ -154,7 +150,7 @@ jobs:
           name: OpenROM_Windows_Installer
           path: OpenROM-v${{ github.event.inputs.version }}-Setup.exe
 
-  # ── Linux — Flutter AppImage + Dart CLI ─────────────────
+  # ── Linux — Flutter AppImage + C++ CLI ─────────────────
   build-linux:
     runs-on: ubuntu-22.04
     env:
@@ -197,18 +193,10 @@ jobs:
           VERSION="$RELEASE_VERSION"
           sed -i "s/^version: .*/version: ${VERSION}+1/" gui/pubspec.yaml
 
-      - name: Setup Dart SDK
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Build openrom-core (Dart)
+      - name: Build C++ core
         run: |
-          cd core
-          dart pub get
-          mkdir -p ../dist
-          dart compile exe bin/openrom.dart -o ../dist/openrom-core
-          chmod +x ../dist/openrom-core
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -221,6 +209,8 @@ jobs:
 
       - name: Build Flutter Linux
         working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}/core/build/libopenrom.so
         run: flutter build linux --release
 
       - name: Download appimagetool
@@ -235,8 +225,8 @@ jobs:
           mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
 
           cp -r gui/build/linux/x64/release/bundle/. AppDir/usr/bin/
-          cp dist/openrom-core AppDir/usr/bin/openrom-core
-          chmod +x AppDir/usr/bin/openrom-core
+          cp core/build/openrom AppDir/usr/bin/openrom
+          chmod +x AppDir/usr/bin/openrom
           cp VERSION AppDir/usr/bin/VERSION
           cp -r themes/ AppDir/usr/bin/themes/
           cp -r assets/ AppDir/usr/bin/assets/
@@ -247,7 +237,7 @@ jobs:
           cat > AppDir/OpenROM.desktop << EOF
           [Desktop Entry]
           Name=OpenROM
-          Exec=gui
+          Exec=OpenROM-GUI
           Icon=openrom
           Type=Application
           Categories=Utility;
@@ -258,7 +248,7 @@ jobs:
           #!/bin/bash
           HERE="$(dirname "$(readlink -f "${0}")")"
           export LD_LIBRARY_PATH="$HERE/usr/bin/lib:$LD_LIBRARY_PATH"
-          exec "$HERE/usr/bin/gui" "$@"
+          exec "$HERE/usr/bin/OpenROM-GUI" "$@"
           EOF
           chmod +x AppDir/AppRun
 
@@ -277,8 +267,8 @@ jobs:
           rm -rf "$CORE"
           mkdir -p "$CORE/assets/linux/x86_64"
 
-          cp dist/openrom-core "$CORE/openrom-core"
-          chmod +x "$CORE/openrom-core"
+          cp core/build/openrom "$CORE/openrom"
+          chmod +x "$CORE/openrom"
           cp VERSION "$CORE/VERSION"
 
           for tool in xdelta3 ecm unecm; do
@@ -288,7 +278,7 @@ jobs:
             fi
           done
 
-          printf 'OpenROM Core CLI - Linux x86_64\n======================================================\nRUN THIS: ./openrom-core --help\n\nopenrom-core is the headless CLI engine. The Flutter GUI ships\nseparately as OpenROM-v%s_Linux_x86_64.AppImage.\n\nBundled light tools: xdelta3, ecm, unecm.\nFor CHD/CSO/RVZ conversions use the AppImage build.\n\nDocs: https://github.com/M5Devs/OpenROM\n' \
+          printf 'OpenROM Core CLI - Linux x86_64\n======================================================\nRUN THIS: ./openrom --help\n\nopenrom is the headless CLI engine. The Flutter GUI ships\nseparately as OpenROM-v%s_Linux_x86_64.AppImage.\n\nBundled light tools: xdelta3, ecm, unecm.\nFor CHD/CSO/RVZ conversions use the AppImage build.\n\nDocs: https://github.com/M5Devs/OpenROM\n' \
             "$VERSION" > "$CORE/README.txt"
 
           ( cd "$CORE" && zip -r "../OpenROM-Core-v${VERSION}_Linux_x86_64.zip" . )
@@ -341,18 +331,10 @@ jobs:
           VERSION="$RELEASE_VERSION"
           sed -i "s/^version: .*/version: ${VERSION}+1/" gui/pubspec.yaml
 
-      - name: Setup Dart SDK
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Build openrom-core (Dart)
+      - name: Build C++ core
         run: |
-          cd core
-          dart pub get
-          mkdir -p ../dist
-          dart compile exe bin/openrom.dart -o ../dist/openrom-core
-          chmod +x ../dist/openrom-core
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
 
       - name: Set up Flutter (manual install for ARM64)
         run: |
@@ -370,6 +352,8 @@ jobs:
 
       - name: Build Flutter Linux ARM64
         working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}/core/build/libopenrom.so
         run: flutter build linux --release
 
       - name: Download appimagetool
@@ -384,8 +368,8 @@ jobs:
           mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
 
           cp -r gui/build/linux/arm64/release/bundle/. AppDir/usr/bin/
-          cp dist/openrom-core AppDir/usr/bin/openrom-core
-          chmod +x AppDir/usr/bin/openrom-core
+          cp core/build/openrom AppDir/usr/bin/openrom
+          chmod +x AppDir/usr/bin/openrom
           cp VERSION AppDir/usr/bin/VERSION
           cp -r themes/ AppDir/usr/bin/themes/
           cp -r assets/ AppDir/usr/bin/assets/
@@ -396,7 +380,7 @@ jobs:
           cat > AppDir/OpenROM.desktop << EOF
           [Desktop Entry]
           Name=OpenROM
-          Exec=gui
+          Exec=OpenROM-GUI
           Icon=openrom
           Type=Application
           Categories=Utility;
@@ -407,7 +391,7 @@ jobs:
           #!/bin/bash
           HERE="$(dirname "$(readlink -f "${0}")")"
           export LD_LIBRARY_PATH="$HERE/usr/bin/lib:$LD_LIBRARY_PATH"
-          exec "$HERE/usr/bin/gui" "$@"
+          exec "$HERE/usr/bin/OpenROM-GUI" "$@"
           EOF
           chmod +x AppDir/AppRun
 
@@ -426,8 +410,8 @@ jobs:
           rm -rf "$CORE"
           mkdir -p "$CORE/assets/linux/arm64"
 
-          cp dist/openrom-core "$CORE/openrom-core"
-          chmod +x "$CORE/openrom-core"
+          cp core/build/openrom "$CORE/openrom"
+          chmod +x "$CORE/openrom"
           cp VERSION "$CORE/VERSION"
 
           for tool in xdelta3 ecm unecm; do
@@ -437,7 +421,7 @@ jobs:
             fi
           done
 
-          printf 'OpenROM Core CLI - Linux ARM64\n======================================================\nRUN THIS: ./openrom-core --help\n\nopenrom-core is the headless CLI engine. The Flutter GUI ships\nseparately as OpenROM-v%s_Linux_arm64.AppImage.\n\nBundled light tools: xdelta3, ecm, unecm.\nFor CHD/CSO/RVZ conversions use the AppImage build.\n\nDocs: https://github.com/M5Devs/OpenROM\n' \
+          printf 'OpenROM Core CLI - Linux ARM64\n======================================================\nRUN THIS: ./openrom --help\n\nopenrom is the headless CLI engine. The Flutter GUI ships\nseparately as OpenROM-v%s_Linux_arm64.AppImage.\n\nBundled light tools: xdelta3, ecm, unecm.\nFor CHD/CSO/RVZ conversions use the AppImage build.\n\nDocs: https://github.com/M5Devs/OpenROM\n' \
             "$VERSION" > "$CORE/README.txt"
 
           ( cd "$CORE" && zip -r "../OpenROM-Core-v${VERSION}_Linux_arm64.zip" . )
@@ -487,18 +471,10 @@ jobs:
           VERSION="$RELEASE_VERSION"
           sed -i "" "s/^version: .*/version: ${VERSION}+1/" gui/pubspec.yaml
 
-      - name: Setup Dart SDK
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Build openrom-core (Dart)
+      - name: Build C++ core
         run: |
-          cd core
-          dart pub get
-          mkdir -p ../dist
-          dart compile exe bin/openrom.dart -o ../dist/openrom-core
-          chmod +x ../dist/openrom-core
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -511,17 +487,19 @@ jobs:
 
       - name: Build Flutter macOS
         working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}/core/build/libopenrom.dylib
         run: flutter build macos --release
 
-      - name: Embed openrom-core in .app bundle
+      - name: Embed C++ core in .app bundle
         run: |
           APP=$(find gui/build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
           APP_MACOS="$APP/Contents/MacOS"
           echo "Found .app at: $APP"
           echo "MacOS dir: $APP_MACOS"
-          ls -la dist/
-          cp dist/openrom-core "$APP_MACOS/openrom-core"
-          chmod +x "$APP_MACOS/openrom-core"
+          cp core/build/libopenrom.dylib "$APP_MACOS/libopenrom.dylib"
+          cp core/build/openrom "$APP_MACOS/openrom"
+          chmod +x "$APP_MACOS/openrom"
           cp VERSION "$APP_MACOS/VERSION"
           cp -r themes/ "$APP_MACOS/themes/"
           cp -r assets/ "$APP_MACOS/assets/"
@@ -586,14 +564,14 @@ jobs:
 
             Each download includes:
             - **OpenROM** — Flutter desktop GUI
-            - **openrom-core** — headless CLI (used internally by the GUI)
+            - **openrom** — headless CLI and C++ engine
 
             ### CLI usage
             ```
-            openrom-core --detect game.iso
-            openrom-core --input game.iso --format CHD
-            openrom-core --folder /roms/ --format CHD --compression Max
-            openrom-core --list-formats
+            openrom --detect game.iso
+            openrom --input game.iso --format CHD
+            openrom --folder /roms/ --format CHD --compression Max
+            openrom --list-formats
             ```
 
             ### Supported Formats
@@ -617,9 +595,9 @@ jobs:
             | 🍎 macOS Intel | `OpenROM-v${{ github.event.inputs.version }}_macOS_x86_64.dmg` |
 
             ### Linux notes
-            - **AppImage** — full GUI with the bundled `openrom-core` engine and all tools. Run it directly, no unzip needed.
+            - **AppImage** — full GUI with the bundled `openrom` C++ engine and all tools. Run it directly, no unzip needed.
             - **Flatpak** — single-file bundle. Install with `flatpak install --user OpenROM-v${{ github.event.inputs.version }}.flatpak`; Flathub is embedded as the runtime repo, so the runtime installs automatically.
-            - **Core CLI ZIP** — standalone `openrom-core` binary with light tools (xdelta3, ecm, unecm) for scripting and automation.
+            - **Core CLI ZIP** — standalone `openrom` binary with light tools (xdelta3, ecm, unecm) for scripting and automation.
 
           files: |
             artifacts/OpenROM_Windows/OpenROM-v${{ github.event.inputs.version }}_Windows_Portable.zip

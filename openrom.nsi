@@ -4,8 +4,8 @@
 Unicode True
 
 !define APP_NAME    "OpenROM"
-!define APP_EXE     "gui.exe"
-!define APP_CORE    "openrom-core.exe"
+!define APP_EXE     "OpenROM-GUI.exe"
+!define APP_CORE    "openrom.exe"
 !define APP_ICON    "assets\icons\icon.ico"
 !define REG_KEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenROM"
 !define REG_APP     "Software\OpenROM"
@@ -104,13 +104,13 @@ Section "Desktop & Start Menu Shortcuts" SecShortcuts
                   "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0
 SectionEnd
 
-; Add openrom-core to system PATH
-Section "Add openrom-core to PATH" SecPATH
+; Add openrom to system PATH
+Section "Add openrom to PATH" SecPATH
   ; Append install dir to system PATH
   EnVar::AddValue "PATH" "$INSTDIR"
   Pop $0
   ${If} $0 = 0
-    DetailPrint "openrom-core added to system PATH"
+    DetailPrint "openrom added to system PATH"
   ${Else}
     DetailPrint "Warning: Could not add to PATH (EnVar error $0)"
   ${EndIf}
@@ -170,7 +170,7 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecGUI}       "OpenROM desktop application and all bundled tools. Required."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecShortcuts} "Create shortcuts on the Desktop and in the Start Menu."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecPATH}      "Add openrom-core to system PATH so you can run it from any terminal or script."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecPATH}      "Add openrom to system PATH so you can run it from any terminal or script."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecFileAssoc} "Associate .chd, .cue, .gdi, and .cso files with OpenROM."
   !insertmacro MUI_DESCRIPTION_TEXT ${SecProtocol}  "Register the openrom:// link protocol so store links open directly in OpenROM."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

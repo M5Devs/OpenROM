@@ -87,19 +87,19 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Build Dart Core CLI
+      - name: Build C++ core
         run: |
           mkdir -p flatpak-build
-          cd core
-          dart pub get
-          dart compile exe bin/openrom.dart \
-            -o ../flatpak-build/openrom-core
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --parallel
+          cp core/build/openrom flatpak-build/openrom
 
       - name: Build Flutter Linux Bundle
         run: |
           cd gui
           flutter pub get
-          flutter build linux --release
+          OPENROM_CORE_LIB="$GITHUB_WORKSPACE/core/build/libopenrom.so" \
+            flutter build linux --release
 
       - name: Prepare Flatpak Bundle Directory
         run: |
@@ -109,9 +109,9 @@ jobs:
 
       - name: Verify Flatpak build inputs
         run: |
-          test -x flatpak-build/openrom-core
+          test -x flatpak-build/openrom
           test -d flatpak-build/bundle
-          test -x flatpak-build/bundle/gui
+          test -x flatpak-build/bundle/OpenROM-GUI
           test -f io.github.M5Devs.OpenROM.yml
           test -f flatpak/io.github.M5Devs.OpenROM.desktop
           test -f flatpak/io.github.M5Devs.OpenROM.metainfo.xml

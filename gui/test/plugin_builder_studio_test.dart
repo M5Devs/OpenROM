@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gui/controllers/plugin_builder_controller.dart';
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 import 'package:path/path.dart' as p;
 
 void main() {

@@ -1,6 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:gui/patcher/dcp_builder.dart';
-import 'package:openrom_core/openrom_core.dart' as core;
+import 'package:gui/core/core.dart' as core;
 // OpenROM — Universal ROM Compression Suite
 // M5 Dev | GPL v3
 

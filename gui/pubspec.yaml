@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 4.1.1+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.1.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -12,6 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   crypto: ^3.0.8
+  ffi: ^2.2.0
   http: ^1.2.0
   url_launcher: ^6.3.0
   intl: ^0.20.3
@@ -22,9 +23,6 @@ dependencies:
   window_manager: ^0.7.1
   shared_preferences: ^2.5.6
   path_provider: ^2.0.0
-  openrom_core:
-    path: ../core
-    version: 4.1.1
 
 dev_dependencies:
   flutter_test:

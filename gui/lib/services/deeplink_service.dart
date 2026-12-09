@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Receives `openrom://` links from every entry point and turns them into a

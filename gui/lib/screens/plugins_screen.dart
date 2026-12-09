@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 
 import '../controllers/plugin_builder_controller.dart';
 import '../controllers/plugin_controller.dart';

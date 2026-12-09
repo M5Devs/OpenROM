@@ -10,7 +10,7 @@ import 'package:gui/screens/plugins_screen.dart';
 import 'package:gui/services/plugin_service.dart';
 import 'package:gui/widgets/orplug_builder_studio.dart';
 import 'package:gui/widgets/storefront_view.dart';
-import 'package:openrom_core/openrom_core.dart';
+import 'package:gui/core/core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Store rows shaped exactly like `openrom-store.pages.dev/api/plugins.json`.

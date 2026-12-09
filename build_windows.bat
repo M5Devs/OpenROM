@@ -6,11 +6,10 @@ if exist bins (
     popd
     if errorlevel 1 goto fail
 )
-echo === Building OpenROM Core (Dart CLI) ===
-cd core
-call dart pub get
-call dart compile exe bin/openrom.dart -o ..\openrom-core.exe
-cd ..
+echo === Building OpenROM C++ Core ===
+cmake -S core -B core\build -DCMAKE_BUILD_TYPE=Release
+cmake --build core\build --config Release --parallel
+set OPENROM_CORE_LIB=%CD%\core\build\Release\openrom.dll
 
 echo === Building OpenROM Flutter UI ===
 cd gui
