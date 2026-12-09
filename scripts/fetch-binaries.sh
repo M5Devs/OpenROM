@@ -2,17 +2,19 @@
 # fetch-binaries.sh — Download OpenROM third-party tool binaries from SourceForge
 # and verify each one against the published checksums.sha256 before use.
 #
-# Only the six utilities OpenROM Core bundles are fetched. Specialized tools
-# (nkit, saturn-patcher, XGDTool, extract-xiso) were decoupled in v4.0.0 and now
-# ship as `.orplug` plugins from the OpenROM Extension Store; they are never
-# downloaded here even if a stale checksum entry mentions them.
+# The six default utilities OpenROM Core bundles are always fetched. The
+# optional chdman-simd accelerator is fetched only with --with-simd on x86_64.
+# Specialized tools (nkit, saturn-patcher, XGDTool, extract-xiso) were decoupled
+# in v4.0.0 and now ship as `.orplug` plugins from the OpenROM Extension Store;
+# they are never downloaded here even if a stale checksum entry mentions them.
 #
 # Usage:
-#   scripts/fetch-binaries.sh --os <os> [--arch <arch>] --dest <dir>
+#   scripts/fetch-binaries.sh --os <os> [--arch <arch>] [--with-simd] --dest <dir>
 #
-#   --os    linux | macos | windows
-#   --arch  x86_64 | arm64   (omit to fetch every arch published for the OS)
-#   --dest  destination directory (files are placed flat, by basename)
+#   --os         linux | macos | windows
+#   --arch       x86_64 | arm64   (omit to fetch every arch published for the OS)
+#   --with-simd  also fetch the optional chdman-simd binary (x86_64 only)
+#   --dest       destination directory (files are placed flat, by basename)
 #
 # Environment:
 #   OPENROM_BINS_BASE_URL        override the binary download base URL
@@ -24,6 +26,7 @@
 #   scripts/fetch-binaries.sh --os windows --arch x86_64 --dest assets/windows
 #   scripts/fetch-binaries.sh --os linux   --arch arm64  --dest assets/linux/arm64
 #   scripts/fetch-binaries.sh --os macos   --arch arm64  --dest assets/macos/arm64
+#   scripts/fetch-binaries.sh --os linux   --arch x86_64 --with-simd --dest assets/linux/x86_64
 #
 # Exit codes:
 #   0 success
@@ -36,8 +39,12 @@ set -euo pipefail
 
 BASE_URL="${OPENROM_BINS_BASE_URL:-https://downloads.sourceforge.net/project/openrom-binaries}"
 
-# The complete set of utilities bundled with OpenROM Core.
-CORE_TOOLS="chdman nodtool maxcso xdelta3 ecm unecm"
+# The complete set of utilities bundled by default with OpenROM Core.
+CORE_TOOLS="chdman nintool maxcso xdelta3 ecm unecm"
+
+# Opt-in extras. They are never fetched for default/minimal installs, so
+# ARM64 and space-constrained builds stay clean.
+SIMD_TOOLS="chdman-simd"
 
 BINS_REF="${OPENROM_BINS_REF:-main}"
 if [[ ! "$BINS_REF" =~ ^[A-Za-z0-9._/-]{1,100}$ ]]; then
@@ -48,10 +55,11 @@ CHECKSUMS_URL="${OPENROM_BINS_CHECKSUMS_URL:-https://raw.githubusercontent.com/O
 
 OS=""
 ARCH=""
+WITH_SIMD=0
 DEST=""
 
 usage() {
-    sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,35p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 1
 }
 
@@ -59,6 +67,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --os)   OS="$2"; shift 2 ;;
         --arch) ARCH="$2"; shift 2 ;;
+        --with-simd) WITH_SIMD=1; shift ;;
         --dest) DEST="$2"; shift 2 ;;
         -h|--help) usage ;;
         *) echo "Unknown option: $1" >&2; usage ;;
@@ -71,6 +80,15 @@ case "$OS" in
     linux|macos|windows) ;;
     *) echo "Invalid --os: $OS (expected linux, macos or windows)" >&2; exit 1 ;;
 esac
+
+TOOLS="$CORE_TOOLS"
+if [[ "$WITH_SIMD" -eq 1 ]]; then
+    if [[ "$ARCH" != "x86_64" ]]; then
+        echo "Error: --with-simd requires --arch x86_64 (chdman-simd is x86_64-only)" >&2
+        exit 1
+    fi
+    TOOLS="$CORE_TOOLS $SIMD_TOOLS"
+fi
 
 # Prefer curl, fall back to wget.
 if command -v curl >/dev/null 2>&1; then
@@ -104,13 +122,14 @@ fi
 mkdir -p "$DEST"
 
 # Match "<sha>  <os>/<arch>/<file>"; filter by arch when provided, and keep
-# only the six core tools (the checksums file may still list decoupled ones).
+# only the selected tools (the checksums file may still list decoupled ones or
+# optional SIMD tools that were not requested).
 arch_filter="[^/]+"
 [[ -n "$ARCH" ]] && arch_filter="$ARCH"
 
 # Write matches to a temp file (avoids bash-4 `mapfile`, unavailable on macOS).
 tr -d '\r' < "$tmp_checksums" \
-    | awk -v os="$OS" -v arch="$arch_filter" -v core="$CORE_TOOLS" '
+    | awk -v os="$OS" -v arch="$arch_filter" -v core="$TOOLS" '
         BEGIN { n = split(core, tools, " "); for (i = 1; i <= n; i++) allowed[tools[i]] = 1 }
         $2 ~ "^"os"/"arch"/" {
             fname = $2; sub(/^.*\//, "", fname); sub(/\.exe$/, "", fname)
@@ -119,7 +138,13 @@ tr -d '\r' < "$tmp_checksums" \
 
 count=$(wc -l < "$tmp_entries" | tr -d ' ')
 if [ "$count" -eq 0 ]; then
-    echo "Error: no core binaries found for $OS/${ARCH:-*}" >&2
+    echo "Error: no matching binaries found for $OS/${ARCH:-*}" >&2
+    exit 2
+fi
+
+if [[ "$WITH_SIMD" -eq 1 ]] && ! awk '{print $2}' "$tmp_entries" | grep -qx "$OS/$ARCH/chdman-simd\(.exe\)\?"; then
+    echo "Error: chdman-simd is not published for $OS/$ARCH in the binaries checksums" >&2
+    echo "       (publish it from OpenROMs/chdman-simd or omit --with-simd)" >&2
     exit 2
 fi
 

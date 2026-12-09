@@ -444,5 +444,10 @@
   "toolsRename": "重新命名",
   "toolsResultsSummary": "結果：{matched} 個相符 · {unmatched} 個不相符",
   "toolsMissingChdDisks": "缺少 CHD 磁碟",
-  "toolsRequiredChdImage": "必要的 CHD 映像檔"
+  "toolsRequiredChdImage": "必要的 CHD 映像檔",
+  "settingsPerformance": "效能",
+  "settingsSimdMode": "SIMD 模式（Turbo CHD）",
+  "settingsSimdModeSub": "使用針對 SIMD 最佳化的 chdman 組建來加速 CHD 的建立與擷取。",
+  "settingsSimdModeInfoTooltip": "關於 SIMD 模式",
+  "settingsSimdModeInfoBody": "SIMD 模式在 x86_64 上使用獨立的 chdman-simd 組建。它加入三緩衝管線，在計算目前 CHD 區塊雜湊的同時解壓縮後續區塊，並包含執行時分派的 AVX2 與 SHA-NI 雜湊、zlib-ng inflate 以及 FLAC/LZMA 調校。CHD 建立與擷取通常可提升至約 ~3x，同時 .chd 輸出保持逐位元組一致。不支援 AVX2 或 SHA-NI 的 CPU 會自動使用最佳化的 SSE2 程式碼路徑。在 ARM64 上，或未安裝 chdman-simd 時，OpenROM 會自動回退至標準 chdman 二進位檔。"
 }

@@ -78,7 +78,7 @@ Every binary bundled with OpenROM is open source, built from source, and verifia
 | `chdman` | GPL v2 | [mamedev/mame](https://github.com/mamedev/mame) | MAME official releases |
 | `maxcso` | ISC | [unknownbrackets/maxcso](https://github.com/unknownbrackets/maxcso) | GitHub Actions |
 | `ecm` / `unecm` | GPL v2 | [alucryd/ecm-tools](https://github.com/alucryd/ecm-tools) | Built from source |
-| `nodtool` | MIT | [encounter/nod](https://github.com/encounter/nod) | GitHub Actions |
+| `nintool` | GPL v2 | [OpenROMs/nintool](https://github.com/OpenROMs/nintool) | GitHub Actions |
 | `xdelta3` | Apache 2.0 | [jmacd/xdelta](https://github.com/jmacd/xdelta) | GitHub Actions |
 
 ### Don't Trust Our Binaries?
@@ -86,8 +86,9 @@ Every binary bundled with OpenROM is open source, built from source, and verifia
 Build them yourself:
 
 ```bash
-# nodtool
-cargo install --locked nodtool
+# nintool
+git clone https://github.com/OpenROMs/nintool
+cd nintool && cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
 
 # maxcso
 git clone https://github.com/unknownbrackets/maxcso
@@ -109,13 +110,16 @@ Verify the bundled binaries against these checksums before running OpenROM.
 
 ### Windows
 ```
-972cad9fc243ba8d393cd9bfe566af0740e9df543b628b076b99fe77b8d24d20  chdman.exe
-d49e12f3ebb6d75ed59d95368ed323f7ab2b0f5351e42fd7417ff43593cacb81  ecm.exe
+2d9b9c1186522364b146bdfb9035610dda82052d781e6c556f220e2beab0b2a7  chdman.exe
+55220ccb6bd5ad1842763cb96a4c399781dc1ddb4d33bc319d63f2ab721bfc9d  chdman-simd.exe
+fa2619e83c9c722e43cce35def3461700c3dd448f5e6c5795c8ca82b8f85482d  ecm.exe
 05f90b74c4ccdb48f93f9e4c51cc96eb959fd7596d79ba80cf6d8008495fadfb  maxcso.exe
-139ec57bea9b184497a19190c44414508c9aca45b99f29d9086cf084f95288d1  nodtool.exe
-45f597a50d868f2fce11877f52983b2097cf6b9ac569c35122cc3fdc28d03705  unecm.exe
-53d90226615f217d3380c39892833311b4e24acd863e1ca01f14b5e772e2e6d0  xdelta3.exe
+de81079ade595d02d6a372860aeb8334fd6529c1aec9f513f5072b14e9501c2d  nintool.exe
+6309fa85e073eeb8cac2fd9cd9630daa0ce9af9444e48891796a3987eadb7b93  unecm.exe
+732980d52f9220dc81817ccdd0c295eadce8a0048a24c2a771a73f791ac824e9  xdelta3.exe
 ```
+
+`chdman-simd` is only installed when the build uses `--with-simd`.
 
 **Verify on Windows (PowerShell):**
 ```powershell
@@ -124,13 +128,16 @@ Get-FileHash .\assets\windows\chdman.exe -Algorithm SHA256
 
 ### Linux
 ```
-88c4a766745d6610da26a2c9c34919336d82e073c165e5fffed620a464fddb4c  chdman
-bb1bb971985fed6a8d92a2e8bebd6a41cfaa775879b462636dd25c78fba06b42  ecm
+b63f176c2c07eaab20c0d04104db3d893f0675d31fabb72d09d765a28164aaf1  chdman
+a66e1a1e98cdba628e00f7b99aacdaafc9820def25040537d1560ebc73efe1b1  chdman-simd
+b96ab5a109f1821aed51aa6eb0233d2986672c65ca43c8aba8cd1310dd35d46a  ecm
 1e4a395b104ed4ffe8127bcf665e98738b5061bc6548552c5338552f14699ba3  maxcso
-690c8de88589b8831b8d0064eb98048ad86610b77f4ef2ece41e370b1a6c6d2e  nodtool
-5b5f1077fcd0fdbd105a5edc95c3e580ab4291242936a40677554e8458fdc5af  unecm
-0d38d86de5ab6bbc1adae531331d64585b5a09ce3604a5f090c27f71b6a64b23  xdelta3
+5d2a71b213ecb4124063b4ebf41a1ae74765e58494e8221e197b96f9cca13ac8  nintool
+87be49cc4c488064824324eaea4ba58b759adda3ad30835ed9ee6d4e2377959e  unecm
+709508773841aa1e96d39e86b143c4aee496be8eb42a3185bf42fc480dc26ebd  xdelta3
 ```
+
+`chdman-simd` is only installed when the build uses `--with-simd`.
 
 **Verify on Linux:**
 ```bash
@@ -139,23 +146,26 @@ sha256sum assets/linux/chdman
 
 ### macOS (Apple Silicon — arm64)
 ```
-375a31e0fe0b3bc55dbc03cadd29ddc698a5f0fc8b03bb1aff658b1a3c74fede  chdman
-8eb577701167b22a4bd8226475a653a831d01e9aa4204e3d6468acea3e8bb3e5  ecm
+fa6a09e17df0188c355fd7a39bbd3e5d3d155c19de68eec450076615eb070cd7  chdman
+918ad7a71cb6ff0ba052889f3144bdb9a298257826c97ac61e1bd58c9cd7ba49  ecm
 1b3bf24ee995f7313b5ba9d89afcd40e69bdf331020f42635ad1996a2c9b9e3e  maxcso
-206f78c3598fe66d277fbace86f9cb7e163f92a9e5881df2354aced452b7ce91  nodtool
-99eafff431f343f352a24cf5dafe5ef43c8b67178e0f4249b3fdcdaf2067ed4b  unecm
-244a2643774155ab7dc563258a203674feafbbddc7f1f4a4f4486b00e78c1941  xdelta3
+58595b4d3917c2a97bf92a09a2998f771b2cc7c79d7ecd2c8f7890b2c721739a  nintool
+05de28fd927049c65dff803ac315fc0d280973462abb794a8318ec7af57e97ad  unecm
+3fdddeb62484b36397535ad2a0eb1aa4630353a5b0fd374b17cca5bab3704610  xdelta3
 ```
 
 ### macOS (Intel — x86_64)
 ```
-b0e143f52ce4ad0505a859914154efee13900609d047e9d885bf0ed552892c16  chdman
-114079a1b564d487adea99d0c30f505709158f10f7033dd0d765c1f7fc16784e  ecm
+2f572d227ec2567d1bb3be5882622743938169518efa89273b754c4988498c40  chdman
+83294c9c7963e4943831b7adbc9bad949e346b3b9e610105b7c2f212c55c805c  chdman-simd
+9b002ae61a093adb733b1a79bbf1115cb1faf8ca6b28e260778f3dcc21c1f2d9  ecm
 5e61a500d54e565cb88266d2346cdb9cc864e15316a59933872cee5ffc3dbd0d  maxcso
-4603f0171fda5f4beae794dec84d423e3bb5309c34f5af9842d38ab2507d2bb6  nodtool
-06b1e0fe9574a140f7b7aab70155e3415e631c90be3184b33f396cdb9a2cf113  unecm
-244a2643774155ab7dc563258a203674feafbbddc7f1f4a4f4486b00e78c1941  xdelta3
+10add3887826bdad944001b269887dbb0c71a9e7f35bb90dc055e7b46aecc1cc  nintool
+f8591f040e00499216f4a363fc88dc7388d1f33abb1239d1e11cb9ffe90d9624  unecm
+4fbffa4353ddf163ae94b96dc45b1791937945741f1e17917e0dc8792a479b98  xdelta3
 ```
+
+`chdman-simd` is only installed when the build uses `--with-simd`.
 
 **Verify on macOS:**
 ```bash

@@ -33,6 +33,7 @@ OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to
 ## ⬇️ Download
 
 [![OpenROM | AlternativeTo](https://alternativeto.net/static/badges/badge-compact-dark.svg)](https://alternativeto.net/software/openrom/about/?utm_source=badge&utm_medium=referral)
+[![Open in winstall](https://winstall.app/badge.svg)](https://winstall.app/apps/M5Dev.OpenROM)
 
 | Platform | GitHub Release | SourceForge Mirror |
 |----------|---------------|-------------------|
@@ -70,6 +71,10 @@ Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++
 - **Correct CHD Codec Routing** — `createcd` for PS1/Dreamcast/Saturn/Sega CD, `createdvd` for PS2/GameCube/Wii/Xbox — never mixed up.
 - **Auto CUE Generation** — Generates CUE sheets for standalone BIN files with correct track mode detection (MODE1/MODE2/AUDIO) via sector header inspection.
 - **Integrity Verification** — Post-conversion CHD integrity check via `chdman verify`.
+- **SIMD Mode (Turbo CHD)** — Optional x86_64 acceleration with `chdman-simd`
+  (triple-buffer pipeline, runtime AVX2/SHA-NI and zlib-ng), with automatic SSE2
+  and standard-`chdman` fallbacks. Off by default; see
+  [docs/simd-mode.md](docs/simd-mode.md).
 
 ### 🕹️ Arcade / MAME Auditor
 - **C++ MAME/Logiqx auditor** — stream-audits `mame.xml` or Logiqx DATs without loading them into memory.
@@ -176,7 +181,7 @@ not supported and fail fast.
 | ISO | CSO | maxcso | PSP / PS2 — always `--block=2048` for PSP/PSVita hardware |
 | ISO | ZSO | maxcso | PSP / PSVita — `--format=zso --block=2048 --use-lz4brute` |
 | ISO | ECM | ecm | |
-| ISO | RVZ | nodtool | GameCube / Wii |
+| ISO | RVZ | nintool | GameCube / Wii |
 | BIN | CHD | chdman | Auto CUE if missing |
 | BIN | ECM | ecm | |
 | CUE | CHD | chdman | |
@@ -187,10 +192,10 @@ not supported and fail fast.
 | CSO | ISO | maxcso | |
 | ZSO | ISO | maxcso | |
 | ECM | ISO / BIN | unecm | Auto-detects output format |
-| RVZ | ISO | nodtool | GameCube / Wii |
-| WIA | ISO | nodtool | GameCube / Wii |
-| WBFS | ISO | nodtool | Wii |
-| GCZ | ISO | nodtool | GameCube / Wii |
+| RVZ | ISO | nintool | GameCube / Wii |
+| WIA | ISO | nintool | GameCube / Wii |
+| WBFS | ISO | nintool | Wii |
+| GCZ | ISO | nintool | GameCube / Wii |
 
 ---
 
@@ -238,6 +243,10 @@ openrom --input unknown.img --format CHD --media cd
 
 # Choose the CD-audio codec for CHD
 openrom --input game.cue --format CHD --audio-codec flac
+
+# Use the optional x86_64 chdman-simd accelerator (falls back safely)
+openrom --input game.iso --format CHD --simd
+openrom --input game.iso --format CHD --no-simd   # force standard chdman
 
 # Audit a MAME / Logiqx collection (BIOS, parent and CHD checks)
 openrom --audit-mame --dat mame.xml --folder /roms --json
@@ -352,7 +361,7 @@ All tools are open source and verifiable. See [SECURITY.md](SECURITY.md) for SHA
 | **chdman** | CHD conversion (MAME) | GPL v2 |
 | **maxcso** | CSO/ZSO compression | ISC |
 | **ecm / unecm** | ECM compression | GPL v2 |
-| **nodtool** | GameCube / Wii formats | MIT |
+| **nintool** | GameCube / Wii formats | GPL v2 |
 | **xdelta3** | xdelta/VCDIFF patching | Apache 2.0 |
 
 > Xbox (XISO), Wii U (WUD/WUX/WUA), NKit and Sega Saturn SSP support ship as

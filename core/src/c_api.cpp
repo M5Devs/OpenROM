@@ -1154,7 +1154,7 @@ char* openrom_plugin_run_json(
 int openrom_watch_folder_run(const char* input_dir, const char* output_dir,
                              const char* target_format,
                              const char* compression, int verify,
-                             int delete_source, int settle_seconds) {
+                             int delete_source, int settle_seconds, int simd) {
   openrom::clear_error();
   if (!input_dir || !output_dir) {
     openrom::set_error("input_dir and output_dir must not be null");
@@ -1168,6 +1168,7 @@ int openrom_watch_folder_run(const char* input_dir, const char* output_dir,
     if (compression && *compression) options.compression = compression;
     options.verify = verify != 0;
     options.delete_source = delete_source != 0;
+    options.simd = simd != 0;
     if (settle_seconds > 0) options.settle_seconds = settle_seconds;
     openrom::WatchFolderDaemon daemon(options);
     daemon.start();

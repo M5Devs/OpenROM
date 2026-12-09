@@ -144,6 +144,7 @@ bool WatchFolderDaemon::handle_file(const std::string& path) {
     job.compression = options_.compression;
     job.verify = options_.verify;
     job.audio_codec = options_.audio_codec;
+    job.simd = options_.simd;
     const bool ok = convert_(job);
     seen_.insert(path);
 

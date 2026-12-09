@@ -237,7 +237,8 @@ OPENROM_CORE_API char* openrom_plugin_run_json(
     const char* cue_path);
 OPENROM_CORE_API int openrom_watch_folder_run(
     const char* input_dir, const char* output_dir, const char* target_format,
-    const char* compression, int verify, int delete_source, int settle_seconds);
+    const char* compression, int verify, int delete_source, int settle_seconds,
+    int simd);
 
 #ifdef __cplusplus
 }

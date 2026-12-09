@@ -5,6 +5,27 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **SIMD Mode (Turbo CHD)** — opt-in x86_64 acceleration using the separate
+  `chdman-simd` binary (MAME 0.289 plus the OpenROMs/chdman-simd patchset:
+  triple-buffered pipeline, runtime AVX2/SHA-NI, zlib-ng inflate). Adds
+  `--simd` / `--no-simd` to the CLI, a `"simd"` config option, and a
+  Settings toggle with an info dialog. Automatically falls back to standard
+  `chdman` on ARM64 or when `chdman-simd` is not installed.
+- `scripts/fetch-binaries.sh --with-simd` fetches the optional x86_64
+  `chdman-simd` binary alongside the default tools; default and ARM64 installs
+  remain unchanged.
+
+### Changed
+- **`nodtool` → `nintool`** — RVZ/WIA/WBFS/GCZ handling now runs through
+  `nintool`, the OpenROMs C++ toolkit, instead of upstream `nodtool`. `nintool
+  convert <in> <out>` takes the same positional arguments, so the conversion
+  commands, detection templates and settings keys are unchanged apart from the
+  executable name. `nintool` ships for linux/arm64 as well, so that platform no
+  longer lacks a disc-image converter.
+
 ## [v4.1.1] - 2026-12-02
 
 ### Added

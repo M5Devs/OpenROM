@@ -1232,4 +1232,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get toolsRequiredChdImage => 'صورة CHD المطلوبة';
+
+  @override
+  String get settingsPerformance => 'الأداء';
+
+  @override
+  String get settingsSimdMode => 'وضع SIMD (CHD فائق السرعة)';
+
+  @override
+  String get settingsSimdModeSub =>
+      'تسريع إنشاء واستخراج CHD باستخدام نسخة chdman المحسّنة بـ SIMD.';
+
+  @override
+  String get settingsSimdModeInfoTooltip => 'حول وضع SIMD';
+
+  @override
+  String get settingsSimdModeInfoBody =>
+      'يستخدم وضع SIMD نسخة chdman-simd منفصلة على x86_64. يضيف خط أنابيب ثلاثي التخزين المؤقت يقوم بفك ضغط كتل CHD التالية أثناء حساب تجزئة الكتلة الحالية، وتجزئة AVX2 وSHA-NI يتم توزيعها وقت التشغيل، وفك ضغط zlib-ng، وتحسين FLAC/LZMA. عادةً ما يصبح إنشاء CHD واستخراجه أسرع بنحو ~3x، بينما يبقى ملف .chd الناتج متطابقًا بايتًا ببايت. تستخدم وحدات المعالجة المركزية التي لا تدعم AVX2 أو SHA-NI مسارات SSE2 المحسّنة تلقائيًا. على ARM64، أو عندما لا يكون chdman-simd مثبتًا، يعود OpenROM تلقائيًا إلى برنامج chdman القياسي.';
 }

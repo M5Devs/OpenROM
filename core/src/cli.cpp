@@ -546,7 +546,8 @@ int main(int argc, char** argv) {
         compression.empty() ? nullptr : compression.c_str(),
         has_flag(args, "--verify") ? 1 : 0,
         has_flag(args, "--delete-source") ? 1 : 0,
-        settle.empty() ? 3 : std::atoi(settle.c_str()));
+        settle.empty() ? 3 : std::atoi(settle.c_str()),
+        has_flag(args, "--simd") ? 1 : 0);
     return result ? 0 : fail("watch folder failed");
   }
 

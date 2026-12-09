@@ -35,7 +35,7 @@ modules:
       - install -Dm755 assets/linux/x86_64/ecm /app/bin/ecm
       - install -Dm755 assets/linux/x86_64/unecm /app/bin/unecm
       - install -Dm755 assets/linux/x86_64/maxcso /app/bin/maxcso
-      - install -Dm755 assets/linux/x86_64/nodtool /app/bin/nodtool
+      - install -Dm755 assets/linux/x86_64/nintool /app/bin/nintool
       - install -Dm755 assets/linux/x86_64/xdelta3 /app/bin/xdelta3
 
       # Specialized tools (nkit, saturn-patcher, XGDTool, extract-xiso) are

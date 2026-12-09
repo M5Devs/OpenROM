@@ -20,6 +20,7 @@ struct WatchFolderOptions {
   bool verify = false;
   bool delete_source = false;
   std::string audio_codec = "flac";
+  bool simd = false;
   int settle_seconds = 3;
   int poll_interval_ms = 500;
 };

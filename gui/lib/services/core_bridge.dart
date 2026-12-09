@@ -34,8 +34,26 @@ class OpenROMException implements Exception {
 class CoreBridge {
   static final OpenRomFfiService _ffi = OpenRomFfiService.instance;
 
-  static Future<String> getCoreExecutablePath() async =>
-      _ffi.resolveLibraryPath();
+  /// Resolves the headless CLI used for long-running watch sessions.
+  ///
+  /// Prefer an explicit override, then the bundled CLI, then a local C++ build.
+  static Future<String> getCoreExecutablePath() async {
+    final override = Platform.environment['OPENROM_CLI_PATH'];
+    final exeDir = File(Platform.resolvedExecutable).parent.path;
+    final name = Platform.isWindows ? 'openrom.exe' : 'openrom';
+    final candidates = <String>[
+      if (override != null && override.isNotEmpty) override,
+      '$exeDir${Platform.pathSeparator}$name',
+      '$exeDir${Platform.pathSeparator}..${Platform.pathSeparator}core'
+          '${Platform.pathSeparator}build${Platform.pathSeparator}$name',
+      '${Directory.current.path}${Platform.pathSeparator}..${Platform.pathSeparator}core'
+          '${Platform.pathSeparator}build${Platform.pathSeparator}$name',
+    ];
+    for (final candidate in candidates) {
+      if (File(candidate).existsSync()) return candidate;
+    }
+    return name;
+  }
 
   static Future<bool> coreExists() async {
     try {
@@ -99,6 +117,7 @@ class CoreBridge {
         targetFormat: job.targetFormat,
         compression: job.compression,
         verify: job.verify,
+        simd: job.simdMode,
         media: job.media,
         audioCodec: job.audioCodec,
         onProgress: (pct) {

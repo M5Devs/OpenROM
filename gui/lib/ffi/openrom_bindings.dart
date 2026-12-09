@@ -230,9 +230,9 @@ typedef _G1RC = Pointer<Utf8> Function(
     Pointer<Utf8>, Pointer<Utf8>, Int32, Int32);
 typedef _G1RD = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, int, int);
 typedef _WatchC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
-    Pointer<Utf8>, Int32, Int32, Int32);
-typedef _WatchD = int Function(
-    Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int, int, int);
+    Pointer<Utf8>, Int32, Int32, Int32, Int32);
+typedef _WatchD = int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
+    Pointer<Utf8>, int, int, int, int);
 
 class OpenRomBindings {
   final DynamicLibrary _lib;
@@ -708,14 +708,16 @@ class OpenRomBindings {
   }
 
   int watchFolder(String inputDir, String outputDir, String format,
-      String compression, int verify, int deleteSource, int settleSeconds) {
+      String compression, int verify, int deleteSource, int settleSeconds,
+      {bool simd = false}) {
     _clear();
     final a = inputDir.toNativeUtf8(),
         b = outputDir.toNativeUtf8(),
         c = format.toNativeUtf8(),
         d = compression.toNativeUtf8();
     try {
-      return _watch(a, b, c, d, verify, deleteSource, settleSeconds);
+      return _watch(
+          a, b, c, d, verify, deleteSource, settleSeconds, simd ? 1 : 0);
     } finally {
       for (final p in [a, b, c, d]) {
         malloc.free(p);
