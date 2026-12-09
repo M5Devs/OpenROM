@@ -116,7 +116,8 @@ TEST_CASE("mergeBins concatenates bytes and computes offsets") {
   std::vector<uint8_t> b(2352 * 2);
   for (size_t i = 0; i < b.size(); ++i) b[i] = static_cast<uint8_t>((i * 7) & 0xFF);
   testutil::write_bytes(tmp.path / "Tony Hawk's Pro Skater 2 (USA) (Track 1).bin", a);
-  testutil::write_bytes(tmp.path / "Pokémon (Europe) (Track 2).bin", b);
+  testutil::write_bytes(
+      tmp.path / openrom::from_utf8("Pokémon (Europe) (Track 2).bin"), b);
 
   const auto cue = write_cue(tmp.path, "disc.cue",
                              "FILE \"Tony Hawk's Pro Skater 2 (USA) (Track 1).bin\" BINARY\n"
