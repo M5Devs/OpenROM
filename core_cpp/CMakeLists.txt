@@ -30,7 +30,7 @@ add_library(openrom SHARED
 )
 target_include_directories(openrom
   PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz ${CMAKE_CURRENT_SOURCE_DIR}/third_party
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz ${CMAKE_CURRENT_SOURCE_DIR}/third_party
 )
 target_compile_definitions(openrom PRIVATE OPENROM_CORE_BUILD)
 set_target_properties(openrom PROPERTIES
