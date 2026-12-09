@@ -371,5 +371,10 @@
   "toolsRename": "Renombrar",
   "toolsResultsSummary": "Resultados: {matched} coincidentes · {unmatched} no coincidentes",
   "toolsMissingChdDisks": "Discos CHD faltantes",
-  "toolsRequiredChdImage": "imagen CHD requerida"
+  "toolsRequiredChdImage": "imagen CHD requerida",
+  "settingsPerformance": "Rendimiento",
+  "settingsSimdMode": "Modo SIMD (CHD Turbo)",
+  "settingsSimdModeSub": "Acelera la creación y extracción de CHD con una compilación de chdman optimizada para SIMD.",
+  "settingsSimdModeInfoTooltip": "Acerca del modo SIMD",
+  "settingsSimdModeInfoBody": "El modo SIMD usa una compilación independiente de chdman-simd en x86_64. Añade una canalización de triple búfer que descomprime los próximos bloques CHD mientras calcula el hash del actual, hashing AVX2 y SHA-NI con despacho en tiempo de ejecución, inflate con zlib-ng y ajustes de FLAC/LZMA. La creación y extracción de CHD suelen ser hasta ~3x más rápidas, mientras que la salida .chd sigue siendo idéntica byte a byte. Las CPU sin AVX2 ni SHA-NI usan automáticamente rutas SSE2 optimizadas. En ARM64, o cuando chdman-simd no está instalado, OpenROM vuelve automáticamente al binario chdman estándar."
 }

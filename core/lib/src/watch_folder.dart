@@ -30,6 +30,9 @@ class WatchFolderDaemon {
   final bool deleteSource;
   final String audioCodec;
 
+  /// Per-run SIMD Mode override. Null uses the persisted config option.
+  final bool? simdMode;
+
   /// Seconds a file's size must remain unchanged before conversion starts.
   final int settleSeconds;
 
@@ -57,6 +60,7 @@ class WatchFolderDaemon {
     this.verify = false,
     this.deleteSource = false,
     this.audioCodec = 'flac',
+    this.simdMode,
     this.settleSeconds = 3,
     this.onLog,
     this.onProgress,
@@ -148,6 +152,7 @@ class WatchFolderDaemon {
         compression: compression,
         verify: verify,
         audioCodec: audioCodec,
+        simdMode: simdMode,
       );
 
       final ok = await converter.convert(job);

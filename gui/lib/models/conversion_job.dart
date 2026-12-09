@@ -14,6 +14,7 @@ class ConversionJob {
   bool verify;
   String? media;
   String? audioCodec;
+  bool simdMode;
   JobStatus status;
   double progress;
   List<String> logs;
@@ -29,6 +30,7 @@ class ConversionJob {
     this.verify = false,
     this.media,
     this.audioCodec = 'flac',
+    this.simdMode = false,
     this.status = JobStatus.queued,
     this.progress = 0.0,
     List<String>? logs,

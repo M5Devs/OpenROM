@@ -38,6 +38,7 @@ mkdir -p "$FIX/linux/x86_64" "$FIX/linux/arm64" \
          "$FIX/windows/x86_64" "$FIX/macos/arm64"
 
 printf 'A' > "$FIX/linux/x86_64/chdman"
+printf 'S' > "$FIX/linux/x86_64/chdman-simd"
 printf 'B' > "$FIX/linux/arm64/chdman"
 printf 'C' > "$FIX/macos/arm64/maxcso"
 printf 'W' > "$FIX/windows/x86_64/chdman.exe"
@@ -48,6 +49,7 @@ sha() { sha256sum "$1" | awk '{print $1}'; }
 
 {
     echo "$(sha "$FIX/linux/x86_64/chdman")  linux/x86_64/chdman"
+    echo "$(sha "$FIX/linux/x86_64/chdman-simd")  linux/x86_64/chdman-simd"
     echo "$(sha "$FIX/linux/arm64/chdman")  linux/arm64/chdman"
     echo "$(sha "$FIX/macos/arm64/maxcso")  macos/arm64/maxcso"
     echo "$(sha "$FIX/linux/x86_64/nkit")  linux/x86_64/nkit"
@@ -77,6 +79,35 @@ if [ -f "$WORK/out1/nkit" ]; then
 else
     echo "ok   - decoupled tool nkit skipped"
 fi
+if [ -f "$WORK/out1/chdman-simd" ]; then
+    echo "FAIL - opt-in chdman-simd was downloaded without --with-simd"
+    failures=$((failures + 1))
+else
+    echo "ok   - opt-in chdman-simd skipped by default"
+fi
+
+echo "── opt-in: linux/x86_64 --with-simd ───────────────────"
+bash "$SCRIPT" --os linux --arch x86_64 --with-simd --dest "$WORK/out1_simd" >/dev/null 2>&1
+check "simd fetch" 0 $?
+for f in chdman chdman-simd; do
+    [ -f "$WORK/out1_simd/$f" ] \
+        && echo "ok   - $f present" \
+        || { echo "FAIL - $f missing"; failures=$((failures + 1)); }
+done
+
+echo "── --with-simd when chdman-simd is unpublished -> exit 2 ─"
+grep -v 'chdman-simd' "$FIX/checksums.sha256" > "$FIX/checksums-nosimd.sha256"
+OPENROM_BINS_CHECKSUMS_URL="http://127.0.0.1:$PORT/checksums-nosimd.sha256" \
+    bash "$SCRIPT" --os linux --arch x86_64 --with-simd --dest "$WORK/out_simd_missing" >/dev/null 2>&1
+check "simd unpublished rejected" 2 $?
+
+echo "── --with-simd on arm64 -> exit 1 ─────────────────────"
+bash "$SCRIPT" --os linux --arch arm64 --with-simd --dest "$WORK/out_simd_arm" >/dev/null 2>&1
+check "simd arm64 rejected" 1 $?
+
+echo "── --with-simd without --arch -> exit 1 ───────────────"
+bash "$SCRIPT" --os linux --with-simd --dest "$WORK/out_simd_noarch" >/dev/null 2>&1
+check "simd without arch rejected" 1 $?
 
 echo "── wrong hash -> exit 4 ───────────────────────────────"
 bash "$SCRIPT" --os windows --arch x86_64 --dest "$WORK/out2" >/dev/null 2>&1

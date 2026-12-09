@@ -2,6 +2,7 @@
 // M5 Dev | GPL v3
 
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -73,6 +74,7 @@ String getDefaultBundledPath(String tool) {
 
   final winNames = {
     'chdman': 'chdman.exe',
+    'chdman-simd': 'chdman-simd.exe',
     'ecm': 'ecm.exe',
     'unecm': 'unecm.exe',
     'maxcso': 'maxcso.exe',
@@ -82,6 +84,7 @@ String getDefaultBundledPath(String tool) {
 
   final unixNames = {
     'chdman': 'chdman',
+    'chdman-simd': 'chdman-simd',
     'ecm': 'ecm',
     'unecm': 'unecm',
     'maxcso': 'maxcso',
@@ -121,13 +124,15 @@ String getDefaultBundledPath(String tool) {
   return fallback;
 }
 
-const Map<String, String> defaultConfig = {
+const Map<String, dynamic> defaultConfig = {
   'chdman': '',
+  'chdman-simd': '',
   'maxcso': '',
   'ecm': '',
   'unecm': '',
   'nodtool': '',
   'xdelta3': '',
+  'simd': false,
 };
 
 Map<String, dynamic> loadConfig() {
@@ -137,9 +142,9 @@ Map<String, dynamic> loadConfig() {
     try {
       final content = file.readAsStringSync();
       final Map<String, dynamic> config = jsonDecode(content);
-      for (final k in defaultConfig.keys) {
-        if (!config.containsKey(k)) {
-          config[k] = '';
+      for (final entry in defaultConfig.entries) {
+        if (!config.containsKey(entry.key)) {
+          config[entry.key] = entry.value;
         }
       }
       _configCache = config;
@@ -172,4 +177,53 @@ String getToolPath(String tool) {
     return val;
   }
   return getDefaultBundledPath(tool);
+}
+
+/// True when the ABI string names an x86-64 host. Kept pure so tests can
+/// exercise ARM64 and unusual targets without a real device.
+bool isX86_64Abi(String abi) {
+  final value = abi.toLowerCase();
+  return value.contains('x64') ||
+      value.contains('x86_64') ||
+      value.contains('amd64');
+}
+
+bool get isX86_64Host {
+  try {
+    return isX86_64Abi(Abi.current().toString());
+  } catch (_) {
+    return false;
+  }
+}
+
+bool _hasPathSeparator(String value) =>
+    value.contains('/') || value.contains('\\');
+
+/// Resolves a tool path and reports whether it actually exists. Unlike
+/// [getToolPath], a bare name is searched on `PATH` instead of being returned
+/// optimistically.
+String? getAvailableToolPath(String tool) {
+  final path = getToolPath(tool);
+  if (path.trim().isEmpty) return null;
+
+  if (p.isAbsolute(path) || _hasPathSeparator(path)) {
+    if (!File(path).existsSync()) return null;
+    ensureExecutable(path);
+    return path;
+  }
+
+  final extensions =
+      Platform.isWindows ? const ['', '.exe', '.cmd', '.bat'] : const [''];
+  final pathEnv = Platform.environment['PATH'] ?? '';
+  for (final dir in pathEnv.split(Platform.isWindows ? ';' : ':')) {
+    if (dir.trim().isEmpty) continue;
+    for (final ext in extensions) {
+      final candidate = p.join(dir, '$path$ext');
+      if (File(candidate).existsSync()) {
+        ensureExecutable(candidate);
+        return candidate;
+      }
+    }
+  }
+  return null;
 }

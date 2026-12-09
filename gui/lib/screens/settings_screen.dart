@@ -28,6 +28,7 @@ class SettingsScreen extends StatefulWidget {
     String outputDir,
     bool sameFolder,
     String audioCodec,
+    bool simdMode,
   ) onSettingsChanged;
 
   const SettingsScreen({
@@ -47,6 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _selectedCompression = 'Normal';
   String _selectedAudioCodec = 'flac';
   bool _verifyAfterConversion = false;
+  bool _simdMode = false;
   bool _sameFolderAsSource = true;
   String _outputDestination = '';
 
@@ -153,6 +155,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _selectedCompression = prefs.getString('default_compression') ?? 'Normal';
       _selectedAudioCodec = prefs.getString('cd_audio_codec') ?? 'flac';
       _verifyAfterConversion = prefs.getBool('verify_conversion') ?? false;
+      _simdMode = prefs.getBool('simd_mode') ?? false;
       _sameFolderAsSource = prefs.getBool('same_folder') ?? true;
       _outputDestination = prefs.getString('output_dir') ?? '';
 
@@ -178,6 +181,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await prefs.setString('default_compression', _selectedCompression);
     await prefs.setString('cd_audio_codec', _selectedAudioCodec);
     await prefs.setBool('verify_conversion', _verifyAfterConversion);
+    await prefs.setBool('simd_mode', _simdMode);
     await prefs.setBool('same_folder', _sameFolderAsSource);
     await prefs.setString('output_dir', _outputDestination);
 
@@ -204,6 +208,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _sameFolderAsSource ? '' : _outputDestination,
       _sameFolderAsSource,
       _selectedAudioCodec,
+      _simdMode,
     );
   }
 
@@ -249,6 +254,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     }
+  }
+
+  void _showSimdInfo() {
+    final l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.settingsSimdMode),
+        content: SingleChildScrollView(
+          child: Text(l10n.settingsSimdModeInfoBody),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.closeButton),
+          ),
+        ],
+      ),
+    );
   }
 
   String _getCompressionLabel(AppLocalizations l10n, String level) {
@@ -413,6 +437,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
             ],
+          ),
+          const SizedBox(height: 24),
+
+          // SIMD Mode (Turbo CHD)
+          Row(
+            children: [
+              Expanded(child: _buildSectionTitle(l10n.settingsPerformance)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: IconButton(
+                  icon: Icon(
+                    Icons.info_outline,
+                    color: theme.accent,
+                    size: 20,
+                  ),
+                  tooltip: l10n.settingsSimdModeInfoTooltip,
+                  onPressed: _showSimdInfo,
+                ),
+              ),
+            ],
+          ),
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile(
+              title: Text(
+                l10n.settingsSimdMode,
+                style: TextStyle(color: theme.textPrimary),
+              ),
+              subtitle: Text(
+                l10n.settingsSimdModeSub,
+                style: TextStyle(color: theme.textSecondary),
+              ),
+              value: _simdMode,
+              activeThumbColor: theme.accent,
+              onChanged: (val) {
+                setState(() => _simdMode = val);
+                _saveSettings();
+              },
+            ),
           ),
           const SizedBox(height: 24),
 

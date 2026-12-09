@@ -52,6 +52,7 @@ class _OpenROMAppState extends State<OpenROMApp> {
   bool _verify = false;
   String _outputDir = '';
   String _audioCodec = 'flac';
+  bool _simdMode = false;
 
   static const List<int> _mobileScreenIndices = [0, 1, 2, 4, 5];
 
@@ -111,6 +112,7 @@ class _OpenROMAppState extends State<OpenROMApp> {
       verify: _verify,
       outputDir: _outputDir,
       audioCodec: _audioCodec,
+      simdMode: _simdMode,
       onPromptMedia: (job) async {
         return await showDialog<String>(
           context: context,
@@ -231,14 +233,15 @@ class _OpenROMAppState extends State<OpenROMApp> {
       theme: theme,
       themeService: widget.themeService,
       localeProvider: widget.localeProvider,
-      onSettingsChanged:
-          (format, compression, verify, outputDir, sameFolder, audioCodec) {
+      onSettingsChanged: (format, compression, verify, outputDir, sameFolder,
+          audioCodec, simdMode) {
         setState(() {
           _format = format;
           _compression = compression;
           _verify = verify;
           _outputDir = outputDir;
           _audioCodec = audioCodec;
+          _simdMode = simdMode;
         });
       },
     );

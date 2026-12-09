@@ -1201,6 +1201,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolsRequiredChdImage => '必需的 CHD 镜像';
+
+  @override
+  String get settingsPerformance => '性能';
+
+  @override
+  String get settingsSimdMode => 'SIMD 模式（Turbo CHD）';
+
+  @override
+  String get settingsSimdModeSub => '使用针对 SIMD 优化的 chdman 构建来加速 CHD 的创建和提取。';
+
+  @override
+  String get settingsSimdModeInfoTooltip => '关于 SIMD 模式';
+
+  @override
+  String get settingsSimdModeInfoBody =>
+      'SIMD 模式在 x86_64 上使用单独的 chdman-simd 构建。它增加了三缓冲流水线，在计算当前 CHD 块哈希的同时解压后续块，并包含运行时调度的 AVX2 和 SHA-NI 哈希、zlib-ng inflate 以及 FLAC/LZMA 调优。CHD 创建和提取通常可提升至约 ~3x，同时 .chd 输出保持逐字节一致。不支持 AVX2 或 SHA-NI 的 CPU 会自动使用优化的 SSE2 代码路径。在 ARM64 上，或未安装 chdman-simd 时，OpenROM 会自动回退到标准 chdman 二进制文件。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2400,4 +2416,20 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get toolsRequiredChdImage => '必要的 CHD 映像檔';
+
+  @override
+  String get settingsPerformance => '效能';
+
+  @override
+  String get settingsSimdMode => 'SIMD 模式（Turbo CHD）';
+
+  @override
+  String get settingsSimdModeSub => '使用針對 SIMD 最佳化的 chdman 組建來加速 CHD 的建立與擷取。';
+
+  @override
+  String get settingsSimdModeInfoTooltip => '關於 SIMD 模式';
+
+  @override
+  String get settingsSimdModeInfoBody =>
+      'SIMD 模式在 x86_64 上使用獨立的 chdman-simd 組建。它加入三緩衝管線，在計算目前 CHD 區塊雜湊的同時解壓縮後續區塊，並包含執行時分派的 AVX2 與 SHA-NI 雜湊、zlib-ng inflate 以及 FLAC/LZMA 調校。CHD 建立與擷取通常可提升至約 ~3x，同時 .chd 輸出保持逐位元組一致。不支援 AVX2 或 SHA-NI 的 CPU 會自動使用最佳化的 SSE2 程式碼路徑。在 ARM64 上，或未安裝 chdman-simd 時，OpenROM 會自動回退至標準 chdman 二進位檔。';
 }

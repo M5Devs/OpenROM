@@ -1254,4 +1254,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get toolsRequiredChdImage => 'image CHD requise';
+
+  @override
+  String get settingsPerformance => 'Performances';
+
+  @override
+  String get settingsSimdMode => 'Mode SIMD (CHD Turbo)';
+
+  @override
+  String get settingsSimdModeSub =>
+      'Accélérez la création et l’extraction de CHD avec une version de chdman optimisée SIMD.';
+
+  @override
+  String get settingsSimdModeInfoTooltip => 'À propos du mode SIMD';
+
+  @override
+  String get settingsSimdModeInfoBody =>
+      'Le mode SIMD utilise une version séparée de chdman-simd sur x86_64. Il ajoute un pipeline à triple tampon qui décompresse les prochains blocs CHD pendant que le bloc courant est haché, un hachage AVX2 et SHA-NI dispatché à l’exécution, l’inflate zlib-ng et des réglages FLAC/LZMA. La création et l’extraction de CHD sont généralement jusqu’à ~3x plus rapides, tandis que la sortie .chd reste identique octet pour octet. Les processeurs sans AVX2 ni SHA-NI utilisent automatiquement les chemins SSE2 optimisés. Sur ARM64, ou si chdman-simd n’est pas installé, OpenROM revient automatiquement au binaire chdman standard.';
 }
