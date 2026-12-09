@@ -425,7 +425,7 @@ class Converter {
     }
 
     if (['RVZ', 'WIA', 'WBFS', 'GCZ'].contains(fmt) && tgt == 'ISO') {
-      return await _fromNodtool(job, src, tgt);
+      return await _fromNintool(job, src, tgt);
     }
 
     if ((fmt == 'CSO' || fmt == 'ZSO') && tgt == 'ISO') {
@@ -698,22 +698,22 @@ class Converter {
   }
 
   Future<bool> _toRvz(ConversionJob job, String src) async {
-    final nodtool = config.getToolPath('nodtool');
+    final nintool = config.getToolPath('nintool');
     final outName = detector.getOutputName(src, 'rvz');
     final out = p.join(job.outputDir, p.basename(outName));
     job.addOutput(out);
-    final cmd = [nodtool, 'convert', src, out];
+    final cmd = [nintool, 'convert', src, out];
     _log('[RVZ] ${p.basename(src)} → ${p.basename(out)}');
     return await _run(cmd, job);
   }
 
-  Future<bool> _fromNodtool(ConversionJob job, String src, String tgt) async {
-    final nodtool = config.getToolPath('nodtool');
+  Future<bool> _fromNintool(ConversionJob job, String src, String tgt) async {
+    final nintool = config.getToolPath('nintool');
     final outName = detector.getOutputName(src, 'iso');
     final out = p.join(job.outputDir, p.basename(outName));
     job.addOutput(out);
     final fmt = p.extension(src).toUpperCase().replaceAll('.', '');
-    final cmd = [nodtool, 'convert', src, out];
+    final cmd = [nintool, 'convert', src, out];
     _log('[$fmt→ISO] ${p.basename(src)} → ${p.basename(out)}');
     return await _run(cmd, job);
   }

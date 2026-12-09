@@ -7,7 +7,7 @@
 # This script removes the stale copies from the release host so
 # scripts/fetch-binaries.sh can never re-download them.
 #
-# The six core utilities — chdman, nodtool, maxcso, xdelta3, ecm, unecm — are
+# The six core utilities — chdman, nintool, maxcso, xdelta3, ecm, unecm — are
 # never touched.
 #
 # Usage:
@@ -35,7 +35,7 @@ set -uo pipefail
 FRS_HOST="frs.sourceforge.net"
 FRS_ROOT="/home/frs/project/openrom-binaries"
 
-CORE_TOOLS=(chdman nodtool maxcso xdelta3 ecm unecm)
+CORE_TOOLS=(chdman nintool maxcso xdelta3 ecm unecm)
 
 # "<remote dir relative to FRS_ROOT>|<space-separated files to remove>"
 PURGE_TARGETS=(
@@ -177,9 +177,9 @@ for target in "${PURGE_TARGETS[@]}"; do
 
     for tool in "${CORE_TOOLS[@]}"; do
         if ! grep -q " [0-9,]\+ [0-9/: ]\+ $tool\\(.exe\\)\\?\$" <<<"$listing"; then
-            # The Android build publishes no nodtool; every other platform
+            # The Android build publishes no nintool; every other platform
             # ships all six core utilities.
-            [[ "$dir:$tool" == "android/arm64-v8a:nodtool" ]] && continue
+            [[ "$dir:$tool" == "android/arm64-v8a:nintool" ]] && continue
             echo "  ✗ core tool missing: $dir/$tool" >&2
             verify_failures=$((verify_failures + 1))
         fi

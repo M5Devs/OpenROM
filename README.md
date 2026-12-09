@@ -181,7 +181,7 @@ not supported and fail fast.
 | ISO | CSO | maxcso | PSP / PS2 — always `--block=2048` for PSP/PSVita hardware |
 | ISO | ZSO | maxcso | PSP / PSVita — `--format=zso --block=2048 --use-lz4brute` |
 | ISO | ECM | ecm | |
-| ISO | RVZ | nodtool | GameCube / Wii |
+| ISO | RVZ | nintool | GameCube / Wii |
 | BIN | CHD | chdman | Auto CUE if missing |
 | BIN | ECM | ecm | |
 | CUE | CHD | chdman | |
@@ -192,10 +192,10 @@ not supported and fail fast.
 | CSO | ISO | maxcso | |
 | ZSO | ISO | maxcso | |
 | ECM | ISO / BIN | unecm | Auto-detects output format |
-| RVZ | ISO | nodtool | GameCube / Wii |
-| WIA | ISO | nodtool | GameCube / Wii |
-| WBFS | ISO | nodtool | Wii |
-| GCZ | ISO | nodtool | GameCube / Wii |
+| RVZ | ISO | nintool | GameCube / Wii |
+| WIA | ISO | nintool | GameCube / Wii |
+| WBFS | ISO | nintool | Wii |
+| GCZ | ISO | nintool | GameCube / Wii |
 
 ---
 
@@ -361,7 +361,7 @@ All tools are open source and verifiable. See [SECURITY.md](SECURITY.md) for SHA
 | **chdman** | CHD conversion (MAME) | GPL v2 |
 | **maxcso** | CSO/ZSO compression | ISC |
 | **ecm / unecm** | ECM compression | GPL v2 |
-| **nodtool** | GameCube / Wii formats | MIT |
+| **nintool** | GameCube / Wii formats | GPL v2 |
 | **xdelta3** | xdelta/VCDIFF patching | Apache 2.0 |
 
 > Xbox (XISO), Wii U (WUD/WUX/WUA), NKit and Sega Saturn SSP support ship as

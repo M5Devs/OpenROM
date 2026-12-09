@@ -227,7 +227,7 @@ Trace: *user drops `game.bin` in the GUI and clicks Convert to CHD.*
           ISO   → _fromChd()    → chdman extractcd|extractdvd
           CSO   → _toCso()      → maxcso --block=2048 --threads=N
           ZSO   → _toCso()      → maxcso --format=zso --block=2048 --use-lz4brute
-          RVZ   → _toRvz()      → nodtool convert
+          RVZ   → _toRvz()      → nintool convert
           ECM   → _toEcm()/_fromEcm() → ecm / unecm
           XISO / WUD… / WUX… / WUA / CCI / ZAR / NKIT
                 → decoupled in v4.0.0; served by community `.orplug`
@@ -286,12 +286,12 @@ getToolPath(tool)
 ```
 <baseDir>/assets/
    ├── windows/                     chdman.exe, ecm.exe, unecm.exe, maxcso.exe,
-   │                                nodtool.exe, xdelta3.exe
+   │                                nintool.exe, xdelta3.exe
    ├── linux/
-   │    ├── x86_64/                 chdman, ecm, unecm, maxcso, nodtool, xdelta3
-   │    └── arm64/                  chdman, ecm, unecm, maxcso, xdelta3
+   │    ├── x86_64/                 chdman, ecm, unecm, maxcso, nintool, xdelta3
+   │    └── arm64/                  chdman, ecm, unecm, maxcso, nintool, xdelta3
    └── macos/
-        ├── arm64/  ┐              chdman, ecm, unecm, maxcso, nodtool, xdelta3
+        ├── arm64/  ┐              chdman, ecm, unecm, maxcso, nintool, xdelta3
         └── x86_64/ ┘
 ```
 
@@ -325,7 +325,7 @@ Config directory (`getDirectoryConfig()`, also used by logger and DAT store):
 | Linux | `$XDG_CONFIG_HOME/openrom`, else `~/.config/openrom` | `XDG_CONFIG_HOME`, `HOME` |
 
 - **Config file:** `<configDir>/config.json` — a flat map of `tool → absolute path`
-  (keys: `chdman`, `maxcso`, `ecm`, `unecm`, `nodtool`, `xdelta3`).
+  (keys: `chdman`, `maxcso`, `ecm`, `unecm`, `nintool`, `xdelta3`).
   `loadConfig()`/`saveConfig()` with an
   in-memory cache. Empty string = "use bundled/PATH".
 - **Plugins dir** (`PluginManager.pluginsDir`): Windows `%APPDATA%\OpenROM\plugins`;
@@ -351,7 +351,7 @@ runtime):
 | `maxcso` | ISO ⇄ CSO/ZSO | `_toCso`, `_csoToIso` |
 | `ecm` / `unecm` | ISO/BIN ⇄ ECM | `_toEcm`, `_fromEcm` |
 | ~~`extract-xiso`~~ | XISO pack/unpack | community extension |
-| `nodtool` | RVZ/WIA/WBFS/GCZ ⇄ ISO | `_toRvz`, `_fromNodtool` |
+| `nintool` | RVZ/WIA/WBFS/GCZ ⇄ ISO | `_toRvz`, `_fromNintool` |
 | ~~`nkit`~~ | WUD/WUX/WUA/NKIT ⇄ ISO | community extension |
 | ~~`XGDTool`~~ | CCI/ZAR ⇄ ISO (not on macOS) | community extension |
 | `xdelta3` | xdelta/VCDIFF patches (GUI-side) | `gui/lib/patcher/xdelta_patcher.dart` |

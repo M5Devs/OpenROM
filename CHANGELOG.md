@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `chdman-simd` binary alongside the default tools; default and ARM64 installs
   remain unchanged.
 
+### Changed
+- **`nodtool` → `nintool`** — RVZ/WIA/WBFS/GCZ handling now runs through
+  `nintool`, the OpenROMs C++ toolkit, instead of upstream `nodtool`. `nintool
+  convert <in> <out>` takes the same positional arguments, so the conversion
+  commands, detection templates and settings keys are unchanged apart from the
+  executable name. `nintool` ships for linux/arm64 as well, so that platform no
+  longer lacks a disc-image converter.
+
 ## [v4.1.1] - 2026-12-02
 
 ### Added

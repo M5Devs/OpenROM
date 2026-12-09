@@ -239,7 +239,7 @@ void main() {
     }
     for (final tool in [
       'chdman',
-      'nodtool',
+      'nintool',
       'maxcso',
       'xdelta3',
       'ecm',

@@ -40,7 +40,7 @@ set -euo pipefail
 BASE_URL="${OPENROM_BINS_BASE_URL:-https://downloads.sourceforge.net/project/openrom-binaries}"
 
 # The complete set of utilities bundled by default with OpenROM Core.
-CORE_TOOLS="chdman nodtool maxcso xdelta3 ecm unecm"
+CORE_TOOLS="chdman nintool maxcso xdelta3 ecm unecm"
 
 # Opt-in extras. They are never fetched for default/minimal installs, so
 # ARM64 and space-constrained builds stay clean.

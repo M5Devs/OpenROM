@@ -123,7 +123,7 @@ jobs:
             ecm \
             unecm \
             maxcso \
-            nodtool \
+            nintool \
             xdelta3; do
             test -x "assets/linux/x86_64/$tool"
           done

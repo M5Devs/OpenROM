@@ -78,7 +78,7 @@ String getDefaultBundledPath(String tool) {
     'ecm': 'ecm.exe',
     'unecm': 'unecm.exe',
     'maxcso': 'maxcso.exe',
-    'nodtool': 'nodtool.exe',
+    'nintool': 'nintool.exe',
     'xdelta3': 'xdelta3.exe',
   };
 
@@ -88,7 +88,7 @@ String getDefaultBundledPath(String tool) {
     'ecm': 'ecm',
     'unecm': 'unecm',
     'maxcso': 'maxcso',
-    'nodtool': 'nodtool',
+    'nintool': 'nintool',
     'xdelta3': 'xdelta3',
   };
 
@@ -130,7 +130,7 @@ const Map<String, dynamic> defaultConfig = {
   'maxcso': '',
   'ecm': '',
   'unecm': '',
-  'nodtool': '',
+  'nintool': '',
   'xdelta3': '',
   'simd': false,
 };

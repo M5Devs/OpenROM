@@ -59,12 +59,12 @@ void main() {
     });
 
     test('splitCommandArgs handles mixed quotes and unquoted arguments', () {
-      const cmdStr = "nodtool convert 'my disc/game.gcz' \"out dir/game.iso\"";
+      const cmdStr = "nintool convert 'my disc/game.gcz' \"out dir/game.iso\"";
       final tokens = splitCommandArgs(cmdStr);
       expect(
           tokens,
           equals(
-              ['nodtool', 'convert', 'my disc/game.gcz', 'out dir/game.iso']));
+              ['nintool', 'convert', 'my disc/game.gcz', 'out dir/game.iso']));
     });
   });
 }
