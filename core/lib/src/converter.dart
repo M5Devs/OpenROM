@@ -162,6 +162,9 @@ class ConversionJob {
   final String? forcePlatform;
   final String? media;
   final String? audioCodec;
+
+  /// Per-run SIMD Mode override. Null uses the persisted config option.
+  final bool? simdMode;
   String status;
   double progress;
   final List<String> logLines;
@@ -188,6 +191,7 @@ class ConversionJob {
     this.forcePlatform,
     this.media,
     this.audioCodec,
+    this.simdMode,
     this.status = 'Queued',
     this.progress = 0.0,
     List<String>? logLines,
@@ -295,7 +299,11 @@ class Converter {
         final chdOut = _outPath(job, job.filepath, '.chd');
         if (File(chdOut).existsSync()) {
           _log('[VERIFY] Verifying CHD integrity: ${p.basename(chdOut)}');
-          final verOk = verifyChd(chdOut, onLog: _log);
+          final verOk = verifyChd(
+            chdOut,
+            onLog: _log,
+            simdMode: job.simdMode,
+          );
           if (!verOk) ok = false;
         }
       }
@@ -476,13 +484,23 @@ class Converter {
     return false;
   }
 
+  String _chdmanPath(ConversionJob job) {
+    final resolution = detector.resolveChdman(simdMode: job.simdMode);
+    if (resolution.usingSimd) {
+      _log('[SIMD] Using chdman-simd for accelerated CHD processing.');
+    } else if (resolution.fallbackReason != null) {
+      _log('[WARN] ${resolution.fallbackReason}');
+    }
+    return resolution.path;
+  }
+
   Future<bool> _toChd(
     ConversionJob job,
     String src,
     String fmt,
     Map<String, dynamic> info,
   ) async {
-    final chdman = detector.getChdmanPath();
+    final chdman = _chdmanPath(job);
     final out = _outPath(job, src, '.chd');
 
     final platform = info['platform'] as String? ?? 'UNKNOWN';
@@ -576,7 +594,7 @@ class Converter {
     String tgt,
     Map<String, dynamic> info,
   ) async {
-    final chdman = detector.getChdmanPath();
+    final chdman = _chdmanPath(job);
     final chdType = info['chd_type'] as String? ?? 'cd';
 
     List<String> cmd;

@@ -71,6 +71,10 @@ Each release includes the **Flutter GUI** (`OpenROM`) and the **headless CLI** (
 - **Correct CHD Codec Routing** — `createcd` for PS1/Dreamcast/Saturn/Sega CD, `createdvd` for PS2/GameCube/Wii/Xbox — never mixed up.
 - **Auto CUE Generation** — Generates CUE sheets for standalone BIN files with correct track mode detection (MODE1/MODE2/AUDIO) via sector header inspection.
 - **Integrity Verification** — Post-conversion CHD integrity check via `chdman verify`.
+- **SIMD Mode (Turbo CHD)** — Optional x86_64 acceleration with `chdman-simd`
+  (triple-buffer pipeline, runtime AVX2/SHA-NI and zlib-ng), with automatic SSE2
+  and standard-`chdman` fallbacks. Off by default; see
+  [docs/simd-mode.md](docs/simd-mode.md).
 
 ### 🕹️ Arcade / MAME Auditor
 - **Pure-Dart MAME/Logiqx auditor** — stream-audits `mame.xml` or Logiqx DATs without loading them into memory.
@@ -239,6 +243,10 @@ openrom-core --input unknown.img --format CHD --media cd
 
 # Choose the CD-audio codec for CHD
 openrom-core --input game.cue --format CHD --audio-codec flac
+
+# Use the optional x86_64 chdman-simd accelerator (falls back safely)
+openrom-core --input game.iso --format CHD --simd
+openrom-core --input game.iso --format CHD --no-simd   # force standard chdman
 
 # Audit a MAME / Logiqx collection (BIOS, parent and CHD checks)
 openrom-core --audit-mame --dat mame.xml --folder /roms --json

@@ -197,6 +197,8 @@ class CoreBridge {
         args.addAll(['--audio-codec', job.audioCodec!]);
       }
 
+      args.add(job.simdMode ? '--simd' : '--no-simd');
+
       if (outputDir.isNotEmpty) {
         args.addAll(['--output', outputDir]);
       }

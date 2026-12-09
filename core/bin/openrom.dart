@@ -249,6 +249,12 @@ ArgParser buildParser() {
       help: 'verify CHD integrity after conversion',
     )
     ..addFlag(
+      'simd',
+      negatable: true,
+      defaultsTo: null,
+      help: 'use chdman-simd on x86_64 (--no-simd forces standard chdman)',
+    )
+    ..addFlag(
       'verify-only',
       negatable: false,
       help: 'verify an existing CHD file without converting',
@@ -324,6 +330,7 @@ Future<int> _runCli(List<String> args) async {
   await PluginManager.instance.loadInstalledPlugins();
 
   final isJson = results['json'] == true;
+  final bool? simdMode = results['simd'] as bool?;
 
   if (results['install-plugin'] != null) {
     final pluginPath = results['install-plugin'] as String;
@@ -613,6 +620,7 @@ Future<int> _runCli(List<String> args) async {
     }
     final ok = verifyChd(
       file,
+      simdMode: simdMode,
       onLog: (msg) {
         if (isJson) {
           _jsonPrint({'type': 'log', 'message': msg});
@@ -1245,6 +1253,7 @@ Future<int> _runCli(List<String> args) async {
       verify: results['verify'] == true,
       deleteSource: results['delete-source'] == true,
       audioCodec: results['audio-codec'] as String? ?? 'flac',
+      simdMode: simdMode,
       settleSeconds: settle,
       onLog: (msg) {
         if (isJson) {
@@ -1326,6 +1335,7 @@ Future<int> _runCli(List<String> args) async {
       forcePlatform: forcePlat,
       media: mediaVal,
       audioCodec: results['audio-codec'] as String? ?? 'flac',
+      simdMode: simdMode,
     );
     jobs.add(job);
   } else if (folder != null) {
@@ -1340,6 +1350,7 @@ Future<int> _runCli(List<String> args) async {
         forcePlatform: forcePlat,
         media: mediaVal,
         audioCodec: results['audio-codec'] as String? ?? 'flac',
+        simdMode: simdMode,
       );
       jobs.add(job);
     }

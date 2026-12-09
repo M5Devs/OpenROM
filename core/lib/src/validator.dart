@@ -7,7 +7,11 @@ import 'dart:io';
 import 'detector.dart' as detector;
 import 'logger.dart' as logger;
 
-bool verifyChd(String chdPath, {void Function(String msg)? onLog}) {
+bool verifyChd(
+  String chdPath, {
+  void Function(String msg)? onLog,
+  bool? simdMode,
+}) {
   final logCb = onLog ?? logger.log;
   final file = File(chdPath);
   if (!file.existsSync()) {
@@ -15,7 +19,13 @@ bool verifyChd(String chdPath, {void Function(String msg)? onLog}) {
     return false;
   }
 
-  final chdmanPath = detector.getChdmanPath();
+  final resolution = detector.resolveChdman(simdMode: simdMode);
+  final chdmanPath = resolution.path;
+  if (resolution.usingSimd) {
+    logCb('[SIMD] Verifying with chdman-simd.');
+  } else if (resolution.fallbackReason != null) {
+    logCb('[WARN] ${resolution.fallbackReason}');
+  }
   logCb('[VERIFY] Running chdman verify on $chdPath...');
 
   try {

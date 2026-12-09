@@ -374,7 +374,62 @@ List<Map<String, dynamic>> detectFolder(String folderPath) {
   return results;
 }
 
-String getChdmanPath() => config.getToolPath('chdman');
+class ChdmanResolution {
+  final String path;
+  final bool usingSimd;
+
+  /// Populated when SIMD Mode was requested but the standard binary is used
+  /// instead. Callers can surface this to the user.
+  final String? fallbackReason;
+
+  const ChdmanResolution({
+    required this.path,
+    required this.usingSimd,
+    this.fallbackReason,
+  });
+}
+
+bool _simdEnabledInConfig(Map<String, dynamic> configData) {
+  final value = configData['simd'];
+  return value == true || (value is String && value.toLowerCase() == 'true');
+}
+
+/// Resolves the chdman binary for this run.
+///
+/// A non-null [simdMode] wins over the persisted `simd` config option, so the
+/// CLI can force `--simd` / `--no-simd` for a single invocation. SIMD Mode is
+/// only used on x86-64 and only when a real `chdman-simd` binary is available;
+/// every other case falls back to the standard binary.
+ChdmanResolution resolveChdman({bool? simdMode}) {
+  final standardPath = config.getToolPath('chdman');
+  final requested = simdMode ?? _simdEnabledInConfig(config.loadConfig());
+  if (!requested) {
+    return ChdmanResolution(path: standardPath, usingSimd: false);
+  }
+
+  if (!config.isX86_64Host) {
+    return ChdmanResolution(
+      path: standardPath,
+      usingSimd: false,
+      fallbackReason:
+          'SIMD Mode requires an x86_64 host; using standard chdman.',
+    );
+  }
+
+  final simdPath = config.getAvailableToolPath('chdman-simd');
+  if (simdPath == null) {
+    return ChdmanResolution(
+      path: standardPath,
+      usingSimd: false,
+      fallbackReason: 'chdman-simd was not found; using standard chdman.',
+    );
+  }
+
+  return ChdmanResolution(path: simdPath, usingSimd: true);
+}
+
+String getChdmanPath({bool? simdMode}) =>
+    resolveChdman(simdMode: simdMode).path;
 
 Uint8List _readHeader(String filepath, int size) {
   try {
