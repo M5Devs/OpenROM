@@ -63,6 +63,33 @@ std::vector<std::string> split(const std::string& value, char separator) {
 
 }  // namespace
 
+namespace {
+
+nlohmann::json scan_result_json(const openrom::RomScanResult& result) {
+  return {{"filepath", result.filepath},
+          {"filename", result.filename},
+          {"crc32", result.crc32},
+          {"matched", result.matched},
+          {"canonical_name", result.canonical_name},
+          {"rom_name", result.rom_name},
+          {"dat_source", result.dat_source},
+          {"error", result.error},
+          {"suggested_filename", result.suggested_filename()}};
+}
+
+std::string error_json(const std::string& message) {
+  return nlohmann::json{{"error", message}}.dump();
+}
+
+openrom::SemVer parse_core_version(const char* value) {
+  if (value) {
+    if (auto parsed = openrom::SemVer::try_parse_loose(value)) return *parsed;
+  }
+  return openrom::SemVer{3, 9, 0, {}, {}};
+}
+
+}  // namespace
+
 extern "C" {
 
 const char* openrom_version(void) { return OPENROM_CORE_VERSION; }
@@ -728,32 +755,6 @@ int openrom_tool_simd_available(void) {
   }
 }
 
-namespace {
-
-nlohmann::json scan_result_json(const openrom::RomScanResult& result) {
-  return {{"filepath", result.filepath},
-          {"filename", result.filename},
-          {"crc32", result.crc32},
-          {"matched", result.matched},
-          {"canonical_name", result.canonical_name},
-          {"rom_name", result.rom_name},
-          {"dat_source", result.dat_source},
-          {"error", result.error},
-          {"suggested_filename", result.suggested_filename()}};
-}
-
-std::string error_json(const std::string& message) {
-  return nlohmann::json{{"error", message}}.dump();
-}
-
-openrom::SemVer parse_core_version(const char* value) {
-  if (value) {
-    if (auto parsed = openrom::SemVer::try_parse_loose(value)) return *parsed;
-  }
-  return openrom::SemVer{3, 9, 0, {}, {}};
-}
-
-}  // namespace
 
 char* openrom_mame_dat_json(const char* dat_path) {
   openrom::clear_error();
