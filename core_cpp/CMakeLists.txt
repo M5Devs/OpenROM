@@ -1,0 +1,70 @@
+cmake_minimum_required(VERSION 3.16)
+project(openrom VERSION 4.1.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(openrom SHARED
+  src/hash.cpp
+  src/detector.cpp
+  src/modules.cpp
+  src/c_api.cpp
+)
+target_include_directories(openrom
+  PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_definitions(openrom PRIVATE OPENROM_CORE_BUILD)
+set_target_properties(openrom PROPERTIES
+  OUTPUT_NAME openrom
+  VERSION ${PROJECT_VERSION}
+  SOVERSION 1
+)
+if(MSVC)
+  target_compile_options(openrom PRIVATE /W4)
+else()
+  target_compile_options(openrom PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+# The CLI is deliberately not named "openrom" as a CMake target because the
+# shared library owns that target name. Its output binary is "openrom" on Unix
+# and "OpenROM.exe" on Windows.
+add_executable(openrom-cli src/cli.cpp)
+target_link_libraries(openrom-cli PRIVATE openrom)
+if(WIN32)
+  set_target_properties(openrom-cli PROPERTIES OUTPUT_NAME OpenROM)
+else()
+  set_target_properties(openrom-cli PROPERTIES OUTPUT_NAME openrom)
+endif()
+
+enable_testing()
+
+include(FetchContent)
+FetchContent_Declare(
+  catch2_header
+  URL https://github.com/catchorg/Catch2/releases/download/v2.13.10/catch.hpp
+  DOWNLOAD_NO_EXTRACT TRUE
+)
+FetchContent_MakeAvailable(catch2_header)
+
+add_executable(openrom_core_tests
+  tests/test_main.cpp
+  tests/test_detector.cpp
+  tests/test_hasher.cpp
+  tests/test_bin_merger.cpp
+  tests/test_cue_generator.cpp
+  tests/test_header_remover.cpp
+  tests/test_ipbin_editor.cpp
+  tests/test_gdi_reader.cpp
+)
+target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(openrom_core_tests PRIVATE openrom)
+
+add_test(NAME cpp_unit COMMAND openrom_core_tests)
+add_test(NAME cli_help COMMAND openrom-cli --help)
+add_test(NAME cli_version COMMAND openrom-cli --version)
+add_test(NAME cli_detect COMMAND openrom-cli --detect ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/smoke.iso)
+set_tests_properties(cli_detect PROPERTIES PASS_REGULAR_EXPRESSION "\"format\"[ ]*:[ ]*\"ISO\"")
+add_test(NAME cli_hash COMMAND openrom-cli --hash ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/smoke.txt --json)
+set_tests_properties(cli_hash PROPERTIES PASS_REGULAR_EXPRESSION "CBF43926")

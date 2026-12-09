@@ -78,3 +78,19 @@ jobs:
         env:
           OPENROM_REQUIRE_7Z: "1"
         run: dart test
+
+  cpp-core-checks:
+    name: C++ core checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Configure C++ core
+        run: cmake -S core_cpp -B core_cpp/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build C++ core
+        run: cmake --build core_cpp/build --parallel
+
+      - name: Test C++ core
+        run: ctest --test-dir core_cpp/build --output-on-failure
