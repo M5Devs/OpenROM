@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(openrom VERSION 4.1.1 LANGUAGES CXX)
+project(openrom VERSION 4.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,10 +10,21 @@ add_library(openrom SHARED
   src/detector.cpp
   src/modules.cpp
   src/c_api.cpp
+  src/process.cpp
+  src/tools.cpp
+  src/converter.cpp
+  src/patcher.cpp
+  src/zip.cpp
+  src/compressor.cpp
+  src/dcp.cpp
+  third_party/miniz/miniz.c
+  third_party/miniz/miniz_tdef.c
+  third_party/miniz/miniz_tinfl.c
+  third_party/miniz/miniz_zip.c
 )
 target_include_directories(openrom
   PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz
 )
 target_compile_definitions(openrom PRIVATE OPENROM_CORE_BUILD)
 set_target_properties(openrom PROPERTIES
@@ -24,7 +35,7 @@ set_target_properties(openrom PROPERTIES
 if(MSVC)
   target_compile_options(openrom PRIVATE /W4)
 else()
-  target_compile_options(openrom PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(openrom PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wpedantic>)
 endif()
 
 # The CLI is deliberately not named "openrom" as a CMake target because the
@@ -57,6 +68,14 @@ add_executable(openrom_core_tests
   tests/test_header_remover.cpp
   tests/test_ipbin_editor.cpp
   tests/test_gdi_reader.cpp
+  tests/test_argument_parsing.cpp
+  tests/test_converter.cpp
+  tests/test_patcher.cpp
+  tests/test_dcp.cpp
+  tests/test_compressor.cpp
+  tests/test_process.cpp
+  tests/test_tools.cpp
+  tests/test_c_api.cpp
 )
 target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(openrom_core_tests PRIVATE openrom)
@@ -68,3 +87,7 @@ add_test(NAME cli_detect COMMAND openrom-cli --detect ${CMAKE_CURRENT_SOURCE_DIR
 set_tests_properties(cli_detect PROPERTIES PASS_REGULAR_EXPRESSION "\"format\"[ ]*:[ ]*\"ISO\"")
 add_test(NAME cli_hash COMMAND openrom-cli --hash ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/smoke.txt --json)
 set_tests_properties(cli_hash PROPERTIES PASS_REGULAR_EXPRESSION "CBF43926")
+add_test(NAME cli_patch_format COMMAND openrom-cli --patch-format game.bps)
+set_tests_properties(cli_patch_format PROPERTIES PASS_REGULAR_EXPRESSION "BPS")
+add_test(NAME cli_simd_available COMMAND openrom-cli --simd-available)
+set_tests_properties(cli_simd_available PROPERTIES PASS_REGULAR_EXPRESSION "yes|no")

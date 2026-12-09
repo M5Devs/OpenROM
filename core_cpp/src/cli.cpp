@@ -25,6 +25,17 @@ void print_help() {
       << "  --write-ipbin <in> <out> [--region-free] [--vga]\n"
       << "  --gdi <file>                    Parse a Dreamcast GDI (JSON)\n"
       << "  --extract-ipbin <gdi> <out>     Extract IP.BIN from a GDI\n"
+      << "  --convert <file> --target <fmt> [--output <dir>] [--compression <level>]\n"
+      << "                                  [--verify] [--simd] [--platform <p>]\n"
+      << "                                  [--media cd|dvd] [--audio-codec <c>]\n"
+      << "  --patch <patch> <rom> <out> [--ignore-checksum]\n"
+      << "  --patch-format <patch>          Detect a patch format\n"
+      << "  --dcp-build <orig> <mod> <out> [--no-xdelta]\n"
+      << "  --dcp-apply <dcp> <disc> <out> [--ignore-checksum]\n"
+      << "  --compress <file> --output <dir> [--format zip|7z] [--level fast|normal|ultra]\n"
+      << "  --extract <archive> --output <dir> [--delete-source]\n"
+      << "  --tool <name>                   Resolve a bundled/external tool path\n"
+      << "  --simd-available                Report chdman-simd availability\n"
       << "  --extension <name>              Resolve a known extension\n"
       << "  --output-name <input> <ext>     Build an output filename\n"
       << "  --valid-targets <fmt>           List conversion targets\n"
@@ -220,6 +231,127 @@ int main(int argc, char** argv) {
     if (!out) return fail("cannot write output");
     out.write(reinterpret_cast<const char*>(buffer), written);
     std::cout << args[2] << "\n";
+    return 0;
+  }
+
+
+  if (command == "--convert" && args.size() >= 2) {
+    const std::string output = option_value(args, "--output");
+    const std::string target = option_value(args, "--target");
+    if (output.empty() || target.empty()) {
+      std::cerr << "--convert requires --target and --output\n";
+      return 1;
+    }
+    OpenRomConversionOptions options{};
+    options.target_format = target.c_str();
+    const std::string compression = option_value(args, "--compression");
+    if (!compression.empty()) options.compression = compression.c_str();
+    const std::string platform = option_value(args, "--platform");
+    if (!platform.empty()) options.force_platform = platform.c_str();
+    const std::string media = option_value(args, "--media");
+    if (!media.empty()) options.media = media.c_str();
+    const std::string audio = option_value(args, "--audio-codec");
+    if (!audio.empty()) options.audio_codec = audio.c_str();
+    options.verify = has_flag(args, "--verify") ? 1 : 0;
+    options.simd = has_flag(args, "--simd") ? 1 : 0;
+
+    OpenRomConversionResult result{};
+    if (!openrom_convert(args[1].c_str(), output.c_str(), &options, &result,
+                         nullptr, nullptr)) {
+      return fail("conversion failed");
+    }
+    std::cout << "Converted: " << args[1] << "\n"
+              << "Original size: " << result.original_size << "\n"
+              << "Output size: " << result.output_size << "\n";
+    return 0;
+  }
+
+  if (command == "--patch" && args.size() >= 4) {
+    OpenRomPatchResult result{};
+    if (!openrom_patch(args[1].c_str(), args[2].c_str(), args[3].c_str(),
+                       has_flag(args, "--ignore-checksum") ? 1 : 0, &result)) {
+      return fail("patch failed");
+    }
+    std::cout << "Patched (" << result.format << "): " << args[3] << "\n";
+    return 0;
+  }
+
+  if (command == "--patch-format" && args.size() >= 2) {
+    char* value = openrom_patch_format(args[1].c_str());
+    std::cout << (value ? value : "") << "\n";
+    openrom_free_string(value);
+    return 0;
+  }
+
+  if (command == "--dcp-build" && args.size() >= 4) {
+    OpenRomDcpResult result{};
+    if (!openrom_dcp_build(args[1].c_str(), args[2].c_str(), args[3].c_str(),
+                           has_flag(args, "--no-xdelta") ? 0 : 1, &result)) {
+      return fail("DCP build failed");
+    }
+    std::cout << "DCP built: " << args[3] << "\n";
+    return 0;
+  }
+
+  if (command == "--dcp-apply" && args.size() >= 4) {
+    OpenRomDcpResult result{};
+    if (!openrom_dcp_apply(args[1].c_str(), args[2].c_str(), args[3].c_str(),
+                           has_flag(args, "--ignore-checksum") ? 1 : 0,
+                           &result)) {
+      return fail("DCP apply failed");
+    }
+    std::cout << "Files patched: " << result.files_patched << "\n"
+              << "xdelta applied: " << result.xdelta_applied << "\n"
+              << "IP.BIN replaced: " << (result.ipbin_replaced ? "yes" : "no")
+              << "\n";
+    return 0;
+  }
+
+  if (command == "--compress" && args.size() >= 2) {
+    const std::string output = option_value(args, "--output");
+    if (output.empty()) {
+      std::cerr << "--compress requires --output\n";
+      return 1;
+    }
+    const std::string format = option_value(args, "--format");
+    const std::string level = option_value(args, "--level");
+    OpenRomCompressionResult result{};
+    if (!openrom_compress(args[1].c_str(), output.c_str(),
+                          format.empty() ? nullptr : format.c_str(),
+                          level.empty() ? nullptr : level.c_str(),
+                          has_flag(args, "--delete-source") ? 1 : 0, &result,
+                          nullptr, nullptr)) {
+      return fail("compression failed");
+    }
+    std::cout << "Compressed: " << args[1] << "\n";
+    return 0;
+  }
+
+  if (command == "--extract" && args.size() >= 2) {
+    const std::string output = option_value(args, "--output");
+    if (output.empty()) {
+      std::cerr << "--extract requires --output\n";
+      return 1;
+    }
+    OpenRomCompressionResult result{};
+    if (!openrom_extract_archive(args[1].c_str(), output.c_str(),
+                                 has_flag(args, "--delete-source") ? 1 : 0,
+                                 &result, nullptr, nullptr)) {
+      return fail("extraction failed");
+    }
+    std::cout << "Extracted: " << args[1] << "\n";
+    return 0;
+  }
+
+  if (command == "--tool" && args.size() >= 2) {
+    char* value = openrom_tool_path(args[1].c_str());
+    std::cout << (value ? value : "") << "\n";
+    openrom_free_string(value);
+    return 0;
+  }
+
+  if (command == "--simd-available") {
+    std::cout << (openrom_tool_simd_available() ? "yes" : "no") << "\n";
     return 0;
   }
 

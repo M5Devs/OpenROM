@@ -11,6 +11,11 @@
 #include "detector.h"
 #include "hash.h"
 #include "modules.h"
+#include "compressor.h"
+#include "converter.h"
+#include "dcp.h"
+#include "patcher.h"
+#include "tools.h"
 
 namespace {
 
@@ -487,6 +492,234 @@ int openrom_extract_ipbin_from_gdi(const char* gdi_path, unsigned char* out,
   } catch (const std::exception& e) {
     openrom::set_error(e.what());
     return -1;
+  }
+}
+
+
+int openrom_convert(const char* input, const char* output_dir,
+                    const OpenRomConversionOptions* options,
+                    OpenRomConversionResult* out, OpenRomProgressCallback cb,
+                    void* user_data) {
+  openrom::clear_error();
+  if (!input || !output_dir || !out) {
+    openrom::set_error("input, output_dir and out must not be null");
+    return 0;
+  }
+  try {
+    openrom::ConversionJob job;
+    job.filepath = input;
+    job.output_dir = output_dir;
+    if (options) {
+      if (options->target_format) job.target_format = options->target_format;
+      if (options->compression) job.compression = options->compression;
+      if (options->force_platform) job.force_platform = options->force_platform;
+      if (options->media) job.media = options->media;
+      if (options->audio_codec) job.audio_codec = options->audio_codec;
+      job.verify = options->verify != 0;
+      job.simd = options->simd != 0;
+    }
+    openrom::Converter converter(
+        nullptr, nullptr,
+        [cb, user_data](openrom::ConversionJob&, double percent) {
+          if (cb) cb(percent, user_data);
+        });
+    const bool ok = converter.convert(job);
+    std::memset(out, 0, sizeof(*out));
+    out->success = ok ? 1 : 0;
+    out->original_size = job.original_size;
+    out->output_size = job.output_size;
+    copy_buf(out->error, sizeof(out->error), job.error);
+    if (!ok) openrom::set_error(job.error);
+    return ok ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+int openrom_patch(const char* patch_path, const char* rom_path,
+                  const char* output_path, int ignore_checksum,
+                  OpenRomPatchResult* out) {
+  openrom::clear_error();
+  if (!patch_path || !rom_path || !output_path || !out) {
+    openrom::set_error("patch_path, rom_path, output_path and out must not be null");
+    return 0;
+  }
+  try {
+    const openrom::PatchResult result =
+        openrom::apply_patch(patch_path, rom_path, output_path,
+                             ignore_checksum != 0);
+    std::memset(out, 0, sizeof(*out));
+    out->success = result.success ? 1 : 0;
+    copy_buf(out->format, sizeof(out->format), result.report.format);
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.success) openrom::set_error(result.error);
+    return result.success ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+char* openrom_patch_format(const char* patch_path) {
+  openrom::clear_error();
+  if (!patch_path) {
+    openrom::set_error("patch_path must not be null");
+    return dup_string("");
+  }
+  return dup_string(openrom::patch_format_for_path(patch_path));
+}
+
+int openrom_is_supported_patch(const char* patch_path) {
+  if (!patch_path) return 0;
+  return openrom::is_supported_patch(patch_path) ? 1 : 0;
+}
+
+int openrom_dcp_build(const char* original_dir, const char* modified_dir,
+                      const char* output_path, int use_xdelta,
+                      OpenRomDcpResult* out) {
+  openrom::clear_error();
+  if (!original_dir || !modified_dir || !output_path || !out) {
+    openrom::set_error("original_dir, modified_dir, output_path and out must not be null");
+    return 0;
+  }
+  try {
+    const openrom::DcpResult result = openrom::dcp_build(
+        original_dir, modified_dir, output_path, use_xdelta != 0);
+    std::memset(out, 0, sizeof(*out));
+    out->success = result.success ? 1 : 0;
+    out->files_patched = result.files_patched;
+    out->xdelta_applied = result.xdelta_applied;
+    out->ipbin_replaced = result.ipbin_replaced ? 1 : 0;
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.success) openrom::set_error(result.error);
+    return result.success ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+int openrom_dcp_apply(const char* dcp_path, const char* disc_dir,
+                      const char* output_dir, int ignore_checksum,
+                      OpenRomDcpResult* out) {
+  openrom::clear_error();
+  if (!dcp_path || !disc_dir || !output_dir || !out) {
+    openrom::set_error("dcp_path, disc_dir, output_dir and out must not be null");
+    return 0;
+  }
+  try {
+    const openrom::DcpResult result = openrom::dcp_apply(
+        dcp_path, disc_dir, output_dir, ignore_checksum != 0);
+    std::memset(out, 0, sizeof(*out));
+    out->success = result.success ? 1 : 0;
+    out->files_patched = result.files_patched;
+    out->xdelta_applied = result.xdelta_applied;
+    out->ipbin_replaced = result.ipbin_replaced ? 1 : 0;
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.success) openrom::set_error(result.error);
+    return result.success ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+int openrom_compress(const char* input, const char* output_dir,
+                     const char* format, const char* level, int delete_source,
+                     OpenRomCompressionResult* out, OpenRomProgressCallback cb,
+                     void* user_data) {
+  openrom::clear_error();
+  if (!input || !output_dir || !out) {
+    openrom::set_error("input, output_dir and out must not be null");
+    return 0;
+  }
+  try {
+    openrom::CompressionJob job;
+    job.filepath = input;
+    job.output_dir = output_dir;
+    if (format) job.format = format;
+    if (level) job.level = level;
+    job.delete_source = delete_source != 0;
+    openrom::Compressor compressor(
+        nullptr, nullptr,
+        [cb, user_data](openrom::CompressionJob&, double percent) {
+          if (cb) cb(percent, user_data);
+        });
+    const bool ok = compressor.compress(job);
+    std::memset(out, 0, sizeof(*out));
+    out->success = ok ? 1 : 0;
+    copy_buf(out->error, sizeof(out->error), job.error);
+    if (!ok) openrom::set_error(job.error);
+    return ok ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+int openrom_extract_archive(const char* archive, const char* output_dir,
+                            int delete_source, OpenRomCompressionResult* out,
+                            OpenRomProgressCallback cb, void* user_data) {
+  openrom::clear_error();
+  if (!archive || !output_dir || !out) {
+    openrom::set_error("archive, output_dir and out must not be null");
+    return 0;
+  }
+  try {
+    openrom::CompressionJob job;
+    job.filepath = archive;
+    job.output_dir = output_dir;
+    job.format = "extract";
+    job.delete_source = delete_source != 0;
+    openrom::Compressor compressor(
+        nullptr, nullptr,
+        [cb, user_data](openrom::CompressionJob&, double percent) {
+          if (cb) cb(percent, user_data);
+        });
+    const bool ok = compressor.extract(job);
+    std::memset(out, 0, sizeof(*out));
+    out->success = ok ? 1 : 0;
+    copy_buf(out->error, sizeof(out->error), job.error);
+    if (!ok) openrom::set_error(job.error);
+    return ok ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+char* openrom_tool_path(const char* tool) {
+  openrom::clear_error();
+  if (!tool) {
+    openrom::set_error("tool must not be null");
+    return dup_string("");
+  }
+  try {
+    return dup_string(openrom::ToolResolver().resolve(tool));
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string("");
+  }
+}
+
+int openrom_tool_simd_available(void) {
+  try {
+    return openrom::ToolResolver().simd_available() ? 1 : 0;
+  } catch (...) {
+    return 0;
   }
 }
 
