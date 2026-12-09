@@ -33,6 +33,7 @@ OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to
 ## ⬇️ Download
 
 [![OpenROM | AlternativeTo](https://alternativeto.net/static/badges/badge-compact-dark.svg)](https://alternativeto.net/software/openrom/about/?utm_source=badge&utm_medium=referral)
+[![Open in winstall](https://winstall.app/badge.svg)](https://winstall.app/apps/M5Dev.OpenROM)
 
 | Platform | GitHub Release | SourceForge Mirror |
 |----------|---------------|-------------------|
