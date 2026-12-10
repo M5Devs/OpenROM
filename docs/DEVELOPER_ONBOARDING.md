@@ -295,7 +295,7 @@ There is **no** Provider, Riverpod, Bloc, GetX or similar package in
     `removeJob`, `clearCompleted`, `reorderJobs`.
   - `PluginController` — installed plugins + store catalog.
   - `ThemeService` — current + available themes (persisted via `shared_preferences`);
-    installs/exports `.orskin` bundles via `SkinManager` (see `docs/orskin-spec.md`).
+    installs/exports `.orskin` bundles via `SkinManager` (spec: [https://github.com/OpenROMs/manifests](https://github.com/OpenROMs/manifests)).
   - `LocaleProvider` — active locale (persisted via `shared_preferences`).
 - **`StatefulWidget` + `setState`** for local, screen-scoped state.
 - **Manual listener wiring**: `_OpenROMAppState` subscribes to the three global
@@ -323,7 +323,7 @@ All screens live in an `IndexedStack` (kept alive, not rebuilt).
 | 4 | Plugins | `plugins_screen.dart` | 3 tabs — installed plugins, live storefront, and the visual `.orplug` Builder Studio; drag-drop `.orplug` install; handles `openrom://` links |
 | 5 | Settings | `settings_screen.dart` | Format/compression/verify/output/audio-codec (pushed up via `onSettingsChanged`), theme, locale, update check, online features |
 | 6 | About | `about_screen.dart` | version (from `AppVersion.current` / `CoreBridge.getVersion()`), links |
-| 7 | Theme Editor | `theme_editor_screen.dart` | edit/save custom theme JSON (HSV picker), wallpaper + geometry, import/export `.orskin` (spec: `docs/orskin-spec.md`) |
+| 7 | Theme Editor | `theme_editor_screen.dart` | edit/save custom theme JSON (HSV picker), wallpaper + geometry, import/export `.orskin` (spec: https://github.com/OpenROMs/manifests) |
 
 Newer core subsystems (C++17, CLI + FFI):
 

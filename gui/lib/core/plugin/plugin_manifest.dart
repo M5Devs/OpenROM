@@ -15,6 +15,9 @@ import 'plugin_version.dart';
 /// arguments are passed to `Process.start` as a pre-split array, never parsed
 /// or evaluated by a shell.
 ///
+/// Canonical specification, JSON Schema and examples:
+/// https://github.com/OpenROMs/manifests
+///
 /// ```json
 /// {
 ///   "schemaVersion": 2,

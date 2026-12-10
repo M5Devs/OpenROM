@@ -23,7 +23,7 @@ GPL-3.0-only.
 | `flatpak/` | Flatpak desktop entry, metainfo and launcher (release history lives in `*.metainfo.xml`). The manifest is `io.github.M5Devs.OpenROM.yml` at the repo root. |
 | `snap/` | `snapcraft.yml` (Snap packaging). |
 | `scripts/` | `fetch-binaries.sh` (downloads third-party tools from OpenROM-bins and verifies checksums), `update_website.py`, etc. |
-| `docs/` | `DEVELOPER_ONBOARDING.md` (architecture deep-dive), `orskin-spec.md` (theme bundle spec), website. |
+| `docs/` | `DEVELOPER_ONBOARDING.md` (architecture deep-dive), website. Bundle specs live in [OpenROMs/manifests](https://github.com/OpenROMs/manifests). |
 | `themes/`, `assets/` | Theme JSON files and icons/images. `assets/{linux,macos,windows}/` is gitignored and fetched at build time. |
 | `.github/workflows/` | `quality.yml` (gate), `Release.yml`, `chocolatey.yml`, `Flatpak.yml`, `pages.yml`, `deploy_website_sf.yml`, `auto_fix.yml`. |
 

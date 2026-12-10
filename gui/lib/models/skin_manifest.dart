@@ -9,6 +9,9 @@ import 'theme_config.dart';
 /// The `skin.json` (`.orskin` v2) / `theme.json` (v1) manifest embedded in an
 /// `.orskin` bundle.
 ///
+/// Canonical specification, JSON Schema and examples:
+/// https://github.com/OpenROMs/manifests
+///
 /// v2 schema:
 /// ```json
 /// {

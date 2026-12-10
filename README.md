@@ -327,6 +327,10 @@ to `.orplug` and copy the marketplace JSON entry — all without leaving the app
 Projects are plain folders, so a plugin started in the GUI can be finished
 from the CLI (and vice versa).
 
+The `plugin.json` and `skin.json` formats — JSON Schemas, reference docs and
+working examples — are specified in
+[**OpenROMs/manifests**](https://github.com/OpenROMs/manifests).
+
 ### 🔗 `openrom://` links
 
 OpenROM registers the `openrom://` URL scheme on Windows (NSIS registry),
