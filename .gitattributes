@@ -1,2 +1,13 @@
+# Generated Flutter/Dart sources: exclude from GitHub language statistics.
 gui/lib/l10n/app_localizations*.dart linguist-generated=true
+**/*.g.dart linguist-generated=true
+**/*.freezed.dart linguist-generated=true
+**/*.gr.dart linguist-generated=true
+**/*.mocks.dart linguist-generated=true
+**/generated_plugin_registrant.* linguist-generated=true
+**/generated_plugins.cmake linguist-generated=true
+**/GeneratedPluginRegistrant.* linguist-generated=true
+**/ephemeral/** linguist-generated=true
+
+# Vendored third-party code: keep it in the repo, but out of language stats.
 core/third_party/** linguist-vendored=true
