@@ -33,6 +33,8 @@ class PluginController extends ChangeNotifier {
   PluginController({PluginService? service})
       : _service = service ?? PluginService();
 
+  PluginService get service => _service;
+
   List<PluginManifest> get installedPlugins =>
       List.unmodifiable(_installedPlugins);
   List<StorePlugin> get storeCatalog => List.unmodifiable(_storeCatalog);

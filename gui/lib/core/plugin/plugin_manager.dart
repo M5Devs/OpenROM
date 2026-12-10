@@ -128,6 +128,36 @@ class PluginManager {
     }
   }
 
+  /// Loads the full V3 inspection payload for an installed plugin, including
+  /// the resolved inline/sidecar UI and actions.
+  Future<Map<String, dynamic>?> inspectPlugin(String pluginId) async {
+    try {
+      final json = await _ffi.pluginInspect(pluginsDir, pluginId);
+      return json['success'] == true ? json : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Runs one V3 action with the supplied UI field values.
+  Future<Map<String, dynamic>> runPluginAction({
+    required String pluginId,
+    required String actionId,
+    required Map<String, dynamic> fields,
+    String outputDir = '',
+    void Function(double percent)? onProgress,
+    void Function(String line)? onLog,
+  }) =>
+      _ffi.pluginRunAction(
+        dir: pluginsDir,
+        id: pluginId,
+        action: actionId,
+        fields: fields,
+        outputDir: outputDir,
+        onProgress: onProgress,
+        onLog: onLog,
+      );
+
   Future<bool> uninstallPlugin(String pluginId) async {
     try {
       final json = await _ffi.pluginUninstall(pluginsDir, pluginId);

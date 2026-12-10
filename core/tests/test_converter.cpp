@@ -143,6 +143,88 @@ TEST_CASE("CSO keeps --block=2048 on a multi-gigabyte ISO") {
   unset_env("OPENROM_MAXCSO");
 }
 
+TEST_CASE("CISO routes GameCube/Wii through nintool") {
+  testutil::TempDir tmp("converter_ciso_wii");
+  const std::string nintool = make_mock_tool(tmp.path, "mock_nintool");
+  set_env("OPENROM_NINTOOL", nintool);
+
+  const auto iso = tmp.path / "wii_game.iso";
+  std::vector<uint8_t> iso_data(0x9000, 0);
+  const uint32_t gc_magic = 0xC2339F3D;
+  iso_data[0x1C] = static_cast<uint8_t>(gc_magic >> 24);
+  iso_data[0x1D] = static_cast<uint8_t>(gc_magic >> 16);
+  iso_data[0x1E] = static_cast<uint8_t>(gc_magic >> 8);
+  iso_data[0x1F] = static_cast<uint8_t>(gc_magic);
+  testutil::write_bytes(iso, iso_data);
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CISO";
+  Converter converter;
+  REQUIRE(converter.convert(job));
+  const auto args = read_lines(tmp.path / "mock_nintool_args.txt");
+  CHECK(contains(args, "convert"));
+  CHECK(openrom::get_extension(args.back()) == "ciso");
+
+  ConversionJob back;
+  back.filepath = (tmp.path / "wii_game.ciso").string();
+  back.output_dir = tmp.path.string();
+  back.target_format = "ISO";
+  std::vector<uint8_t> ciso_data(2048, 0);
+  std::memcpy(ciso_data.data(), "CISO", 4);
+  const uint32_t wii_block = 0x200000;
+  std::memcpy(ciso_data.data() + 4, &wii_block, 4);
+  testutil::write_bytes(tmp.path / "wii_game.ciso", ciso_data);
+  REQUIRE(converter.convert(back));
+  const auto back_args = read_lines(tmp.path / "mock_nintool_args.txt");
+  CHECK(contains(back_args, "convert"));
+  CHECK(openrom::get_extension(back_args.back()) == "iso");
+  unset_env("OPENROM_NINTOOL");
+}
+
+TEST_CASE("CISO routes PSP/PS2 through maxcso with a .ciso extension") {
+  testutil::TempDir tmp("converter_ciso_psp");
+  const std::string maxcso = make_mock_tool(tmp.path, "mock_maxcso_ciso");
+  set_env("OPENROM_MAXCSO", maxcso);
+
+  const auto iso = tmp.path / "ps2_game.iso";
+  std::vector<uint8_t> iso_data(0x9000, 0);
+  std::memcpy(iso_data.data() + 0x8000, "PLAYSTATION", 11);
+  testutil::write_bytes(iso, iso_data);
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CISO";
+  Converter converter;
+  REQUIRE(converter.convert(job));
+  auto args = read_lines(tmp.path / "mock_maxcso_ciso_args.txt");
+  CHECK(contains(args, "--block=2048"));
+  CHECK_FALSE(contains(args, "--decompress"));
+  CHECK(openrom::get_extension(args.back()) == "ciso");
+
+  const auto ciso = tmp.path / "psp_game.ciso";
+  std::vector<uint8_t> ciso_data(2048, 0);
+  std::memcpy(ciso_data.data(), "CISO", 4);
+  const uint32_t psp_header = 0x18;
+  const uint32_t psp_block = 2048;
+  std::memcpy(ciso_data.data() + 4, &psp_header, 4);
+  std::memcpy(ciso_data.data() + 12, &psp_block, 4);
+  ciso_data[16] = 1;
+  testutil::write_bytes(ciso, ciso_data);
+
+  ConversionJob back;
+  back.filepath = ciso.string();
+  back.output_dir = tmp.path.string();
+  back.target_format = "ISO";
+  REQUIRE(converter.convert(back));
+  args = read_lines(tmp.path / "mock_maxcso_ciso_args.txt");
+  CHECK(contains(args, "--decompress"));
+  CHECK(openrom::get_extension(args.back()) == "iso");
+  unset_env("OPENROM_MAXCSO");
+}
+
 TEST_CASE("CHD magic routes CD and DVD platforms correctly") {
   testutil::TempDir tmp("converter_chd");
   const std::string mock = make_mock_tool(tmp.path, "mock_chdman");

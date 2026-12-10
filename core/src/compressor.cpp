@@ -18,7 +18,8 @@ namespace {
 namespace fs = std::filesystem;
 
 const std::set<std::string> kExcludedExtensions = {
-    ".chd", ".cso", ".rvz", ".7z", ".zip", ".gz", ".zst", ".csz", ".zso"};
+    ".chd", ".cso", ".ciso", ".rvz", ".7z", ".zip", ".gz", ".zst",
+    ".csz", ".zso"};
 
 std::string seven_zip_level(const std::string& level) {
   if (level == "fast") return "1";

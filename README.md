@@ -65,7 +65,7 @@ Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++
 ## 🎮 Features
 
 ### 🔁 ROM Conversion
-- **Built-in conversion paths** — ISO, BIN, CUE, GDI, CDI, IMG, ECM, CHD, CSO, ZSO, RVZ, WIA, WBFS and GCZ. Xbox (XISO), Wii U (WUD/WUX/WUA), NKit and Sega Saturn SSP ship as community **`.orplug`** extensions.
+- **Built-in conversion paths** — ISO, BIN, CUE, GDI, CDI, IMG, ECM, CHD, CSO, CISO, ZSO, RVZ, WIA, WBFS and GCZ. Xbox (XISO), Wii U (WUD/WUX/WUA), NKit and Sega Saturn SSP ship as community **`.orplug`** extensions.
 - **Smart Platform Detection** — Magic byte detection for PS1, PS2, PSP, Xbox, GameCube, Wii, Dreamcast, Saturn, Sega CD — not size guessing.
 - **Real CHD Header Parsing** — Reads actual CHD v4/v5 headers to determine CD vs DVD type accurately.
 - **Correct CHD Codec Routing** — `createcd` for PS1/Dreamcast/Saturn/Sega CD, `createdvd` for PS2/GameCube/Wii/Xbox — never mixed up.
@@ -95,7 +95,7 @@ Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++
 ### 🗜️ Compression & Extraction
 - **ZIP support** — Compress ROMs or entire folders with fast / normal / ultra presets. Needs nothing installed.
 - **7Z support** — Compress and extract `.7z` archives (fast / normal / ultra) through an installed 7-Zip binary (`7zz`/`7z`), or one pointed to by `OPENROM_7Z`. Not bundled.
-- **Smart skip** — Already-compressed formats (CHD, CSO, RVZ, 7Z…) are automatically skipped.
+- **Smart skip** — Already-compressed formats (CHD, CSO, CISO, RVZ, 7Z…) are automatically skipped.
 - **Batch extraction** — Extract ZIP and 7Z archives with progress tracking.
 - **Delete source option** — Auto-clean source files after successful compression.
 
@@ -179,6 +179,7 @@ not supported and fail fast.
 |-------|--------|------|-------|
 | ISO | CHD | chdman | `createcd` for PS1/Dreamcast/Saturn/Sega CD, `createdvd` for PS2/GC/Wii/Xbox |
 | ISO | CSO | maxcso | PSP / PS2 — always `--block=2048` for PSP/PSVita hardware |
+| ISO | CISO | maxcso / nintool | PSP/PS2 via maxcso (2048-byte blocks); GameCube/Wii via `nintool convert` (2 MiB blocks) |
 | ISO | ZSO | maxcso | PSP / PSVita — `--format=zso --block=2048 --use-lz4brute` |
 | ISO | ECM | ecm | |
 | ISO | RVZ | nintool | GameCube / Wii |
@@ -190,6 +191,7 @@ not supported and fail fast.
 | CHD | ISO | chdman | |
 | CHD | BIN/CUE | chdman | |
 | CSO | ISO | maxcso | |
+| CISO | ISO | maxcso / nintool | Detects PSP/PS2 vs GameCube/Wii from the CISO header |
 | ZSO | ISO | maxcso | |
 | ECM | ISO / BIN | unecm | Auto-detects output format |
 | RVZ | ISO | nintool | GameCube / Wii |
@@ -237,6 +239,9 @@ openrom --input game.iso --format CHD --verify
 
 # Convert to ZSO (PSP / PS Vita Adrenaline-safe)
 openrom --input game.iso --format ZSO
+
+# Convert to CISO (PSP/PS2 or GameCube/Wii, chosen from the ISO header)
+openrom --input game.iso --format CISO
 
 # Force CD/DVD routing for an unrecognized image
 openrom --input unknown.img --format CHD --media cd

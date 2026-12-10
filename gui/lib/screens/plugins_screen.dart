@@ -14,6 +14,7 @@ import '../models/theme_config.dart';
 import '../services/deeplink_service.dart';
 import '../widgets/deep_link_dialog.dart';
 import '../widgets/orplug_builder_studio.dart';
+import '../widgets/plugin_action_panel.dart';
 import '../widgets/storefront_view.dart';
 
 class PluginsScreen extends StatefulWidget {
@@ -438,6 +439,23 @@ class _PluginsScreenState extends State<PluginsScreen>
                   ],
                 ),
               ),
+              if (_supportsActionUi(plugin)) ...[
+                const SizedBox(width: 8),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.accent,
+                    foregroundColor: Colors.black,
+                    minimumSize: const Size(100, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: () => _openPluginRunner(plugin, theme),
+                  icon: const Icon(Icons.play_arrow, size: 18),
+                  label: Text(_l10n.pluginRunAction),
+                ),
+              ],
+              const SizedBox(width: 8),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.redAccent,
@@ -495,6 +513,22 @@ class _PluginsScreenState extends State<PluginsScreen>
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  bool _supportsActionUi(PluginManifest plugin) =>
+      plugin.schemaVersion >= 3 &&
+      (plugin.actions.isNotEmpty || plugin.ui != null || plugin.hasExecution);
+
+  void _openPluginRunner(PluginManifest plugin, ThemeConfig theme) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: !_controller.isLoading,
+      builder: (ctx) => PluginActionPanel(
+        plugin: plugin,
+        theme: theme,
+        service: _controller.service,
       ),
     );
   }

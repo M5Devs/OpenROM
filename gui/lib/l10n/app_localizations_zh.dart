@@ -1217,6 +1217,83 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsSimdModeInfoBody =>
       'SIMD 模式在 x86_64 上使用单独的 chdman-simd 构建。它增加了三缓冲流水线，在计算当前 CHD 块哈希的同时解压后续块，并包含运行时调度的 AVX2 和 SHA-NI 哈希、zlib-ng inflate 以及 FLAC/LZMA 调优。CHD 创建和提取通常可提升至约 ~3x，同时 .chd 输出保持逐字节一致。不支持 AVX2 或 SHA-NI 的 CPU 会自动使用优化的 SSE2 代码路径。在 ARM64 上，或未安装 chdman-simd 时，OpenROM 会自动回退到标准 chdman 二进制文件。';
+
+  @override
+  String get pluginRunAction => '运行';
+
+  @override
+  String get pluginRunning => '正在运行...';
+
+  @override
+  String pluginRunSuccess(String name) {
+    return '$name 已成功完成';
+  }
+
+  @override
+  String pluginRunFailed(String error) {
+    return '插件操作失败：$error';
+  }
+
+  @override
+  String get pluginTrustVerified => '已验证发布者';
+
+  @override
+  String get pluginTrustScript => '脚本插件 — 在此设备上运行代码';
+
+  @override
+  String get pluginTrustUnverified => '未验证发布者';
+
+  @override
+  String get pluginUiTitle => '插件';
+
+  @override
+  String get pluginUiDescription => '填写字段并运行操作。';
+
+  @override
+  String get pluginUiSelectFile => '选择文件';
+
+  @override
+  String get pluginUiSelectFiles => '选择文件';
+
+  @override
+  String get pluginUiSaveFile => '选择输出文件';
+
+  @override
+  String get pluginUiSelectFolder => '选择文件夹';
+
+  @override
+  String get pluginUiOutputDir => '输出文件夹';
+
+  @override
+  String get pluginUiChooseOption => '选择一个选项';
+
+  @override
+  String get pluginUiRequired => '必填';
+
+  @override
+  String get pluginUiRun => '运行操作';
+
+  @override
+  String get pluginUiNoUi => '此插件不提供 UI。';
+
+  @override
+  String get pluginUiRequiredFields => '请先填写必填字段。';
+
+  @override
+  String get pluginUiLog => '输出';
+
+  @override
+  String pluginUiExitCode(int code) {
+    return '退出代码：$code';
+  }
+
+  @override
+  String get pluginUiScriptWarning => '此插件在 OpenROM 沙箱外运行脚本。请仅运行你信任的插件。';
+
+  @override
+  String pluginUiUnsupported(String type) {
+    return '不支持的 UI 元素：$type';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2432,4 +2509,81 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get settingsSimdModeInfoBody =>
       'SIMD 模式在 x86_64 上使用獨立的 chdman-simd 組建。它加入三緩衝管線，在計算目前 CHD 區塊雜湊的同時解壓縮後續區塊，並包含執行時分派的 AVX2 與 SHA-NI 雜湊、zlib-ng inflate 以及 FLAC/LZMA 調校。CHD 建立與擷取通常可提升至約 ~3x，同時 .chd 輸出保持逐位元組一致。不支援 AVX2 或 SHA-NI 的 CPU 會自動使用最佳化的 SSE2 程式碼路徑。在 ARM64 上，或未安裝 chdman-simd 時，OpenROM 會自動回退至標準 chdman 二進位檔。';
+
+  @override
+  String get pluginRunAction => '執行';
+
+  @override
+  String get pluginRunning => '執行中...';
+
+  @override
+  String pluginRunSuccess(String name) {
+    return '$name 已成功完成';
+  }
+
+  @override
+  String pluginRunFailed(String error) {
+    return '外掛操作失敗：$error';
+  }
+
+  @override
+  String get pluginTrustVerified => '已驗證發行者';
+
+  @override
+  String get pluginTrustScript => '指令碼外掛 — 在此裝置上執行程式碼';
+
+  @override
+  String get pluginTrustUnverified => '未驗證發行者';
+
+  @override
+  String get pluginUiTitle => '外掛';
+
+  @override
+  String get pluginUiDescription => '填寫欄位並執行操作。';
+
+  @override
+  String get pluginUiSelectFile => '選擇檔案';
+
+  @override
+  String get pluginUiSelectFiles => '選擇檔案';
+
+  @override
+  String get pluginUiSaveFile => '選擇輸出檔案';
+
+  @override
+  String get pluginUiSelectFolder => '選擇資料夾';
+
+  @override
+  String get pluginUiOutputDir => '輸出資料夾';
+
+  @override
+  String get pluginUiChooseOption => '選擇一個選項';
+
+  @override
+  String get pluginUiRequired => '必填';
+
+  @override
+  String get pluginUiRun => '執行操作';
+
+  @override
+  String get pluginUiNoUi => '此外掛不提供 UI。';
+
+  @override
+  String get pluginUiRequiredFields => '請先填寫必填欄位。';
+
+  @override
+  String get pluginUiLog => '輸出';
+
+  @override
+  String pluginUiExitCode(int code) {
+    return '結束代碼：$code';
+  }
+
+  @override
+  String get pluginUiScriptWarning => '此外掛在 OpenROM 沙箱外執行指令碼。請僅執行你信任的外掛。';
+
+  @override
+  String pluginUiUnsupported(String type) {
+    return '不支援的 UI 元素：$type';
+  }
 }

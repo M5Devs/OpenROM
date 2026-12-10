@@ -20,7 +20,7 @@ import 'plugin_version.dart';
 ///
 /// ```json
 /// {
-///   "schemaVersion": 2,
+///   "schemaVersion": 3,
 ///   "id": "xbox360-tools",
 ///   "name": "Xbox 360 Tools",
 ///   "version": "1.2.0",
@@ -54,7 +54,7 @@ import 'plugin_version.dart';
 /// ─────────────────────────────────────────────────────────────────────────
 
 /// Current manifest schema version understood by this build.
-const int kPluginSchemaVersion = 2;
+const int kPluginSchemaVersion = 3;
 
 /// Strict, case-sensitive plugin identifier: lowercase alphanumerics, `_`, `-`.
 final RegExp kPluginIdPattern = RegExp(r'^[a-z0-9_-]+$');
@@ -84,7 +84,13 @@ enum PluginArgKind {
   inputName,
 
   /// Basename of the output file.
-  outputName;
+  outputName,
+
+  /// One UI element's value.
+  field,
+
+  /// A multi-select UI element's values, spread into separate argv entries.
+  fieldList;
 
   static PluginArgKind? fromName(String name) {
     for (final kind in PluginArgKind.values) {
@@ -96,8 +102,17 @@ enum PluginArgKind {
 
 /// How a plugin executable is invoked.
 enum PluginExecutionKind {
-  /// Run a native binary / script via `Process.start`.
+  /// Run a native binary via `Process.start`.
   process,
+
+  /// Run a Python source entrypoint through the embedded runtime.
+  python,
+
+  /// Run a JavaScript source entrypoint through Node or QuickJS.
+  javascript,
+
+  /// Run a WebAssembly module in the sandbox.
+  wasm,
 
   /// Reserved for future in-process execution. Not supported yet.
   library;
@@ -117,19 +132,25 @@ class PluginArg {
   /// Only meaningful for [PluginArgKind.literal].
   final String value;
 
-  const PluginArg({required this.kind, this.value = ''});
+  /// UI element id referenced by [PluginArgKind.field] / [PluginArgKind.fieldList].
+  final String field;
+
+  const PluginArg({required this.kind, this.value = '', this.field = ''});
 
   factory PluginArg.fromJson(Map<String, dynamic> json) {
     final kind = PluginArgKind.fromName(json['kind'] as String? ?? '');
     return PluginArg(
       kind: kind ?? PluginArgKind.literal,
       value: json['value'] as String? ?? '',
+      field: json['field'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() => {
         'kind': kind.name,
         if (kind == PluginArgKind.literal) 'value': value,
+        if (kind == PluginArgKind.field || kind == PluginArgKind.fieldList)
+          'field': field,
       };
 
   /// Resolves this argument to a concrete argv element.
@@ -163,6 +184,49 @@ class PluginEnvironment {
       };
 }
 
+/// Runtime selector for source and wasm executions.
+class PluginRuntime {
+  final String name;
+  final String version;
+
+  const PluginRuntime({this.name = '', this.version = ''});
+
+  factory PluginRuntime.fromJson(Map<String, dynamic> json) => PluginRuntime(
+        name: json['name'] as String? ?? '',
+        version: json['version'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        if (version.isNotEmpty) 'version': version,
+      };
+}
+
+/// Resource limits applied by the host while running an execution.
+class PluginLimits {
+  final int wallClockSeconds;
+  final int cpuSeconds;
+  final int memoryMb;
+
+  const PluginLimits({
+    this.wallClockSeconds = 0,
+    this.cpuSeconds = 0,
+    this.memoryMb = 0,
+  });
+
+  factory PluginLimits.fromJson(Map<String, dynamic> json) => PluginLimits(
+        wallClockSeconds: (json['wallClockSeconds'] as num?)?.toInt() ?? 0,
+        cpuSeconds: (json['cpuSeconds'] as num?)?.toInt() ?? 0,
+        memoryMb: (json['memoryMb'] as num?)?.toInt() ?? 0,
+      );
+
+  Map<String, dynamic> toJson() => {
+        if (wallClockSeconds > 0) 'wallClockSeconds': wallClockSeconds,
+        if (cpuSeconds > 0) 'cpuSeconds': cpuSeconds,
+        if (memoryMb > 0) 'memoryMb': memoryMb,
+      };
+}
+
 /// Execution descriptor: the structured replacement for command templates.
 class PluginExecution {
   final PluginExecutionKind kind;
@@ -182,6 +246,24 @@ class PluginExecution {
   /// Environment variables injected into the child process. Plain data only.
   final Map<String, String> environment;
 
+  /// Python/JavaScript runtime selector.
+  final PluginRuntime runtime;
+
+  /// Source entrypoint for Python/JavaScript executions.
+  final String entrypoint;
+
+  /// WebAssembly module path for wasm executions.
+  final String module;
+
+  /// Host imports requested by a wasm module.
+  final List<String> imports;
+
+  /// Capability grants requested by the execution.
+  final List<String> permissions;
+
+  /// Resource limits enforced by the host.
+  final PluginLimits limits;
+
   const PluginExecution({
     this.kind = PluginExecutionKind.process,
     this.environments = const {},
@@ -189,6 +271,12 @@ class PluginExecution {
     this.successExitCodes = const [0],
     this.timeout = Duration.zero,
     this.environment = const {},
+    this.runtime = const PluginRuntime(),
+    this.entrypoint = '',
+    this.module = '',
+    this.imports = const [],
+    this.permissions = const [],
+    this.limits = const PluginLimits(),
   });
 
   factory PluginExecution.fromJson(Map<String, dynamic> json) {
@@ -223,16 +311,37 @@ class PluginExecution {
       timeout:
           Duration(seconds: (json['timeoutSeconds'] as num?)?.toInt() ?? 0),
       environment: rawEnv.map((k, v) => MapEntry(k, v.toString())),
+      runtime: json['runtime'] is Map<String, dynamic>
+          ? PluginRuntime.fromJson(json['runtime'] as Map<String, dynamic>)
+          : const PluginRuntime(),
+      entrypoint: json['entrypoint'] as String? ?? '',
+      module: json['module'] as String? ?? '',
+      imports: (json['imports'] as List<dynamic>? ?? [])
+          .whereType<String>()
+          .toList(),
+      permissions: (json['permissions'] as List<dynamic>? ?? [])
+          .whereType<String>()
+          .toList(),
+      limits: json['limits'] is Map<String, dynamic>
+          ? PluginLimits.fromJson(json['limits'] as Map<String, dynamic>)
+          : const PluginLimits(),
     );
   }
 
   Map<String, dynamic> toJson() => {
         'kind': kind.name,
-        'environments': environments.map((k, v) => MapEntry(k, v.toJson())),
-        'args': args.map((a) => a.toJson()).toList(),
+        if (environments.isNotEmpty)
+          'environments': environments.map((k, v) => MapEntry(k, v.toJson())),
+        if (args.isNotEmpty) 'args': args.map((a) => a.toJson()).toList(),
         'successExitCodes': successExitCodes,
         if (timeout.inSeconds > 0) 'timeoutSeconds': timeout.inSeconds,
         if (environment.isNotEmpty) 'environment': environment,
+        if (runtime.name.isNotEmpty) 'runtime': runtime.toJson(),
+        if (entrypoint.isNotEmpty) 'entrypoint': entrypoint,
+        if (module.isNotEmpty) 'module': module,
+        if (imports.isNotEmpty) 'imports': imports,
+        if (permissions.isNotEmpty) 'permissions': permissions,
+        if (limits.toJson().isNotEmpty) 'limits': limits.toJson(),
       };
 
   /// The binary descriptor for the current host, or `null` if the plugin does
@@ -240,7 +349,8 @@ class PluginExecution {
   PluginEnvironment? get currentEnvironment =>
       environments[currentPlatformKey()];
 
-  bool get supportsCurrentPlatform => currentEnvironment != null;
+  bool get supportsCurrentPlatform =>
+      kind != PluginExecutionKind.process || currentEnvironment != null;
 }
 
 /// A conversion route the plugin advertises (e.g. `CCI -> ISO`).
@@ -343,6 +453,224 @@ class PluginPublisher {
   }
 }
 
+/// One choice in a dropdown.
+class PluginUiOption {
+  final String value;
+  final String label;
+
+  const PluginUiOption({required this.value, required this.label});
+
+  factory PluginUiOption.fromJson(Map<String, dynamic> json) => PluginUiOption(
+        value: json['value'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {'value': value, 'label': label};
+}
+
+/// A declarative control in a plugin action form.
+class PluginUiElement {
+  final String type;
+  final String id;
+  final String label;
+  final String description;
+  final bool required;
+  final bool multiple;
+  final String mode;
+  final List<String> extensions;
+  final List<PluginUiOption> options;
+  final String defaultValue;
+  final bool defaultBool;
+  final String placeholder;
+  final String action;
+  final bool primary;
+  final String text;
+
+  const PluginUiElement({
+    required this.type,
+    this.id = '',
+    this.label = '',
+    this.description = '',
+    this.required = false,
+    this.multiple = false,
+    this.mode = '',
+    this.extensions = const [],
+    this.options = const [],
+    this.defaultValue = '',
+    this.defaultBool = false,
+    this.placeholder = '',
+    this.action = '',
+    this.primary = false,
+    this.text = '',
+  });
+
+  factory PluginUiElement.fromJson(Map<String, dynamic> json) =>
+      PluginUiElement(
+        type: json['type'] as String? ?? '',
+        id: json['id'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+        description: json['description'] as String? ?? '',
+        required: json['required'] as bool? ?? false,
+        multiple: json['multiple'] as bool? ?? false,
+        mode: json['mode'] as String? ?? '',
+        extensions: (json['extensions'] as List<dynamic>? ?? [])
+            .whereType<String>()
+            .toList(),
+        options: (json['options'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(PluginUiOption.fromJson)
+            .toList(),
+        defaultValue:
+            json['default'] is String ? json['default'] as String : '',
+        defaultBool: json['default'] is bool ? json['default'] as bool : false,
+        placeholder: json['placeholder'] as String? ?? '',
+        action: json['action'] as String? ?? '',
+        primary: json['primary'] as bool? ?? false,
+        text: json['text'] as String? ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        if (id.isNotEmpty) 'id': id,
+        if (label.isNotEmpty) 'label': label,
+        if (description.isNotEmpty) 'description': description,
+        if (required) 'required': true,
+        if (multiple) 'multiple': true,
+        if (mode.isNotEmpty) 'mode': mode,
+        if (extensions.isNotEmpty) 'extensions': extensions,
+        if (options.isNotEmpty)
+          'options': options.map((o) => o.toJson()).toList(),
+        if (defaultValue.isNotEmpty) 'default': defaultValue,
+        if (defaultBool) 'default': true,
+        if (placeholder.isNotEmpty) 'placeholder': placeholder,
+        if (action.isNotEmpty) 'action': action,
+        if (primary) 'primary': true,
+        if (text.isNotEmpty) 'text': text,
+      };
+}
+
+class PluginUiSection {
+  final String title;
+  final String description;
+  final List<PluginUiElement> elements;
+
+  const PluginUiSection({
+    this.title = '',
+    this.description = '',
+    this.elements = const [],
+  });
+
+  factory PluginUiSection.fromJson(Map<String, dynamic> json) =>
+      PluginUiSection(
+        title: json['title'] as String? ?? '',
+        description: json['description'] as String? ?? '',
+        elements: (json['elements'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(PluginUiElement.fromJson)
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        if (title.isNotEmpty) 'title': title,
+        if (description.isNotEmpty) 'description': description,
+        'elements': elements.map((e) => e.toJson()).toList(),
+      };
+}
+
+class PluginUiTab {
+  final String id;
+  final String label;
+  final String description;
+  final List<PluginUiSection> sections;
+
+  const PluginUiTab({
+    required this.id,
+    required this.label,
+    this.description = '',
+    this.sections = const [],
+  });
+
+  factory PluginUiTab.fromJson(Map<String, dynamic> json) => PluginUiTab(
+        id: json['id'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+        description: json['description'] as String? ?? '',
+        sections: (json['sections'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(PluginUiSection.fromJson)
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'label': label,
+        if (description.isNotEmpty) 'description': description,
+        'sections': sections.map((s) => s.toJson()).toList(),
+      };
+}
+
+class PluginUi {
+  final String title;
+  final String description;
+  final List<PluginUiTab> tabs;
+
+  const PluginUi(
+      {this.title = '', this.description = '', this.tabs = const []});
+
+  factory PluginUi.fromJson(Map<String, dynamic> json) => PluginUi(
+        title: json['title'] as String? ?? '',
+        description: json['description'] as String? ?? '',
+        tabs: (json['tabs'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(PluginUiTab.fromJson)
+            .toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        if (title.isNotEmpty) 'title': title,
+        if (description.isNotEmpty) 'description': description,
+        'tabs': tabs.map((t) => t.toJson()).toList(),
+      };
+}
+
+/// A separately-runnable action, each with its own execution descriptor.
+class PluginAction {
+  final String id;
+  final String label;
+  final String description;
+  final List<PluginRoute> routes;
+  final PluginExecution execution;
+
+  const PluginAction({
+    required this.id,
+    this.label = '',
+    this.description = '',
+    this.routes = const [],
+    this.execution = const PluginExecution(),
+  });
+
+  factory PluginAction.fromJson(Map<String, dynamic> json) => PluginAction(
+        id: json['id'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+        description: json['description'] as String? ?? '',
+        routes: (json['routes'] as List<dynamic>? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(PluginRoute.fromJson)
+            .toList(),
+        execution: json['execution'] is Map<String, dynamic>
+            ? PluginExecution.fromJson(
+                json['execution'] as Map<String, dynamic>)
+            : const PluginExecution(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        if (label.isNotEmpty) 'label': label,
+        if (description.isNotEmpty) 'description': description,
+        'execution': execution.toJson(),
+        if (routes.isNotEmpty) 'routes': routes.map((r) => r.toJson()).toList(),
+      };
+}
+
 /// The complete, validated plugin manifest.
 class PluginManifest {
   final int schemaVersion;
@@ -353,7 +681,23 @@ class PluginManifest {
   final String description;
   final PluginPublisher publisher;
   final List<PluginRoute> routes;
+
+  /// Top-level execution used by v1/v2 manifests and v3 single-execution plugins.
   final PluginExecution execution;
+
+  /// Whether [execution] is present in the manifest. v3 action-only plugins
+  /// leave this false and carry their executions in [actions].
+  final bool hasExecution;
+
+  /// Independently-runnable actions (v3).
+  final List<PluginAction> actions;
+
+  /// Inline UI descriptor (v3).
+  final PluginUi? ui;
+
+  /// Relative path to a UI sidecar, when the manifest uses `"ui": "ui.json"`.
+  final String uiFile;
+
   final List<PluginExtension> extensions;
 
   /// Storefront category (e.g. `Nintendo`, `Utility`). Free-form: the store
@@ -371,6 +715,10 @@ class PluginManifest {
     required this.publisher,
     this.routes = const [],
     this.execution = const PluginExecution(),
+    this.hasExecution = true,
+    this.actions = const [],
+    this.ui,
+    this.uiFile = '',
     this.extensions = const [],
     this.category = '',
   });
@@ -393,8 +741,21 @@ class PluginManifest {
 
     final rawRoutes = json['routes'] as List<dynamic>?;
     final rawExecution = json['execution'] as Map<String, dynamic>?;
+    final rawActions = json['actions'] as List<dynamic>?;
+    final rawUi = json['ui'];
+    final structured = rawRoutes != null ||
+        rawExecution != null ||
+        rawActions != null ||
+        ((json['schemaVersion'] as num?)?.toInt() ?? 0) >= 2;
 
-    if (rawRoutes != null || rawExecution != null) {
+    if (structured) {
+      PluginUi? ui;
+      var uiFile = '';
+      if (rawUi is Map<String, dynamic>) {
+        ui = PluginUi.fromJson(rawUi);
+      } else if (rawUi is String) {
+        uiFile = rawUi;
+      }
       return PluginManifest(
         schemaVersion:
             (json['schemaVersion'] as num?)?.toInt() ?? kPluginSchemaVersion,
@@ -412,6 +773,13 @@ class PluginManifest {
         execution: rawExecution != null
             ? PluginExecution.fromJson(rawExecution)
             : const PluginExecution(),
+        hasExecution: rawExecution != null,
+        actions: (rawActions ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(PluginAction.fromJson)
+            .toList(),
+        ui: ui,
+        uiFile: uiFile,
         extensions: extensions,
         category: json['category'] as String? ?? '',
       );
@@ -474,6 +842,7 @@ class PluginManifest {
         environments: environments,
         args: legacyArgs,
       ),
+      hasExecution: true,
       extensions: extensions,
       category: json['category'] as String? ?? '',
     );
@@ -532,7 +901,13 @@ class PluginManifest {
         'description': description,
         'publisher': publisher.toJson(),
         'routes': routes.map((r) => r.toJson()).toList(),
-        'execution': execution.toJson(),
+        if (hasExecution) 'execution': execution.toJson(),
+        if (actions.isNotEmpty)
+          'actions': actions.map((a) => a.toJson()).toList(),
+        if (ui != null)
+          'ui': ui!.toJson()
+        else if (uiFile.isNotEmpty)
+          'ui': uiFile,
         'extensions': extensions.map((e) => e.toJson()).toList(),
         if (category.isNotEmpty) 'category': category,
       };
@@ -547,6 +922,19 @@ class PluginManifest {
   List<PluginRoute> get conversions => routes;
 
   PluginEnvironment? get currentPlatformBinary => execution.currentEnvironment;
+
+  /// Every execution the manifest declares, including per-action executions.
+  List<PluginExecution> get executions => [
+        if (hasExecution) execution,
+        for (final action in actions) action.execution,
+      ];
+
+  PluginAction? findAction(String actionId) {
+    for (final action in actions) {
+      if (action.id == actionId) return action;
+    }
+    return null;
+  }
 
   /// Full structural validation. Returns an empty list when the manifest is
   /// valid; otherwise one human-readable message per problem.
@@ -580,41 +968,124 @@ class PluginManifest {
       errors.add('Plugin "publisher.id" is required.');
     }
 
-    if (execution.kind == PluginExecutionKind.process) {
-      if (execution.environments.isEmpty) {
+    if (schemaVersion >= 3) {
+      if (hasExecution && actions.isNotEmpty) {
         errors.add(
-            'Plugin "execution.environments" must declare at least one platform binary.');
+            'Plugin must declare either "execution" or "actions", not both.');
+      } else if (!hasExecution && actions.isEmpty) {
+        errors.add(
+            'Plugin must declare either "execution" or a non-empty "actions" array.');
       }
-      if (execution.args.isEmpty) {
-        errors
-            .add('Plugin "execution.args" must contain at least one argument.');
+    } else if (!hasExecution) {
+      errors.add('Plugin "execution" is required.');
+    }
+
+    final actionIds = <String>{};
+    if (hasExecution) {
+      _validateExecution(execution, 'Plugin "execution"', errors);
+    }
+    for (final action in actions) {
+      final label = 'Action "${action.id}"';
+      if (!RegExp(r'^[a-z][a-z0-9_-]*$').hasMatch(action.id)) {
+        errors.add(
+            'Action id must match ^[a-z][a-z0-9_-]*\$ (got "${action.id}").');
       }
-      if (execution.successExitCodes.isEmpty) {
-        errors.add('Plugin "execution.successExitCodes" must not be empty.');
+      if (!actionIds.add(action.id)) {
+        errors.add('Duplicate action id "${action.id}".');
       }
-      execution.environments.forEach((key, env) {
-        if (env.executable.trim().isEmpty) {
-          errors.add('Plugin binary for "$key" is missing an "executable".');
-        } else if (_isUnsafeRelativePath(env.executable)) {
-          errors.add(
-              'Plugin binary for "$key" must be a relative path inside the plugin (got "${env.executable}").');
+      _validateExecution(action.execution, '$label execution', errors);
+      for (final route in action.routes) {
+        if (route.from.trim().isEmpty || route.to.trim().isEmpty) {
+          errors.add('$label route "from"/"to" must not be empty.');
         }
-        if (env.sha256.trim().isEmpty) {
-          errors
-              .add('Plugin binary for "$key" is missing a "sha256" checksum.');
-        } else if (!_isHex64(env.sha256)) {
+      }
+    }
+
+    final elementIds = <String>{};
+    final tabIds = <String>{};
+    if (ui != null) {
+      if (ui!.tabs.isEmpty) {
+        errors.add('Plugin "ui.tabs" must contain at least one tab.');
+      }
+      for (final tab in ui!.tabs) {
+        if (!RegExp(r'^[a-z][a-z0-9_-]*$').hasMatch(tab.id)) {
           errors.add(
-              'Plugin binary for "$key" has a malformed "sha256" (expected 64 hex chars).');
+              'UI tab id must match ^[a-z][a-z0-9_-]*\$ (got "${tab.id}").');
         }
-      });
-      for (var i = 0; i < execution.args.length; i++) {
-        final arg = execution.args[i];
-        if (arg.kind == PluginArgKind.literal && arg.value.isEmpty) {
-          errors.add('Plugin "execution.args" contains an empty literal.');
+        if (!tabIds.add(tab.id)) {
+          errors.add('Duplicate UI tab id "${tab.id}".');
         }
-        if (arg.kind == PluginArgKind.executable && i != 0) {
-          errors.add(
-              'Plugin "execution.args" may only use the "executable" token as its first argument.');
+        if (tab.label.trim().isEmpty) {
+          errors.add('UI tab "${tab.id}" is missing a label.');
+        }
+        if (tab.sections.isEmpty) {
+          errors.add('UI tab "${tab.id}" must contain a section.');
+        }
+        for (final section in tab.sections) {
+          if (section.elements.isEmpty) {
+            errors.add('UI tab "${tab.id}" has an empty section.');
+          }
+          for (final element in section.elements) {
+            const types = {
+              'filePicker',
+              'folderPicker',
+              'dropdown',
+              'checkbox',
+              'textField',
+              'button',
+              'note',
+            };
+            if (!types.contains(element.type)) {
+              errors.add('UI element has unknown type "${element.type}".');
+            }
+            if (element.id.isNotEmpty) {
+              if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(element.id)) {
+                errors.add(
+                    'UI element id must match ^[a-z][a-z0-9_]*\$ (got "${element.id}").');
+              }
+              if (!elementIds.add(element.id)) {
+                errors.add('Duplicate UI element id "${element.id}".');
+              }
+            }
+            if (element.type != 'note' && element.id.trim().isEmpty) {
+              errors.add(
+                  'UI element of type "${element.type}" is missing an id.');
+            }
+            if (element.type != 'note' && element.label.trim().isEmpty) {
+              errors.add('UI element "${element.id}" is missing a label.');
+            }
+            if (element.type == 'dropdown' && element.options.isEmpty) {
+              errors.add('UI dropdown "${element.id}" must declare options.');
+            }
+            if (element.type == 'button' && element.action.isEmpty) {
+              errors.add('UI button "${element.id}" is missing an action.');
+            }
+            if (element.type == 'button' &&
+                element.action.isNotEmpty &&
+                !actionIds.contains(element.action)) {
+              errors.add(
+                  'UI button "${element.id}" references unknown action "${element.action}".');
+            }
+            if (element.type == 'note' && element.text.isEmpty) {
+              errors.add('UI note is missing text.');
+            }
+          }
+        }
+      }
+    }
+
+    // A sidecar UI is loaded by the host before execution; field references
+    // cannot be resolved until then.
+    if (ui != null || uiFile.isEmpty) {
+      for (final exec in executions) {
+        for (final arg in exec.args) {
+          if ((arg.kind == PluginArgKind.field ||
+                  arg.kind == PluginArgKind.fieldList) &&
+              arg.field.isNotEmpty &&
+              !elementIds.contains(arg.field)) {
+            errors.add(
+                'Plugin execution references unknown UI field "${arg.field}".');
+          }
         }
       }
     }
@@ -637,8 +1108,135 @@ class PluginManifest {
     return errors;
   }
 
-  /// True when the manifest declares it can run on the current host.
-  bool get supportsHostPlatform => execution.supportsCurrentPlatform;
+  void _validateExecution(
+    PluginExecution exec,
+    String label,
+    List<String> errors,
+  ) {
+    if (exec.kind == PluginExecutionKind.library) {
+      errors.add('$label uses unsupported execution kind "library".');
+      return;
+    }
+    if (exec.kind == PluginExecutionKind.process) {
+      if (exec.environments.isEmpty) {
+        errors.add(
+            '$label.environments must declare at least one platform binary.');
+      }
+      if (exec.args.isEmpty) {
+        errors.add('$label.args must contain at least one argument.');
+      } else if (schemaVersion >= 3 &&
+          exec.args.first.kind != PluginArgKind.executable) {
+        errors.add('$label.args must start with an "executable" argument.');
+      }
+      exec.environments.forEach((key, env) {
+        if (env.executable.trim().isEmpty) {
+          errors.add('Plugin binary for "$key" is missing an "executable".');
+        } else if (_isUnsafeRelativePath(env.executable)) {
+          errors.add(
+              'Plugin binary for "$key" must be a relative path inside the plugin (got "${env.executable}").');
+        }
+        if (env.sha256.trim().isEmpty) {
+          errors
+              .add('Plugin binary for "$key" is missing a "sha256" checksum.');
+        } else if (!_isHex64(env.sha256)) {
+          errors.add(
+              'Plugin binary for "$key" has a malformed "sha256" (expected 64 hex chars).');
+        }
+      });
+    } else if (exec.kind == PluginExecutionKind.python) {
+      if (exec.runtime.name != 'python') {
+        errors.add('$label.runtime.name must be "python".');
+      }
+      if (exec.entrypoint.trim().isEmpty ||
+          _isUnsafeRelativePath(exec.entrypoint)) {
+        errors.add(
+            '$label.entrypoint must be a relative path inside the plugin.');
+      } else if (!exec.entrypoint.toLowerCase().endsWith('.py')) {
+        errors.add('$label.entrypoint must end in .py.');
+      }
+    } else if (exec.kind == PluginExecutionKind.javascript) {
+      if (exec.runtime.name != 'node' && exec.runtime.name != 'quickjs') {
+        errors.add('$label.runtime.name must be "node" or "quickjs".');
+      }
+      final lower = exec.entrypoint.toLowerCase();
+      if (exec.entrypoint.trim().isEmpty ||
+          _isUnsafeRelativePath(exec.entrypoint)) {
+        errors.add(
+            '$label.entrypoint must be a relative path inside the plugin.');
+      } else if (!lower.endsWith('.js') &&
+          !lower.endsWith('.mjs') &&
+          !lower.endsWith('.cjs')) {
+        errors.add('$label.entrypoint must end in .js, .mjs or .cjs.');
+      }
+    } else if (exec.kind == PluginExecutionKind.wasm) {
+      if (exec.module.trim().isEmpty || _isUnsafeRelativePath(exec.module)) {
+        errors.add('$label.module must be a relative path inside the plugin.');
+      } else if (!exec.module.toLowerCase().endsWith('.wasm')) {
+        errors.add('$label.module must end in .wasm.');
+      }
+    }
+
+    if (exec.kind != PluginExecutionKind.process) {
+      for (final arg in exec.args) {
+        if (arg.kind == PluginArgKind.executable) {
+          errors.add('$label must not use the "executable" argument kind.');
+          break;
+        }
+      }
+    }
+
+    if (exec.successExitCodes.isEmpty) {
+      errors.add('$label.successExitCodes must not be empty.');
+    }
+
+    const permissions = {
+      'fs.read:input',
+      'fs.read:plugin',
+      'fs.write:output',
+      'fs.write:plugin',
+      'net:download',
+      'process:spawn',
+    };
+    final seenPermissions = <String>{};
+    for (final permission in exec.permissions) {
+      if (!permissions.contains(permission)) {
+        errors.add('$label has unknown permission "$permission".');
+      }
+      if (!seenPermissions.add(permission)) {
+        errors.add('$label lists duplicate permission "$permission".');
+      }
+    }
+    if (exec.limits.wallClockSeconds < 0 ||
+        exec.limits.cpuSeconds < 0 ||
+        exec.limits.memoryMb < 0) {
+      errors.add('$label.limits values must be non-negative.');
+    } else if (exec.limits.memoryMb > 0 && exec.limits.memoryMb < 16) {
+      errors.add('$label.limits.memoryMb must be at least 16.');
+    }
+
+    for (var i = 0; i < exec.args.length; i++) {
+      final arg = exec.args[i];
+      if (arg.kind == PluginArgKind.literal && arg.value.isEmpty) {
+        errors.add('$label.args contains an empty literal.');
+      }
+      if (arg.kind == PluginArgKind.executable && i != 0) {
+        errors.add(
+            '$label.args may only use the "executable" token as its first argument.');
+      }
+      if ((arg.kind == PluginArgKind.field ||
+              arg.kind == PluginArgKind.fieldList) &&
+          arg.field.isEmpty) {
+        errors
+            .add('$label.args ${arg.kind.name} requires a non-empty "field".');
+      }
+    }
+  }
+
+  /// True when every execution the manifest declares can run on this host.
+  bool get supportsHostPlatform {
+    final all = executions;
+    return all.isNotEmpty && all.every((e) => e.supportsCurrentPlatform);
+  }
 
   static bool _isUnsafeRelativePath(String path) {
     if (path.trim().isEmpty) return true;

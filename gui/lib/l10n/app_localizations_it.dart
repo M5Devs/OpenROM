@@ -1255,4 +1255,82 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsSimdModeInfoBody =>
       'SIMD Mode uses a separate chdman-simd build on x86_64. It adds a triple-buffer pipeline that decompresses upcoming CHD hunks while hashing the current one, runtime-dispatched AVX2 and SHA-NI hashing, zlib-ng inflate, and FLAC/LZMA tuning. CHD creation and extraction are typically up to ~3x faster, while the .chd output stays byte-identical. CPUs without AVX2 or SHA-NI automatically use optimized SSE2 code paths. On ARM64, or when chdman-simd is not installed, OpenROM automatically falls back to the standard chdman binary.';
+
+  @override
+  String get pluginRunAction => 'Run';
+
+  @override
+  String get pluginRunning => 'Running...';
+
+  @override
+  String pluginRunSuccess(String name) {
+    return '$name completed successfully';
+  }
+
+  @override
+  String pluginRunFailed(String error) {
+    return 'Plugin action failed: $error';
+  }
+
+  @override
+  String get pluginTrustVerified => 'Verified publisher';
+
+  @override
+  String get pluginTrustScript => 'Script plugin — runs code on this device';
+
+  @override
+  String get pluginTrustUnverified => 'Unverified publisher';
+
+  @override
+  String get pluginUiTitle => 'Plugin';
+
+  @override
+  String get pluginUiDescription => 'Fill in the fields and run an action.';
+
+  @override
+  String get pluginUiSelectFile => 'Select File';
+
+  @override
+  String get pluginUiSelectFiles => 'Select Files';
+
+  @override
+  String get pluginUiSaveFile => 'Choose Output File';
+
+  @override
+  String get pluginUiSelectFolder => 'Select Folder';
+
+  @override
+  String get pluginUiOutputDir => 'Output Folder';
+
+  @override
+  String get pluginUiChooseOption => 'Choose an option';
+
+  @override
+  String get pluginUiRequired => 'Required';
+
+  @override
+  String get pluginUiRun => 'Run Action';
+
+  @override
+  String get pluginUiNoUi => 'This plugin does not provide a UI.';
+
+  @override
+  String get pluginUiRequiredFields => 'Fill in the required fields first.';
+
+  @override
+  String get pluginUiLog => 'Output';
+
+  @override
+  String pluginUiExitCode(int code) {
+    return 'Exit code: $code';
+  }
+
+  @override
+  String get pluginUiScriptWarning =>
+      'This plugin runs a script outside the OpenROM sandbox. Only run plugins you trust.';
+
+  @override
+  String pluginUiUnsupported(String type) {
+    return 'Unsupported UI element: $type';
+  }
 }

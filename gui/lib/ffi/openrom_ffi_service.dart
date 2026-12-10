@@ -12,6 +12,7 @@ import 'package:ffi/ffi.dart';
 import 'openrom_bindings.dart';
 
 typedef FfiProgress = void Function(double percent);
+typedef FfiLog = void Function(String line);
 
 /// Loads the C++ core and executes each native operation in a worker isolate.
 ///
@@ -315,6 +316,31 @@ class OpenRomFfiService {
       _run<Map<String, dynamic>>(
           'pluginValidate', {'path': path, 'coreVersion': coreVersion});
 
+  Future<Map<String, dynamic>> pluginInspect(String dir, String id) =>
+      _run<Map<String, dynamic>>('pluginInspect', {'dir': dir, 'id': id});
+
+  Future<Map<String, dynamic>> pluginRunAction({
+    required String dir,
+    required String id,
+    required String action,
+    required Map<String, dynamic> fields,
+    required String outputDir,
+    FfiProgress? onProgress,
+    FfiLog? onLog,
+  }) =>
+      _run<Map<String, dynamic>>(
+        'pluginRunAction',
+        {
+          'dir': dir,
+          'id': id,
+          'action': action,
+          'fields': fields,
+          'outputDir': outputDir,
+        },
+        onProgress: onProgress,
+        onLog: onLog,
+      );
+
   Future<Map<String, dynamic>> pluginPack(String dir,
           {String? outputPath, String coreVersion = '3.9.0'}) =>
       _run<Map<String, dynamic>>('pluginPack', {
@@ -370,7 +396,7 @@ class OpenRomFfiService {
       });
 
   Future<T> _run<T>(String op, Map<String, Object?> args,
-      {FfiProgress? onProgress}) async {
+      {FfiProgress? onProgress, FfiLog? onLog}) async {
     final libPath = await _path();
     final receive = ReceivePort();
     final errors = ReceivePort();
@@ -390,6 +416,10 @@ class OpenRomFfiService {
     sub = receive.listen((message) {
       if (message is Map && message['type'] == 'progress') {
         onProgress?.call((message['value'] as num).toDouble());
+        return;
+      }
+      if (message is Map && message['type'] == 'log') {
+        onLog?.call(message['value'] as String);
         return;
       }
       if (message is Map && message['type'] == 'error') {
@@ -511,6 +541,10 @@ dynamic _dispatch(
     case 'pluginValidate':
       return _jsonMap(
           b.pluginValidate(a['path'] as String, a['coreVersion'] as String));
+    case 'pluginInspect':
+      return _jsonMap(b.pluginInspect(a['dir'] as String, a['id'] as String));
+    case 'pluginRunAction':
+      return _pluginRunAction(b, a, send);
     case 'pluginPack':
       return _jsonMap(b.pluginPack(a['dir'] as String,
           a['outputPath'] as String, a['coreVersion'] as String));
@@ -625,6 +659,45 @@ Map<String, dynamic> _header(OpenRomBindings b, String path) {
       'confidence': _str(r.confidence),
     };
   } finally {
+    calloc.free(out);
+  }
+}
+
+Map<String, dynamic> _pluginRunAction(
+    OpenRomBindings b, Map<String, Object?> a, SendPort send) {
+  final out = calloc<OpenRomPluginActionResult>();
+  final progress =
+      NativeCallable<Void Function(Double, Pointer<Void>)>.isolateLocal(
+          (double percent, Pointer<Void> _) {
+    send.send(<String, Object?>{'type': 'progress', 'value': percent});
+  });
+  final log =
+      NativeCallable<Void Function(Pointer<Utf8>, Pointer<Void>)>.isolateLocal(
+          (Pointer<Utf8> line, Pointer<Void> _) {
+    send.send(<String, Object?>{'type': 'log', 'value': line.toDartString()});
+  });
+  try {
+    final ok = b.pluginRunAction(
+      a['dir'] as String,
+      a['id'] as String,
+      a['action'] as String,
+      jsonEncode(a['fields']),
+      a['outputDir'] as String,
+      out,
+      progress.nativeFunction,
+      log.nativeFunction,
+      nullptr,
+    );
+    final r = out.ref;
+    if (ok == 0) throw StateError(_str(r.error));
+    return {
+      'success': true,
+      'exit_code': r.exitCode,
+      'output_path': _str(r.outputPath),
+    };
+  } finally {
+    progress.close();
+    log.close();
     calloc.free(out);
   }
 }

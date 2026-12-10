@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <optional>
@@ -42,17 +43,22 @@ enum class PluginArgKind {
   Cue,
   InputName,
   OutputName,
+  Field,
+  FieldList,
 };
 
 std::string plugin_arg_kind_name(PluginArgKind kind);
 std::optional<PluginArgKind> plugin_arg_kind_from_name(const std::string& name);
 
-enum class PluginExecutionKind { Process, Library };
+enum class PluginExecutionKind { Process, Python, Javascript, Wasm, Library };
 std::string plugin_execution_kind_name(PluginExecutionKind kind);
+std::optional<PluginExecutionKind> plugin_execution_kind_from_name(
+    const std::string& name);
 
 struct PluginArg {
   PluginArgKind kind = PluginArgKind::Literal;
   std::string value;
+  std::string field;
 
   static PluginArg from_json(const nlohmann::json& json);
   nlohmann::json to_json() const;
@@ -68,9 +74,32 @@ struct PluginEnvironment {
   nlohmann::json to_json() const;
 };
 
+struct PluginRuntime {
+  std::string name;
+  std::string version;
+
+  static PluginRuntime from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
+struct PluginLimits {
+  int wall_clock_seconds = 0;
+  int cpu_seconds = 0;
+  int memory_mb = 0;
+
+  static PluginLimits from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
 struct PluginExecution {
   PluginExecutionKind kind = PluginExecutionKind::Process;
   std::map<std::string, PluginEnvironment> environments;
+  PluginRuntime runtime;
+  std::string entrypoint;
+  std::string module;
+  std::vector<std::string> imports;
+  std::vector<std::string> permissions;
+  PluginLimits limits;
   std::vector<PluginArg> args;
   std::vector<int> success_exit_codes{0};
   int timeout_seconds = 0;
@@ -80,6 +109,10 @@ struct PluginExecution {
   nlohmann::json to_json() const;
   std::optional<PluginEnvironment> current_environment() const;
   bool supports_current_platform() const;
+  bool is_script() const {
+    return kind == PluginExecutionKind::Python ||
+           kind == PluginExecutionKind::Javascript;
+  }
 };
 
 struct PluginRoute {
@@ -112,6 +145,74 @@ struct PluginPublisher {
   nlohmann::json to_json() const;
 };
 
+struct PluginUiOption {
+  std::string value;
+  std::string label;
+
+  static PluginUiOption from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
+struct PluginUiElement {
+  std::string type;
+  std::string id;
+  std::string label;
+  std::string description;
+  std::vector<std::string> extensions;
+  bool multiple = false;
+  std::string mode = "open";
+  bool required = false;
+  std::vector<PluginUiOption> options;
+  std::string default_value;
+  bool default_bool = false;
+  std::string placeholder;
+  std::string action;
+  bool primary = false;
+  std::string text;
+
+  static PluginUiElement from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
+struct PluginUiSection {
+  std::string title;
+  std::string description;
+  std::vector<PluginUiElement> elements;
+
+  static PluginUiSection from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
+struct PluginUiTab {
+  std::string id;
+  std::string label;
+  std::string description;
+  std::vector<PluginUiSection> sections;
+
+  static PluginUiTab from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
+struct PluginUi {
+  std::string title;
+  std::string description;
+  std::vector<PluginUiTab> tabs;
+
+  static PluginUi from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
+struct PluginAction {
+  std::string id;
+  std::string label;
+  std::string description;
+  std::vector<PluginRoute> routes;
+  PluginExecution execution;
+
+  static PluginAction from_json(const nlohmann::json& json);
+  nlohmann::json to_json() const;
+};
+
 struct PluginManifest {
   int schema_version = 2;
   std::string id;
@@ -121,22 +222,35 @@ struct PluginManifest {
   std::string description;
   PluginPublisher publisher;
   std::vector<PluginRoute> routes;
+  bool has_execution = false;
   PluginExecution execution;
+  std::vector<PluginAction> actions;
+  std::optional<PluginUi> ui;
+  std::string ui_file;
+  std::string ui_error;
   std::vector<PluginExtension> extensions;
   std::string category;
 
   static PluginManifest from_json(const nlohmann::json& json);
   nlohmann::json to_json() const;
   std::vector<std::string> validate() const;
-  bool supports_host_platform() const {
-    return execution.supports_current_platform();
-  }
+  bool load_ui_from_directory(const std::string& plugin_dir, std::string& error);
+  bool load_ui_from_json(const nlohmann::json& json, std::string& error);
+  const PluginAction* find_action(const std::string& action_id) const;
+  std::vector<const PluginExecution*> executions() const;
+  bool supports_host_platform() const;
 };
 
 std::string current_platform_key();
 
+/// Returns `plugin.json`, or the `<id>.plugin.json` sidecar name, when either
+/// exists in `dir`. Returns an empty path when neither is present.
+std::filesystem::path find_plugin_manifest(
+    const std::filesystem::path& dir);
+
 struct RegisteredConversion {
   std::string plugin_id;
+  std::string action_id;
   std::string from;
   std::string to;
   bool override = false;
@@ -239,8 +353,11 @@ class PluginInstaller {
 struct PluginRunResult {
   bool success = false;
   int exit_code = -1;
+  std::string output_path;
   std::string error;
 };
+
+using PluginFieldValues = std::map<std::string, std::vector<std::string>>;
 
 class PluginExecutor {
  public:
@@ -253,7 +370,21 @@ class PluginExecutor {
       const std::function<void(const std::string&)>& on_log = nullptr,
       const std::function<void(double)>& on_progress = nullptr);
 
+  PluginRunResult run_action(
+      const PluginManifest& manifest, const std::string& action_id,
+      const PluginFieldValues& fields, const std::string& output_dir,
+      const std::function<void(const std::string&)>& on_log = nullptr,
+      const std::function<void(double)>& on_progress = nullptr);
+
  private:
+  PluginRunResult run_execution(
+      const std::string& plugin_id, const PluginExecution& execution,
+      const std::string& input_path, const std::string& output_path,
+      const std::string& output_dir, const std::string& cue_path,
+      const PluginFieldValues& fields,
+      const std::function<void(const std::string&)>& on_log,
+      const std::function<void(double)>& on_progress);
+
   std::string plugins_dir_;
 };
 

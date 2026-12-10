@@ -50,6 +50,7 @@ class ConversionJob {
         ratio = 0.60;
         break;
       case 'CSO':
+      case 'CISO':
         ratio = compression == 'Max'
             ? 0.60
             : compression == 'Fast'

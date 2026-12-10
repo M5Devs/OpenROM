@@ -52,6 +52,28 @@ class PluginService {
     return await _pluginManager.installPluginDetailed(orplugPath);
   }
 
+  String get pluginsDir => _pluginManager.pluginsDir;
+
+  Future<Map<String, dynamic>?> inspectPlugin(String pluginId) =>
+      _pluginManager.inspectPlugin(pluginId);
+
+  Future<Map<String, dynamic>> runPluginAction({
+    required String pluginId,
+    required String actionId,
+    required Map<String, dynamic> fields,
+    String outputDir = '',
+    void Function(double percent)? onProgress,
+    void Function(String line)? onLog,
+  }) =>
+      _pluginManager.runPluginAction(
+        pluginId: pluginId,
+        actionId: actionId,
+        fields: fields,
+        outputDir: outputDir,
+        onProgress: onProgress,
+        onLog: onLog,
+      );
+
   /// Uninstalls a plugin by its ID.
   Future<bool> uninstallPlugin(String pluginId) async {
     return await _pluginManager.uninstallPlugin(pluginId);

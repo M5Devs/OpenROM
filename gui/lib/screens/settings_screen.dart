@@ -70,7 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _raUsernameController;
   late TextEditingController _raApiKeyController;
 
-  final List<String> _formats = ['CHD', 'CSO', 'ECM', 'RVZ', 'XISO'];
+  final List<String> _formats = ['CHD', 'CSO', 'CISO', 'ECM', 'RVZ', 'XISO'];
   final List<String> _compressionLevels = ['Normal', 'High', 'Max'];
 
   @override

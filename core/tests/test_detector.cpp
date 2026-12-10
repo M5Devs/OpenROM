@@ -35,13 +35,15 @@ TEST_CASE("detect_file format and target matrix") {
   };
   const std::vector<Case> cases = {
       {"tom_jerry.bin.ecm", "ECM", {"ISO", "BIN"}},
-      {"game.iso", "ISO", {"CHD", "CSO", "ZSO", "ECM", "RVZ"}},
+      {"game.iso", "ISO", {"CHD", "CSO", "CISO", "ZSO", "ECM", "RVZ"}},
       {"disc.bin", "BIN", {"CHD", "ECM"}},
       {"disc.cue", "CUE", {"CHD"}},
       {"sonic.gdi", "GDI", {"CHD"}},
       {"halo.chd", "CHD", {"ISO", "BIN/CUE"}},
       {"psp_game.cso", "CSO", {"ISO"}},
       {"psp_game.zso", "ZSO", {"ISO"}},
+      {"psp_game.ciso", "CISO", {"ISO"}},
+      {"wii_game.ciso", "CISO", {"ISO"}},
       {"game360.cci", "CCI", {}},
       {"game360.zar", "ZAR", {}},
   };
@@ -56,6 +58,38 @@ TEST_CASE("detect_file format and target matrix") {
     CHECK(info.format == item.format);
     CHECK(info.valid_targets == item.targets);
   }
+}
+
+TEST_CASE("CISO magic distinguishes Wii from PSP/PS2") {
+  testutil::TempDir tmp("detector_ciso_platforms");
+
+  auto psp = tmp.path / "psp_game.ciso";
+  std::vector<uint8_t> psp_data(2048, 0);
+  std::memcpy(psp_data.data(), "CISO", 4);
+  const uint32_t psp_header = 0x18;
+  const uint32_t psp_block = 2048;
+  std::memcpy(psp_data.data() + 4, &psp_header, 4);
+  std::memcpy(psp_data.data() + 12, &psp_block, 4);
+  psp_data[16] = 1;
+  testutil::write_bytes(psp, psp_data);
+  FileInfo psp_info;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(psp), psp_info, error));
+  CHECK(psp_info.format == "CISO");
+  CHECK(psp_info.platform == "PSP / PS2");
+  CHECK(psp_info.valid_targets == std::vector<std::string>{"ISO"});
+
+  auto wii = tmp.path / "wii_game.ciso";
+  std::vector<uint8_t> wii_data(2048, 0);
+  std::memcpy(wii_data.data(), "CISO", 4);
+  const uint32_t wii_block = 0x200000;
+  std::memcpy(wii_data.data() + 4, &wii_block, 4);
+  testutil::write_bytes(wii, wii_data);
+  FileInfo wii_info;
+  REQUIRE(detect_file(to_utf8(wii), wii_info, error));
+  CHECK(wii_info.format == "CISO");
+  CHECK(wii_info.platform == "GameCube / Wii");
+  CHECK(wii_info.valid_targets == std::vector<std::string>{"ISO"});
 }
 
 TEST_CASE("WUA and unknown ISO platform detection") {

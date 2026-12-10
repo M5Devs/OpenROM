@@ -1267,4 +1267,84 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsSimdModeInfoBody =>
       'O modo SIMD usa uma compilação separada do chdman-simd em x86_64. Ele adiciona um pipeline de triplo buffer que descompacta os próximos hunks do CHD enquanto calcula o hash do atual, hash AVX2 e SHA-NI com despacho em tempo de execução, inflate com zlib-ng e ajustes de FLAC/LZMA. A criação e extração de CHD normalmente ficam até ~3x mais rápidas, enquanto a saída .chd permanece idêntica byte a byte. CPUs sem AVX2 ou SHA-NI usam automaticamente caminhos SSE2 otimizados. Em ARM64, ou quando o chdman-simd não está instalado, o OpenROM volta automaticamente ao binário chdman padrão.';
+
+  @override
+  String get pluginRunAction => 'Executar';
+
+  @override
+  String get pluginRunning => 'Executando...';
+
+  @override
+  String pluginRunSuccess(String name) {
+    return '$name concluído com sucesso';
+  }
+
+  @override
+  String pluginRunFailed(String error) {
+    return 'A ação do plugin falhou: $error';
+  }
+
+  @override
+  String get pluginTrustVerified => 'Editor verificado';
+
+  @override
+  String get pluginTrustScript =>
+      'Plugin de script — executa código neste dispositivo';
+
+  @override
+  String get pluginTrustUnverified => 'Editor não verificado';
+
+  @override
+  String get pluginUiTitle => 'Plugin';
+
+  @override
+  String get pluginUiDescription => 'Preencha os campos e execute uma ação.';
+
+  @override
+  String get pluginUiSelectFile => 'Selecionar arquivo';
+
+  @override
+  String get pluginUiSelectFiles => 'Selecionar arquivos';
+
+  @override
+  String get pluginUiSaveFile => 'Escolher arquivo de saída';
+
+  @override
+  String get pluginUiSelectFolder => 'Selecionar pasta';
+
+  @override
+  String get pluginUiOutputDir => 'Pasta de saída';
+
+  @override
+  String get pluginUiChooseOption => 'Escolha uma opção';
+
+  @override
+  String get pluginUiRequired => 'Obrigatório';
+
+  @override
+  String get pluginUiRun => 'Executar ação';
+
+  @override
+  String get pluginUiNoUi => 'Este plugin não fornece uma interface.';
+
+  @override
+  String get pluginUiRequiredFields =>
+      'Preencha os campos obrigatórios primeiro.';
+
+  @override
+  String get pluginUiLog => 'Saída';
+
+  @override
+  String pluginUiExitCode(int code) {
+    return 'Código de saída: $code';
+  }
+
+  @override
+  String get pluginUiScriptWarning =>
+      'Este plugin executa um script fora do sandbox do OpenROM. Execute apenas plugins confiáveis.';
+
+  @override
+  String pluginUiUnsupported(String type) {
+    return 'Elemento de interface não suportado: $type';
+  }
 }

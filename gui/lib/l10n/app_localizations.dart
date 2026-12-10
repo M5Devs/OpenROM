@@ -2378,6 +2378,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SIMD Mode uses a separate chdman-simd build on x86_64. It adds a triple-buffer pipeline that decompresses upcoming CHD hunks while hashing the current one, runtime-dispatched AVX2 and SHA-NI hashing, zlib-ng inflate, and FLAC/LZMA tuning. CHD creation and extraction are typically up to ~3x faster, while the .chd output stays byte-identical. CPUs without AVX2 or SHA-NI automatically use optimized SSE2 code paths. On ARM64, or when chdman-simd is not installed, OpenROM automatically falls back to the standard chdman binary.'**
   String get settingsSimdModeInfoBody;
+
+  /// No description provided for @pluginRunAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get pluginRunAction;
+
+  /// No description provided for @pluginRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running...'**
+  String get pluginRunning;
+
+  /// No description provided for @pluginRunSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} completed successfully'**
+  String pluginRunSuccess(String name);
+
+  /// No description provided for @pluginRunFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin action failed: {error}'**
+  String pluginRunFailed(String error);
+
+  /// No description provided for @pluginTrustVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified publisher'**
+  String get pluginTrustVerified;
+
+  /// No description provided for @pluginTrustScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Script plugin — runs code on this device'**
+  String get pluginTrustScript;
+
+  /// No description provided for @pluginTrustUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified publisher'**
+  String get pluginTrustUnverified;
+
+  /// No description provided for @pluginUiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin'**
+  String get pluginUiTitle;
+
+  /// No description provided for @pluginUiDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the fields and run an action.'**
+  String get pluginUiDescription;
+
+  /// No description provided for @pluginUiSelectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select File'**
+  String get pluginUiSelectFile;
+
+  /// No description provided for @pluginUiSelectFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Files'**
+  String get pluginUiSelectFiles;
+
+  /// No description provided for @pluginUiSaveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Output File'**
+  String get pluginUiSaveFile;
+
+  /// No description provided for @pluginUiSelectFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Folder'**
+  String get pluginUiSelectFolder;
+
+  /// No description provided for @pluginUiOutputDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Output Folder'**
+  String get pluginUiOutputDir;
+
+  /// No description provided for @pluginUiChooseOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an option'**
+  String get pluginUiChooseOption;
+
+  /// No description provided for @pluginUiRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get pluginUiRequired;
+
+  /// No description provided for @pluginUiRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Action'**
+  String get pluginUiRun;
+
+  /// No description provided for @pluginUiNoUi.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin does not provide a UI.'**
+  String get pluginUiNoUi;
+
+  /// No description provided for @pluginUiRequiredFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the required fields first.'**
+  String get pluginUiRequiredFields;
+
+  /// No description provided for @pluginUiLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get pluginUiLog;
+
+  /// No description provided for @pluginUiExitCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit code: {code}'**
+  String pluginUiExitCode(int code);
+
+  /// No description provided for @pluginUiScriptWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin runs a script outside the OpenROM sandbox. Only run plugins you trust.'**
+  String get pluginUiScriptWarning;
+
+  /// No description provided for @pluginUiUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported UI element: {type}'**
+  String pluginUiUnsupported(String type);
 }
 
 class _AppLocalizationsDelegate

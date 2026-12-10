@@ -143,6 +143,8 @@ Trace: *user drops `game.bin` in the GUI and clicks Convert to CHD.*
           CHD   → _toChd()      → chdman createcd|createdvd  (codec per platform)
           ISO   → _fromChd()    → chdman extractcd|extractdvd
           CSO   → _toCso()      → maxcso --block=2048 --threads=N
+          CISO  → _toCso() / _toNintool()
+                → maxcso for PSP/PS2, nintool for GameCube/Wii
           ZSO   → _toCso()      → maxcso --format=zso --block=2048 --use-lz4brute
           RVZ   → _toRvz()      → nintool convert
           ECM   → _toEcm()/_fromEcm() → ecm / unecm
@@ -265,10 +267,10 @@ runtime):
 | Tool | Used for | Handler in `converter.cpp` |
 |------|----------|-----------------------------|
 | `chdman` | CD/DVD ⇄ CHD, verify | `_toChd`, `_fromChd`, `verifyChd` |
-| `maxcso` | ISO ⇄ CSO/ZSO | `_toCso`, `_csoToIso` |
+| `maxcso` | ISO ⇄ CSO/CISO/ZSO | `to_cso`, `cso_to_iso` |
 | `ecm` / `unecm` | ISO/BIN ⇄ ECM | `_toEcm`, `_fromEcm` |
 | ~~`extract-xiso`~~ | XISO pack/unpack | community extension |
-| `nintool` | RVZ/WIA/WBFS/GCZ ⇄ ISO | `_toRvz`, `_fromNintool` |
+| `nintool` | RVZ/WIA/WBFS/GCZ/CISO ⇄ ISO | `to_nintool`, `from_nintool` |
 | ~~`nkit`~~ | WUD/WUX/WUA/NKIT ⇄ ISO | community extension |
 | ~~`XGDTool`~~ | CCI/ZAR ⇄ ISO (not on macOS) | community extension |
 | `xdelta3` | xdelta/VCDIFF patches (GUI-side) | `gui/lib/patcher/xdelta_patcher.dart` |

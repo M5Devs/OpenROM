@@ -52,6 +52,7 @@ class _CompressorTabState extends State<CompressorTab> {
   static const Set<String> _excludedExtensions = {
     '.chd',
     '.cso',
+    '.ciso',
     '.rvz',
     '.7z',
     '.zip',

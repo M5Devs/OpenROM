@@ -61,6 +61,13 @@ std::string extension_of(const std::string& path) {
   return dot == std::string::npos ? std::string() : name.substr(dot + 1);
 }
 
+bool is_nintendo_disc_platform(const std::string& platform) {
+  const std::string lower = lower_ascii(platform);
+  return (lower.find("gamecube") != std::string::npos ||
+          lower.find("wii") != std::string::npos) &&
+         lower.find("wii u") == std::string::npos;
+}
+
 bool platform_matches(const std::string& platform,
                       const std::vector<std::string>& keywords) {
   const std::string lower_platform = lower_ascii(platform);
@@ -237,6 +244,16 @@ bool Converter::dispatch(ConversionJob& job) {
     return false;
   }
 
+  if (tgt == "CISO" && fmt == "ISO") {
+    return is_nintendo_disc_platform(info.platform)
+               ? to_nintool(job, job.filepath, "CISO")
+               : to_cso(job, job.filepath);
+  }
+  if (fmt == "CISO" && tgt == "ISO") {
+    return is_nintendo_disc_platform(info.platform)
+               ? from_nintool(job, job.filepath)
+               : cso_to_iso(job, job.filepath);
+  }
   if (tgt == "CHD") return to_chd(job, job.filepath, info);
   if (fmt == "CHD" && (tgt == "ISO" || tgt == "BIN" || tgt == "BIN/CUE")) {
     return from_chd(job, job.filepath, info);
@@ -347,8 +364,11 @@ bool Converter::from_chd(ConversionJob& job, const std::string& src,
 
 bool Converter::to_cso(ConversionJob& job, const std::string& src) {
   const std::string maxcso = resolver_->resolve("maxcso");
-  const bool is_zso = upper_ascii(job.target_format) == "ZSO";
-  const std::string out = out_path(job, src, is_zso ? ".zso" : ".cso");
+  const std::string target = upper_ascii(job.target_format);
+  const bool is_zso = target == "ZSO";
+  const bool is_ciso = target == "CISO";
+  const std::string out =
+      out_path(job, src, is_zso ? ".zso" : (is_ciso ? ".ciso" : ".cso"));
   const unsigned threads = std::max(1u, std::thread::hardware_concurrency());
 
   std::vector<std::string> args = {maxcso, "--threads=" + std::to_string(threads),
@@ -365,8 +385,9 @@ bool Converter::to_cso(ConversionJob& job, const std::string& src) {
   args.push_back("-o");
   args.push_back(out);
 
-  log(job, std::string("[") + (is_zso ? "ZSO" : "CSO") + "] " +
-               basename(from_utf8(src)) + " → " + basename(from_utf8(out)));
+  log(job, std::string("[") + (is_zso ? "ZSO" : (is_ciso ? "CISO" : "CSO")) +
+               "] " + basename(from_utf8(src)) + " → " +
+               basename(from_utf8(out)));
   return run_command(job, args);
 }
 

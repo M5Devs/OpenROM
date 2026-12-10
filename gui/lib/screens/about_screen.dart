@@ -83,7 +83,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'OpenROM converts ROM files across popular formats (ISO, CHD, CSO, ECM, RVZ) '
+                      'OpenROM converts ROM files across popular formats (ISO, CHD, CSO, CISO, ECM, RVZ) '
                       'using bundled CLI utilities (chdman, maxcso, ecm, nintool). '
                       'Additional formats are available as community extensions.',
                       textAlign: TextAlign.center,

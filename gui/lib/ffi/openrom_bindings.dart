@@ -74,6 +74,17 @@ final class OpenRomPatchBuildResult extends Struct {
   external Array<Uint8> error;
 }
 
+final class OpenRomPluginActionResult extends Struct {
+  @Int32()
+  external int success;
+  @Int32()
+  external int exitCode;
+  @Array(1024)
+  external Array<Uint8> outputPath;
+  @Array(512)
+  external Array<Uint8> error;
+}
+
 final class OpenRomDcpResult extends Struct {
   @Int32()
   external int success;
@@ -166,6 +177,28 @@ typedef _SevenStrD = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>,
     Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
 typedef _ProgressC
     = Pointer<NativeFunction<Void Function(Double, Pointer<Void>)>>;
+typedef _LogC
+    = Pointer<NativeFunction<Void Function(Pointer<Utf8>, Pointer<Void>)>>;
+typedef _PluginRunActionC = Int32 Function(
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<OpenRomPluginActionResult>,
+    _ProgressC,
+    _LogC,
+    Pointer<Void>);
+typedef _PluginRunActionD = int Function(
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<OpenRomPluginActionResult>,
+    _ProgressC,
+    _LogC,
+    Pointer<Void>);
 typedef _HashExC = Int32 Function(
     Pointer<Utf8>, Pointer<OpenRomHashResult>, _ProgressC, Pointer<Void>);
 typedef _HashExD = int Function(
@@ -347,6 +380,11 @@ class OpenRomBindings {
       _lib.lookupFunction<_TwoStrC, _TwoStrD>('openrom_plugin_uninstall_json');
   late final _SevenStrD _pluginRun =
       _lib.lookupFunction<_SevenStrC, _SevenStrD>('openrom_plugin_run_json');
+  late final _TwoStrD _pluginInspect =
+      _lib.lookupFunction<_TwoStrC, _TwoStrD>('openrom_plugin_inspect_json');
+  late final _PluginRunActionD _pluginRunAction =
+      _lib.lookupFunction<_PluginRunActionC, _PluginRunActionD>(
+          'openrom_run_plugin_action');
 
   OpenRomBindings._(this._lib);
   factory OpenRomBindings.open(String path) =>
@@ -784,6 +822,42 @@ class OpenRomBindings {
           a, b, c, d, verify, deleteSource, settleSeconds, simd ? 1 : 0);
     } finally {
       for (final p in [a, b, c, d]) {
+        malloc.free(p);
+      }
+    }
+  }
+
+  String pluginInspect(String dir, String id) {
+    _clear();
+    final a = dir.toNativeUtf8(), b = id.toNativeUtf8();
+    try {
+      return _take(_pluginInspect(a, b));
+    } finally {
+      malloc.free(a);
+      malloc.free(b);
+    }
+  }
+
+  int pluginRunAction(
+      String dir,
+      String id,
+      String action,
+      String fieldsJson,
+      String outputDir,
+      Pointer<OpenRomPluginActionResult> out,
+      Pointer<NativeFunction<Void Function(Double, Pointer<Void>)>> progress,
+      Pointer<NativeFunction<Void Function(Pointer<Utf8>, Pointer<Void>)>> log,
+      Pointer<Void> user) {
+    _clear();
+    final a = dir.toNativeUtf8(),
+        b = id.toNativeUtf8(),
+        c = action.toNativeUtf8(),
+        d = fieldsJson.toNativeUtf8(),
+        e = outputDir.toNativeUtf8();
+    try {
+      return _pluginRunAction(a, b, c, d, e, out, progress, log, user);
+    } finally {
+      for (final p in [a, b, c, d, e]) {
         malloc.free(p);
       }
     }

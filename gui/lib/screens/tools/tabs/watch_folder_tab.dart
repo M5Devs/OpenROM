@@ -23,6 +23,7 @@ class _WatchFolderTabState extends State<WatchFolderTab>
     'CHD',
     'RVZ',
     'CSO',
+    'CISO',
     'ECM',
     'ISO',
     'BIN/CUE'

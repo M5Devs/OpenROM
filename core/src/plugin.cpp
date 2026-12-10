@@ -19,6 +19,7 @@
 #include "config.h"
 #include "hash.h"
 #include "process.h"
+#include "tools.h"
 #include "zip.h"
 
 namespace openrom {
@@ -212,12 +213,75 @@ std::vector<std::string> tokenize_legacy(const std::string& value) {
 }
 
 PluginArg legacy_token_to_arg(const std::string& token) {
-  if (token == "{bin}") return {PluginArgKind::Executable, ""};
-  if (token == "{in}") return {PluginArgKind::Input, ""};
-  if (token == "{out}") return {PluginArgKind::Output, ""};
-  if (token == "{outdir}") return {PluginArgKind::OutputDir, ""};
-  if (token == "{cue}" || token == "{out_cue}") return {PluginArgKind::Cue, ""};
-  return {PluginArgKind::Literal, token};
+  if (token == "{bin}") return {PluginArgKind::Executable, "", ""};
+  if (token == "{in}") return {PluginArgKind::Input, "", ""};
+  if (token == "{out}") return {PluginArgKind::Output, "", ""};
+  if (token == "{outdir}") return {PluginArgKind::OutputDir, "", ""};
+  if (token == "{cue}" || token == "{out_cue}") return {PluginArgKind::Cue, "", ""};
+  return {PluginArgKind::Literal, token, ""};
+}
+
+std::string find_runtime(const std::string& name, std::string& error) {
+  const char* override_env = nullptr;
+  if (name == "python") override_env = std::getenv("OPENROM_PYTHON");
+  else if (name == "node") override_env = std::getenv("OPENROM_NODE");
+  else if (name == "quickjs") override_env = std::getenv("OPENROM_QJS");
+  if (override_env && *override_env) {
+    if (fs::is_regular_file(from_utf8(override_env))) return override_env;
+    error = std::string("Configured runtime path does not exist: ") +
+            override_env;
+    return {};
+  }
+
+  std::vector<std::string> candidates;
+  if (name == "python") candidates = {"python3", "python"};
+  else if (name == "node") candidates = {"node", "nodejs"};
+  else if (name == "quickjs") candidates = {"qjs", "quickjs"};
+  else candidates = {name};
+
+  ToolResolver resolver;
+  for (const auto& candidate : candidates) {
+    const std::string resolved = resolver.resolve(candidate);
+    if (resolved != candidate && fs::is_regular_file(from_utf8(resolved))) {
+      return resolved;
+    }
+    if (fs::is_regular_file(from_utf8(candidate))) return candidate;
+  }
+
+  const char* path_env = std::getenv("PATH");
+  if (path_env) {
+    const char separator =
+#ifdef _WIN32
+        ';';
+#else
+        ':';
+#endif
+    std::stringstream stream(path_env);
+    std::string dir;
+    while (std::getline(stream, dir, separator)) {
+      if (dir.empty()) continue;
+      for (const auto& candidate : candidates) {
+        fs::path path = from_utf8(dir) / candidate;
+#ifdef _WIN32
+        const fs::path exe = path.string() + ".exe";
+        if (fs::is_regular_file(exe)) return to_utf8(exe);
+#endif
+        if (fs::is_regular_file(path)) return to_utf8(path);
+      }
+    }
+  }
+
+  if (name == "python") {
+    error =
+        "Python 3 runtime not found. Install python3 or set OPENROM_PYTHON.";
+  } else if (name == "node") {
+    error = "Node.js runtime not found. Install node or set OPENROM_NODE.";
+  } else if (name == "quickjs") {
+    error = "QuickJS runtime not found. Install qjs or set OPENROM_QJS.";
+  } else {
+    error = "Runtime not found: " + name;
+  }
+  return {};
 }
 
 }  // namespace
@@ -311,6 +375,8 @@ std::string plugin_arg_kind_name(PluginArgKind kind) {
     case PluginArgKind::Cue: return "cue";
     case PluginArgKind::InputName: return "inputName";
     case PluginArgKind::OutputName: return "outputName";
+    case PluginArgKind::Field: return "field";
+    case PluginArgKind::FieldList: return "fieldList";
   }
   return "literal";
 }
@@ -319,14 +385,32 @@ std::optional<PluginArgKind> plugin_arg_kind_from_name(const std::string& name) 
   for (auto kind : {PluginArgKind::Executable, PluginArgKind::Literal,
                     PluginArgKind::Input, PluginArgKind::Output,
                     PluginArgKind::OutputDir, PluginArgKind::Cue,
-                    PluginArgKind::InputName, PluginArgKind::OutputName}) {
+                    PluginArgKind::InputName, PluginArgKind::OutputName,
+                    PluginArgKind::Field, PluginArgKind::FieldList}) {
     if (plugin_arg_kind_name(kind) == name) return kind;
   }
   return std::nullopt;
 }
 
 std::string plugin_execution_kind_name(PluginExecutionKind kind) {
-  return kind == PluginExecutionKind::Process ? "process" : "library";
+  switch (kind) {
+    case PluginExecutionKind::Process: return "process";
+    case PluginExecutionKind::Python: return "python";
+    case PluginExecutionKind::Javascript: return "javascript";
+    case PluginExecutionKind::Wasm: return "wasm";
+    case PluginExecutionKind::Library: return "library";
+  }
+  return "process";
+}
+
+std::optional<PluginExecutionKind> plugin_execution_kind_from_name(
+    const std::string& name) {
+  for (auto kind : {PluginExecutionKind::Process, PluginExecutionKind::Python,
+                    PluginExecutionKind::Javascript, PluginExecutionKind::Wasm,
+                    PluginExecutionKind::Library}) {
+    if (plugin_execution_kind_name(kind) == name) return kind;
+  }
+  return std::nullopt;
 }
 
 PluginArg PluginArg::from_json(const nlohmann::json& json) {
@@ -334,12 +418,16 @@ PluginArg PluginArg::from_json(const nlohmann::json& json) {
   arg.kind = plugin_arg_kind_from_name(jstr(json, "kind")).value_or(
       PluginArgKind::Literal);
   arg.value = jstr(json, "value");
+  arg.field = jstr(json, "field");
   return arg;
 }
 
 nlohmann::json PluginArg::to_json() const {
   nlohmann::json json{{"kind", plugin_arg_kind_name(kind)}};
   if (kind == PluginArgKind::Literal) json["value"] = value;
+  if (kind == PluginArgKind::Field || kind == PluginArgKind::FieldList) {
+    json["field"] = field;
+  }
   return json;
 }
 
@@ -359,15 +447,68 @@ nlohmann::json PluginEnvironment::to_json() const {
   return {{"executable", executable}, {"sha256", sha256}};
 }
 
+PluginRuntime PluginRuntime::from_json(const nlohmann::json& json) {
+  return {jstr(json, "name"), jstr(json, "version")};
+}
+
+nlohmann::json PluginRuntime::to_json() const {
+  nlohmann::json json{{"name", name}};
+  if (!version.empty()) json["version"] = version;
+  return json;
+}
+
+PluginLimits PluginLimits::from_json(const nlohmann::json& json) {
+  PluginLimits limits;
+  if (json.is_object()) {
+    if (json.contains("wallClockSeconds") && json["wallClockSeconds"].is_number_integer()) {
+      limits.wall_clock_seconds = json["wallClockSeconds"].get<int>();
+    }
+    if (json.contains("cpuSeconds") && json["cpuSeconds"].is_number_integer()) {
+      limits.cpu_seconds = json["cpuSeconds"].get<int>();
+    }
+    if (json.contains("memoryMb") && json["memoryMb"].is_number_integer()) {
+      limits.memory_mb = json["memoryMb"].get<int>();
+    }
+  }
+  return limits;
+}
+
+nlohmann::json PluginLimits::to_json() const {
+  nlohmann::json json = nlohmann::json::object();
+  if (wall_clock_seconds > 0) json["wallClockSeconds"] = wall_clock_seconds;
+  if (cpu_seconds > 0) json["cpuSeconds"] = cpu_seconds;
+  if (memory_mb > 0) json["memoryMb"] = memory_mb;
+  return json;
+}
+
 PluginExecution PluginExecution::from_json(const nlohmann::json& json) {
   PluginExecution execution;
-  execution.kind = jstr(json, "kind", "process") == "library"
-                       ? PluginExecutionKind::Library
-                       : PluginExecutionKind::Process;
+  execution.kind = plugin_execution_kind_from_name(jstr(json, "kind", "process"))
+                       .value_or(PluginExecutionKind::Process);
   if (json.contains("environments") && json["environments"].is_object()) {
     for (const auto& [key, value] : json["environments"].items()) {
       execution.environments[key] = PluginEnvironment::from_json(value);
     }
+  }
+  if (json.contains("runtime") && json["runtime"].is_object()) {
+    execution.runtime = PluginRuntime::from_json(json["runtime"]);
+  }
+  execution.entrypoint = jstr(json, "entrypoint");
+  execution.module = jstr(json, "module");
+  if (json.contains("imports") && json["imports"].is_array()) {
+    for (const auto& value : json["imports"]) {
+      if (value.is_string()) execution.imports.push_back(value.get<std::string>());
+    }
+  }
+  if (json.contains("permissions") && json["permissions"].is_array()) {
+    for (const auto& value : json["permissions"]) {
+      if (value.is_string()) {
+        execution.permissions.push_back(value.get<std::string>());
+      }
+    }
+  }
+  if (json.contains("limits") && json["limits"].is_object()) {
+    execution.limits = PluginLimits::from_json(json["limits"]);
   }
   if (json.contains("args") && json["args"].is_array()) {
     for (const auto& value : json["args"]) {
@@ -403,10 +544,19 @@ nlohmann::json PluginExecution::to_json() const {
   }
   nlohmann::json args = nlohmann::json::array();
   for (const auto& arg : this->args) args.push_back(arg.to_json());
-  nlohmann::json json{{"kind", plugin_execution_kind_name(kind)},
-                      {"environments", environments},
-                      {"args", args},
-                      {"successExitCodes", success_exit_codes}};
+  nlohmann::json json{{"kind", plugin_execution_kind_name(kind)}};
+  if (!environments.empty()) json["environments"] = environments;
+  if (!runtime.name.empty()) json["runtime"] = runtime.to_json();
+  if (!entrypoint.empty()) json["entrypoint"] = entrypoint;
+  if (!module.empty()) json["module"] = module;
+  if (!imports.empty()) json["imports"] = imports;
+  if (!permissions.empty()) json["permissions"] = permissions;
+  if (limits.wall_clock_seconds > 0 || limits.cpu_seconds > 0 ||
+      limits.memory_mb > 0) {
+    json["limits"] = limits.to_json();
+  }
+  json["args"] = args;
+  json["successExitCodes"] = success_exit_codes;
   if (timeout_seconds > 0) json["timeoutSeconds"] = timeout_seconds;
   if (!environment.empty()) json["environment"] = environment;
   return json;
@@ -419,6 +569,7 @@ std::optional<PluginEnvironment> PluginExecution::current_environment() const {
 }
 
 bool PluginExecution::supports_current_platform() const {
+  if (kind != PluginExecutionKind::Process) return true;
   return current_environment().has_value();
 }
 
@@ -462,6 +613,171 @@ nlohmann::json PluginPublisher::to_json() const {
   return {{"id", id}, {"name", name}, {"verified", verified}};
 }
 
+PluginUiOption PluginUiOption::from_json(const nlohmann::json& json) {
+  return {jstr(json, "value"), jstr(json, "label")};
+}
+
+nlohmann::json PluginUiOption::to_json() const {
+  return {{"value", value}, {"label", label}};
+}
+
+PluginUiElement PluginUiElement::from_json(const nlohmann::json& json) {
+  PluginUiElement element;
+  element.type = jstr(json, "type");
+  element.id = jstr(json, "id");
+  element.label = jstr(json, "label");
+  element.description = jstr(json, "description");
+  element.multiple = jbool(json, "multiple");
+  element.mode = jstr(json, "mode", "open");
+  element.required = jbool(json, "required");
+  element.placeholder = jstr(json, "placeholder");
+  element.action = jstr(json, "action");
+  element.primary = jbool(json, "primary");
+  element.text = jstr(json, "text");
+  if (json.contains("extensions") && json["extensions"].is_array()) {
+    for (const auto& value : json["extensions"]) {
+      if (value.is_string()) element.extensions.push_back(value.get<std::string>());
+    }
+  }
+  if (json.contains("options") && json["options"].is_array()) {
+    for (const auto& value : json["options"]) {
+      if (value.is_object()) element.options.push_back(PluginUiOption::from_json(value));
+    }
+  }
+  if (json.contains("default")) {
+    if (json["default"].is_boolean()) {
+      element.default_bool = json["default"].get<bool>();
+    } else if (json["default"].is_string()) {
+      element.default_value = json["default"].get<std::string>();
+    }
+  }
+  return element;
+}
+
+nlohmann::json PluginUiElement::to_json() const {
+  nlohmann::json json{{"type", type}};
+  if (!id.empty()) json["id"] = id;
+  if (!label.empty()) json["label"] = label;
+  if (!description.empty()) json["description"] = description;
+  if (type == "filePicker") {
+    if (!extensions.empty()) json["extensions"] = extensions;
+    if (multiple) json["multiple"] = true;
+    if (mode != "open") json["mode"] = mode;
+  }
+  if (type == "filePicker" || type == "folderPicker" || type == "textField") {
+    if (required) json["required"] = true;
+  }
+  if (type == "dropdown") {
+    nlohmann::json options = nlohmann::json::array();
+    for (const auto& option : this->options) options.push_back(option.to_json());
+    json["options"] = options;
+    if (!default_value.empty()) json["default"] = default_value;
+  }
+  if (type == "checkbox") {
+    if (default_bool) json["default"] = true;
+  }
+  if (type == "textField") {
+    if (!placeholder.empty()) json["placeholder"] = placeholder;
+    if (!default_value.empty()) json["default"] = default_value;
+  }
+  if (type == "button") {
+    json["action"] = action;
+    if (primary) json["primary"] = true;
+  }
+  if (type == "note") json["text"] = text;
+  return json;
+}
+
+PluginUiSection PluginUiSection::from_json(const nlohmann::json& json) {
+  PluginUiSection section;
+  section.title = jstr(json, "title");
+  section.description = jstr(json, "description");
+  if (json.contains("elements") && json["elements"].is_array()) {
+    for (const auto& value : json["elements"]) {
+      if (value.is_object()) section.elements.push_back(PluginUiElement::from_json(value));
+    }
+  }
+  return section;
+}
+
+nlohmann::json PluginUiSection::to_json() const {
+  nlohmann::json json = nlohmann::json::object();
+  if (!title.empty()) json["title"] = title;
+  if (!description.empty()) json["description"] = description;
+  nlohmann::json elements = nlohmann::json::array();
+  for (const auto& element : this->elements) elements.push_back(element.to_json());
+  json["elements"] = elements;
+  return json;
+}
+
+PluginUiTab PluginUiTab::from_json(const nlohmann::json& json) {
+  PluginUiTab tab;
+  tab.id = jstr(json, "id");
+  tab.label = jstr(json, "label");
+  tab.description = jstr(json, "description");
+  if (json.contains("sections") && json["sections"].is_array()) {
+    for (const auto& value : json["sections"]) {
+      if (value.is_object()) tab.sections.push_back(PluginUiSection::from_json(value));
+    }
+  }
+  return tab;
+}
+
+nlohmann::json PluginUiTab::to_json() const {
+  nlohmann::json sections = nlohmann::json::array();
+  for (const auto& section : this->sections) sections.push_back(section.to_json());
+  nlohmann::json json{{"id", id}, {"label", label}, {"sections", sections}};
+  if (!description.empty()) json["description"] = description;
+  return json;
+}
+
+PluginUi PluginUi::from_json(const nlohmann::json& json) {
+  PluginUi ui;
+  ui.title = jstr(json, "title");
+  ui.description = jstr(json, "description");
+  if (json.contains("tabs") && json["tabs"].is_array()) {
+    for (const auto& value : json["tabs"]) {
+      if (value.is_object()) ui.tabs.push_back(PluginUiTab::from_json(value));
+    }
+  }
+  return ui;
+}
+
+nlohmann::json PluginUi::to_json() const {
+  nlohmann::json tabs = nlohmann::json::array();
+  for (const auto& tab : this->tabs) tabs.push_back(tab.to_json());
+  nlohmann::json json{{"tabs", tabs}};
+  if (!title.empty()) json["title"] = title;
+  if (!description.empty()) json["description"] = description;
+  return json;
+}
+
+PluginAction PluginAction::from_json(const nlohmann::json& json) {
+  PluginAction action;
+  action.id = jstr(json, "id");
+  action.label = jstr(json, "label");
+  action.description = jstr(json, "description");
+  if (json.contains("routes") && json["routes"].is_array()) {
+    for (const auto& value : json["routes"]) {
+      if (value.is_object()) action.routes.push_back(PluginRoute::from_json(value));
+    }
+  }
+  if (json.contains("execution") && json["execution"].is_object()) {
+    action.execution = PluginExecution::from_json(json["execution"]);
+  }
+  return action;
+}
+
+nlohmann::json PluginAction::to_json() const {
+  nlohmann::json routes = nlohmann::json::array();
+  for (const auto& route : this->routes) routes.push_back(route.to_json());
+  nlohmann::json json{{"id", id}, {"execution", execution.to_json()}};
+  if (!label.empty()) json["label"] = label;
+  if (!description.empty()) json["description"] = description;
+  if (!routes.empty()) json["routes"] = routes;
+  return json;
+}
+
 PluginManifest PluginManifest::from_json(const nlohmann::json& json) {
   PluginManifest manifest;
   manifest.schema_version = json.value("schemaVersion", 2);
@@ -480,20 +796,40 @@ PluginManifest PluginManifest::from_json(const nlohmann::json& json) {
     }
   }
 
-  const bool structured = json.contains("routes") || json.contains("execution");
+  const bool structured = json.contains("routes") || json.contains("execution") ||
+                          json.contains("actions") || json.value("schemaVersion", 0) >= 2;
   if (structured) {
     if (json.contains("routes") && json["routes"].is_array()) {
       for (const auto& value : json["routes"]) {
         if (value.is_object()) manifest.routes.push_back(PluginRoute::from_json(value));
       }
     }
-    if (json.contains("execution") && json["execution"].is_object()) {
+    manifest.has_execution = json.contains("execution") && json["execution"].is_object();
+    if (manifest.has_execution) {
       manifest.execution = PluginExecution::from_json(json["execution"]);
+    }
+    if (json.contains("actions") && json["actions"].is_array()) {
+      for (const auto& value : json["actions"]) {
+        if (value.is_object()) manifest.actions.push_back(PluginAction::from_json(value));
+      }
+    }
+    if (json.contains("ui")) {
+      if (json["ui"].is_object()) {
+        manifest.ui = PluginUi::from_json(json["ui"]);
+        if (manifest.ui->tabs.empty()) {
+          manifest.ui_error = "Plugin \"ui.tabs\" must contain at least one tab.";
+        }
+      } else if (json["ui"].is_string()) {
+        manifest.ui_file = json["ui"].get<std::string>();
+      } else {
+        manifest.ui_error = "Plugin \"ui\" must be an object or a ui.json path.";
+      }
     }
     return manifest;
   }
 
   manifest.schema_version = 1;
+  manifest.has_execution = true;
   if (json.contains("binaries") && json["binaries"].is_object()) {
     for (const auto& [key, value] : json["binaries"].items()) {
       manifest.execution.environments[key] = PluginEnvironment::from_json(value);
@@ -534,18 +870,99 @@ nlohmann::json PluginManifest::to_json() const {
                       {"description", description},
                       {"publisher", publisher.to_json()},
                       {"routes", routes},
-                      {"execution", execution.to_json()},
                       {"extensions", extensions}};
+  if (has_execution) json["execution"] = execution.to_json();
+  if (!actions.empty()) {
+    nlohmann::json actions_json = nlohmann::json::array();
+    for (const auto& action : actions) actions_json.push_back(action.to_json());
+    json["actions"] = actions_json;
+  }
+  if (ui) {
+    json["ui"] = ui->to_json();
+  } else if (!ui_file.empty()) {
+    json["ui"] = ui_file;
+  }
   if (!category.empty()) json["category"] = category;
   return json;
 }
 
+const PluginAction* PluginManifest::find_action(const std::string& action_id) const {
+  for (const auto& action : actions) {
+    if (action.id == action_id) return &action;
+  }
+  return nullptr;
+}
+
+std::vector<const PluginExecution*> PluginManifest::executions() const {
+  std::vector<const PluginExecution*> out;
+  if (has_execution) out.push_back(&execution);
+  for (const auto& action : actions) out.push_back(&action.execution);
+  return out;
+}
+
+bool PluginManifest::supports_host_platform() const {
+  const auto all = executions();
+  if (all.empty()) return false;
+  for (const auto* execution : all) {
+    if (!execution->supports_current_platform()) return false;
+  }
+  return true;
+}
+
+bool PluginManifest::load_ui_from_json(const nlohmann::json& json,
+                                       std::string& error) {
+  if (!json.is_object()) {
+    error = "Plugin UI descriptor must be a JSON object.";
+    return false;
+  }
+  PluginUi parsed = PluginUi::from_json(json);
+  if (parsed.tabs.empty()) {
+    error = "Plugin UI descriptor must contain at least one tab.";
+    return false;
+  }
+  ui = std::move(parsed);
+  ui_error.clear();
+  return true;
+}
+
+bool PluginManifest::load_ui_from_directory(const std::string& plugin_dir,
+                                            std::string& error) {
+  if (ui || ui_file.empty()) return true;
+  if (is_unsafe_relative_path(ui_file)) {
+    error = "Plugin \"ui\" sidecar must be a relative path inside the plugin.";
+    return false;
+  }
+  if (lower_ascii(from_utf8(ui_file).extension().string()) != ".json") {
+    error = "Plugin \"ui\" sidecar must end in .json.";
+    return false;
+  }
+  std::error_code ec;
+  const fs::path root = fs::weakly_canonical(from_utf8(plugin_dir), ec);
+  const fs::path file = fs::weakly_canonical(root / from_utf8(ui_file), ec);
+  if (ec || !path_inside(root, file)) {
+    error = "Plugin \"ui\" sidecar escapes the plugin directory.";
+    return false;
+  }
+  if (!fs::is_regular_file(file, ec)) {
+    error = "Plugin UI sidecar not found: " + ui_file;
+    return false;
+  }
+  try {
+    const nlohmann::json raw =
+        nlohmann::json::parse(read_text_file(to_utf8(file)));
+    return load_ui_from_json(raw, error);
+  } catch (const std::exception& e) {
+    error = std::string("Malformed plugin UI sidecar: ") + e.what();
+    return false;
+  }
+}
+
 std::vector<std::string> PluginManifest::validate() const {
   std::vector<std::string> errors;
-  if (schema_version > 2) {
+  if (schema_version > 3) {
     errors.push_back("Plugin \"schemaVersion\" " +
                      std::to_string(schema_version) +
-                     " is newer than this build supports (2).");
+                     " is newer than this build supports (3).");
   }
   if (trim(id).empty()) {
     errors.push_back("Plugin \"id\" is required.");
@@ -565,48 +982,269 @@ std::vector<std::string> PluginManifest::validate() const {
   if (trim(publisher.id).empty()) {
     errors.push_back("Plugin \"publisher.id\" is required.");
   }
-  if (execution.kind == PluginExecutionKind::Process) {
-    if (execution.environments.empty()) {
+  if (!ui_error.empty()) errors.push_back(ui_error);
+
+  const bool has_actions = !actions.empty();
+  if (schema_version >= 3) {
+    if (has_execution && has_actions) {
       errors.push_back(
-          "Plugin \"execution.environments\" must declare at least one platform binary.");
-    }
-    if (execution.args.empty()) {
+          "Plugin must declare either \"execution\" or \"actions\", not both.");
+    } else if (!has_execution && !has_actions) {
       errors.push_back(
-          "Plugin \"execution.args\" must contain at least one argument.");
+          "Plugin must declare either \"execution\" or a non-empty \"actions\" array.");
     }
-    if (execution.success_exit_codes.empty()) {
-      errors.push_back(
-          "Plugin \"execution.successExitCodes\" must not be empty.");
+  } else if (!has_execution) {
+    errors.push_back("Plugin \"execution\" is required.");
+  }
+
+  static const std::regex action_pattern(R"(^[a-z][a-z0-9_-]*$)");
+  static const std::regex element_pattern(R"(^[a-z][a-z0-9_]*$)");
+  static const std::set<std::string> allowed_permissions = {
+      "fs.read:input", "fs.read:plugin", "fs.write:output",
+      "fs.write:plugin", "net:download", "process:spawn"};
+
+  std::set<std::string> action_ids;
+  auto validate_execution = [&](const PluginExecution& exec,
+                                const std::string& label) {
+    if (exec.kind == PluginExecutionKind::Library) {
+      errors.push_back(label + " uses unsupported execution kind \"library\".");
+      return;
     }
-    for (const auto& [key, env] : execution.environments) {
-      if (trim(env.executable).empty()) {
-        errors.push_back("Plugin binary for \"" + key +
-                         "\" is missing an \"executable\".");
-      } else if (is_unsafe_relative_path(env.executable)) {
-        errors.push_back("Plugin binary for \"" + key +
-                         "\" must be a relative path inside the plugin (got \"" +
-                         env.executable + "\").");
+    if (exec.kind == PluginExecutionKind::Process) {
+      if (exec.environments.empty()) {
+        errors.push_back(label +
+                         ".environments must declare at least one platform binary.");
       }
-      if (trim(env.sha256).empty()) {
-        errors.push_back("Plugin binary for \"" + key +
-                         "\" is missing a \"sha256\" checksum.");
-      } else if (!is_hex64(env.sha256)) {
-        errors.push_back("Plugin binary for \"" + key +
-                         "\" has a malformed \"sha256\" (expected 64 hex chars).");
+      if (exec.args.empty()) {
+        errors.push_back(label + ".args must contain at least one argument.");
+      }
+      if (schema_version >= 3 &&
+          (exec.args.empty() ||
+           exec.args.front().kind != PluginArgKind::Executable)) {
+        errors.push_back(label +
+                         ".args must start with an \"executable\" argument.");
+      }
+      for (const auto& [key, env] : exec.environments) {
+        if (trim(env.executable).empty()) {
+          errors.push_back("Plugin binary for \"" + key +
+                           "\" is missing an \"executable\".");
+        } else if (is_unsafe_relative_path(env.executable)) {
+          errors.push_back("Plugin binary for \"" + key +
+                           "\" must be a relative path inside the plugin (got \"" +
+                           env.executable + "\").");
+        }
+        if (trim(env.sha256).empty()) {
+          errors.push_back("Plugin binary for \"" + key +
+                           "\" is missing a \"sha256\" checksum.");
+        } else if (!is_hex64(env.sha256)) {
+          errors.push_back("Plugin binary for \"" + key +
+                           "\" has a malformed \"sha256\" (expected 64 hex chars).");
+        }
+      }
+    } else if (exec.kind == PluginExecutionKind::Python) {
+      if (exec.runtime.name != "python") {
+        errors.push_back(label + ".runtime.name must be \"python\".");
+      }
+      if (exec.entrypoint.empty() || is_unsafe_relative_path(exec.entrypoint)) {
+        errors.push_back(label +
+                         ".entrypoint must be a relative path inside the plugin.");
+      } else if (lower_ascii(from_utf8(exec.entrypoint).extension().string()) != ".py") {
+        errors.push_back(label + ".entrypoint must end in .py.");
+      }
+    } else if (exec.kind == PluginExecutionKind::Javascript) {
+      if (exec.runtime.name != "node" && exec.runtime.name != "quickjs") {
+        errors.push_back(label +
+                         ".runtime.name must be \"node\" or \"quickjs\".");
+      }
+      if (exec.entrypoint.empty() || is_unsafe_relative_path(exec.entrypoint)) {
+        errors.push_back(label +
+                         ".entrypoint must be a relative path inside the plugin.");
+      } else {
+        const std::string ext =
+            lower_ascii(from_utf8(exec.entrypoint).extension().string());
+        if (ext != ".js" && ext != ".mjs" && ext != ".cjs") {
+          errors.push_back(label +
+                           ".entrypoint must end in .js, .mjs or .cjs.");
+        }
+      }
+    } else if (exec.kind == PluginExecutionKind::Wasm) {
+      if (exec.module.empty() || is_unsafe_relative_path(exec.module)) {
+        errors.push_back(label +
+                         ".module must be a relative path inside the plugin.");
+      } else if (lower_ascii(from_utf8(exec.module).extension().string()) != ".wasm") {
+        errors.push_back(label + ".module must end in .wasm.");
       }
     }
-    for (size_t i = 0; i < execution.args.size(); ++i) {
-      const auto& arg = execution.args[i];
+    if (exec.kind != PluginExecutionKind::Process && !exec.args.empty()) {
+      for (const auto& arg : exec.args) {
+        if (arg.kind == PluginArgKind::Executable) {
+          errors.push_back(label +
+                           " must not use the \"executable\" argument kind.");
+          break;
+        }
+      }
+    }
+    if (exec.success_exit_codes.empty()) {
+      errors.push_back(label + ".successExitCodes must not be empty.");
+    }
+    for (size_t i = 0; i < exec.args.size(); ++i) {
+      const auto& arg = exec.args[i];
       if (arg.kind == PluginArgKind::Literal && arg.value.empty()) {
-        errors.push_back(
-            "Plugin \"execution.args\" contains an empty literal.");
+        errors.push_back(label + ".args contains an empty literal.");
       }
       if (arg.kind == PluginArgKind::Executable && i != 0) {
-        errors.push_back(
-            "Plugin \"execution.args\" may only use the \"executable\" token as its first argument.");
+        errors.push_back(label +
+                         ".args may only use the \"executable\" token as its first argument.");
+      }
+      if ((arg.kind == PluginArgKind::Field ||
+           arg.kind == PluginArgKind::FieldList) &&
+          arg.field.empty()) {
+        errors.push_back(label + ".args " + plugin_arg_kind_name(arg.kind) +
+                         " requires a non-empty \"field\".");
+      }
+    }
+    std::set<std::string> seen_permissions;
+    for (const auto& permission : exec.permissions) {
+      if (!allowed_permissions.count(permission)) {
+        errors.push_back(label + " has unknown permission \"" + permission +
+                         "\".");
+      }
+      if (!seen_permissions.insert(permission).second) {
+        errors.push_back(label + " lists duplicate permission \"" + permission +
+                         "\".");
+      }
+    }
+    if (exec.limits.wall_clock_seconds < 0 || exec.limits.cpu_seconds < 0 ||
+        exec.limits.memory_mb < 0) {
+      errors.push_back(label + ".limits values must be non-negative.");
+    } else if (exec.limits.memory_mb > 0 && exec.limits.memory_mb < 16) {
+      errors.push_back(label + ".limits.memoryMb must be at least 16.");
+    }
+  };
+
+  if (has_execution) validate_execution(execution, "Plugin \"execution\"");
+  for (const auto& action : actions) {
+    const std::string label = "Action \"" + action.id + "\"";
+    if (!action.label.empty() && trim(action.label).empty()) {
+      errors.push_back(label + " label must not be blank.");
+    }
+    if (!std::regex_match(action.id, action_pattern)) {
+      errors.push_back(
+          "Action id must match ^[a-z][a-z0-9_-]*$ (got \"" + action.id +
+          "\").");
+    }
+    if (!action_ids.insert(action.id).second) {
+      errors.push_back("Duplicate action id \"" + action.id + "\".");
+    }
+    validate_execution(action.execution, label + " execution");
+    for (const auto& route : action.routes) {
+      if (trim(route.from).empty() || trim(route.to).empty()) {
+        errors.push_back(label + " route \"from\"/\"to\" must not be empty.");
       }
     }
   }
+
+  std::set<std::string> element_ids;
+  std::set<std::string> tab_ids;
+  if (ui) {
+    if (ui->tabs.empty()) {
+      errors.push_back("Plugin \"ui.tabs\" must contain at least one tab.");
+    }
+    for (const auto& tab : ui->tabs) {
+      if (!std::regex_match(tab.id, action_pattern)) {
+        errors.push_back("UI tab id must match ^[a-z][a-z0-9_-]*$ (got \"" +
+                         tab.id + "\").");
+      }
+      if (!tab_ids.insert(tab.id).second) {
+        errors.push_back("Duplicate UI tab id \"" + tab.id + "\".");
+      }
+      if (trim(tab.label).empty()) {
+        errors.push_back("UI tab \"" + tab.id + "\" is missing a label.");
+      }
+      if (tab.sections.empty()) {
+        errors.push_back("UI tab \"" + tab.id + "\" must contain a section.");
+      }
+      for (const auto& section : tab.sections) {
+        if (section.elements.empty()) {
+          errors.push_back("UI tab \"" + tab.id +
+                           "\" has an empty section.");
+        }
+        for (const auto& element : section.elements) {
+          static const std::set<std::string> types = {
+              "filePicker", "folderPicker", "dropdown", "checkbox",
+              "textField", "button", "note"};
+          if (!types.count(element.type)) {
+            errors.push_back("UI element has unknown type \"" + element.type +
+                             "\".");
+          }
+          if (!element.id.empty()) {
+            if (!std::regex_match(element.id, element_pattern)) {
+              errors.push_back(
+                  "UI element id must match ^[a-z][a-z0-9_]*$ (got \"" +
+                  element.id + "\").");
+            }
+            if (!element_ids.insert(element.id).second) {
+              errors.push_back("Duplicate UI element id \"" + element.id +
+                               "\".");
+            }
+          }
+          if (element.type != "note" && trim(element.id).empty()) {
+            errors.push_back("UI element of type \"" + element.type +
+                             "\" is missing an id.");
+          }
+          if (element.type != "note" && trim(element.label).empty()) {
+            errors.push_back("UI element \"" + element.id +
+                             "\" is missing a label.");
+          }
+          if (element.type == "dropdown" && element.options.empty()) {
+            errors.push_back("UI dropdown \"" + element.id +
+                             "\" must declare options.");
+          }
+          if (element.type == "button" && element.action.empty()) {
+            errors.push_back("UI button \"" + element.id +
+                             "\" is missing an action.");
+          }
+          if (element.type == "note" && element.text.empty()) {
+            errors.push_back("UI note is missing text.");
+          }
+        }
+      }
+    }
+    for (const auto& tab : ui->tabs) {
+      for (const auto& section : tab.sections) {
+        for (const auto& element : section.elements) {
+          if (element.type == "button" && !element.action.empty() &&
+              !action_ids.count(element.action)) {
+            errors.push_back("UI button \"" + element.id +
+                             "\" references unknown action \"" +
+                             element.action + "\".");
+          }
+        }
+      }
+    }
+  }
+
+  auto validate_field_refs = [&](const PluginExecution& exec,
+                                 const std::string& label) {
+    for (const auto& arg : exec.args) {
+      if (arg.kind != PluginArgKind::Field &&
+          arg.kind != PluginArgKind::FieldList) {
+        continue;
+      }
+      if (arg.field.empty()) continue;
+      if (!element_ids.count(arg.field)) {
+        errors.push_back(label + " references unknown UI field \"" +
+                         arg.field + "\".");
+      }
+    }
+  };
+  if (ui || ui_file.empty()) {
+    if (has_execution) validate_field_refs(execution, "Plugin \"execution\"");
+    for (const auto& action : actions) {
+      validate_field_refs(action.execution, "Action \"" + action.id + "\"");
+    }
+  }
+
   for (const auto& route : routes) {
     if (trim(route.from).empty() || trim(route.to).empty()) {
       errors.push_back("Plugin route \"from\"/\"to\" must not be empty.");
@@ -621,6 +1259,18 @@ std::vector<std::string> PluginManifest::validate() const {
     }
   }
   return errors;
+}
+
+fs::path find_plugin_manifest(const fs::path& dir) {
+  std::error_code ec;
+  const fs::path canonical = dir / "plugin.json";
+  if (fs::is_regular_file(canonical, ec)) return canonical;
+  const std::string name = dir.filename().string();
+  if (!name.empty()) {
+    const fs::path sidecar = dir / (name + ".plugin.json");
+    if (fs::is_regular_file(sidecar, ec)) return sidecar;
+  }
+  return {};
 }
 
 std::string current_platform_key() {
@@ -668,7 +1318,6 @@ void PluginRegistry::register_plugin(const PluginManifest& manifest) {
       active_plugins_.end());
   active_plugins_.push_back(manifest);
 
-  const auto platform_bin = manifest.execution.current_environment();
   for (const auto& extension : manifest.extensions) {
     std::string clean = lower_ascii(extension.ext);
     if (!clean.empty() && clean[0] != '.') clean = "." + clean;
@@ -677,22 +1326,35 @@ void PluginRegistry::register_plugin(const PluginManifest& manifest) {
     platform_map_[format] = extension.platform;
     format_colors_[format] = extension.color;
   }
-  for (const auto& route : manifest.routes) {
-    const std::string from = upper_ascii(route.from);
-    const std::string to = upper_ascii(route.to);
-    auto& targets = conversion_map_[from];
-    if (std::find(targets.begin(), targets.end(), to) == targets.end()) {
-      targets.push_back(to);
+  auto register_routes = [&](const std::vector<PluginRoute>& routes,
+                             const std::string& action_id,
+                             const PluginExecution* execution) {
+    for (const auto& route : routes) {
+      const std::string from = upper_ascii(route.from);
+      const std::string to = upper_ascii(route.to);
+      auto& targets = conversion_map_[from];
+      if (std::find(targets.begin(), targets.end(), to) == targets.end()) {
+        targets.push_back(to);
+      }
+      RegisteredConversion conversion;
+      conversion.plugin_id = manifest.id;
+      conversion.action_id = action_id;
+      conversion.from = from;
+      conversion.to = to;
+      conversion.override = route.override;
+      conversion.manifest = manifest;
+      if (execution) {
+        if (const auto env = execution->current_environment()) {
+          conversion.executable_rel_path = env->executable;
+        }
+      }
+      conversions_[conversion.key()] = std::move(conversion);
     }
-    RegisteredConversion conversion;
-    conversion.plugin_id = manifest.id;
-    conversion.from = from;
-    conversion.to = to;
-    conversion.override = route.override;
-    conversion.manifest = manifest;
-    conversion.executable_rel_path =
-        platform_bin ? platform_bin->executable : "";
-    conversions_[conversion.key()] = std::move(conversion);
+  };
+  register_routes(manifest.routes, "",
+                  manifest.has_execution ? &manifest.execution : nullptr);
+  for (const auto& action : manifest.actions) {
+    register_routes(action.routes, action.id, &action.execution);
   }
 }
 
@@ -813,6 +1475,12 @@ PluginInstallResult PluginInstaller::install_from_bytes(
     return result;
   }
 
+  std::string ui_error;
+  if (!manifest.load_ui_from_directory(to_utf8(staging), ui_error)) {
+    cleanup();
+    result.error = "Manifest validation failed: " + ui_error;
+    return result;
+  }
   const auto errors = manifest.validate();
   if (!errors.empty()) {
     cleanup();
@@ -946,35 +1614,52 @@ std::string PluginInstaller::verify_binaries(const std::string& staging,
                                              const PluginManifest& manifest) {
   std::error_code ec;
   const fs::path root = fs::weakly_canonical(from_utf8(staging), ec);
-  for (const auto& [key, env] : manifest.execution.environments) {
-    if (trim(env.executable).empty()) continue;
-    const fs::path binary = fs::weakly_canonical(
-        from_utf8(staging) / from_utf8(env.executable), ec);
-    if (!path_inside(root, binary)) {
-      return "Plugin binary \"" + env.executable +
-             "\" escapes the plugin directory.";
-    }
-    if (!fs::exists(binary, ec)) {
-      if (key == current_platform_key()) {
-        return "Plugin is missing its \"" + key + "\" executable (\"" +
-               env.executable + "\").";
+  for (const auto* execution : manifest.executions()) {
+    if (execution->kind == PluginExecutionKind::Process) {
+      for (const auto& [key, env] : execution->environments) {
+        if (trim(env.executable).empty()) continue;
+        const fs::path binary = fs::weakly_canonical(
+            from_utf8(staging) / from_utf8(env.executable), ec);
+        if (!path_inside(root, binary)) {
+          return "Plugin binary \"" + env.executable +
+                 "\" escapes the plugin directory.";
+        }
+        if (!fs::exists(binary, ec)) {
+          if (key == current_platform_key()) {
+            return "Plugin is missing its \"" + key + "\" executable (\"" +
+                   env.executable + "\").";
+          }
+          continue;
+        }
+        if (trim(env.sha256).empty()) continue;
+        std::string actual;
+        std::string hash_error;
+        if (!sha256_file(to_utf8(binary), actual, hash_error)) {
+          return "Could not hash \"" + env.executable + "\": " + hash_error;
+        }
+        if (lower_ascii(actual) != lower_ascii(trim(env.sha256))) {
+          return "SHA-256 mismatch for \"" + env.executable + "\" (expected " +
+                 trim(env.sha256) + ", got " + actual + ").";
+        }
       }
       continue;
     }
-    if (trim(env.sha256).empty()) continue;
-    std::string actual;
-    std::string hash_error;
-    if (!sha256_file(to_utf8(binary), actual, hash_error)) {
-      return "Could not hash \"" + env.executable + "\": " + hash_error;
+    const std::string entry =
+        execution->kind == PluginExecutionKind::Wasm ? execution->module
+                                                     : execution->entrypoint;
+    if (trim(entry).empty()) continue;
+    const fs::path file =
+        fs::weakly_canonical(from_utf8(staging) / from_utf8(entry), ec);
+    if (!path_inside(root, file)) {
+      return "Plugin entrypoint \"" + entry +
+             "\" escapes the plugin directory.";
     }
-    if (lower_ascii(actual) != lower_ascii(trim(env.sha256))) {
-      return "SHA-256 mismatch for \"" + env.executable + "\" (expected " +
-             trim(env.sha256) + ", got " + actual + ").";
+    if (!fs::is_regular_file(file, ec)) {
+      return "Plugin entrypoint not found: " + entry;
     }
   }
   return "";
 }
-
 std::string PluginInstaller::commit(const std::string& staging,
                                     const std::string& plugin_id) {
   std::error_code ec;
@@ -1011,18 +1696,20 @@ std::string PluginInstaller::commit(const std::string& staging,
 void PluginInstaller::make_executable(const std::string& staging,
                                       const PluginManifest& manifest) {
 #ifndef _WIN32
-  for (const auto& [key, env] : manifest.execution.environments) {
-    (void)key;
-    if (trim(env.executable).empty()) continue;
-    const fs::path binary = from_utf8(staging) / from_utf8(env.executable);
-    if (fs::exists(binary)) ensure_executable(to_utf8(binary));
+  for (const auto* execution : manifest.executions()) {
+    if (execution->kind != PluginExecutionKind::Process) continue;
+    for (const auto& [key, env] : execution->environments) {
+      (void)key;
+      if (trim(env.executable).empty()) continue;
+      const fs::path binary = from_utf8(staging) / from_utf8(env.executable);
+      if (fs::exists(binary)) ensure_executable(to_utf8(binary));
+    }
   }
 #else
   (void)staging;
   (void)manifest;
 #endif
 }
-
 PluginExecutor::PluginExecutor(std::string plugins_dir)
     : plugins_dir_(std::move(plugins_dir)) {}
 
@@ -1032,87 +1719,190 @@ PluginRunResult PluginExecutor::run(
     const std::string& cue_path,
     const std::function<void(const std::string&)>& on_log,
     const std::function<void(double)>& on_progress) {
-  PluginRunResult result;
   const PluginManifest& manifest = conversion.manifest;
-  if (manifest.execution.kind != PluginExecutionKind::Process) {
+  const PluginExecution* execution = nullptr;
+  if (!conversion.action_id.empty()) {
+    const PluginAction* action = manifest.find_action(conversion.action_id);
+    if (!action) {
+      PluginRunResult result;
+      result.error = "Plugin \"" + manifest.id + "\" has no action \"" +
+                     conversion.action_id + "\".";
+      return result;
+    }
+    execution = &action->execution;
+  } else if (manifest.has_execution) {
+    execution = &manifest.execution;
+  }
+  if (!execution) {
+    PluginRunResult result;
     result.error = "Plugin \"" + manifest.id +
-                   "\" uses an unsupported execution kind \"" +
-                   plugin_execution_kind_name(manifest.execution.kind) + "\".";
+                   "\" has no execution for this conversion.";
     return result;
   }
-  const auto environment = manifest.execution.current_environment();
-  if (!environment) {
-    result.error = "Plugin \"" + manifest.id + "\" has no build for platform \"" +
-                   current_platform_key() + "\".";
-    return result;
-  }
+  return run_execution(manifest.id, *execution, input_path, output_path,
+                       output_dir, cue_path, {}, on_log, on_progress);
+}
 
+PluginRunResult PluginExecutor::run_action(
+    const PluginManifest& manifest, const std::string& action_id,
+    const PluginFieldValues& fields, const std::string& output_dir,
+    const std::function<void(const std::string&)>& on_log,
+    const std::function<void(double)>& on_progress) {
+  const PluginAction* action = manifest.find_action(action_id);
+  if (!action) {
+    if (manifest.has_execution &&
+        (action_id.empty() || action_id == "default")) {
+      return run_execution(manifest.id, manifest.execution, "", "",
+                           output_dir, "", fields, on_log, on_progress);
+    }
+    PluginRunResult result;
+    result.error = "Plugin \"" + manifest.id + "\" has no action \"" +
+                   action_id + "\".";
+    return result;
+  }
+  return run_execution(manifest.id, action->execution, "", "", output_dir, "",
+                       fields, on_log, on_progress);
+}
+
+PluginRunResult PluginExecutor::run_execution(
+    const std::string& plugin_id, const PluginExecution& execution,
+    const std::string& input_path, const std::string& output_path,
+    const std::string& output_dir, const std::string& cue_path,
+    const PluginFieldValues& fields,
+    const std::function<void(const std::string&)>& on_log,
+    const std::function<void(double)>& on_progress) {
+  PluginRunResult result;
+  result.output_path = output_path;
   std::error_code ec;
-  const fs::path plugin_dir = from_utf8(plugins_dir_) / from_utf8(manifest.id);
-  const fs::path lexical =
-      fs::weakly_canonical(plugin_dir / from_utf8(environment->executable), ec);
-  if (ec || !path_inside(fs::weakly_canonical(plugin_dir, ec), lexical)) {
-    result.error = "Plugin \"" + manifest.id + "\" executable path \"" +
-                   environment->executable +
-                   "\" escapes the plugin directory.";
-    return result;
-  }
-  if (!fs::exists(lexical, ec)) {
-    result.error = "Plugin \"" + manifest.id +
-                   "\" executable not found: " + to_utf8(lexical);
+  const fs::path plugin_dir = from_utf8(plugins_dir_) / from_utf8(plugin_id);
+  if (!fs::is_directory(plugin_dir, ec)) {
+    result.error = "Plugin \"" + plugin_id + "\" is not installed.";
     return result;
   }
 
-  const fs::path real_root = fs::weakly_canonical(plugin_dir, ec);
-  const fs::path real_executable = fs::weakly_canonical(lexical, ec);
-  if (ec || !path_inside(real_root, real_executable)) {
-    result.error = "Plugin \"" + manifest.id + "\" executable path \"" +
-                   environment->executable +
-                   "\" escapes the plugin directory.";
-    return result;
-  }
-
-  if (!environment->sha256.empty()) {
-    std::string actual;
-    std::string hash_error;
-    if (!sha256_file(to_utf8(real_executable), actual, hash_error)) {
-      result.error = "Plugin \"" + manifest.id +
-                     "\" executable could not be hashed: " + hash_error;
-      return result;
-    }
-    if (lower_ascii(actual) != lower_ascii(trim(environment->sha256))) {
-      result.error = "Plugin \"" + manifest.id +
-                     "\" failed its integrity check (expected " +
-                     trim(environment->sha256) + ", got " + actual + ").";
-      return result;
-    }
-  }
-  ensure_executable(to_utf8(real_executable));
-
+  std::string program;
+  std::vector<std::string> argv;
   std::map<PluginArgKind, std::string> values;
-  values[PluginArgKind::Executable] = to_utf8(real_executable);
-  values[PluginArgKind::Input] = to_utf8(fs::absolute(from_utf8(input_path)));
-  values[PluginArgKind::Output] = to_utf8(fs::absolute(from_utf8(output_path)));
-  values[PluginArgKind::OutputDir] = to_utf8(fs::absolute(from_utf8(output_dir)));
-  values[PluginArgKind::InputName] = basename_path(input_path);
-  values[PluginArgKind::OutputName] = basename_path(output_path);
+  if (!input_path.empty()) values[PluginArgKind::Input] = to_utf8(fs::absolute(from_utf8(input_path)));
+  if (!output_path.empty()) values[PluginArgKind::Output] = to_utf8(fs::absolute(from_utf8(output_path)));
+  if (!output_dir.empty()) values[PluginArgKind::OutputDir] = to_utf8(fs::absolute(from_utf8(output_dir)));
+  if (!input_path.empty()) values[PluginArgKind::InputName] = basename_path(input_path);
+  if (!output_path.empty()) values[PluginArgKind::OutputName] = basename_path(output_path);
   if (!cue_path.empty()) values[PluginArgKind::Cue] = cue_path;
 
-  std::vector<std::string> argv;
-  for (const auto& arg : manifest.execution.args) {
+  if (execution.kind == PluginExecutionKind::Process) {
+    const auto environment = execution.current_environment();
+    if (!environment) {
+      result.error = "Plugin \"" + plugin_id + "\" has no build for platform \"" +
+                     current_platform_key() + "\".";
+      return result;
+    }
+    const fs::path lexical =
+        fs::weakly_canonical(plugin_dir / from_utf8(environment->executable), ec);
+    if (ec || !path_inside(fs::weakly_canonical(plugin_dir, ec), lexical)) {
+      result.error = "Plugin \"" + plugin_id + "\" executable path \"" +
+                     environment->executable +
+                     "\" escapes the plugin directory.";
+      return result;
+    }
+    if (!fs::exists(lexical, ec)) {
+      result.error = "Plugin \"" + plugin_id +
+                     "\" executable not found: " + to_utf8(lexical);
+      return result;
+    }
+    const fs::path real_root = fs::weakly_canonical(plugin_dir, ec);
+    const fs::path real_executable = fs::weakly_canonical(lexical, ec);
+    if (ec || !path_inside(real_root, real_executable)) {
+      result.error = "Plugin \"" + plugin_id + "\" executable path \"" +
+                     environment->executable +
+                     "\" escapes the plugin directory.";
+      return result;
+    }
+    if (!environment->sha256.empty()) {
+      std::string actual;
+      std::string hash_error;
+      if (!sha256_file(to_utf8(real_executable), actual, hash_error)) {
+        result.error = "Plugin \"" + plugin_id +
+                       "\" executable could not be hashed: " + hash_error;
+        return result;
+      }
+      if (lower_ascii(actual) != lower_ascii(trim(environment->sha256))) {
+        result.error = "Plugin \"" + plugin_id +
+                       "\" failed its integrity check (expected " +
+                       trim(environment->sha256) + ", got " + actual + ").";
+        return result;
+      }
+    }
+    ensure_executable(to_utf8(real_executable));
+    program = to_utf8(real_executable);
+    values[PluginArgKind::Executable] = program;
+  } else if (execution.is_script()) {
+    const std::string runtime_name =
+        execution.runtime.name.empty() ? (execution.kind == PluginExecutionKind::Python
+                                              ? "python"
+                                              : "node")
+                                       : execution.runtime.name;
+    std::string runtime_error;
+    program = find_runtime(runtime_name, runtime_error);
+    if (program.empty()) {
+      result.error = "Plugin \"" + plugin_id + "\": " + runtime_error;
+      return result;
+    }
+    const fs::path entry = fs::weakly_canonical(
+        plugin_dir / from_utf8(execution.entrypoint), ec);
+    if (ec || !path_inside(fs::weakly_canonical(plugin_dir, ec), entry)) {
+      result.error = "Plugin \"" + plugin_id + "\" entrypoint \"" +
+                     execution.entrypoint + "\" escapes the plugin directory.";
+      return result;
+    }
+    if (!fs::is_regular_file(entry, ec)) {
+      result.error = "Plugin \"" + plugin_id + "\" entrypoint not found: " +
+                     to_utf8(entry);
+      return result;
+    }
+    argv.push_back(to_utf8(entry));
+  } else if (execution.kind == PluginExecutionKind::Wasm) {
+    result.error = "Plugin \"" + plugin_id +
+                   "\" uses WebAssembly execution, which this build cannot run.";
+    return result;
+  } else {
+    result.error = "Plugin \"" + plugin_id + "\" uses unsupported execution kind \"" +
+                   plugin_execution_kind_name(execution.kind) + "\".";
+    return result;
+  }
+
+  for (const auto& arg : execution.args) {
+    if (arg.kind == PluginArgKind::Executable) continue;
+    if (arg.kind == PluginArgKind::Field ||
+        arg.kind == PluginArgKind::FieldList) {
+      const auto it = fields.find(arg.field);
+      if (it == fields.end() || it->second.empty()) {
+        result.error = "Plugin \"" + plugin_id + "\" requires UI field \"" +
+                       arg.field + "\" for action argument \"" +
+                       plugin_arg_kind_name(arg.kind) + "\".";
+        return result;
+      }
+      if (arg.kind == PluginArgKind::Field && it->second.size() != 1) {
+        result.error = "Plugin \"" + plugin_id + "\" field \"" + arg.field +
+                       "\" must contain exactly one value.";
+        return result;
+      }
+      for (const auto& value : it->second) argv.push_back(value);
+      continue;
+    }
     const auto resolved = arg.resolve(values);
     if (!resolved) {
-      result.error = "Plugin \"" + manifest.id + "\" argument \"" +
+      result.error = "Plugin \"" + plugin_id + "\" argument \"" +
                      plugin_arg_kind_name(arg.kind) +
                      "\" could not be resolved for this job.";
       return result;
     }
-    if (arg.kind == PluginArgKind::Executable) continue;
     argv.push_back(*resolved);
   }
 
+  if (on_progress) on_progress(0.0);
   if (on_log) {
-    std::string command = "  cmd: " + basename_path(to_utf8(real_executable));
+    std::string command = "  cmd: " + basename_path(program);
     for (const auto& value : argv) command += " " + value;
     on_log(command);
   }
@@ -1121,8 +1911,11 @@ PluginRunResult PluginExecutor::run(
   std::atomic<bool> stop{false};
   std::atomic<bool> timed_out{false};
   std::thread watchdog;
-  if (manifest.execution.timeout_seconds > 0) {
-    const auto timeout = std::chrono::seconds(manifest.execution.timeout_seconds);
+  const int timeout_seconds =
+      execution.timeout_seconds > 0 ? execution.timeout_seconds
+                                    : execution.limits.wall_clock_seconds;
+  if (timeout_seconds > 0) {
+    const auto timeout = std::chrono::seconds(timeout_seconds);
     watchdog = std::thread([&, timeout]() {
       const auto deadline = std::chrono::steady_clock::now() + timeout;
       while (!stop.load()) {
@@ -1136,7 +1929,7 @@ PluginRunResult PluginExecutor::run(
     });
   }
   const ProcessResult process = run_process(
-      to_utf8(real_executable), argv,
+      program, argv,
       [&](const std::string& line, bool) {
         const std::string trimmed = trim_right(line);
         if (trimmed.empty()) return;
@@ -1149,23 +1942,23 @@ PluginRunResult PluginExecutor::run(
 
   result.exit_code = process.exit_code;
   if (timed_out.load()) {
-    result.error = "Plugin \"" + manifest.id + "\" timed out after " +
-                   std::to_string(manifest.execution.timeout_seconds) + "s.";
+    result.error = "Plugin \"" + plugin_id + "\" timed out after " +
+                   std::to_string(timeout_seconds) + "s.";
     return result;
   }
   if (!process.started) {
     result.error = "Plugin launch failed: " + process.error;
     return result;
   }
-  const bool success = std::find(manifest.execution.success_exit_codes.begin(),
-                                 manifest.execution.success_exit_codes.end(),
+  const bool success = std::find(execution.success_exit_codes.begin(),
+                                 execution.success_exit_codes.end(),
                                  process.exit_code) !=
-                       manifest.execution.success_exit_codes.end();
+                       execution.success_exit_codes.end();
   if (!success) {
     const std::string details = !process.stderr_tail.empty()
                                     ? trim(process.stderr_tail)
                                     : (last_line.empty() ? "no output" : last_line);
-    result.error = "Plugin \"" + manifest.id + "\" exited with code " +
+    result.error = "Plugin \"" + plugin_id + "\" exited with code " +
                    std::to_string(process.exit_code) + ": " + details;
     return result;
   }
@@ -1173,7 +1966,6 @@ PluginRunResult PluginExecutor::run(
   result.success = true;
   return result;
 }
-
 PluginManager& PluginManager::instance() {
   static PluginManager manager;
   return manager;
@@ -1239,11 +2031,17 @@ void PluginManager::load_installed_plugins() {
   for (const auto& entry : entries) {
     const std::string name = entry.filename().string();
     if (!name.empty() && name[0] == '.') continue;
-    const fs::path manifest_path = entry / "plugin.json";
-    if (!fs::exists(manifest_path, ec)) continue;
+    const fs::path manifest_path = find_plugin_manifest(entry);
+    if (manifest_path.empty()) continue;
     try {
-      const PluginManifest manifest = PluginManifest::from_json(
+      PluginManifest manifest = PluginManifest::from_json(
           nlohmann::json::parse(read_text_file(to_utf8(manifest_path))));
+      std::string ui_error;
+      if (!manifest.load_ui_from_directory(to_utf8(entry), ui_error)) {
+        log_message("[PLUGIN WARN] Invalid plugin UI in " + to_utf8(entry) +
+                    ": " + ui_error);
+        continue;
+      }
       const auto errors = manifest.validate();
       if (!errors.empty()) {
         log_message("[PLUGIN WARN] Invalid manifest in " + to_utf8(entry) +
@@ -1522,10 +2320,11 @@ PluginValidationResult OrplugBuilder::validate(const std::string& path) {
 PluginValidationResult OrplugBuilder::validate_directory(
     const std::string& dir) {
   PluginValidationResult result;
-  const fs::path manifest_path = from_utf8(dir) / "plugin.json";
+  const fs::path manifest_path = find_plugin_manifest(from_utf8(dir));
   std::error_code ec;
-  if (!fs::exists(manifest_path, ec)) {
-    result.errors.push_back("Missing \"plugin.json\" in the plugin directory.");
+  if (manifest_path.empty()) {
+    result.errors.push_back(
+        "Missing \"plugin.json\" or \"<id>.plugin.json\" in the plugin directory.");
     return result;
   }
   nlohmann::json raw;
@@ -1537,6 +2336,10 @@ PluginValidationResult OrplugBuilder::validate_directory(
     result.errors.push_back(std::string("Malformed \"plugin.json\": ") + e.what());
     return result;
   }
+  std::string ui_error;
+  if (!manifest.load_ui_from_directory(dir, ui_error)) {
+    result.errors.push_back(ui_error);
+  }
   for (const auto& error : manifest.validate()) {
     if (error.find("missing a \"sha256\"") != std::string::npos) {
       result.warnings.push_back(error);
@@ -1547,35 +2350,51 @@ PluginValidationResult OrplugBuilder::validate_directory(
   check_semver(raw, result.errors);
 
   const fs::path root = fs::weakly_canonical(from_utf8(dir), ec);
-  for (const auto& [key, env] : manifest.execution.environments) {
-    if (trim(env.executable).empty()) continue;
-    const fs::path binary =
-        fs::weakly_canonical(from_utf8(dir) / from_utf8(env.executable), ec);
-    if (!path_inside(root, binary)) {
-      result.errors.push_back("Executable \"" + env.executable +
-                              "\" escapes the plugin folder.");
-      continue;
-    }
-    if (!fs::exists(binary, ec)) {
-      result.warnings.push_back("No binary found for \"" + key + "\" (\"" +
-                                env.executable +
-                                "\"); build it before packing.");
-      continue;
-    }
-    if (trim(env.sha256).empty()) {
-      result.warnings.push_back("Missing \"sha256\" for \"" + key +
-                                "\"; run `--plugin-pack` to generate it.");
-    } else {
-      std::string actual;
-      std::string error;
-      if (!sha256_file(to_utf8(binary), actual, error)) {
-        result.errors.push_back("Could not hash \"" + env.executable + "\": " +
-                                error);
-      } else if (lower_ascii(actual) != lower_ascii(trim(env.sha256))) {
-        result.errors.push_back("SHA-256 mismatch for \"" + key + "\" (\"" +
-                                env.executable + "\"): expected " +
-                                trim(env.sha256) + ", got " + actual + ".");
+  for (const auto* execution : manifest.executions()) {
+    if (execution->kind == PluginExecutionKind::Process) {
+      for (const auto& [key, env] : execution->environments) {
+        if (trim(env.executable).empty()) continue;
+        const fs::path binary =
+            fs::weakly_canonical(from_utf8(dir) / from_utf8(env.executable), ec);
+        if (!path_inside(root, binary)) {
+          result.errors.push_back("Executable \"" + env.executable +
+                                  "\" escapes the plugin folder.");
+          continue;
+        }
+        if (!fs::exists(binary, ec)) {
+          result.warnings.push_back("No binary found for \"" + key + "\" (\"" +
+                                    env.executable +
+                                    "\"); build it before packing.");
+          continue;
+        }
+        if (trim(env.sha256).empty()) {
+          result.warnings.push_back("Missing \"sha256\" for \"" + key +
+                                    "\"; run `--plugin-pack` to generate it.");
+        } else {
+          std::string actual;
+          std::string error;
+          if (!sha256_file(to_utf8(binary), actual, error)) {
+            result.errors.push_back("Could not hash \"" + env.executable +
+                                    "\": " + error);
+          } else if (lower_ascii(actual) != lower_ascii(trim(env.sha256))) {
+            result.errors.push_back("SHA-256 mismatch for \"" + key +
+                                    "\" (\"" + env.executable +
+                                    "\"): expected " + trim(env.sha256) +
+                                    ", got " + actual + ".");
+          }
+        }
       }
+      continue;
+    }
+    const std::string entry =
+        execution->kind == PluginExecutionKind::Wasm ? execution->module
+                                                     : execution->entrypoint;
+    if (entry.empty()) continue;
+    const fs::path file =
+        fs::weakly_canonical(from_utf8(dir) / from_utf8(entry), ec);
+    if (!path_inside(root, file) || !fs::is_regular_file(file, ec)) {
+      result.errors.push_back("Plugin entrypoint \"" + entry +
+                              "\" is missing or escapes the plugin folder.");
     }
   }
   result.success = result.errors.empty();
@@ -1624,6 +2443,28 @@ PluginValidationResult OrplugBuilder::validate_archive(
     result.errors.push_back(std::string("Malformed \"plugin.json\": ") + e.what());
     return result;
   }
+  if (!manifest.ui_file.empty() && !manifest.ui) {
+    std::string normalized = manifest.ui_file;
+    std::replace(normalized.begin(), normalized.end(), '\\', '/');
+    const auto it = files.find(normalized);
+    if (it == files.end()) {
+      result.errors.push_back("Archive has no UI sidecar \"" +
+                              manifest.ui_file + "\".");
+    } else {
+      try {
+        std::string ui_error;
+        const nlohmann::json ui_raw = nlohmann::json::parse(std::string(
+            reinterpret_cast<const char*>(it->second->data.data()),
+            it->second->data.size()));
+        if (!manifest.load_ui_from_json(ui_raw, ui_error)) {
+          result.errors.push_back(ui_error);
+        }
+      } catch (const std::exception& e) {
+        result.errors.push_back(std::string("Malformed UI sidecar: ") +
+                                e.what());
+      }
+    }
+  }
   for (const auto& item : manifest.validate()) {
     if (item.find("missing a \"sha256\"") != std::string::npos) {
       result.warnings.push_back(item);
@@ -1633,25 +2474,40 @@ PluginValidationResult OrplugBuilder::validate_archive(
   }
   check_semver(raw, result.errors);
 
-  for (const auto& [key, env] : manifest.execution.environments) {
-    if (trim(env.executable).empty()) continue;
-    std::string normalized = env.executable;
+  for (const auto* execution : manifest.executions()) {
+    if (execution->kind == PluginExecutionKind::Process) {
+      for (const auto& [key, env] : execution->environments) {
+        if (trim(env.executable).empty()) continue;
+        std::string normalized = env.executable;
+        std::replace(normalized.begin(), normalized.end(), '\\', '/');
+        const auto it = files.find(normalized);
+        if (it == files.end()) {
+          result.warnings.push_back("Archive has no binary for \"" + key +
+                                    "\" (\"" + env.executable + "\").");
+          continue;
+        }
+        if (trim(env.sha256).empty()) {
+          result.warnings.push_back("Missing \"sha256\" for \"" + key +
+                                    "\".");
+          continue;
+        }
+        const std::string actual = sha256_bytes(it->second->data);
+        if (lower_ascii(actual) != lower_ascii(trim(env.sha256))) {
+          result.errors.push_back("SHA-256 mismatch for \"" + key + "\" (\"" +
+                                  env.executable + "\"): expected " +
+                                  trim(env.sha256) + ", got " + actual + ".");
+        }
+      }
+      continue;
+    }
+    const std::string entry =
+        execution->kind == PluginExecutionKind::Wasm ? execution->module
+                                                     : execution->entrypoint;
+    if (entry.empty()) continue;
+    std::string normalized = entry;
     std::replace(normalized.begin(), normalized.end(), '\\', '/');
-    const auto it = files.find(normalized);
-    if (it == files.end()) {
-      result.warnings.push_back("Archive has no binary for \"" + key + "\" (\"" +
-                                env.executable + "\").");
-      continue;
-    }
-    if (trim(env.sha256).empty()) {
-      result.warnings.push_back("Missing \"sha256\" for \"" + key + "\".");
-      continue;
-    }
-    const std::string actual = sha256_bytes(it->second->data);
-    if (lower_ascii(actual) != lower_ascii(trim(env.sha256))) {
-      result.errors.push_back("SHA-256 mismatch for \"" + key + "\" (\"" +
-                              env.executable + "\"): expected " +
-                              trim(env.sha256) + ", got " + actual + ".");
+    if (files.find(normalized) == files.end()) {
+      result.errors.push_back("Archive has no entrypoint \"" + entry + "\".");
     }
   }
   result.success = result.errors.empty();
@@ -1668,9 +2524,10 @@ PluginBuildResult OrplugBuilder::pack(const std::string& source_dir,
     result.error = "Plugin folder not found: " + source_dir;
     return result;
   }
-  const fs::path manifest_file = dir / "plugin.json";
-  if (!fs::exists(manifest_file, ec)) {
-    result.error = "Missing \"plugin.json\" in the plugin folder.";
+  const fs::path manifest_file = find_plugin_manifest(dir);
+  if (manifest_file.empty()) {
+    result.error =
+        "Missing \"plugin.json\" or \"<id>.plugin.json\" in the plugin folder.";
     return result;
   }
   nlohmann::json raw;
@@ -1680,26 +2537,76 @@ PluginBuildResult OrplugBuilder::pack(const std::string& source_dir,
     result.error = std::string("Malformed \"plugin.json\": ") + e.what();
     return result;
   }
-  if (!raw.contains("execution") || !raw["execution"].is_object()) {
-    result.error = "Manifest has no \"execution\" block to inject binaries into.";
+  std::vector<nlohmann::json*> executions;
+  if (raw.contains("execution") && raw["execution"].is_object()) {
+    executions.push_back(&raw["execution"]);
+  }
+  if (raw.contains("actions") && raw["actions"].is_array()) {
+    for (auto& action : raw["actions"]) {
+      if (action.is_object() && action.contains("execution") &&
+          action["execution"].is_object()) {
+        executions.push_back(&action["execution"]);
+      }
+    }
+  }
+  if (executions.empty()) {
+    result.error =
+        "Manifest has no \"execution\" or action execution block to inject binaries into.";
     return result;
   }
-  nlohmann::json& execution = raw["execution"];
-  if (!execution.contains("environments") || !execution["environments"].is_object()) {
-    execution["environments"] = nlohmann::json::object();
-  }
-  nlohmann::json& environments = execution["environments"];
 
   const fs::path bin_dir = dir / "bin";
-  if (!fs::exists(bin_dir, ec)) {
-    result.warnings.push_back("No \"bin/\" directory found; no executables were hashed.");
-  } else {
-    std::vector<fs::path> files;
+  std::vector<fs::path> files;
+  if (fs::exists(bin_dir, ec)) {
     for (const auto& item : fs::recursive_directory_iterator(bin_dir, ec)) {
       if (ec) break;
       if (item.is_regular_file(ec)) files.push_back(item.path());
     }
     std::sort(files.begin(), files.end());
+  } else {
+    result.warnings.push_back("No \"bin/\" directory found; no executables were hashed.");
+  }
+
+  for (auto* execution : executions) {
+    const std::string kind = jstr(*execution, "kind", "process");
+    if (kind != "process") continue;
+    if (!execution->contains("environments") ||
+        !(*execution)["environments"].is_object()) {
+      (*execution)["environments"] = nlohmann::json::object();
+    }
+    nlohmann::json& environments = (*execution)["environments"];
+    if (!environments.empty()) {
+      for (auto it = environments.begin(); it != environments.end();) {
+        if (!it->is_object()) {
+          it = environments.erase(it);
+          continue;
+        }
+        const std::string rel = jstr(*it, "executable");
+        if (trim(rel).empty()) {
+          ++it;
+          continue;
+        }
+        const fs::path candidate = dir / from_utf8(rel);
+        if (!fs::exists(candidate, ec)) {
+          result.warnings.push_back("Skipped \"" + it.key() +
+                                    "\": no binary built at \"" + rel + "\".");
+          it = environments.erase(it);
+          continue;
+        }
+        std::string digest;
+        std::string hash_error;
+        if (!sha256_file(to_utf8(candidate), digest, hash_error)) {
+          result.warnings.push_back("Could not hash \"" + rel + "\": " +
+                                    hash_error);
+          ++it;
+          continue;
+        }
+        (*it)["sha256"] = digest;
+        log("[ORPLUG] " + it.key() + " -> " + rel + " (" + digest + ")");
+        ++it;
+      }
+      continue;
+    }
     for (const auto& file : files) {
       const std::string rel = relative_posix(dir, file);
       const auto platform = platform_key_from_executable(rel);
@@ -1717,25 +2624,6 @@ PluginBuildResult OrplugBuilder::pack(const std::string& source_dir,
       environments[*platform] = {{"executable", rel}, {"sha256", digest}};
       log("[ORPLUG] " + *platform + " -> " + rel + " (" + digest + ")");
     }
-  }
-
-  for (auto it = environments.begin(); it != environments.end();) {
-    if (!it->is_object()) {
-      it = environments.erase(it);
-      continue;
-    }
-    const std::string rel = jstr(*it, "executable");
-    const std::string hash = jstr(*it, "sha256");
-    if (trim(hash).empty() && !trim(rel).empty()) {
-      const fs::path candidate = dir / from_utf8(rel);
-      if (!fs::exists(candidate, ec)) {
-        result.warnings.push_back("Skipped \"" + it.key() +
-                                  "\": no binary built at \"" + rel + "\".");
-        it = environments.erase(it);
-        continue;
-      }
-    }
-    ++it;
   }
 
   if (!write_text_file(to_utf8(manifest_file), raw.dump(2) + "\n")) {
@@ -1798,24 +2686,27 @@ nlohmann::json OrplugBuilder::marketplace_entry(
       manifest.publisher.id + "/" + manifest.id + "/" +
       manifest.version.to_string() + "/" + manifest.id + "-" +
       manifest.version.to_string() + ".orplug";
-  for (const auto& [key, env] : manifest.execution.environments) {
-    (void)env;
-    artifacts[key] = {{"url", url}, {"sha256", sha256_hex}, {"size", size}};
+  std::set<std::string> platforms;
+  for (const auto* execution : manifest.executions()) {
+    if (execution->kind != PluginExecutionKind::Process) continue;
+    for (const auto& [key, env] : execution->environments) {
+      (void)env;
+      artifacts[key] = {{"url", url}, {"sha256", sha256_hex}, {"size", size}};
+      const std::string os = key.substr(0, key.find('_'));
+      if (os == "windows") platforms.insert("Windows");
+      else if (os == "linux") platforms.insert("Linux");
+      else if (os == "macos") platforms.insert("macOS");
+    }
   }
-  std::set<std::string> labels;
-  for (const auto& [key, env] : manifest.execution.environments) {
-    (void)env;
-    const std::string os = key.substr(0, key.find('_'));
-    if (os == "windows") labels.insert("Windows");
-    else if (os == "linux") labels.insert("Linux");
-    else if (os == "macos") labels.insert("macOS");
-  }
-  nlohmann::json platforms = nlohmann::json::array();
+  nlohmann::json platform_list = nlohmann::json::array();
   for (const auto& label : {"Windows", "Linux", "macOS"}) {
-    if (labels.count(label)) platforms.push_back(label);
+    if (platforms.count(label)) platform_list.push_back(label);
   }
   nlohmann::json routes = nlohmann::json::array();
   for (const auto& route : manifest.routes) routes.push_back(route.key());
+  for (const auto& action : manifest.actions) {
+    for (const auto& route : action.routes) routes.push_back(route.key());
+  }
   return {{"id", manifest.id},
           {"name", manifest.name},
           {"version", manifest.version.to_string()},
@@ -1827,10 +2718,9 @@ nlohmann::json OrplugBuilder::marketplace_entry(
           {"category", manifest.category},
           {"description", manifest.description},
           {"routes", routes},
-          {"platforms", platforms},
+          {"platforms", platform_list},
           {"downloadUrl", artifacts.empty() ? "" : url},
           {"sha256", sha256_hex},
           {"downloads", 0}};
 }
-
 }  // namespace openrom

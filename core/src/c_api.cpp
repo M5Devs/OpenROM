@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -1063,13 +1064,17 @@ char* openrom_plugin_list_json(const char* plugins_dir,
     std::sort(dirs.begin(), dirs.end());
     nlohmann::json plugins = nlohmann::json::array();
     for (const auto& dir : dirs) {
-      const auto manifest_path = dir / "plugin.json";
-      if (!openrom::fs::exists(manifest_path, ec)) continue;
+      const auto manifest_path = openrom::find_plugin_manifest(dir);
+      if (manifest_path.empty()) continue;
       std::ifstream in(manifest_path, std::ios::binary);
       if (!in) continue;
       try {
-        const auto manifest =
+        auto manifest =
             openrom::PluginManifest::from_json(nlohmann::json::parse(in));
+        std::string ui_error;
+        if (!manifest.load_ui_from_directory(openrom::to_utf8(dir), ui_error)) {
+          continue;
+        }
         if (!manifest.validate().empty()) continue;
         if (manifest.min_core_version && core < *manifest.min_core_version) {
           continue;
@@ -1167,8 +1172,24 @@ char* openrom_plugin_run_json(
     conversion.from = openrom::upper_ascii(from);
     conversion.to = openrom::upper_ascii(to);
     conversion.manifest = manifest;
-    if (const auto env = manifest.execution.current_environment()) {
-      conversion.executable_rel_path = env->executable;
+    for (const auto& action : manifest.actions) {
+      for (const auto& route : action.routes) {
+        if (openrom::upper_ascii(route.from) == conversion.from &&
+            openrom::upper_ascii(route.to) == conversion.to) {
+          conversion.action_id = action.id;
+          break;
+        }
+      }
+      if (!conversion.action_id.empty()) break;
+    }
+    const openrom::PluginExecution* execution =
+        conversion.action_id.empty()
+            ? (manifest.has_execution ? &manifest.execution : nullptr)
+            : &manifest.find_action(conversion.action_id)->execution;
+    if (execution) {
+      if (const auto env = execution->current_environment()) {
+        conversion.executable_rel_path = env->executable;
+      }
     }
     const std::string output_path =
         openrom::to_utf8(openrom::from_utf8(output_dir) /
@@ -1186,6 +1207,153 @@ char* openrom_plugin_run_json(
   } catch (const std::exception& e) {
     openrom::set_error(e.what());
     return dup_string(error_json(e.what()));
+  }
+}
+
+char* openrom_plugin_inspect_json(const char* plugins_dir,
+                                   const char* plugin_id) {
+  openrom::clear_error();
+  if (!plugins_dir || !plugin_id) {
+    openrom::set_error("plugins_dir and plugin_id must not be null");
+    return dup_string(error_json("plugins_dir and plugin_id must not be null"));
+  }
+  try {
+    const openrom::fs::path plugin_dir =
+        openrom::from_utf8(plugins_dir) / openrom::from_utf8(plugin_id);
+    openrom::fs::path manifest_path = openrom::find_plugin_manifest(plugin_dir);
+    if (manifest_path.empty()) {
+      manifest_path = plugin_dir / (std::string(plugin_id) + ".plugin.json");
+    }
+    std::ifstream in(manifest_path, std::ios::binary);
+    if (!in) {
+      openrom::set_error("Plugin not found");
+      return dup_string(error_json("Plugin not found"));
+    }
+    openrom::PluginManifest manifest = openrom::PluginManifest::from_json(
+        nlohmann::json::parse(in));
+    std::string ui_error;
+    if (!manifest.load_ui_from_directory(openrom::to_utf8(plugin_dir),
+                                         ui_error)) {
+      openrom::set_error(ui_error);
+      return dup_string(nlohmann::json{{"success", false},
+                                       {"error", ui_error}}
+                            .dump());
+    }
+    const auto errors = manifest.validate();
+    if (!errors.empty()) {
+      const std::string message = join(errors, "; ");
+      openrom::set_error(message);
+      return dup_string(nlohmann::json{{"success", false},
+                                       {"error", message},
+                                       {"errors", errors}}
+                            .dump());
+    }
+    nlohmann::json actions = nlohmann::json::array();
+    for (const auto& action : manifest.actions) actions.push_back(action.to_json());
+    nlohmann::json json{{"success", true},
+                        {"manifest", manifest.to_json()},
+                        {"actions", actions}};
+    if (manifest.ui) json["ui"] = manifest.ui->to_json();
+    return dup_string(json.dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string(error_json(e.what()));
+  }
+}
+
+int openrom_run_plugin_action(const char* plugins_dir, const char* plugin_id,
+                              const char* action_id, const char* fields_json,
+                              const char* output_dir,
+                              OpenRomPluginActionResult* out,
+                              OpenRomProgressCallback cb,
+                              OpenRomLogCallback log_cb, void* user_data) {
+  openrom::clear_error();
+  if (!plugins_dir || !plugin_id || !action_id || !out) {
+    openrom::set_error(
+        "plugins_dir, plugin_id, action_id and out must not be null");
+    return 0;
+  }
+  std::memset(out, 0, sizeof(*out));
+  try {
+    const openrom::fs::path plugin_dir =
+        openrom::from_utf8(plugins_dir) / openrom::from_utf8(plugin_id);
+    openrom::fs::path manifest_path = openrom::find_plugin_manifest(plugin_dir);
+    if (manifest_path.empty()) {
+      manifest_path = plugin_dir / (std::string(plugin_id) + ".plugin.json");
+    }
+    std::ifstream in(manifest_path, std::ios::binary);
+    if (!in) {
+      openrom::set_error("Plugin not found");
+      copy_buf(out->error, sizeof(out->error), "Plugin not found");
+      return 0;
+    }
+    openrom::PluginManifest manifest = openrom::PluginManifest::from_json(
+        nlohmann::json::parse(in));
+    std::string ui_error;
+    if (!manifest.load_ui_from_directory(openrom::to_utf8(plugin_dir),
+                                         ui_error)) {
+      openrom::set_error(ui_error);
+      copy_buf(out->error, sizeof(out->error), ui_error);
+      return 0;
+    }
+    const auto errors = manifest.validate();
+    if (!errors.empty()) {
+      const std::string message = join(errors, "; ");
+      openrom::set_error(message);
+      copy_buf(out->error, sizeof(out->error), message);
+      return 0;
+    }
+
+    openrom::PluginFieldValues fields;
+    if (fields_json && *fields_json) {
+      const nlohmann::json raw = nlohmann::json::parse(fields_json);
+      if (!raw.is_object()) {
+        throw std::runtime_error("fields_json must be a JSON object.");
+      }
+      for (const auto& [key, value] : raw.items()) {
+        std::vector<std::string> values;
+        if (value.is_array()) {
+          for (const auto& item : value) {
+            if (item.is_string()) values.push_back(item.get<std::string>());
+            else if (item.is_boolean()) values.push_back(item.get<bool>() ? "true" : "false");
+            else if (item.is_number()) values.push_back(item.dump());
+            else throw std::runtime_error("Field \"" + key +
+                                          "\" contains an unsupported value.");
+          }
+        } else if (value.is_string()) {
+          values.push_back(value.get<std::string>());
+        } else if (value.is_boolean()) {
+          values.push_back(value.get<bool>() ? "true" : "false");
+        } else if (value.is_number()) {
+          values.push_back(value.dump());
+        } else if (!value.is_null()) {
+          throw std::runtime_error("Field \"" + key +
+                                   "\" contains an unsupported value.");
+        }
+        fields[key] = std::move(values);
+      }
+    }
+
+    const auto on_log = [&](const std::string& line) {
+      if (log_cb) log_cb(line.c_str(), user_data);
+    };
+    const auto on_progress = [&](double percent) {
+      if (cb) cb(percent, user_data);
+    };
+    openrom::PluginExecutor executor(plugins_dir);
+    const auto result = executor.run_action(
+        manifest, action_id, fields, output_dir ? output_dir : "", on_log,
+        on_progress);
+    out->success = result.success ? 1 : 0;
+    out->exit_code = result.exit_code;
+    copy_buf(out->output_path, sizeof(out->output_path), result.output_path);
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.success) openrom::set_error(result.error);
+    return result.success ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
   }
 }
 

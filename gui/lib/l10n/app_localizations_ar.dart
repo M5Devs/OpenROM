@@ -1249,4 +1249,82 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsSimdModeInfoBody =>
       'يستخدم وضع SIMD نسخة chdman-simd منفصلة على x86_64. يضيف خط أنابيب ثلاثي التخزين المؤقت يقوم بفك ضغط كتل CHD التالية أثناء حساب تجزئة الكتلة الحالية، وتجزئة AVX2 وSHA-NI يتم توزيعها وقت التشغيل، وفك ضغط zlib-ng، وتحسين FLAC/LZMA. عادةً ما يصبح إنشاء CHD واستخراجه أسرع بنحو ~3x، بينما يبقى ملف .chd الناتج متطابقًا بايتًا ببايت. تستخدم وحدات المعالجة المركزية التي لا تدعم AVX2 أو SHA-NI مسارات SSE2 المحسّنة تلقائيًا. على ARM64، أو عندما لا يكون chdman-simd مثبتًا، يعود OpenROM تلقائيًا إلى برنامج chdman القياسي.';
+
+  @override
+  String get pluginRunAction => 'تشغيل';
+
+  @override
+  String get pluginRunning => 'جارٍ التشغيل...';
+
+  @override
+  String pluginRunSuccess(String name) {
+    return 'اكتمل $name بنجاح';
+  }
+
+  @override
+  String pluginRunFailed(String error) {
+    return 'فشل إجراء الإضافة: $error';
+  }
+
+  @override
+  String get pluginTrustVerified => 'ناشر موثّق';
+
+  @override
+  String get pluginTrustScript => 'إضافة برمجية — تشغّل تعليمات على جهازك';
+
+  @override
+  String get pluginTrustUnverified => 'ناشر غير موثّق';
+
+  @override
+  String get pluginUiTitle => 'إضافة';
+
+  @override
+  String get pluginUiDescription => 'املأ الحقول ثم شغّل إجراءً.';
+
+  @override
+  String get pluginUiSelectFile => 'اختيار ملف';
+
+  @override
+  String get pluginUiSelectFiles => 'اختيار ملفات';
+
+  @override
+  String get pluginUiSaveFile => 'اختيار ملف الإخراج';
+
+  @override
+  String get pluginUiSelectFolder => 'اختيار مجلد';
+
+  @override
+  String get pluginUiOutputDir => 'مجلد الإخراج';
+
+  @override
+  String get pluginUiChooseOption => 'اختر خيارًا';
+
+  @override
+  String get pluginUiRequired => 'مطلوب';
+
+  @override
+  String get pluginUiRun => 'تشغيل الإجراء';
+
+  @override
+  String get pluginUiNoUi => 'لا توفر هذه الإضافة واجهة.';
+
+  @override
+  String get pluginUiRequiredFields => 'املأ الحقول المطلوبة أولًا.';
+
+  @override
+  String get pluginUiLog => 'الإخراج';
+
+  @override
+  String pluginUiExitCode(int code) {
+    return 'رمز الخروج: $code';
+  }
+
+  @override
+  String get pluginUiScriptWarning =>
+      'تشغّل هذه الإضافة برنامجًا خارج حماية OpenROM. شغّل فقط الإضافات التي تثق بها.';
+
+  @override
+  String pluginUiUnsupported(String type) {
+    return 'عنصر واجهة غير مدعوم: $type';
+  }
 }

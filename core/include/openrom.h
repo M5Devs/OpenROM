@@ -22,6 +22,7 @@ extern "C" {
 #define OPENROM_PATH_MAX 1024
 
 typedef void (*OpenRomProgressCallback)(double percent, void* user_data);
+typedef void (*OpenRomLogCallback)(const char* line, void* user_data);
 
 typedef struct OpenRomFileInfo {
   char format[32];
@@ -116,6 +117,13 @@ typedef struct OpenRomPatchBuildResult {
   int64_t output_size;
   char error[512];
 } OpenRomPatchBuildResult;
+
+typedef struct OpenRomPluginActionResult {
+  int success;
+  int exit_code;
+  char output_path[OPENROM_PATH_MAX];
+  char error[512];
+} OpenRomPluginActionResult;
 
 typedef struct OpenRomDcpResult {
   int success;
@@ -248,6 +256,13 @@ OPENROM_CORE_API char* openrom_plugin_run_json(
     const char* plugins_dir, const char* plugin_id, const char* from,
     const char* to, const char* input_path, const char* output_dir,
     const char* cue_path);
+OPENROM_CORE_API char* openrom_plugin_inspect_json(
+    const char* plugins_dir, const char* plugin_id);
+OPENROM_CORE_API int openrom_run_plugin_action(
+    const char* plugins_dir, const char* plugin_id, const char* action_id,
+    const char* fields_json, const char* output_dir,
+    OpenRomPluginActionResult* out, OpenRomProgressCallback cb,
+    OpenRomLogCallback log_cb, void* user_data);
 OPENROM_CORE_API int openrom_watch_folder_run(
     const char* input_dir, const char* output_dir, const char* target_format,
     const char* compression, int verify, int delete_source, int settle_seconds,

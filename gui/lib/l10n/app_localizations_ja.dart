@@ -1234,4 +1234,82 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSimdModeInfoBody =>
       'SIMDモードはx86_64上で別個のchdman-simdビルドを使用します。次のCHDハンクを展開しながら現在のハンクをハッシュ化するトリプルバッファパイプライン、実行時ディスパッチのAVX2およびSHA-NIハッシュ、zlib-ng inflate、FLAC/LZMAの調整を追加します。CHDの作成と抽出は通常約~3x高速になり、.chd出力はバイト単位で同一のままです。AVX2やSHA-NIを搭載しないCPUは最適化されたSSE2コードパスを自動的に使用します。ARM64では、またはchdman-simdがインストールされていない場合、OpenROMは自動的に標準のchdmanバイナリにフォールバックします。';
+
+  @override
+  String get pluginRunAction => '実行';
+
+  @override
+  String get pluginRunning => '実行中...';
+
+  @override
+  String pluginRunSuccess(String name) {
+    return '$name が正常に完了しました';
+  }
+
+  @override
+  String pluginRunFailed(String error) {
+    return 'プラグインの操作に失敗しました: $error';
+  }
+
+  @override
+  String get pluginTrustVerified => '確認済みの発行者';
+
+  @override
+  String get pluginTrustScript => 'スクリプトプラグイン — このデバイスでコードを実行します';
+
+  @override
+  String get pluginTrustUnverified => '未確認の発行者';
+
+  @override
+  String get pluginUiTitle => 'プラグイン';
+
+  @override
+  String get pluginUiDescription => 'フィールドを入力して操作を実行してください。';
+
+  @override
+  String get pluginUiSelectFile => 'ファイルを選択';
+
+  @override
+  String get pluginUiSelectFiles => 'ファイルを選択';
+
+  @override
+  String get pluginUiSaveFile => '出力ファイルを選択';
+
+  @override
+  String get pluginUiSelectFolder => 'フォルダーを選択';
+
+  @override
+  String get pluginUiOutputDir => '出力フォルダー';
+
+  @override
+  String get pluginUiChooseOption => 'オプションを選択';
+
+  @override
+  String get pluginUiRequired => '必須';
+
+  @override
+  String get pluginUiRun => '操作を実行';
+
+  @override
+  String get pluginUiNoUi => 'このプラグインには UI がありません。';
+
+  @override
+  String get pluginUiRequiredFields => '必須フィールドを入力してください。';
+
+  @override
+  String get pluginUiLog => '出力';
+
+  @override
+  String pluginUiExitCode(int code) {
+    return '終了コード: $code';
+  }
+
+  @override
+  String get pluginUiScriptWarning =>
+      'このプラグインは OpenROM のサンドボックス外でスクリプトを実行します。信頼できるプラグインのみ実行してください。';
+
+  @override
+  String pluginUiUnsupported(String type) {
+    return '未対応の UI 要素: $type';
+  }
 }

@@ -15,7 +15,8 @@ namespace {
 const std::map<std::string, std::string> kSupportedInput = {
     {".iso", "ISO"},   {".bin", "BIN"},   {".cue", "CUE"},   {".gdi", "GDI"},
     {".cdi", "CDI"},   {".img", "IMG"},   {".ecm", "ECM"},   {".chd", "CHD"},
-    {".cso", "CSO"},   {".zso", "ZSO"},   {".rvz", "RVZ"},   {".wia", "WIA"},
+    {".cso", "CSO"},   {".ciso", "CISO"}, {".zso", "ZSO"},   {".rvz", "RVZ"},
+    {".wia", "WIA"},
     {".wbfs", "WBFS"}, {".wud", "WUD"},   {".wux", "WUX"},   {".wua", "WUA"},
     {".nkit.iso", "NKIT"}, {".gcz", "GCZ"}, {".cci", "CCI"}, {".zar", "ZAR"}};
 
@@ -24,7 +25,8 @@ const std::map<std::string, std::string> kPlatformMap = {
     {"CUE", "CD Cue Sheet"},    {"GDI", "Dreamcast GDI"},
     {"CDI", "Dreamcast CDI"},   {"IMG", "Disk Image"},
     {"ECM", "ECM Compressed"},  {"CHD", "CHD Archive"},
-    {"CSO", "Compressed ISO"},  {"ZSO", "Compressed ISO"},
+    {"CSO", "Compressed ISO"},  {"CISO", "Compressed ISO"},
+    {"ZSO", "Compressed ISO"},
     {"XISO", "Xbox ISO"},       {"CCI", "Xbox 360 CCI"},
     {"ZAR", "Xbox 360 ZAR"},    {"RVZ", "GameCube / Wii"},
     {"WIA", "GameCube / Wii"},  {"WBFS", "Wii"},
@@ -38,7 +40,8 @@ const std::map<std::string, std::string> kPlatformMap = {
 const std::map<std::string, std::string> kFormatColors = {
     {"ISO", "#e94560"},   {"BIN", "#f9a825"},   {"CUE", "#f9a825"},
     {"GDI", "#9c27b0"},   {"CDI", "#7b1fa2"},   {"IMG", "#673ab7"},
-    {"CHD", "#00bcd4"},   {"CSO", "#4caf50"},   {"ZSO", "#4caf50"},
+    {"CHD", "#00bcd4"},   {"CSO", "#4caf50"},   {"CISO", "#4caf50"},
+    {"ZSO", "#4caf50"},
     {"ECM", "#ff9800"},   {"XISO", "#e91e63"},  {"CCI", "#4caf50"},
     {"ZAR", "#388e3c"},   {"RVZ", "#3f51b5"},   {"WIA", "#5c6bc0"},
     {"WBFS", "#7986cb"},  {"GCZ", "#9fa8da"},   {"WUD", "#e65100"},
@@ -47,7 +50,7 @@ const std::map<std::string, std::string> kFormatColors = {
     {"PC-Engine CD", "#bf360c"}, {"Neo Geo CD", "#b71c1c"}};
 
 const std::map<std::string, std::vector<std::string>> kConversionMap = {
-    {"ISO", {"CHD", "CSO", "ZSO", "ECM", "RVZ"}},
+    {"ISO", {"CHD", "CSO", "CISO", "ZSO", "ECM", "RVZ"}},
     {"BIN", {"CHD", "ECM"}},
     {"CUE", {"CHD"}},
     {"GDI", {"CHD"}},
@@ -55,6 +58,7 @@ const std::map<std::string, std::vector<std::string>> kConversionMap = {
     {"IMG", {"CHD"}},
     {"CHD", {"ISO", "BIN/CUE"}},
     {"CSO", {"ISO"}},
+    {"CISO", {"ISO"}},
     {"ZSO", {"ISO"}},
     {"ECM", {"ISO", "BIN"}},
     {"RVZ", {"ISO"}},
@@ -65,6 +69,8 @@ const std::map<std::string, std::vector<std::string>> kConversionMap = {
 const std::map<std::string, std::string> kCommandTemplates = {
     {"ISO->CHD", "chdman createdvd -i \"{in}\" -o \"{out}\""},
     {"ISO->CSO", "maxcso --block=2048 \"{in}\" -o \"{out}\""},
+    {"ISO->CISO", "maxcso --block=2048 \"{in}\" -o \"{out}\""},
+    {"CISO->ISO", "maxcso --decompress \"{in}\" -o \"{out}\""},
     {"ISO->ZSO",
      "maxcso --format=zso --block=2048 --use-lz4brute \"{in}\" -o \"{out}\""},
     {"ISO->ECM", "ecm \"{in}\" \"{out}\""},
@@ -136,6 +142,14 @@ uint32_t be32(const std::vector<uint8_t>& data, size_t offset) {
          (static_cast<uint32_t>(data[offset + 1]) << 16) |
          (static_cast<uint32_t>(data[offset + 2]) << 8) |
          static_cast<uint32_t>(data[offset + 3]);
+}
+
+uint32_t le32(const std::vector<uint8_t>& data, size_t offset) {
+  if (offset + 4 > data.size()) return 0;
+  return static_cast<uint32_t>(data[offset]) |
+         (static_cast<uint32_t>(data[offset + 1]) << 8) |
+         (static_cast<uint32_t>(data[offset + 2]) << 16) |
+         (static_cast<uint32_t>(data[offset + 3]) << 24);
 }
 
 std::string replace_all(std::string value, const std::string& from,
@@ -232,6 +246,23 @@ std::optional<std::string> guess_cue_platform(const std::string& cue_path) {
 
 namespace {
 
+std::string guess_ciso_platform(const std::vector<uint8_t>& header) {
+  if (header.size() < 20 || !equals_at(header, 0, "CISO")) return "UNKNOWN";
+  const uint32_t psp_header_size = le32(header, 4);
+  const uint32_t psp_block_size = le32(header, 12);
+  const uint8_t psp_version = header[16];
+  if (psp_header_size == 0x18 && psp_version == 1 && psp_block_size == 2048) {
+    return "PSP / PS2";
+  }
+  // Wii/GameCube CISO stores the block size directly after the magic; nod's
+  // writer uses 2 MiB blocks, while PSP CISO uses 2048-byte blocks.
+  const uint32_t wii_block_size = le32(header, 4);
+  if (wii_block_size >= 0x8000 && wii_block_size <= 0x1000000) {
+    return "GameCube / Wii";
+  }
+  return "UNKNOWN";
+}
+
 std::string guess_platform(const std::string& filepath, const std::string& fmt,
                            int64_t size, const std::vector<uint8_t>& header) {
   if (fmt == "CCI") return "Xbox 360";
@@ -241,6 +272,7 @@ std::string guess_platform(const std::string& filepath, const std::string& fmt,
   if (fmt == "CSO" || fmt == "ZSO") {
     return size < 2LL * 1024 * 1024 * 1024 ? "PSP" : "PSP / PS2";
   }
+  if (fmt == "CISO") return guess_ciso_platform(header);
   if (fmt == "XISO") return "Xbox";
   if (fmt == "CUE") {
     const auto platform = guess_cue_platform(filepath);

@@ -2,6 +2,7 @@
 #include "catch.hpp"
 
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -364,4 +365,347 @@ TEST_CASE("platform_key_from_executable maps layout", "[plugin]") {
   REQUIRE(openrom::platform_key_from_executable("bin/windows/amd64/tool.exe").value() ==
           "windows_x64");
   REQUIRE_FALSE(openrom::platform_key_from_executable("tool").has_value());
+}
+
+TEST_CASE("v3 manifest parses actions and inline ui", "[plugin][v3]") {
+  const std::string platform = openrom::current_platform_key();
+  const auto raw = nlohmann::json::parse(R"({
+    "schemaVersion": 3,
+    "id": "v3-tool",
+    "name": "V3 Tool",
+    "version": "0.1.0",
+    "minCoreVersion": "4.2.0",
+    "publisher": {"id": "publisher", "name": "Publisher"},
+    "actions": [
+      {
+        "id": "decrypt",
+        "label": "Decrypt",
+        "routes": [{"from": "3DS", "to": "3DS-Decrypted"}],
+        "execution": {
+          "kind": "process",
+          "environments": {
+            "PLATFORM": {"executable": "bin/decrypt", "sha256": "SHA"}
+          },
+          "args": [
+            {"kind": "executable"},
+            {"kind": "field", "field": "input"},
+            {"kind": "field", "field": "outdir"}
+          ],
+          "successExitCodes": [0]
+        }
+      },
+      {
+        "id": "encrypt",
+        "label": "Encrypt",
+        "execution": {
+          "kind": "process",
+          "environments": {
+            "PLATFORM": {"executable": "bin/encrypt", "sha256": "SHA"}
+          },
+          "args": [
+            {"kind": "executable"},
+            {"kind": "field", "field": "input"},
+            {"kind": "field", "field": "outdir"}
+          ]
+        }
+      }
+    ],
+    "ui": {
+      "title": "V3 Tool",
+      "tabs": [{
+        "id": "main",
+        "label": "Main",
+        "sections": [{
+          "elements": [
+            {"type": "filePicker", "id": "input", "label": "Input", "required": true},
+            {"type": "folderPicker", "id": "outdir", "label": "Output", "required": true},
+            {"type": "button", "id": "run_decrypt", "label": "Decrypt", "action": "decrypt", "primary": true},
+            {"type": "button", "id": "run_encrypt", "label": "Encrypt", "action": "encrypt"}
+          ]
+        }]
+      }]
+    }
+  })");
+  auto adjusted = raw;
+  const std::string sha(64, 'a');
+  for (auto& action : adjusted["actions"]) {
+    action["execution"]["environments"][platform]["executable"] =
+        action["id"] == "decrypt" ? "bin/decrypt" : "bin/encrypt";
+    action["execution"]["environments"][platform]["sha256"] = sha;
+    action["execution"]["environments"].erase("PLATFORM");
+  }
+  const auto manifest = openrom::PluginManifest::from_json(adjusted);
+  REQUIRE(manifest.schema_version == 3);
+  REQUIRE(manifest.actions.size() == 2);
+  REQUIRE(manifest.ui.has_value());
+  REQUIRE(manifest.ui->tabs.size() == 1);
+  REQUIRE(manifest.find_action("decrypt") != nullptr);
+  REQUIRE(manifest.validate().empty());
+}
+
+TEST_CASE("v3 ui sidecar loads and resolves field references", "[plugin][v3]") {
+  TempDir dir("openrom_plugin_v3_ui");
+  const std::string plugin_dir = openrom::to_utf8(dir.path / "sidecar");
+  testutil::fs::create_directories(plugin_dir);
+  const std::string platform = openrom::current_platform_key();
+  nlohmann::json raw = {
+      {"schemaVersion", 3},
+      {"id", "sidecar"},
+      {"name", "Sidecar"},
+      {"version", "0.1.0"},
+      {"publisher", {{"id", "publisher"}, {"name", "Publisher"}}},
+      {"actions",
+       nlohmann::json::array(
+           {{{"id", "to-zar"},
+             {"execution",
+              {{"kind", "process"},
+               {"environments",
+                {{platform, {{"executable", "bin/tool"}, {"sha256", std::string(64, 'a')}}}}},
+               {"args",
+                nlohmann::json::array({{{"kind", "executable"}},
+                                       {{"kind", "field"}, {"field", "input"}}})}}}}})},
+      {"ui", "ui.json"}};
+  write_text(openrom::from_utf8(plugin_dir) / "plugin.json", raw.dump());
+  write_text(openrom::from_utf8(plugin_dir) / "ui.json", R"({
+    "title": "Sidecar",
+    "tabs": [{"id": "main", "label": "Main", "sections": [{"elements": [
+      {"type": "filePicker", "id": "input", "label": "Input", "required": true},
+      {"type": "button", "id": "run", "label": "Run", "action": "to-zar"}
+    ]}]}]
+  })");
+  auto manifest = openrom::PluginManifest::from_json(raw);
+  std::string error;
+  REQUIRE(manifest.load_ui_from_directory(plugin_dir, error));
+  REQUIRE(error.empty());
+  REQUIRE(manifest.ui.has_value());
+  REQUIRE(manifest.validate().empty());
+
+  auto bad = raw;
+  bad["actions"][0]["execution"]["args"][1]["field"] = "missing";
+  auto bad_manifest = openrom::PluginManifest::from_json(bad);
+  REQUIRE(bad_manifest.load_ui_from_directory(plugin_dir, error));
+  const auto errors = bad_manifest.validate();
+  bool found = false;
+  for (const auto& item : errors) {
+    if (item.find("unknown UI field") != std::string::npos) found = true;
+  }
+  REQUIRE(found);
+}
+
+#ifndef _WIN32
+TEST_CASE("v3 process action binds field and fieldList values", "[plugin][v3]") {
+  TempDir dir("openrom_plugin_v3_fields");
+  const std::string plugin_dir = openrom::to_utf8(dir.path / "fields");
+  testutil::fs::create_directories(plugin_dir);
+  const auto binary = openrom::from_utf8(plugin_dir) / "bin" / "tool";
+  testutil::fs::create_directories(binary.parent_path());
+  const std::string script = "#!/bin/sh\nfor arg in \"$@\"; do printf '%s\\n' \"$arg\"; done\n";
+  testutil::write_text(binary, script);
+  testutil::fs::permissions(binary, testutil::fs::perms::owner_all |
+                                        testutil::fs::perms::group_read |
+                                        testutil::fs::perms::group_exec |
+                                        testutil::fs::perms::others_read |
+                                        testutil::fs::perms::others_exec);
+  const std::string platform = openrom::current_platform_key();
+  nlohmann::json raw = {
+      {"schemaVersion", 3},
+      {"id", "fields"},
+      {"name", "Fields"},
+      {"version", "0.1.0"},
+      {"publisher", {{"id", "publisher"}, {"name", "Publisher"}}},
+      {"actions",
+       nlohmann::json::array(
+           {{{"id", "run"},
+             {"execution",
+              {{"kind", "process"},
+               {"environments",
+                {{platform,
+                  {{"executable", "bin/tool"},
+                   {"sha256", sha256_hex(std::vector<uint8_t>(script.begin(), script.end()))}}}}},
+               {"args",
+                nlohmann::json::array({{{"kind", "executable"}},
+                                       {{"kind", "field"}, {"field", "input"}},
+                                       {{"kind", "fieldList"}, {"field", "files"}},
+                                       {{"kind", "field"}, {"field", "verbosity"}}})}}}}})},
+      {"ui",
+       {{"tabs",
+         nlohmann::json::array(
+             {{{"id", "main"},
+               {"label", "Main"},
+               {"sections",
+                nlohmann::json::array(
+                    {{{"elements",
+                       nlohmann::json::array(
+                           {{{"type", "filePicker"}, {"id", "input"}, {"label", "Input"}},
+                            {{"type", "filePicker"}, {"id", "files"}, {"label", "Files"}, {"multiple", true}},
+                            {{"type", "dropdown"},
+                             {"id", "verbosity"},
+                             {"label", "Logging"},
+                             {"options", nlohmann::json::array({{{"value", "--verbose"}, {"label", "Verbose"}}})}},
+                            {{"type", "button"}, {"id", "run_button"}, {"label", "Run"}, {"action", "run"}}})}}})}}})}}}};
+  write_text(openrom::from_utf8(plugin_dir) / "plugin.json", raw.dump());
+  const auto manifest = openrom::PluginManifest::from_json(raw);
+  REQUIRE(manifest.validate().empty());
+
+  openrom::PluginExecutor executor(openrom::to_utf8(dir.path));
+  std::string logged;
+  const auto result = executor.run_action(
+      manifest, "run",
+      {{"input", {"/tmp/a.iso"}},
+       {"files", {"/tmp/b.iso", "/tmp/c.iso"}},
+       {"verbosity", {"--verbose"}}},
+      "", [&](const std::string& line) { logged += line + "\n"; });
+  REQUIRE(result.success);
+  REQUIRE(logged.find("/tmp/a.iso") != std::string::npos);
+  REQUIRE(logged.find("/tmp/b.iso") != std::string::npos);
+  REQUIRE(logged.find("/tmp/c.iso") != std::string::npos);
+  REQUIRE(logged.find("--verbose") != std::string::npos);
+}
+#endif
+
+TEST_CASE("v3 python action runs through the embedded runtime", "[plugin][v3]") {
+#ifdef _WIN32
+  SUCCEED("Python action execution is exercised on POSIX runners");
+#else
+  if (std::system("python3 --version >/dev/null 2>&1") != 0) {
+    SUCCEED("python3 is not available on this runner");
+    return;
+  }
+  TempDir dir("openrom_plugin_v3_python");
+  const std::string plugin_dir = openrom::to_utf8(dir.path / "python");
+  testutil::fs::create_directories(openrom::from_utf8(plugin_dir) / "scripts");
+  testutil::write_text(openrom::from_utf8(plugin_dir) / "scripts" / "verify.py",
+                       "import pathlib, sys\npathlib.Path(sys.argv[1]).write_text('|'.join(sys.argv[2:]))\n");
+  nlohmann::json raw = {
+      {"schemaVersion", 3},
+      {"id", "python"},
+      {"name", "Python Tool"},
+      {"version", "0.1.0"},
+      {"publisher", {{"id", "publisher"}, {"name", "Publisher"}}},
+      {"actions",
+       nlohmann::json::array(
+           {{{"id", "verify"},
+             {"execution",
+              {{"kind", "python"},
+               {"runtime", {{"name", "python"}, {"version", ">=3.11"}}},
+               {"entrypoint", "scripts/verify.py"},
+               {"args", nlohmann::json::array({{{"kind", "field"}, {"field", "report"}},
+                                               {{"kind", "literal"}, {"value", "--input"}},
+                                               {{"kind", "field"}, {"field", "input"}}})}}}}})},
+      {"ui",
+       {{"tabs",
+         nlohmann::json::array(
+             {{{"id", "main"},
+               {"label", "Main"},
+               {"sections",
+                nlohmann::json::array(
+                    {{{"elements",
+                       nlohmann::json::array(
+                           {{{"type", "filePicker"}, {"id", "input"}, {"label", "Input"}},
+                            {{"type", "filePicker"}, {"id", "report"}, {"label", "Report"}, {"mode", "save"}}})}}})}}})}}}};
+  write_text(openrom::from_utf8(plugin_dir) / "plugin.json", raw.dump());
+  const auto manifest = openrom::PluginManifest::from_json(raw);
+  REQUIRE(manifest.validate().empty());
+
+  const std::string report = openrom::to_utf8(dir.path / "report.txt");
+  openrom::PluginExecutor executor(openrom::to_utf8(dir.path));
+  openrom::PluginFieldValues fields = {{"report", {report}},
+                                       {"input", {"/tmp/source.nkit.iso"}}};
+  const auto result = executor.run_action(manifest, "verify", fields, "");
+  INFO(result.error);
+  REQUIRE(result.success);
+  REQUIRE(testutil::read_text(openrom::from_utf8(report)) ==
+          "--input|/tmp/source.nkit.iso");
+#endif
+}
+
+TEST_CASE("v3 wasm manifests validate and report unsupported execution",
+          "[plugin][v3]") {
+  const auto raw = nlohmann::json::parse(R"({
+    "schemaVersion": 3,
+    "id": "crc32-check",
+    "name": "CRC32 Check",
+    "version": "0.1.0",
+    "publisher": {"id": "publisher", "name": "Publisher"},
+    "execution": {
+      "kind": "wasm",
+      "module": "plugin.wasm",
+      "imports": ["env.read_chunk"],
+      "args": [{"kind": "input"}, {"kind": "output"}],
+      "permissions": ["fs.read:input", "fs.write:output"],
+      "limits": {"wallClockSeconds": 120, "memoryMb": 256}
+    }
+  })");
+  const auto manifest = openrom::PluginManifest::from_json(raw);
+  REQUIRE(manifest.validate().empty());
+  TempDir dir("openrom_plugin_v3_wasm");
+  const std::string plugin_dir = openrom::to_utf8(dir.path / "crc32-check");
+  testutil::fs::create_directories(plugin_dir);
+  testutil::write_text(openrom::from_utf8(plugin_dir) / "plugin.wasm", "wasm");
+  testutil::write_text(openrom::from_utf8(plugin_dir) / "plugin.json", raw.dump());
+  openrom::PluginExecutor executor(openrom::to_utf8(dir.path));
+  openrom::RegisteredConversion conversion;
+  conversion.plugin_id = manifest.id;
+  conversion.manifest = manifest;
+  const auto result = executor.run(conversion, "", "", "", "", nullptr, nullptr);
+  REQUIRE_FALSE(result.success);
+  REQUIRE(result.error.find("WebAssembly") != std::string::npos);
+}
+
+TEST_CASE("v3 javascript action runs through Node", "[plugin][v3]") {
+#ifdef _WIN32
+  SUCCEED("JavaScript action execution is exercised on POSIX runners");
+#else
+  if (std::system("node --version >/dev/null 2>&1") != 0) {
+    SUCCEED("node is not available on this runner");
+    return;
+  }
+  TempDir dir("openrom_plugin_v3_node");
+  const std::string plugin_dir = openrom::to_utf8(dir.path / "node");
+  testutil::fs::create_directories(openrom::from_utf8(plugin_dir) / "scripts");
+  testutil::write_text(
+      openrom::from_utf8(plugin_dir) / "scripts" / "verify.js",
+      "const fs = require('fs');\n"
+      "fs.writeFileSync(process.argv[2], process.argv.slice(3).join('|'));\n");
+  nlohmann::json raw = {
+      {"schemaVersion", 3},
+      {"id", "node"},
+      {"name", "Node Tool"},
+      {"version", "0.1.0"},
+      {"publisher", {{"id", "publisher"}, {"name", "Publisher"}}},
+      {"actions",
+       nlohmann::json::array(
+           {{{"id", "verify"},
+             {"execution",
+              {{"kind", "javascript"},
+               {"runtime", {{"name", "node"}, {"version", ">=20"}}},
+               {"entrypoint", "scripts/verify.js"},
+               {"args", nlohmann::json::array({{{"kind", "field"}, {"field", "report"}},
+                                               {{"kind", "literal"}, {"value", "--input"}},
+                                               {{"kind", "field"}, {"field", "input"}}})}}}}})},
+      {"ui",
+       {{"tabs",
+         nlohmann::json::array(
+             {{{"id", "main"},
+               {"label", "Main"},
+               {"sections",
+                nlohmann::json::array(
+                    {{{"elements",
+                       nlohmann::json::array(
+                           {{{"type", "filePicker"}, {"id", "input"}, {"label", "Input"}},
+                            {{"type", "filePicker"}, {"id", "report"}, {"label", "Report"}, {"mode", "save"}}})}}})}}})}}}};
+  write_text(openrom::from_utf8(plugin_dir) / "plugin.json", raw.dump());
+  const auto manifest = openrom::PluginManifest::from_json(raw);
+  REQUIRE(manifest.validate().empty());
+
+  const std::string report = openrom::to_utf8(dir.path / "report.txt");
+  openrom::PluginExecutor executor(openrom::to_utf8(dir.path));
+  openrom::PluginFieldValues fields = {{"report", {report}},
+                                       {"input", {"/tmp/source.iso"}}};
+  const auto result = executor.run_action(manifest, "verify", fields, "");
+  INFO(result.error);
+  REQUIRE(result.success);
+  REQUIRE(testutil::read_text(openrom::from_utf8(report)) ==
+          "--input|/tmp/source.iso");
+#endif
 }

@@ -474,7 +474,7 @@ class PluginBuilderController extends ChangeNotifier {
     }
 
     return {
-      'schemaVersion': kPluginSchemaVersion,
+      'schemaVersion': 2,
       'id': _id,
       'name': _name,
       'version': _version,
