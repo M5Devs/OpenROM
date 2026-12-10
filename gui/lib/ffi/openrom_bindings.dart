@@ -59,6 +59,21 @@ final class OpenRomPatchResult extends Struct {
   external Array<Uint8> error;
 }
 
+final class OpenRomPatchBuildResult extends Struct {
+  @Int32()
+  external int success;
+  @Array(32)
+  external Array<Uint8> format;
+  @Array(1024)
+  external Array<Uint8> outputPath;
+  @Array(1024)
+  external Array<Uint8> manifestPath;
+  @Int64()
+  external int outputSize;
+  @Array(512)
+  external Array<Uint8> error;
+}
+
 final class OpenRomDcpResult extends Struct {
   @Int32()
   external int success;
@@ -195,6 +210,26 @@ typedef _PatchC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
     Int32, Pointer<OpenRomPatchResult>);
 typedef _PatchD = int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int,
     Pointer<OpenRomPatchResult>);
+typedef _BuildPatchC = Int32 Function(
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Int32,
+    Pointer<OpenRomPatchBuildResult>,
+    _ProgressC,
+    Pointer<Void>);
+typedef _BuildPatchD = int Function(
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    int,
+    Pointer<OpenRomPatchBuildResult>,
+    _ProgressC,
+    Pointer<Void>);
 typedef _DcpC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
     Int32, Pointer<OpenRomDcpResult>);
 typedef _DcpD = int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int,
@@ -268,6 +303,8 @@ class OpenRomBindings {
       _lib.lookupFunction<_ExtractC, _ExtractD>('openrom_extract_archive');
   late final _PatchD _patch =
       _lib.lookupFunction<_PatchC, _PatchD>('openrom_patch');
+  late final _BuildPatchD _buildPatch =
+      _lib.lookupFunction<_BuildPatchC, _BuildPatchD>('openrom_build_patch');
   late final _DcpD _dcpBuild =
       _lib.lookupFunction<_DcpC, _DcpD>('openrom_dcp_build');
   late final _DcpD _dcpApply =
@@ -478,6 +515,33 @@ class OpenRomBindings {
       malloc.free(a);
       malloc.free(b);
       malloc.free(c);
+    }
+  }
+
+  int buildPatch(
+      String original,
+      String modified,
+      String out,
+      String format,
+      String description,
+      int imageType,
+      Pointer<OpenRomPatchBuildResult> result,
+      _ProgressC callback,
+      Pointer<Void> userData) {
+    _clear();
+    final a = original.toNativeUtf8();
+    final b = modified.toNativeUtf8();
+    final c = out.toNativeUtf8();
+    final d = format.toNativeUtf8();
+    final e = description.toNativeUtf8();
+    try {
+      return _buildPatch(a, b, c, d, e, imageType, result, callback, userData);
+    } finally {
+      malloc.free(a);
+      malloc.free(b);
+      malloc.free(c);
+      malloc.free(d);
+      malloc.free(e);
     }
   }
 

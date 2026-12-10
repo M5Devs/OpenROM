@@ -29,6 +29,8 @@ void print_help() {
       << "                                  [--verify] [--simd] [--platform <p>]\n"
       << "                                  [--media cd|dvd] [--audio-codec <c>]\n"
       << "  --patch <patch> <rom> <out> [--ignore-checksum]\n"
+      << "  --build-patch <orig> <mod> <out> --format <ips|ips32|bps|ups|ppf|ebp|aps-gba|aps-n64|xdelta>\n"
+      << "                                  [--description <text>] [--image-type cd|dvd]\n"
       << "  --patch-format <patch>          Detect a patch format\n"
       << "  --dcp-build <orig> <mod> <out> [--no-xdelta]\n"
       << "  --dcp-apply <dcp> <disc> <out> [--ignore-checksum]\n"
@@ -311,6 +313,30 @@ int main(int argc, char** argv) {
       return fail("patch failed");
     }
     std::cout << "Patched (" << result.format << "): " << args[3] << "\n";
+    return 0;
+  }
+
+  if (command == "--build-patch" && args.size() >= 4) {
+    const std::string format = option_value(args, "--format");
+    if (format.empty()) {
+      std::cerr << "--build-patch requires --format\n";
+      return 1;
+    }
+    const std::string description = option_value(args, "--description");
+    const std::string image_type = option_value(args, "--image-type");
+    const bool dvd = image_type == "dvd" || image_type == "DVD";
+    OpenRomPatchBuildResult result{};
+    if (!openrom_build_patch(args[1].c_str(), args[2].c_str(), args[3].c_str(),
+                             format.c_str(),
+                             description.empty() ? nullptr : description.c_str(),
+                             dvd ? 1 : 0, &result, nullptr, nullptr)) {
+      return fail("patch build failed");
+    }
+    std::cout << "Built (" << result.format << "): " << result.output_path
+              << "\nSize: " << result.output_size << " bytes\n";
+    if (result.manifest_path[0]) {
+      std::cout << "Manifest: " << result.manifest_path << "\n";
+    }
     return 0;
   }
 

@@ -2,23 +2,6 @@
 // Ported from Final ROM (https://github.com/Yasome/FinalRom) and
 // UniPatcher (https://github.com/btimofeev/UniPatcher) — both GPL v3.
 // Adapted for OpenROM by M5 Dev.
-import 'dart:io';
-
-abstract class RomPatcher {
-  final File patchFile;
-  final File romFile;
-  final File outputFile;
-
-  RomPatcher({
-    required this.patchFile,
-    required this.romFile,
-    required this.outputFile,
-  });
-
-  /// Applies the patch and returns a [PatchReport] describing the detected
-  /// format and which integrity checks ran. Throws [PatchException] on failure.
-  Future<PatchReport> apply({bool ignoreChecksum = false});
-}
 
 class PatchException implements Exception {
   final String message;
@@ -48,9 +31,6 @@ class PatchCheck {
 }
 
 /// Summary of a completed patch operation, surfaced to the UI.
-///
-/// Instances cross the patching isolate boundary, so every field is a plain,
-/// copyable value (strings, enums and lists thereof).
 class PatchReport {
   /// Short, human-readable format label, e.g. "BPS", "IPS32", "xdelta".
   final String format;
@@ -60,4 +40,19 @@ class PatchReport {
   final List<PatchCheck> checks;
 
   const PatchReport({required this.format, this.checks = const []});
+}
+
+/// Result of applying a Dreamcast DCP container.
+class DcpPatchResult {
+  final bool success;
+  final int filesPatched;
+  final bool ipbinReplaced;
+  final String log;
+
+  const DcpPatchResult({
+    required this.success,
+    this.filesPatched = 0,
+    this.ipbinReplaced = false,
+    required this.log,
+  });
 }

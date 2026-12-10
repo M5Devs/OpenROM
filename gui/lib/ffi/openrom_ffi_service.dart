@@ -165,6 +165,27 @@ class OpenRomFfiService {
         'ignoreChecksum': ignoreChecksum,
       });
 
+  Future<Map<String, dynamic>> buildPatch({
+    required String originalPath,
+    required String modifiedPath,
+    required String outputPath,
+    required String format,
+    String description = 'Created with OpenROM',
+    int imageType = 0,
+    FfiProgress? onProgress,
+  }) =>
+      _run<Map<String, dynamic>>(
+          'buildPatch',
+          {
+            'originalPath': originalPath,
+            'modifiedPath': modifiedPath,
+            'outputPath': outputPath,
+            'format': format,
+            'description': description,
+            'imageType': imageType,
+          },
+          onProgress: onProgress);
+
   Future<Map<String, dynamic>> dcpBuild({
     required String originalDir,
     required String modifiedDir,
@@ -433,6 +454,8 @@ dynamic _dispatch(
       return _extract(b, a, send);
     case 'patch':
       return _patch(b, a);
+    case 'buildPatch':
+      return _buildPatch(b, a, send);
     case 'dcpBuild':
       return _dcpCall((out) => b.dcpBuild(
           a['originalDir'] as String,
@@ -538,9 +561,11 @@ List<dynamic> _jsonList(String raw) {
   throw StateError('Expected JSON list, got: $raw');
 }
 
-String _str(Array<Uint8> chars) {
+String _str(Array<Uint8> chars) => _arrayStr(chars, 512);
+
+String _arrayStr(Array<Uint8> chars, int capacity) {
   final bytes = <int>[];
-  for (var i = 0; i < 512; i++) {
+  for (var i = 0; i < capacity; i++) {
     if (chars[i] == 0) break;
     bytes.add(chars[i]);
   }
@@ -692,6 +717,37 @@ Map<String, dynamic> _patch(OpenRomBindings b, Map<String, Object?> a) {
     if (ok == 0) throw StateError(_str(r.error));
     return {'success': true, 'format': _str(r.format)};
   } finally {
+    calloc.free(out);
+  }
+}
+
+Map<String, dynamic> _buildPatch(
+    OpenRomBindings b, Map<String, Object?> a, SendPort send) {
+  final out = calloc<OpenRomPatchBuildResult>();
+  final cb = _callback(send, allocate: true);
+  try {
+    final ok = b.buildPatch(
+      a['originalPath'] as String,
+      a['modifiedPath'] as String,
+      a['outputPath'] as String,
+      a['format'] as String,
+      a['description'] as String,
+      a['imageType'] as int,
+      out,
+      cb.pointer,
+      nullptr,
+    );
+    final r = out.ref;
+    if (ok == 0) throw StateError(_str(r.error));
+    return {
+      'success': true,
+      'format': _str(r.format),
+      'output_path': _arrayStr(r.outputPath, 1024),
+      'manifest_path': _arrayStr(r.manifestPath, 1024),
+      'output_size': r.outputSize,
+    };
+  } finally {
+    cb.close();
     calloc.free(out);
   }
 }

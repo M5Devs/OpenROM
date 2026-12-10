@@ -14,6 +14,7 @@ add_library(openrom SHARED
   src/tools.cpp
   src/converter.cpp
   src/patcher.cpp
+  src/patch_builder.cpp
   src/zip.cpp
   src/compressor.cpp
   src/dcp.cpp
@@ -78,6 +79,7 @@ add_executable(openrom_core_tests
   tests/test_argument_parsing.cpp
   tests/test_converter.cpp
   tests/test_patcher.cpp
+  tests/test_patch_builder.cpp
   tests/test_dcp.cpp
   tests/test_compressor.cpp
   tests/test_process.cpp
@@ -101,5 +103,10 @@ add_test(NAME cli_hash COMMAND openrom-cli --hash ${CMAKE_CURRENT_SOURCE_DIR}/te
 set_tests_properties(cli_hash PROPERTIES PASS_REGULAR_EXPRESSION "CBF43926")
 add_test(NAME cli_patch_format COMMAND openrom-cli --patch-format game.bps)
 set_tests_properties(cli_patch_format PROPERTIES PASS_REGULAR_EXPRESSION "BPS")
+add_test(NAME cli_build_patch COMMAND openrom-cli --build-patch
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/smoke.txt
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/smoke_modified.txt
+  ${CMAKE_CURRENT_BINARY_DIR}/cli_build_patch.ips --format IPS)
+set_tests_properties(cli_build_patch PROPERTIES PASS_REGULAR_EXPRESSION "Built")
 add_test(NAME cli_simd_available COMMAND openrom-cli --simd-available)
 set_tests_properties(cli_simd_available PROPERTIES PASS_REGULAR_EXPRESSION "yes|no")

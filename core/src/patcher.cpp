@@ -9,6 +9,7 @@
 
 #include "common.h"
 #include "hash.h"
+#include "patch_builder.h"
 #include "process.h"
 
 namespace openrom {
@@ -130,9 +131,12 @@ PatchCheck check(const std::string& label, bool skipped) {
 PatchReport apply_ips(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
                       const std::string& format, Bytes& output) {
   (void)ignore_checksum;
-  if (patch.size() < 14) throw std::runtime_error("Patch file is too small or corrupted.");
+  if (patch.size() < 8) throw std::runtime_error("Patch file is too small or corrupted.");
   const bool ips32 = patch.size() >= 5 && patch[0] == 'I' && patch[1] == 'P' &&
                      patch[2] == 'S' && patch[3] == '3' && patch[4] == '2';
+  if (ips32 && patch.size() < 9) {
+    throw std::runtime_error("Patch file is too small or corrupted.");
+  }
   const bool ips = patch.size() >= 5 && patch[0] == 'P' && patch[1] == 'A' &&
                    patch[2] == 'T' && patch[3] == 'C' && patch[4] == 'H';
   if (!ips && !ips32) throw std::runtime_error("Not a valid IPS patch.");
@@ -397,7 +401,7 @@ size_t ppf_size_file_id(const Bytes& patch, int version) {
 
 PatchReport apply_ppf(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
                       Bytes& output) {
-  if (patch.size() < 61) throw std::runtime_error("Patch file is too small or corrupted.");
+  if (patch.size() < 60) throw std::runtime_error("Patch file is too small or corrupted.");
   if (!(patch[0] == 'P' && patch[1] == 'P' && patch[2] == 'F')) {
     throw std::runtime_error("Not a valid PPF patch.");
   }
@@ -620,6 +624,7 @@ PatchReport apply_aps_n64(const Bytes& patch, const Bytes& rom, bool ignore_chec
     }
     if (pos >= patch.size()) break;
     const uint8_t size = patch[pos++];
+    size_t advance = size;
     if (size != 0) {
       if (pos + size > patch.size()) break;
       out.insert(out.end(), patch.begin() + static_cast<std::ptrdiff_t>(pos),
@@ -632,8 +637,9 @@ PatchReport apply_aps_n64(const Bytes& patch, const Bytes& rom, bool ignore_chec
       const uint8_t rle_size = patch[pos++];
       out.insert(out.end(), rle_size, value);
       out_pos += rle_size;
+      advance = rle_size;
     }
-    if (offset <= rom.size()) rom_pos = std::min(rom.size(), rom_pos + size);
+    if (offset <= rom.size()) rom_pos = std::min(rom.size(), rom_pos + advance);
   }
   if (out_pos < out_size) append_available(out, rom, rom_pos, out_size - out_pos);
   out.resize(out_size);
@@ -756,6 +762,12 @@ PatchResult apply_patch(const std::string& patch_path, const std::string& rom_pa
                         const std::string& output_path, bool ignore_checksum,
                         ToolResolver* resolver) {
   try {
+    if (!ignore_checksum) {
+      std::string manifest_error;
+      if (!validate_patch_manifest(patch_path, rom_path, manifest_error)) {
+        return PatchResult{false, {}, manifest_error};
+      }
+    }
     const Bytes patch = read_all(patch_path);
     const Bytes rom = read_all(rom_path);
     std::string ext = lower_ascii(to_utf8(from_utf8(patch_path).extension()));

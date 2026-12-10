@@ -3,44 +3,10 @@
 
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-
+import '../ffi/openrom_ffi_service.dart';
 import '../models/errors.dart';
-import '../patcher/patch_manifest.dart';
 import '../patcher/patcher.dart';
-import '../patcher/patcher_factory.dart';
-import '../patcher/dcp_patcher.dart';
 import 'core_bridge.dart';
-
-/// Top-level function executed inside [compute] isolate.
-Future<PatchReport> _applyPatchIsolate(Map<String, dynamic> params) async {
-  final romPath = params['romPath'] as String;
-  final patchPath = params['patchPath'] as String;
-  final outputPath = params['outputPath'] as String;
-  final ignoreChecksum = params['ignoreChecksum'] as bool;
-
-  final manifest = await PatchManifest.readForPatch(File(patchPath));
-  if (manifest != null && !ignoreChecksum) {
-    await manifest.validateBase(File(romPath));
-  }
-
-  final patcher = PatcherFactory.create(
-    patchFile: File(patchPath),
-    romFile: File(romPath),
-    outputFile: File(outputPath),
-  );
-
-  final report = await patcher.apply(ignoreChecksum: ignoreChecksum);
-  if (manifest == null || ignoreChecksum) return report;
-
-  return PatchReport(
-    format: report.format,
-    checks: [
-      const PatchCheck('Base ROM (SHA-256 manifest)', CheckOutcome.passed),
-      ...report.checks,
-    ],
-  );
-}
 
 class PatcherService {
   Future<PatchReport> applyPatch({
@@ -50,18 +16,19 @@ class PatcherService {
     bool ignoreChecksum = false,
   }) async {
     try {
-      return await compute(_applyPatchIsolate, {
-        'romPath': romPath,
-        'patchPath': patchPath,
-        'outputPath': outputPath,
-        'ignoreChecksum': ignoreChecksum,
-      });
-    } on PatchException catch (e) {
-      throw OpenROMException(OpenROMError.conversionFailed, details: e.message);
+      final result = await OpenRomFfiService.instance.patch(
+        patchPath: patchPath,
+        romPath: romPath,
+        outputPath: outputPath,
+        ignoreChecksum: ignoreChecksum,
+      );
+      return PatchReport(format: result['format'] as String? ?? '');
     } catch (e) {
       if (e is OpenROMException) rethrow;
-      final msg = e is PatchException ? e.message : e.toString();
-      throw OpenROMException(OpenROMError.conversionFailed, details: msg);
+      throw OpenROMException(
+        OpenROMError.conversionFailed,
+        details: e.toString(),
+      );
     }
   }
 
@@ -123,19 +90,31 @@ class PatcherService {
     }
   }
 
-  /// Apply a Dreamcast DCP patch via openrom-core subprocess.
+  /// Apply a Dreamcast DCP patch through the native core.
   Future<DcpPatchResult> applyDcpPatch({
     required String dcpPath,
     required String discDir,
     required String outputDir,
     bool ignoreChecksum = false,
   }) async {
-    final patcher = DcpPatcher(
-      dcpPath: dcpPath,
-      discDir: discDir,
-      outputDir: outputDir,
-      ignoreChecksum: ignoreChecksum,
-    );
-    return await patcher.apply();
+    try {
+      final result = await OpenRomFfiService.instance.dcpApply(
+        dcpPath: dcpPath,
+        discDir: discDir,
+        outputDir: outputDir,
+        ignoreChecksum: ignoreChecksum,
+      );
+      return DcpPatchResult(
+        success: true,
+        filesPatched: (result['files_patched'] as num?)?.toInt() ?? 0,
+        ipbinReplaced: result['ipbin_replaced'] == true,
+        log: '',
+      );
+    } catch (e) {
+      throw OpenROMException(
+        OpenROMError.conversionFailed,
+        details: e.toString(),
+      );
+    }
   }
 }

@@ -15,6 +15,7 @@
 #include "converter.h"
 #include "dcp.h"
 #include "patcher.h"
+#include "patch_builder.h"
 #include "tools.h"
 #include "mame_auditor.h"
 #include "renamer.h"
@@ -589,6 +590,43 @@ int openrom_patch(const char* patch_path, const char* rom_path,
     copy_buf(out->error, sizeof(out->error), result.error);
     if (!result.success) openrom::set_error(result.error);
     return result.success ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+int openrom_build_patch(const char* original_path, const char* modified_path,
+                        const char* output_path, const char* format,
+                        const char* description, int image_type,
+                        OpenRomPatchBuildResult* out,
+                        OpenRomProgressCallback cb, void* user_data) {
+  openrom::clear_error();
+  if (!original_path || !modified_path || !output_path || !format || !out) {
+    openrom::set_error(
+        "original_path, modified_path, output_path, format and out must not be null");
+    return 0;
+  }
+  try {
+    openrom::PatchBuildOptions options;
+    if (description && *description) options.description = description;
+    options.image_type = image_type;
+    openrom::PatchBuildResult result;
+    const bool ok = openrom::build_patch(
+        original_path, modified_path, output_path, format, options, result,
+        reinterpret_cast<openrom::PatchBuildProgress>(cb), user_data);
+    std::memset(out, 0, sizeof(*out));
+    out->success = ok ? 1 : 0;
+    copy_buf(out->format, sizeof(out->format), result.format);
+    copy_buf(out->output_path, sizeof(out->output_path), result.output_path);
+    copy_buf(out->manifest_path, sizeof(out->manifest_path),
+             result.manifest_path);
+    out->output_size = result.output_size;
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!ok) openrom::set_error(result.error);
+    return ok ? 1 : 0;
   } catch (const std::exception& e) {
     openrom::set_error(e.what());
     std::memset(out, 0, sizeof(*out));

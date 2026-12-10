@@ -108,6 +108,15 @@ typedef struct OpenRomPatchResult {
   char error[512];
 } OpenRomPatchResult;
 
+typedef struct OpenRomPatchBuildResult {
+  int success;
+  char format[32];
+  char output_path[OPENROM_PATH_MAX];
+  char manifest_path[OPENROM_PATH_MAX];
+  int64_t output_size;
+  char error[512];
+} OpenRomPatchBuildResult;
+
 typedef struct OpenRomDcpResult {
   int success;
   int files_patched;
@@ -173,6 +182,10 @@ OPENROM_CORE_API int openrom_convert(const char* input, const char* output_dir,
 OPENROM_CORE_API int openrom_patch(const char* patch_path, const char* rom_path,
                                    const char* output_path, int ignore_checksum,
                                    OpenRomPatchResult* out);
+OPENROM_CORE_API int openrom_build_patch(
+    const char* original_path, const char* modified_path, const char* output_path,
+    const char* format, const char* description, int image_type,
+    OpenRomPatchBuildResult* out, OpenRomProgressCallback cb, void* user_data);
 OPENROM_CORE_API char* openrom_patch_format(const char* patch_path);
 OPENROM_CORE_API int openrom_is_supported_patch(const char* patch_path);
 OPENROM_CORE_API int openrom_dcp_build(const char* original_dir,

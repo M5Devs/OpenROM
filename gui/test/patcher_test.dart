@@ -1,10 +1,7 @@
 // OpenROM — Universal ROM Compression Suite
 // M5 Dev | GPL v3
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gui/patcher/patcher.dart';
 import 'package:gui/patcher/patcher_factory.dart';
 
 void main() {
@@ -31,17 +28,6 @@ void main() {
       expect(PatcherFactory.formatName('patch.vcdiff'), 'xdelta');
       expect(PatcherFactory.formatName('game.ssp'), 'SSP (Saturn)');
       expect(PatcherFactory.formatName('patch.unknown'), isNull);
-    });
-
-    test('PatcherFactory.create throws PatchException for SSP', () {
-      expect(
-        () => PatcherFactory.create(
-          patchFile: File('game.ssp'),
-          romFile: File('game.bin'),
-          outputFile: File('game_patched.bin'),
-        ),
-        throwsA(isA<PatchException>()),
-      );
     });
   });
 }
