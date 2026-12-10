@@ -1,0 +1,2 @@
+gui/lib/l10n/app_localizations*.dart linguist-generated=true
+core/third_party/** linguist-vendored=true
