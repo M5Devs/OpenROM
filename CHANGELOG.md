@@ -7,24 +7,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v4.3.0] - 2026-12-11
+
 ### Added
-- **SIMD Mode (Turbo CHD)** — opt-in x86_64 acceleration using the separate
-  `chdman-simd` binary (MAME 0.289 plus the OpenROMs/chdman-simd patchset:
-  triple-buffered pipeline, runtime AVX2/SHA-NI, zlib-ng inflate). Adds
-  `--simd` / `--no-simd` to the CLI, a `"simd"` config option, and a
-  Settings toggle with an info dialog. Automatically falls back to standard
-  `chdman` on ARM64 or when `chdman-simd` is not installed.
+- **C++17 core rewrite** — the Dart `core/` is fully migrated to a headless
+  C++17 `libopenrom` shared library with a C ABI (`dart:ffi`) and an `openrom`
+  CLI. Ported modules with behavior parity: detector (magic-bytes + CUE/GDI/
+  CHD/ISO/CSO/ZSO/RVZ/ZAR/CCI matrix), hasher (streaming CRC32/MD5/SHA-1/
+  SHA-256), BIN merger (preserves relative `INDEX` timestamps), CUE generator,
+  header remover (NES/SNES/GB/GBA), IP.BIN editor, GDI reader/IP.BIN extraction.
+- **Native C++17 Patch Builders** — IPS, IPS32, BPS, UPS, PPF3, EBP, APS-GBA,
+  APS-N64 and xdelta patch *creation* moved into `libopenrom`, exposed through
+  the C ABI and `--build-patch` CLI, wired to the Flutter GUI via `dart:ffi`.
+  Fixes APS-N64 RLE source advancement and supports IPS truncation records for
+  shorter targets. Duplicate Dart patchers removed.
+- **`.orplug` v3 runtime & Dynamic UI** — schema v3 action/execution support in
+  the C++ core and FFI, a manifest-driven `PluginActionPanel` UI, per-action
+  routing (`actions[]`), script runtimes (`python3`/`node`), and runtime
+  discovery for script plugins.
+- **`.ciso` support** — automatic header-based routing: PSP/PS2 → `maxcso`,
+  GameCube/Wii → `nintool` (#192).
+- **`nintool` v1.0.1** — replaces the Rust `nodtool` for RVZ/WIA/WBFS/GCZ
+  handling, bringing GameCube/Wii conversion to Linux ARM64.
+- **Turbo SIMD Mode (`chdman-simd`)** — opt-in x86_64-accelerated CHD mode
+  (`--simd` / `--no-simd`, `"simd"` config option, Settings toggle with info
+  dialog), falling back to standard `chdman` on ARM64 or when the binary is
+  absent. Includes the `chdman` v1.0.1 `LSB_FIRST` header fix.
 - `scripts/fetch-binaries.sh --with-simd` fetches the optional x86_64
   `chdman-simd` binary alongside the default tools; default and ARM64 installs
   remain unchanged.
 
 ### Changed
-- **`nodtool` → `nintool`** — RVZ/WIA/WBFS/GCZ handling now runs through
-  `nintool`, the OpenROMs C++ toolkit, instead of upstream `nodtool`. `nintool
-  convert <in> <out>` takes the same positional arguments, so the conversion
-  commands, detection templates and settings keys are unchanged apart from the
-  executable name. `nintool` ships for linux/arm64 as well, so that platform no
-  longer lacks a disc-image converter.
+- **Core engine** — converter, patcher, compressor and DCP modules ported to
+  C++17 (Phase 2); plugins, MAME audit, DAT renaming and watch folder ported
+  (Phase 3). Cross-platform process runner with live stdout/stderr streaming
+  and cancellation; tool resolver for `chdman`, `chdman-simd`, `nintool`/
+  `nodtool`, `maxcso`, `ecm`/`unecm`, `xdelta3`, `7z`; ZIP/7z compression with
+  Zip-Slip-safe extraction.
+- **window_manager** bumped 0.7.1 → 0.7.2 (#215).
+- `.orskin` spec moved to the canonical `OpenROMs/manifests` repo; this
+  repository no longer carries its own copy (docs, AGENTS.md and README now
+  point there).
+- Winstall badge added to README.
+
+### Fixed
+- **APS-N64 RLE source advancement** in native patch builders.
+- **IPS truncation records** now supported for shorter targets.
+- **`chdman` v1.0.1 `LSB_FIRST` header fix** in SIMD/CHD path.
+
+### CI & Tooling
+- Quality Gate runs on Flutter 3.50.1 (Dart 3.14); `cpp-core-checks` job added
+  to `.github/workflows/quality.yml` for the C++ core (Catch2 + CTest).
+- Turned `openrom.sourceforge.io` into a redirect to `openroms.github.io`
+  (#214), and point downloads at the Store with docs at the new Docs site
+  (#212).
+- CI automates WinGet publishing and documents `winget install` (#211).
+- Flatpak builds a standalone 26.08 bundle with the Flathub runtime repo.
+- Only versioned release assets are published; duplicate Flatpak uploads avoided.
+- `actions/checkout` v7, `actions/upload-pages-artifact` v5.
 
 ## [v4.1.1] - 2026-12-02
 
