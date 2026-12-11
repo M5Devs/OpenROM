@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v4.3.1] - 2026-12-11
+
+### Changed
+- **`nintool` 1.0.2 — RVZ/WIA compression is ~19x faster by default.** The
+  default zstd level drops from 19 to 5: on 40 MiB of real disc payload that is
+  0.6 s / 14.37 MB instead of 11.0 s / 13.20 MB. Level 5 matches Dolphin's
+  default and sits near upstream `nodtool` (zstd 3). Images stay fully
+  compatible — they verify losslessly in `nintool`, `nodtool` and Dolphin — and
+  `-l 19` (or `-c zstd:19`) still produces the old, smaller output. The bundled
+  `bins` mirror is refreshed to nintool 1.0.2.
+- **Command previews now name `nintool`.** The preview shown for RVZ/WIA/WBFS/
+  GCZ conversions reads `nintool convert ...` instead of the retired
+  `nodtool convert ...`, so a copied command works on a fresh install.
+- **Config cleanup.** Removed the legacy `nodtool` key from the default config.
+  Existing configs keep working, and the tool resolver still falls back to a
+  system `nodtool` when `nintool` is not installed.
+- Old `.orskin` skins that list `dreamcast` in `hiddenTabs` still load;
+  unknown tab ids are ignored.
+
 ### Removed
 - **Dreamcast tooling moved to the `dctool` Store plugin.** Removed the
   Dreamcast screen, `gui/lib/core/dcp.dart`, `core/src/dcp.*`, IP.BIN/GDI
@@ -14,10 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Dreamcast ARB keys. IP.BIN editing, GDI inspection and `.dcp` build/apply
   now live in the **Dreamcast Toolkit (`dctool`)** `.orplug` extension.
   `.gdi` detection and `GDI -> CHD` conversion remain built in.
-
-### Changed
-- Old `.orskin` skins that list `dreamcast` in `hiddenTabs` still load;
-  unknown tab ids are ignored.
 
 ## [v4.3.0] - 2026-12-11
 

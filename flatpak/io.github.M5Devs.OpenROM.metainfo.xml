@@ -92,6 +92,16 @@
   </screenshots>
 
   <releases>
+    <release version="4.3.1" date="2026-12-11">
+      <description>
+        <p>RVZ/WIA compression is ~19x faster by default: nintool 1.0.2 drops the
+        zstd level from 19 to 5 (0.6 s instead of 11.0 s on 40 MiB of payload) while
+        staying lossless and Dolphin-compatible; use <code>-l 19</code> for the old,
+        smaller output. Command previews now name nintool, and the legacy nodtool
+        config key is gone. Dreamcast tooling moved to the dctool Store plugin.
+        See the GitHub Release notes for the full changelog.</p>
+      </description>
+    </release>
     <release version="4.3.0" date="2026-12-11">
       <description>
         <p>Full C++17 core rewrite (libopenrom with C ABI and CLI), native patch builders
