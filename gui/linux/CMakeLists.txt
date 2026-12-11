@@ -108,9 +108,16 @@ endforeach(bundled_library)
 
 
 # Bundle the C++ core shared library when the build script provides it.
+# OPENROM_CORE_LIB points at the unversioned dev symlink, and install(FILES)
+# would copy that symlink alone, leaving a dangling libopenrom.so in the bundle.
+# Ship the resolved file under both names: the GUI dlopens libopenrom.so, and
+# the openrom CLI links against the libopenrom.so.1 SONAME.
 if(DEFINED ENV{OPENROM_CORE_LIB})
-  install(FILES "$ENV{OPENROM_CORE_LIB}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
-    COMPONENT Runtime)
+  get_filename_component(_openrom_core_real "$ENV{OPENROM_CORE_LIB}" REALPATH)
+  install(FILES "${_openrom_core_real}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    RENAME "libopenrom.so" COMPONENT Runtime)
+  install(FILES "${_openrom_core_real}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    RENAME "libopenrom.so.1" COMPONENT Runtime)
 endif()
 
 # Copy the native assets provided by the build.dart from all packages.

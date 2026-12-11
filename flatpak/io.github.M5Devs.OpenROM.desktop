@@ -2,8 +2,8 @@
 Name=OpenROM
 GenericName=ROM Converter
 Comment=Universal Retro Gaming Toolkit for ROM conversion, patching and management
-Exec=openrom %u
-TryExec=openrom
+Exec=openrom-gui %u
+TryExec=openrom-gui
 Icon=io.github.M5Devs.OpenROM
 Terminal=false
 Type=Application

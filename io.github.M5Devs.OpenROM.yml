@@ -2,7 +2,7 @@ app-id: io.github.M5Devs.OpenROM
 runtime: org.freedesktop.Platform
 runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
-command: openrom
+command: openrom-gui
 
 # AppStream metadata is shipped as a static file. Skipping the in-build compose
 # step keeps the SDK surface small and avoids depending on appstream-compose.
@@ -24,9 +24,11 @@ modules:
       - mkdir -p /app
       - cp -r flatpak-build/bundle/. /app/
 
-      # Launcher and Dart core backend.
-      - install -Dm755 flatpak/openrom-wrapper.sh /app/bin/openrom
+      # GUI launcher (desktop entry + default command) and the CLI.
+      - install -Dm755 flatpak/openrom-wrapper.sh /app/bin/openrom-gui
       - install -Dm755 flatpak-build/openrom /app/bin/openrom
+      # The CLI links libopenrom.so.1; keep a copy beside it for $ORIGIN.
+      - install -Dm755 core/build/libopenrom.so.1 /app/bin/libopenrom.so.1
       - install -Dm644 VERSION /app/bin/VERSION
       - install -Dm644 VERSION /app/VERSION
 

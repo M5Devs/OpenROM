@@ -233,6 +233,8 @@ jobs:
           cp -r gui/build/linux/x64/release/bundle/. AppDir/usr/bin/
           cp core/build/openrom AppDir/usr/bin/openrom
           chmod +x AppDir/usr/bin/openrom
+          # $ORIGIN runpath: the CLI resolves libopenrom.so.1 beside itself.
+          cp -L core/build/libopenrom.so.1 AppDir/usr/bin/libopenrom.so.1
           cp VERSION AppDir/usr/bin/VERSION
           cp -r themes/ AppDir/usr/bin/themes/
           cp -r assets/ AppDir/usr/bin/assets/
@@ -378,6 +380,8 @@ jobs:
           cp -r gui/build/linux/arm64/release/bundle/. AppDir/usr/bin/
           cp core/build/openrom AppDir/usr/bin/openrom
           chmod +x AppDir/usr/bin/openrom
+          # $ORIGIN runpath: the CLI resolves libopenrom.so.1 beside itself.
+          cp -L core/build/libopenrom.so.1 AppDir/usr/bin/libopenrom.so.1
           cp VERSION AppDir/usr/bin/VERSION
           cp -r themes/ AppDir/usr/bin/themes/
           cp -r assets/ AppDir/usr/bin/assets/
