@@ -63,6 +63,12 @@ jobs:
           cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
           cmake --build core/build --config Release --parallel
 
+      # flutter-action's bash setup script shells out to `unzip`, which the
+      # windows-2022 image stopped shipping.
+      - name: Ensure unzip is available
+        shell: bash
+        run: command -v unzip >/dev/null 2>&1 || choco install unzip -y --no-progress
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:

@@ -69,7 +69,7 @@ Build `core/` first so the FFI test suite can load `libopenrom`.
   ```
 
   (`libgtk-3-dev` pulls `libx11-dev`/`libxi-dev` transitively on Debian/Ubuntu.)
-- Toolchain: the Quality Gate pins **Flutter 3.50.1 (Dart 3.14.0)**; `Release.yml` uses the `stable` channel (currently 3.50.1). Match CI locally.
+- Toolchain: the Quality Gate pins **Flutter 3.50.1 (Dart 3.14.0)**; `Release.yml` uses the `stable` channel (3.50.3 as of 2026-12-11). Match CI locally.
 
 ### Version consistency (CI checks this)
 
