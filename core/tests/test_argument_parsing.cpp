@@ -38,8 +38,8 @@ TEST_CASE("splitCommandArgs tokenizes quoted Windows paths") {
 
 TEST_CASE("splitCommandArgs handles mixed quotes and bare args") {
   const std::string command =
-      "nodtool convert 'my disc/game.gcz' \"out dir/game.iso\"";
+      "nintool convert 'my disc/game.gcz' \"out dir/game.iso\"";
   CHECK(split_command_args(command) ==
-        std::vector<std::string>{"nodtool", "convert", "my disc/game.gcz",
+        std::vector<std::string>{"nintool", "convert", "my disc/game.gcz",
                                  "out dir/game.iso"});
 }

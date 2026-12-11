@@ -41,3 +41,6 @@ assets/windows/
 .flatpak-builder/
 flatpak-build/
 OpenROM*.flatpak
+
+# Dart/Flutter tooling caches
+.dart_tool/

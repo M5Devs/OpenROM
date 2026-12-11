@@ -74,7 +74,7 @@ const std::map<std::string, std::string> kCommandTemplates = {
     {"ISO->ZSO",
      "maxcso --format=zso --block=2048 --use-lz4brute \"{in}\" -o \"{out}\""},
     {"ISO->ECM", "ecm \"{in}\" \"{out}\""},
-    {"ISO->RVZ", "nodtool convert \"{in}\" \"{out}\""},
+    {"ISO->RVZ", "nintool convert \"{in}\" \"{out}\""},
     {"BIN->CHD", "chdman createcd -i \"{cue}\" -o \"{out}\""},
     {"BIN->ECM", "ecm \"{in}\" \"{out}\""},
     {"CUE->CHD", "chdman createcd -i \"{in}\" -o \"{out}\""},
@@ -88,10 +88,10 @@ const std::map<std::string, std::string> kCommandTemplates = {
     {"ZSO->ISO", "maxcso --decompress \"{in}\" -o \"{out}\""},
     {"ECM->ISO", "unecm \"{in}\" \"{out}\""},
     {"ECM->BIN", "unecm \"{in}\" \"{out}\""},
-    {"RVZ->ISO", "nodtool convert \"{in}\" \"{out}\""},
-    {"WIA->ISO", "nodtool convert \"{in}\" \"{out}\""},
-    {"WBFS->ISO", "nodtool convert \"{in}\" \"{out}\""},
-    {"GCZ->ISO", "nodtool convert \"{in}\" \"{out}\""}};
+    {"RVZ->ISO", "nintool convert \"{in}\" \"{out}\""},
+    {"WIA->ISO", "nintool convert \"{in}\" \"{out}\""},
+    {"WBFS->ISO", "nintool convert \"{in}\" \"{out}\""},
+    {"GCZ->ISO", "nintool convert \"{in}\" \"{out}\""}};
 
 const std::string kChdMagic = "MComprHD";
 const std::string kPs2Magic = "PLAYSTATION";

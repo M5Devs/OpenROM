@@ -23,9 +23,9 @@ namespace {
 
 const std::map<std::string, std::string>& default_config() {
   static const std::map<std::string, std::string> values = {
-      {"chdman", ""}, {"chdman-simd", ""}, {"maxcso", ""},
-      {"ecm", ""},    {"unecm", ""},       {"nintool", ""},
-      {"nodtool", ""}, {"xdelta3", ""},    {"simd", "false"}};
+      {"chdman", ""},  {"chdman-simd", ""}, {"maxcso", ""},
+      {"ecm", ""},     {"unecm", ""},       {"nintool", ""},
+      {"xdelta3", ""}, {"simd", "false"}};
   return values;
 }
 
