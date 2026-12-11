@@ -275,6 +275,8 @@ jobs:
 
           cp core/build/openrom "$CORE/openrom"
           chmod +x "$CORE/openrom"
+          # The CLI links libopenrom.so.1 (SONAME) via an $ORIGIN runpath.
+          cp -L core/build/libopenrom.so.1 "$CORE/libopenrom.so.1"
           cp VERSION "$CORE/VERSION"
 
           for tool in xdelta3 ecm unecm; do
@@ -418,6 +420,8 @@ jobs:
 
           cp core/build/openrom "$CORE/openrom"
           chmod +x "$CORE/openrom"
+          # The CLI links libopenrom.so.1 (SONAME) via an $ORIGIN runpath.
+          cp -L core/build/libopenrom.so.1 "$CORE/libopenrom.so.1"
           cp VERSION "$CORE/VERSION"
 
           for tool in xdelta3 ecm unecm; do
@@ -575,9 +579,10 @@ jobs:
             ### CLI usage
             ```
             openrom --detect game.iso
-            openrom --input game.iso --format CHD
-            openrom --folder /roms/ --format CHD --compression Max
-            openrom --list-formats
+            openrom --convert game.iso --target CHD --compression max
+            openrom --detect-folder /roms/
+            openrom --hash game.iso --json
+            openrom --help
             ```
 
             ### Supported Formats

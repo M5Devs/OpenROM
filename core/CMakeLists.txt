@@ -55,6 +55,15 @@ add_executable(openrom-cli src/cli.cpp)
 target_link_libraries(openrom-cli PRIVATE openrom)
 set_target_properties(openrom-cli PROPERTIES OUTPUT_NAME openrom)
 
+# Resolve libopenrom.so from the binary's own directory so the standalone
+# Core CLI archive runs wherever it is unpacked, and so the build tree path
+# never leaks into a shipped binary.
+if(UNIX AND NOT APPLE)
+  set_target_properties(openrom-cli PROPERTIES
+    BUILD_WITH_INSTALL_RPATH TRUE
+    INSTALL_RPATH "$ORIGIN")
+endif()
+
 enable_testing()
 
 include(FetchContent)
