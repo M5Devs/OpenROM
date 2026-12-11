@@ -511,7 +511,10 @@ jobs:
           APP_MACOS="$APP/Contents/MacOS"
           echo "Found .app at: $APP"
           echo "MacOS dir: $APP_MACOS"
-          cp core/build/libopenrom.dylib "$APP_MACOS/libopenrom.dylib"
+          # The CLI links @rpath/libopenrom.1.dylib (SOVERSION 1); the GUI
+          # dlopens the unversioned libopenrom.dylib. Ship both real files.
+          cp -L core/build/libopenrom.dylib "$APP_MACOS/libopenrom.dylib"
+          cp -L core/build/libopenrom.1.dylib "$APP_MACOS/libopenrom.1.dylib"
           cp core/build/openrom "$APP_MACOS/openrom"
           chmod +x "$APP_MACOS/openrom"
           cp VERSION "$APP_MACOS/VERSION"

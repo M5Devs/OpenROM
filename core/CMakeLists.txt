@@ -62,6 +62,12 @@ if(UNIX AND NOT APPLE)
   set_target_properties(openrom-cli PROPERTIES
     BUILD_WITH_INSTALL_RPATH TRUE
     INSTALL_RPATH "$ORIGIN")
+elseif(APPLE)
+  # The core is shipped next to the executable inside the .app bundle, and the
+  # CMake build-tree rpath (/Users/runner/...) must not leak into the binary.
+  set_target_properties(openrom-cli PROPERTIES
+    BUILD_WITH_INSTALL_RPATH TRUE
+    INSTALL_RPATH "@executable_path")
 endif()
 
 enable_testing()
