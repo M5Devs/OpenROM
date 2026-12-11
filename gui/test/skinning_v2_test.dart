@@ -221,7 +221,7 @@ void main() {
   group('pillar D — modular navigation', () {
     testWidgets('Sidebar hides tabs listed in hiddenTabs', (tester) async {
       final theme = ThemeConfig.defaultTheme()
-          .copyWith(hiddenTabs: const ['dreamcast', 'about']);
+          .copyWith(hiddenTabs: const ['tools', 'about']);
 
       await tester.pumpWidget(wrap(Sidebar(
         selectedIndex: 0,
@@ -229,11 +229,11 @@ void main() {
         theme: theme,
       )));
 
-      expect(find.byIcon(Icons.sports_esports_outlined), findsNothing);
+      expect(find.byIcon(Icons.construction_outlined), findsNothing);
       expect(find.byIcon(Icons.info_outline), findsNothing);
       // Remaining tabs are still present.
       expect(find.byIcon(Icons.queue_music), findsOneWidget);
-      expect(find.byIcon(Icons.construction_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.extension_outlined), findsOneWidget);
       expect(find.byIcon(Icons.palette), findsOneWidget);
     });
 
@@ -249,21 +249,21 @@ void main() {
       )));
 
       await tester.tap(find.byIcon(Icons.palette));
-      // 'theme' is tab index 7 even though two earlier tabs are hidden.
-      expect(tapped, 7);
+      // 'theme' is tab index 6 even though two earlier tabs are hidden.
+      expect(tapped, 6);
     });
 
     test('hiddenTabs survives an export/import round-trip', () async {
       final theme = ThemeConfig.defaultTheme().copyWith(
         name: 'Modular',
-        hiddenTabs: const ['dreamcast', 'plugins'],
+        hiddenTabs: const ['tools', 'plugins'],
       );
       final out = File(p.join(tmp.path, 'modular.orskin'));
       expect(manager.exportSkin(theme: theme, outputPath: out).isOk, isTrue);
 
       final imported = await manager.importSkin(out);
-      expect(imported.value!.hiddenTabs, ['dreamcast', 'plugins']);
-      expect(imported.value!.theme.hiddenTabs, ['dreamcast', 'plugins']);
+      expect(imported.value!.hiddenTabs, ['tools', 'plugins']);
+      expect(imported.value!.theme.hiddenTabs, ['tools', 'plugins']);
     });
   });
 

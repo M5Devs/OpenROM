@@ -41,18 +41,3 @@ class PatchReport {
 
   const PatchReport({required this.format, this.checks = const []});
 }
-
-/// Result of applying a Dreamcast DCP container.
-class DcpPatchResult {
-  final bool success;
-  final int filesPatched;
-  final bool ipbinReplaced;
-  final String log;
-
-  const DcpPatchResult({
-    required this.success,
-    this.filesPatched = 0,
-    this.ipbinReplaced = false,
-    required this.log,
-  });
-}

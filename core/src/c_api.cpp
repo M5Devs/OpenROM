@@ -14,7 +14,6 @@
 #include "modules.h"
 #include "compressor.h"
 #include "converter.h"
-#include "dcp.h"
 #include "patcher.h"
 #include "patch_builder.h"
 #include "tools.h"
@@ -46,21 +45,6 @@ std::string join(const std::vector<std::string>& values, const char* separator) 
     os << values[i];
   }
   return os.str();
-}
-
-std::vector<std::string> split(const std::string& value, char separator) {
-  std::vector<std::string> parts;
-  std::string current;
-  for (char c : value) {
-    if (c == separator) {
-      parts.push_back(openrom::trim(current));
-      current.clear();
-    } else {
-      current.push_back(c);
-    }
-  }
-  if (!current.empty()) parts.push_back(openrom::trim(current));
-  return parts;
 }
 
 }  // namespace
@@ -377,159 +361,6 @@ int openrom_remove_header(const char* path, const char* output_dir, int backup,
   }
 }
 
-int openrom_read_ipbin(const char* path, OpenRomIpbinInfo* out) {
-  openrom::clear_error();
-  if (!path || !out) {
-    openrom::set_error("path and out must not be null");
-    return 0;
-  }
-  try {
-    const auto info = openrom::read_ipbin(path);
-    std::memset(out, 0, sizeof(*out));
-    copy_buf(out->hardware_id, sizeof(out->hardware_id), info.hardware_id);
-    copy_buf(out->maker_id, sizeof(out->maker_id), info.maker_id);
-    copy_buf(out->product_number, sizeof(out->product_number), info.product_number);
-    copy_buf(out->product_version, sizeof(out->product_version), info.product_version);
-    copy_buf(out->release_date, sizeof(out->release_date), info.release_date);
-    copy_buf(out->boot_filename, sizeof(out->boot_filename), info.boot_filename);
-    copy_buf(out->software_type, sizeof(out->software_type), info.software_type);
-    copy_buf(out->region_code, sizeof(out->region_code), info.region_code);
-    copy_buf(out->peripherals, sizeof(out->peripherals), info.peripherals);
-    copy_buf(out->product_name, sizeof(out->product_name), info.product_name);
-    copy_buf(out->product_name_2, sizeof(out->product_name_2), info.product_name_2);
-    copy_buf(out->regions, sizeof(out->regions), join(info.regions, ","));
-    std::memcpy(out->raw, info.raw.data(), 2048);
-    out->has_raw = 1;
-    return 1;
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    return 0;
-  }
-}
-
-int openrom_write_ipbin(const OpenRomIpbinInfo* info, const char* output_path) {
-  openrom::clear_error();
-  if (!info || !output_path) {
-    openrom::set_error("info and output_path must not be null");
-    return 0;
-  }
-  try {
-    openrom::IpbinInfo target;
-    target.hardware_id = info->hardware_id;
-    target.maker_id = info->maker_id;
-    target.product_number = info->product_number;
-    target.product_version = info->product_version;
-    target.release_date = info->release_date;
-    target.boot_filename = info->boot_filename;
-    target.software_type = info->software_type;
-    target.region_code = info->region_code;
-    target.peripherals = info->peripherals;
-    target.product_name = info->product_name;
-    target.product_name_2 = info->product_name_2;
-    target.regions = split(info->regions, ',');
-    if (info->has_raw) {
-      target.raw.assign(info->raw, info->raw + 2048);
-    }
-    openrom::write_ipbin(target, output_path);
-    return 1;
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    return 0;
-  }
-}
-
-int openrom_set_region_free(OpenRomIpbinInfo* info) {
-  openrom::clear_error();
-  if (!info) {
-    openrom::set_error("info must not be null");
-    return 0;
-  }
-  copy_buf(info->regions, sizeof(info->regions), "Japan,USA,Europe");
-  return 1;
-}
-
-int openrom_set_vga_enabled(OpenRomIpbinInfo* info) {
-  openrom::clear_error();
-  if (!info) {
-    openrom::set_error("info must not be null");
-    return 0;
-  }
-  try {
-    openrom::IpbinInfo target;
-    target.peripherals = info->peripherals;
-    openrom::set_vga_enabled(target);
-    copy_buf(info->peripherals, sizeof(info->peripherals), target.peripherals);
-    return 1;
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    return 0;
-  }
-}
-
-int openrom_parse_gdi(const char* gdi_path, OpenRomGdiTrack* tracks, int max_tracks) {
-  openrom::clear_error();
-  if (!gdi_path || !tracks || max_tracks <= 0) {
-    openrom::set_error("gdi_path, tracks and max_tracks must be valid");
-    return -1;
-  }
-  try {
-    const auto parsed = openrom::parse_gdi(gdi_path);
-    const int count = static_cast<int>(
-        std::min<size_t>(parsed.size(), static_cast<size_t>(max_tracks)));
-    for (int i = 0; i < count; ++i) {
-      const auto& source = parsed[static_cast<size_t>(i)];
-      auto& target = tracks[i];
-      std::memset(&target, 0, sizeof(target));
-      target.number = source.number;
-      target.lba = source.lba;
-      target.track_type = source.track_type;
-      target.sector_size = source.sector_size;
-      copy_buf(target.filename, sizeof(target.filename), source.filename);
-      target.filesize = source.filesize;
-    }
-    return count;
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    return -1;
-  }
-}
-
-char* openrom_parse_gdi_json(const char* gdi_path) {
-  openrom::clear_error();
-  if (!gdi_path) {
-    openrom::set_error("gdi_path must not be null");
-    return dup_string("[]");
-  }
-  try {
-    return dup_string(openrom::gdi_json(gdi_path));
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    return dup_string(std::string("{\"error\":\"") + openrom::json_escape(e.what()) + "\"}");
-  }
-}
-
-int openrom_extract_ipbin_from_gdi(const char* gdi_path, unsigned char* out,
-                                   size_t out_len) {
-  openrom::clear_error();
-  if (!gdi_path || !out) {
-    openrom::set_error("gdi_path and out must not be null");
-    return -1;
-  }
-  try {
-    const auto data = openrom::extract_ipbin_from_gdi(gdi_path);
-    if (out_len < data.size()) {
-      openrom::set_error("Output buffer too small");
-      return -1;
-    }
-    std::memcpy(out, data.data(), data.size());
-    return static_cast<int>(data.size());
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    return -1;
-  }
-}
-
-
 int openrom_convert(const char* input, const char* output_dir,
                     const OpenRomConversionOptions* options,
                     OpenRomConversionResult* out, OpenRomProgressCallback cb,
@@ -648,60 +479,6 @@ char* openrom_patch_format(const char* patch_path) {
 int openrom_is_supported_patch(const char* patch_path) {
   if (!patch_path) return 0;
   return openrom::is_supported_patch(patch_path) ? 1 : 0;
-}
-
-int openrom_dcp_build(const char* original_dir, const char* modified_dir,
-                      const char* output_path, int use_xdelta,
-                      OpenRomDcpResult* out) {
-  openrom::clear_error();
-  if (!original_dir || !modified_dir || !output_path || !out) {
-    openrom::set_error("original_dir, modified_dir, output_path and out must not be null");
-    return 0;
-  }
-  try {
-    const openrom::DcpResult result = openrom::dcp_build(
-        original_dir, modified_dir, output_path, use_xdelta != 0);
-    std::memset(out, 0, sizeof(*out));
-    out->success = result.success ? 1 : 0;
-    out->files_patched = result.files_patched;
-    out->xdelta_applied = result.xdelta_applied;
-    out->ipbin_replaced = result.ipbin_replaced ? 1 : 0;
-    copy_buf(out->error, sizeof(out->error), result.error);
-    if (!result.success) openrom::set_error(result.error);
-    return result.success ? 1 : 0;
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    std::memset(out, 0, sizeof(*out));
-    copy_buf(out->error, sizeof(out->error), e.what());
-    return 0;
-  }
-}
-
-int openrom_dcp_apply(const char* dcp_path, const char* disc_dir,
-                      const char* output_dir, int ignore_checksum,
-                      OpenRomDcpResult* out) {
-  openrom::clear_error();
-  if (!dcp_path || !disc_dir || !output_dir || !out) {
-    openrom::set_error("dcp_path, disc_dir, output_dir and out must not be null");
-    return 0;
-  }
-  try {
-    const openrom::DcpResult result = openrom::dcp_apply(
-        dcp_path, disc_dir, output_dir, ignore_checksum != 0);
-    std::memset(out, 0, sizeof(*out));
-    out->success = result.success ? 1 : 0;
-    out->files_patched = result.files_patched;
-    out->xdelta_applied = result.xdelta_applied;
-    out->ipbin_replaced = result.ipbin_replaced ? 1 : 0;
-    copy_buf(out->error, sizeof(out->error), result.error);
-    if (!result.success) openrom::set_error(result.error);
-    return result.success ? 1 : 0;
-  } catch (const std::exception& e) {
-    openrom::set_error(e.what());
-    std::memset(out, 0, sizeof(*out));
-    copy_buf(out->error, sizeof(out->error), e.what());
-    return 0;
-  }
 }
 
 int openrom_compress(const char* input, const char* output_dir,

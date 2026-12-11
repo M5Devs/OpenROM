@@ -30,25 +30,6 @@ class PatchBuilderService {
     required String format,
   }) async {
     try {
-      if (format.toLowerCase() == 'dcp') {
-        if (!Directory(originalPath).existsSync()) {
-          throw StateError('Original directory not found: $originalPath');
-        }
-        if (!Directory(modifiedPath).existsSync()) {
-          throw StateError('Modified directory not found: $modifiedPath');
-        }
-        await OpenRomFfiService.instance.dcpBuild(
-          originalDir: originalPath,
-          modifiedDir: modifiedPath,
-          outputPath: outputPath,
-        );
-        return PatchBuildReport(
-          format: 'DCP',
-          outputSizeBytes: await File(outputPath).length(),
-          outputPath: outputPath,
-        );
-      }
-
       final result = await OpenRomFfiService.instance.buildPatch(
         originalPath: originalPath,
         modifiedPath: modifiedPath,

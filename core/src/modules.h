@@ -44,38 +44,4 @@ std::optional<HeaderInfo> detect_header(const std::string& path);
 std::string remove_header(const std::string& path, const std::string& output_dir,
                           bool backup);
 
-struct IpbinInfo {
-  std::string hardware_id;
-  std::string maker_id;
-  std::string product_number;
-  std::string product_version;
-  std::string release_date;
-  std::string boot_filename;
-  std::string software_type;
-  std::string region_code;
-  std::string peripherals;
-  std::string product_name;
-  std::string product_name_2;
-  std::vector<std::string> regions;
-  std::vector<uint8_t> raw;
-};
-
-IpbinInfo read_ipbin(const std::string& path);
-void write_ipbin(const IpbinInfo& info, const std::string& output_path);
-void set_region_free(IpbinInfo& info);
-void set_vga_enabled(IpbinInfo& info);
-
-struct GdiTrack {
-  int number = 0;
-  int lba = 0;
-  int track_type = 0;
-  int sector_size = 0;
-  std::string filename;
-  int64_t filesize = 0;
-};
-
-std::vector<GdiTrack> parse_gdi(const std::string& gdi_path);
-std::vector<uint8_t> extract_ipbin_from_gdi(const std::string& gdi_path);
-std::string gdi_json(const std::string& gdi_path);
-
 }  // namespace openrom

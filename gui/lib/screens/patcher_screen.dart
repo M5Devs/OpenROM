@@ -711,7 +711,6 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
     'PPF3',
     'APS (GBA)',
     'APS (N64)',
-    'DCP',
   ];
 
   @override
@@ -741,8 +740,6 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
       case 'aps_n64':
       case 'aps':
         return '.aps';
-      case 'dcp':
-        return '.dcp';
       case 'xdelta':
       default:
         return '.xdelta';

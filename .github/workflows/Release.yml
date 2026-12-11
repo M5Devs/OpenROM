@@ -579,7 +579,7 @@ jobs:
             - PS2/GameCube/Wii: ISO → CHD (createdvd), CSO, RVZ
             - Xbox: ISO → CHD (createdvd), CSO (XISO via community extension)
             - PSP: ISO → CSO
-            - Universal: ZIP/7Z compression, IPS/BPS/xdelta3/DCP patching
+            - Universal: ZIP/7Z compression, IPS/BPS/xdelta3/SSP patching; Dreamcast DCP via the dctool plugin
 
             ### Downloads
             | Platform | File |

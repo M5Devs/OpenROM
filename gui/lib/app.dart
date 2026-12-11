@@ -10,7 +10,6 @@ import 'models/skin_manifest.dart';
 import 'models/theme_config.dart';
 import 'providers/locale_provider.dart';
 import 'screens/about_screen.dart';
-import 'screens/dreamcast_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/patcher_screen.dart';
 import 'screens/plugins_screen.dart';
@@ -54,7 +53,7 @@ class _OpenROMAppState extends State<OpenROMApp> {
   String _audioCodec = 'flac';
   bool _simdMode = false;
 
-  static const List<int> _mobileScreenIndices = [0, 1, 2, 4, 5];
+  static const List<int> _mobileScreenIndices = [0, 1, 2, 3, 4];
 
   /// Screen indices (into [screens]) that are hidden by the active skin.
   Set<int> _hiddenScreenIndices(ThemeConfig theme) {
@@ -250,7 +249,6 @@ class _OpenROMAppState extends State<OpenROMApp> {
       HomeScreen(theme: theme, controller: _homeController),
       PatcherScreen(theme: theme),
       ToolsScreen(theme: theme),
-      DreamcastScreen(theme: theme),
       PluginsScreen(
         theme: theme,
         builderController: widget.builderController,

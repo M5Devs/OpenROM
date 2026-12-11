@@ -74,7 +74,7 @@ void main() {
         fontPath: '/tmp/fonts/MyFont.ttf',
         dropzonePath: '/tmp/dropzone.gif',
         iconDir: '/tmp/icons',
-        hiddenTabs: const ['dreamcast', 'about'],
+        hiddenTabs: const ['about', 'tools'],
       );
       final manifest = SkinManifest.fromTheme(theme, id: 'x');
       final json = manifest.toJson();
@@ -85,7 +85,7 @@ void main() {
       expect(manifest.hasCustomDropzone, isTrue);
       expect(json['hasCustomFont'], isTrue);
       expect(json['fontFileName'], 'MyFont.ttf');
-      expect(json['hiddenTabs'], ['dreamcast', 'about']);
+      expect(json['hiddenTabs'], ['about', 'tools']);
     });
 
     test('loads a legacy v1 theme.json without extra assets', () {
@@ -123,13 +123,14 @@ void main() {
       expect(skin.hiddenTabs, isEmpty);
     });
 
-    test('hiddenTabs is filtered to known tab ids', () {
+    test('hiddenTabs tolerates legacy and unknown tab ids', () {
       final skin = SkinManifest.fromJson({
         'id': 'x',
         'name': 'X',
+        // `dreamcast` was removed from the app; old skins may still list it.
         'hiddenTabs': ['dreamcast', 'bogus', 'about'],
       });
-      expect(skin.hiddenTabs, ['dreamcast', 'about']);
+      expect(skin.hiddenTabs, ['about']);
     });
 
     test('sanitizeId strips path traversal and separators', () {

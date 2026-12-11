@@ -745,14 +745,13 @@ std::string patch_format_for_path(const std::string& path) {
     return "xdelta";
   }
   if (ext == "ssp") return "SSP (Saturn)";
-  if (ext == "dcp") return "DCP (Dreamcast)";
   return {};
 }
 
 bool is_supported_patch(const std::string& path) {
   static const std::set<std::string> supported = {
       "ips", "ips32", "ups", "bps", "ppf", "aps", "ebp", "dps",
-      "xdelta", "xdelta3", "xd", "vcdiff", "ssp", "dcp"};
+      "xdelta", "xdelta3", "xd", "vcdiff", "ssp"};
   std::string ext = lower_ascii(to_utf8(from_utf8(path).extension()));
   if (!ext.empty() && ext.front() == '.') ext.erase(ext.begin());
   return supported.count(ext) > 0;
@@ -800,8 +799,6 @@ PatchResult apply_patch(const std::string& patch_path, const std::string& rom_pa
       return PatchResult{true, report, {}};
     } else if (ext == "ssp") {
       throw std::runtime_error("SSP patches require the saturn-patcher plugin.");
-    } else if (ext == "dcp") {
-      throw std::runtime_error("DCP patches must be applied with the DCP applier.");
     } else {
       throw std::runtime_error("Unknown patch format: ." + ext);
     }

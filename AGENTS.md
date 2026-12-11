@@ -16,7 +16,7 @@ GPL-3.0-only.
 | `core/` | C++17 shared library (`libopenrom`), C ABI (`include/openrom.h`) and CLI (`core/src/cli.cpp`). **Must stay 100% headless — zero Flutter dependencies.** |
 | `gui/` | Flutter Desktop UI (`gui/lib`). Talks to the engine over FFI (`gui/lib/ffi/`). Effective minimums: **Flutter ≥ 3.50.0 / Dart ^3.14.0** (driven by `window_manager ^0.7.x`). |
 | `core/src/plugin.cpp` | `.orplug` plugin engine: manifest v2, registry, installer, builder, store models. |
-| `core/src/` | Domain modules: `converter.cpp`, `detector.cpp`, `compressor.cpp`, `mame_auditor.cpp`, `hash.cpp`, `watch_folder.cpp`, `dcp.cpp`, `plugin.cpp`, `patcher.cpp`, `renamer.cpp`, etc. |
+| `core/src/` | Domain modules: `converter.cpp`, `detector.cpp`, `compressor.cpp`, `mame_auditor.cpp`, `hash.cpp`, `watch_folder.cpp`, `plugin.cpp`, `patcher.cpp`, `renamer.cpp`, etc. |
 | `gui/lib/` | `screens/` (incl. `screens/tools/` per-tab files), `services/` (FFI-backed), `ffi/` (bindings + dispatcher), `controllers/`, `models/`, `widgets/`, `utils/`, `patcher/`, `l10n/`. |
 | `packaging/chocolatey/` | Chocolatey `openrom.nuspec` and `tools/chocolateyInstall.ps1` (auto-patched by `chocolatey.yml` at publish time). |
 | `openrom.nsi` | Windows NSIS installer. `APP_VERSION` is injected by `makensis /DAPP_VERSION=…` from `Release.yml`. |

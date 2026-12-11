@@ -12,5 +12,4 @@ export 'hasheous_client.dart';
 export 'online_prefs.dart';
 export 'plugin/plugin_version.dart';
 export 'plugin/plugin_builder.dart';
-export 'dcp.dart';
 export 'plugin/plugin_manager.dart';

@@ -82,15 +82,16 @@ Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++
 - **CLI + GUI** — `openrom --audit-mame --dat mame.xml --folder /roms [--json]`, plus an **Arcade / MAME** tab with a library-health dashboard and per-game missing-chip details.
 
 ### 🩹 ROM Patching
-- **11 patch formats** — IPS, IPS32, UPS, BPS, PPF, APS, EBP, DPS, xdelta3, **SSP (Sega Saturn)**, **DCP (Dreamcast)**.
+- **10 patch formats** — IPS, IPS32, UPS, BPS, PPF, APS, EBP, DPS, xdelta3, **SSP (Sega Saturn)**. Dreamcast `.dcp` patches are handled by the **Dreamcast Toolkit (`dctool`)** Store plugin.
 - **Auto format detection** — Drop a patch file and OpenROM detects the format automatically.
 - **Checksum verification** — CRC32 integrity checks before and after patching with a detailed report.
 - **Ignore checksum mode** — Force-apply patches even on modified ROMs.
 
-### 🎮 Dreamcast Tools
-- **DCP Patch Applier** — Apply Dreamcast `.dcp` patch files with full xdelta3 delta-patch support. Compatible with Universal Dreamcast Patcher patch files.
-- **IP.BIN Editor** — Read and modify the Dreamcast boot sector: game title, region flags (Japan / USA / Europe / Region Free), VGA mode toggle, and full Shift-JIS encoding support for Japanese game titles.
-- **GDI Track Inspector** — Load and inspect GDI disc image track structure — track number, LBA offset, type (Audio/Data), sector size, and filename.
+> **Dreamcast tooling moved to a plugin.** IP.BIN editing, GDI inspection and
+> `.dcp` patch build/apply now live in the **Dreamcast Toolkit (`dctool`)**
+> `.orplug` Store plugin. Built-in `GDI → CHD` conversion remains unchanged.
+> See [OpenROMs/dctool](https://github.com/OpenROMs/dctool) and the
+> [Store listing](https://openrom-store.pages.dev/plugins/dctool).
 
 ### 🗜️ Compression & Extraction
 - **ZIP support** — Compress ROMs or entire folders with fast / normal / ultra presets. Needs nothing installed.
@@ -215,7 +216,6 @@ not supported and fail fast.
 | DPS | DOS / PC |
 | xdelta3 / VCDIFF | Large ROMs, disc images, PS2, PSP |
 | SSP (Sega Saturn Patcher) | Sega Saturn disc patches |
-| DCP (Dreamcast Patch Container) | Sega Dreamcast disc patches |
 
 ---
 
@@ -262,22 +262,8 @@ openrom --watch /inbox --output /out --format CHD --settle-seconds 10
 # Build a 1G1R set with a regional priority order
 openrom --1g1r /roms --priority "USA,Europe,Japan"
 
-# Apply a Dreamcast DCP patch
-openrom --dcp patch.dcp --disc-dir /disc/ --output /out/
-
 # Generic ROM patching (IPS, BPS, UPS, etc.) is supported via the OpenROM GUI
-
-# Read IP.BIN fields
-openrom --read-ipbin IP.BIN
-
-# Edit IP.BIN — region free + enable VGA
-openrom --write-ipbin IP.BIN --region-free --set-vga
-
-# Edit IP.BIN — set custom title
-openrom --write-ipbin IP.BIN --set-title "MY GAME"
-
-# Inspect GDI track structure
-openrom --read-gdi disc.gdi
+# Dreamcast DCP/IP.BIN/GDI tooling is available in the dctool Store plugin.
 
 # Compress to ZIP
 openrom --compress game.iso --format zip --level ultra
@@ -433,10 +419,7 @@ build_windows.bat
 - [x] CUE Sheet Editor (v3.0.0)
 - [x] Queue Manager + Compression Preview (v3.0.0)
 - [x] ROM Renamer — No-Intro + Redump DAT support (v3.0.0)
-- [x] Dreamcast DCP Patch Applier (v3.0.0)
-- [x] IP.BIN Editor — region, VGA, Shift-JIS (v3.0.0)
-- [x] GDI Track Inspector (v3.0.0)
-- [x] DCP Patch Builder (v3.7.0)
+- [x] Dreamcast IP.BIN/GDI/DCP tooling (v3.0.0–v3.7.0; now the `dctool` Store plugin)
 - [x] maxcso ARM64 build
 - [x] RetroAchievements hash verification (v3.8.0)
 - [x] WUA support, CHD audio codec selection and 1G1R filter (v3.9.0)

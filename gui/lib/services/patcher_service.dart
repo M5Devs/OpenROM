@@ -89,32 +89,4 @@ class PatcherService {
       throw OpenROMException(OpenROMError.unknownError, details: e.toString());
     }
   }
-
-  /// Apply a Dreamcast DCP patch through the native core.
-  Future<DcpPatchResult> applyDcpPatch({
-    required String dcpPath,
-    required String discDir,
-    required String outputDir,
-    bool ignoreChecksum = false,
-  }) async {
-    try {
-      final result = await OpenRomFfiService.instance.dcpApply(
-        dcpPath: dcpPath,
-        discDir: discDir,
-        outputDir: outputDir,
-        ignoreChecksum: ignoreChecksum,
-      );
-      return DcpPatchResult(
-        success: true,
-        filesPatched: (result['files_patched'] as num?)?.toInt() ?? 0,
-        ipbinReplaced: result['ipbin_replaced'] == true,
-        log: '',
-      );
-    } catch (e) {
-      throw OpenROMException(
-        OpenROMError.conversionFailed,
-        details: e.toString(),
-      );
-    }
-  }
 }

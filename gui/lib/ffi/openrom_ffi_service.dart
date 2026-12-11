@@ -187,32 +187,6 @@ class OpenRomFfiService {
           },
           onProgress: onProgress);
 
-  Future<Map<String, dynamic>> dcpBuild({
-    required String originalDir,
-    required String modifiedDir,
-    required String outputPath,
-    bool useXdelta = true,
-  }) =>
-      _run<Map<String, dynamic>>('dcpBuild', {
-        'originalDir': originalDir,
-        'modifiedDir': modifiedDir,
-        'outputPath': outputPath,
-        'useXdelta': useXdelta,
-      });
-
-  Future<Map<String, dynamic>> dcpApply({
-    required String dcpPath,
-    required String discDir,
-    required String outputDir,
-    bool ignoreChecksum = false,
-  }) =>
-      _run<Map<String, dynamic>>('dcpApply', {
-        'dcpPath': dcpPath,
-        'discDir': discDir,
-        'outputDir': outputDir,
-        'ignoreChecksum': ignoreChecksum,
-      });
-
   Future<Map<String, dynamic>> mameAudit({
     required String datPath,
     required String folder,
@@ -270,27 +244,8 @@ class OpenRomFfiService {
         'backup': backup,
       });
 
-  Future<Map<String, dynamic>> gdi(String path) =>
-      _run<Map<String, dynamic>>('gdi', {'path': path});
-
   Future<Map<String, dynamic>> datHeader(String path) =>
       _run<Map<String, dynamic>>('datHeader', {'path': path});
-
-  Future<Map<String, dynamic>> readIpbin(String path) =>
-      _run<Map<String, dynamic>>('readIpbin', {'path': path});
-
-  Future<Map<String, dynamic>> writeIpbin({
-    required String path,
-    String? title,
-    String? region,
-    bool? vga,
-  }) =>
-      _run<Map<String, dynamic>>('writeIpbin', {
-        'path': path,
-        'title': title ?? '',
-        'region': region ?? '',
-        'vga': vga ?? false,
-      });
 
   Future<String> generateCue({required String binPath, String? outputDir}) =>
       _run<String>(
@@ -486,20 +441,6 @@ dynamic _dispatch(
       return _patch(b, a);
     case 'buildPatch':
       return _buildPatch(b, a, send);
-    case 'dcpBuild':
-      return _dcpCall((out) => b.dcpBuild(
-          a['originalDir'] as String,
-          a['modifiedDir'] as String,
-          a['outputPath'] as String,
-          (a['useXdelta'] as bool) ? 1 : 0,
-          out));
-    case 'dcpApply':
-      return _dcpCall((out) => b.dcpApply(
-          a['dcpPath'] as String,
-          a['discDir'] as String,
-          a['outputDir'] as String,
-          (a['ignoreChecksum'] as bool) ? 1 : 0,
-          out));
     case 'mameAudit':
       return _jsonMap(b.mameAudit(
           a['datPath'] as String,
@@ -521,14 +462,8 @@ dynamic _dispatch(
       return _mergeBins(b, a, send);
     case 'removeHeader':
       return _removeHeader(b, a);
-    case 'gdi':
-      return _jsonList(b.gdiJson(a['path'] as String));
     case 'datHeader':
       return _jsonMap(b.datHeaderJson(a['path'] as String));
-    case 'readIpbin':
-      return _readIpbin(b, a['path'] as String);
-    case 'writeIpbin':
-      return _writeIpbin(b, a);
     case 'generateCue':
       return _generateCue(b, a['binPath'] as String, a['outputDir'] as String);
     case 'pluginInit':
@@ -614,15 +549,6 @@ String _chars(Pointer<Utf8> p, int maxBytes) {
     bytes.add(raw[i]);
   }
   return utf8.decode(bytes, allowMalformed: true);
-}
-
-void _setStr(Array<Uint8> chars, String value, int capacity) {
-  final bytes = utf8.encode(value);
-  final n = bytes.length < capacity - 1 ? bytes.length : capacity - 1;
-  for (var i = 0; i < n; i++) {
-    chars[i] = bytes[i];
-  }
-  chars[n] = 0;
 }
 
 Map<String, dynamic> _hash(OpenRomBindings b, String path, SendPort send) {
@@ -825,23 +751,6 @@ Map<String, dynamic> _buildPatch(
   }
 }
 
-Map<String, dynamic> _dcpCall(int Function(Pointer<OpenRomDcpResult>) call) {
-  final out = calloc<OpenRomDcpResult>();
-  try {
-    final ok = call(out);
-    final r = out.ref;
-    if (ok == 0) throw StateError(_str(r.error));
-    return {
-      'success': true,
-      'files_patched': r.filesPatched,
-      'xdelta_applied': r.xdeltaApplied,
-      'ipbin_replaced': r.ipbinReplaced
-    };
-  } finally {
-    calloc.free(out);
-  }
-}
-
 Map<String, dynamic> _mergeBins(
     OpenRomBindings b, Map<String, Object?> a, SendPort send) {
   final out = calloc<OpenRomBinMergeResult>();
@@ -870,59 +779,6 @@ String _removeHeader(OpenRomBindings b, Map<String, Object?> a) {
     return _chars(out, 1023);
   } finally {
     calloc.free(out);
-  }
-}
-
-Map<String, dynamic> _readIpbin(OpenRomBindings b, String path) {
-  final out = calloc<OpenRomIpbinInfo>();
-  try {
-    final ok = b.readIpbin(path, out);
-    if (ok == 0) throw StateError(b.lastError());
-    final r = out.ref;
-    final regions =
-        _str(r.regions).split(',').where((s) => s.isNotEmpty).toList();
-    return {
-      'product_name': _str(r.productName),
-      'product_name_2': _str(r.productName2),
-      'product_number': _str(r.productNumber),
-      'product_version': _str(r.productVersion),
-      'release_date': _str(r.releaseDate),
-      'regions': regions,
-      'peripherals': _str(r.peripherals),
-      'region_code': _str(r.regionCode),
-      'hardware_id': _str(r.hardwareId),
-      'maker_id': _str(r.makerId),
-      'boot_filename': _str(r.bootFilename),
-      'software_type': _str(r.softwareType),
-    };
-  } finally {
-    calloc.free(out);
-  }
-}
-
-Map<String, dynamic> _writeIpbin(OpenRomBindings b, Map<String, Object?> a) {
-  final info = calloc<OpenRomIpbinInfo>();
-  try {
-    final path = a['path'] as String;
-    if (b.readIpbin(path, info) == 0) throw StateError(b.lastError());
-    info.ref.hasRaw = 0;
-    final title = a['title'] as String;
-    if (title.isNotEmpty) {
-      final split = title.length > 16 ? 16 : title.length;
-      _setStr(info.ref.productName, title.substring(0, split), 17);
-      _setStr(info.ref.productName2,
-          title.length > 16 ? title.substring(16) : '', 17);
-    }
-    final region = a['region'] as String;
-    if (region.isNotEmpty) {
-      _setStr(info.ref.regionCode, region, 9);
-      _setStr(info.ref.regions, region, 64);
-    }
-    if (a['vga'] as bool) b.setVga(info);
-    if (b.writeIpbin(info, path) == 0) throw StateError(b.lastError());
-    return {'success': true};
-  } finally {
-    calloc.free(info);
   }
 }
 

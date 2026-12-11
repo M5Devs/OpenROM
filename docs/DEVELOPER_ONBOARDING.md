@@ -30,7 +30,6 @@ OpenROM/
 │   ├── src/detector.cpp        # magic-byte format/platform detection
 │   ├── src/converter.cpp       # ★ conversion state machine (dispatch → tool → parse)
 │   ├── src/compressor.cpp      # ZIP create/extract
-│   ├── src/dcp.cpp             # Dreamcast DCP build/patch
 │   ├── src/patcher.cpp         # IPS/BPS/UPS/xdelta/… patching
 │   ├── src/plugin.cpp          # .orplug manifest, installer, registry, builder
 │   ├── src/hash.cpp            # CRC32/MD5/SHA-1/SHA-256
@@ -43,7 +42,7 @@ OpenROM/
 │   ├── lib/
 │   │   ├── main.dart           # bootstrap: window_manager, deep links, runApp
 │   │   ├── app.dart            # MaterialApp + responsive shell (sidebar / bottom-nav)
-│   │   ├── screens/            # 8 screens (see §3)
+│   │   ├── screens/            # 7 screens (see §3)
 │   │   ├── controllers/        # HomeController, PluginController (ChangeNotifier)
 │   │   ├── services/           # CoreBridge ★, ToolsService, PatcherService, ThemeService…
 │   │   ├── providers/          # LocaleProvider (ChangeNotifier)
@@ -311,21 +310,20 @@ There is **no** Provider, Riverpod, Bloc, GetX or similar package in
 ### 3.2 Screens (all in `gui/lib/screens/`)
 
 The app shell (`app.dart`) is a `MaterialApp` whose `home` is a responsive
-`LayoutBuilder`: **wide** → left `Sidebar` (index 0–7) + `TopBar`; **narrow**
+`LayoutBuilder`: **wide** → left `Sidebar` (index 0–6) + `TopBar`; **narrow**
 → `TopBar` + `BottomNavigationBar` exposing a subset
-(`_mobileScreenIndices = [0, 1, 2, 4, 5]` = Convert, Patch, Tools, Plugins, Settings).
+(`_mobileScreenIndices = [0, 1, 2, 3, 4]` = Convert, Patch, Tools, Plugins, Settings).
 All screens live in an `IndexedStack` (kept alive, not rebuilt).
 
 | # | Screen | File | Controls |
 |---|--------|------|----------|
 | 0 | Home / Convert | `home_screen.dart` | ROM queue, drop zone, ROM cards, progress, terminal panel, core-presence check on startup |
-| 1 | Patcher | `patcher_screen.dart` | 2 tabs — **Apply Patch**, **Build Patch** (IPS/IPS32/UPS/BPS/PPF/APS/EBP/DPS/xdelta/SSP/DCP) |
+| 1 | Patcher | `patcher_screen.dart` | 2 tabs — **Apply Patch**, **Build Patch** (IPS/IPS32/UPS/BPS/PPF/APS/EBP/DPS/xdelta/SSP) |
 | 2 | Tools | `tools_screen.dart` + `tools/tabs/` | 11 tabs — Compressor, M3U, CUE Generator, BIN Merger, Header Remover, CUE Editor, ROM Renamer, 1G1R Cleaner, ROM Hasher, Watch Folder, Arcade / MAME |
-| 3 | Dreamcast | `dreamcast_screen.dart` | 3 tabs — DCP Apply, IP.BIN Editor, GDI Info |
-| 4 | Plugins | `plugins_screen.dart` | 3 tabs — installed plugins, live storefront, and the visual `.orplug` Builder Studio; drag-drop `.orplug` install; handles `openrom://` links |
-| 5 | Settings | `settings_screen.dart` | Format/compression/verify/output/audio-codec (pushed up via `onSettingsChanged`), theme, locale, update check, online features |
-| 6 | About | `about_screen.dart` | version (from `AppVersion.current` / `CoreBridge.getVersion()`), links |
-| 7 | Theme Editor | `theme_editor_screen.dart` | edit/save custom theme JSON (HSV picker), wallpaper + geometry, import/export `.orskin` (spec: https://github.com/OpenROMs/manifests) |
+| 3 | Plugins | `plugins_screen.dart` | 3 tabs — installed plugins, live storefront, and the visual `.orplug` Builder Studio; drag-drop `.orplug` install; handles `openrom://` links |
+| 4 | Settings | `settings_screen.dart` | Format/compression/verify/output/audio-codec (pushed up via `onSettingsChanged`), theme, locale, update check, online features |
+| 5 | About | `about_screen.dart` | version (from `AppVersion.current` / `CoreBridge.getVersion()`), links |
+| 6 | Theme Editor | `theme_editor_screen.dart` | edit/save custom theme JSON (HSV picker), wallpaper + geometry, import/export `.orskin` (spec: https://github.com/OpenROMs/manifests) |
 
 Newer core subsystems (C++17, CLI + FFI):
 

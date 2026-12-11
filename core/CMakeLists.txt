@@ -17,7 +17,6 @@ add_library(openrom SHARED
   src/patch_builder.cpp
   src/zip.cpp
   src/compressor.cpp
-  src/dcp.cpp
   src/xml.cpp
   src/config.cpp
   src/mame_auditor.cpp
@@ -74,13 +73,10 @@ add_executable(openrom_core_tests
   tests/test_bin_merger.cpp
   tests/test_cue_generator.cpp
   tests/test_header_remover.cpp
-  tests/test_ipbin_editor.cpp
-  tests/test_gdi_reader.cpp
   tests/test_argument_parsing.cpp
   tests/test_converter.cpp
   tests/test_patcher.cpp
   tests/test_patch_builder.cpp
-  tests/test_dcp.cpp
   tests/test_compressor.cpp
   tests/test_process.cpp
   tests/test_tools.cpp

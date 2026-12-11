@@ -51,7 +51,7 @@ class ThemeConfig {
   /// to use the built-in Material icons.
   final String? iconDir;
 
-  /// Navigation tab ids this skin hides (e.g. `['dreamcast']`). Empty means
+  /// Navigation tab ids this skin hides (e.g. `['tools']`). Empty means
   /// every tab is visible.
   final List<String> hiddenTabs;
 

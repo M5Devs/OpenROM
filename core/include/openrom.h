@@ -58,32 +58,6 @@ typedef struct OpenRomHeaderInfo {
   char confidence[16];
 } OpenRomHeaderInfo;
 
-typedef struct OpenRomIpbinInfo {
-  char hardware_id[17];
-  char maker_id[17];
-  char product_number[11];
-  char product_version[7];
-  char release_date[9];
-  char boot_filename[9];
-  char software_type[17];
-  char region_code[9];
-  char peripherals[9];
-  char product_name[17];
-  char product_name_2[17];
-  char regions[64];
-  unsigned char raw[2048];
-  int has_raw;
-} OpenRomIpbinInfo;
-
-typedef struct OpenRomGdiTrack {
-  int number;
-  int lba;
-  int track_type;
-  int sector_size;
-  char filename[OPENROM_PATH_MAX];
-  int64_t filesize;
-} OpenRomGdiTrack;
-
 typedef OpenRomProgressCallback openrom_progress_cb;
 
 typedef struct OpenRomConversionOptions {
@@ -125,14 +99,6 @@ typedef struct OpenRomPluginActionResult {
   char error[512];
 } OpenRomPluginActionResult;
 
-typedef struct OpenRomDcpResult {
-  int success;
-  int files_patched;
-  int xdelta_applied;
-  int ipbin_replaced;
-  char error[512];
-} OpenRomDcpResult;
-
 typedef struct OpenRomCompressionResult {
   int success;
   char error[512];
@@ -173,16 +139,6 @@ OPENROM_CORE_API int openrom_detect_header(const char* path, OpenRomHeaderInfo* 
 OPENROM_CORE_API int openrom_remove_header(const char* path, const char* output_dir,
                                            int backup, char* out_path, size_t out_len);
 
-OPENROM_CORE_API int openrom_read_ipbin(const char* path, OpenRomIpbinInfo* out);
-OPENROM_CORE_API int openrom_write_ipbin(const OpenRomIpbinInfo* info, const char* output_path);
-OPENROM_CORE_API int openrom_set_region_free(OpenRomIpbinInfo* info);
-OPENROM_CORE_API int openrom_set_vga_enabled(OpenRomIpbinInfo* info);
-
-OPENROM_CORE_API int openrom_parse_gdi(const char* gdi_path, OpenRomGdiTrack* tracks, int max_tracks);
-OPENROM_CORE_API char* openrom_parse_gdi_json(const char* gdi_path);
-OPENROM_CORE_API int openrom_extract_ipbin_from_gdi(const char* gdi_path,
-                                                    unsigned char* out, size_t out_len);
-
 OPENROM_CORE_API int openrom_convert(const char* input, const char* output_dir,
                                      const OpenRomConversionOptions* options,
                                      OpenRomConversionResult* out,
@@ -196,13 +152,6 @@ OPENROM_CORE_API int openrom_build_patch(
     OpenRomPatchBuildResult* out, OpenRomProgressCallback cb, void* user_data);
 OPENROM_CORE_API char* openrom_patch_format(const char* patch_path);
 OPENROM_CORE_API int openrom_is_supported_patch(const char* patch_path);
-OPENROM_CORE_API int openrom_dcp_build(const char* original_dir,
-                                       const char* modified_dir,
-                                       const char* output_path, int use_xdelta,
-                                       OpenRomDcpResult* out);
-OPENROM_CORE_API int openrom_dcp_apply(const char* dcp_path, const char* disc_dir,
-                                       const char* output_dir, int ignore_checksum,
-                                       OpenRomDcpResult* out);
 OPENROM_CORE_API int openrom_compress(const char* input, const char* output_dir,
                                       const char* format, const char* level,
                                       int delete_source,
