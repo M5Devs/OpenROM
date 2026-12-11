@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Dreamcast tooling moved to the `dctool` Store plugin.** Removed the
+  Dreamcast screen, `gui/lib/core/dcp.dart`, `core/src/dcp.*`, IP.BIN/GDI
+  C ABI, CLI and FFI surface, DCP patch handling, their tests, and unused
+  Dreamcast ARB keys. IP.BIN editing, GDI inspection and `.dcp` build/apply
+  now live in the **Dreamcast Toolkit (`dctool`)** `.orplug` extension.
+  `.gdi` detection and `GDI -> CHD` conversion remain built in.
+
+### Changed
+- Old `.orskin` skins that list `dreamcast` in `hiddenTabs` still load;
+  unknown tab ids are ignored.
+
 ## [v4.3.0] - 2026-12-11
 
 ### Added

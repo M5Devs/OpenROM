@@ -23,7 +23,6 @@ class PatcherFactory {
     'xd',
     'vcdiff',
     'ssp',
-    'dcp',
   };
 
   static String _extension(String path) =>
@@ -63,8 +62,6 @@ class PatcherFactory {
         return 'xdelta';
       case 'ssp':
         return 'SSP (Saturn)';
-      case 'dcp':
-        return 'DCP (Dreamcast)';
       default:
         return null;
     }

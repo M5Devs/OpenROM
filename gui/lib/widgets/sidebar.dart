@@ -61,30 +61,24 @@ class Sidebar extends StatelessWidget {
       ),
       _NavItem(
         index: 3,
-        id: 'dreamcast',
-        icon: Icons.sports_esports_outlined,
-        tooltip: l10n.dreamcastTitle,
-      ),
-      _NavItem(
-        index: 4,
         id: 'plugins',
         icon: Icons.extension_outlined,
         tooltip: l10n.navPlugins,
       ),
       _NavItem(
-        index: 5,
+        index: 4,
         id: 'settings',
         icon: Icons.settings,
         tooltip: l10n.settingsScreen,
       ),
       _NavItem(
-        index: 6,
+        index: 5,
         id: 'about',
         icon: Icons.info_outline,
         tooltip: l10n.aboutScreen,
       ),
       _NavItem(
-        index: 7,
+        index: 6,
         id: 'theme',
         icon: Icons.palette,
         tooltip: l10n.themeScreen,

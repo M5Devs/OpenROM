@@ -24,7 +24,7 @@ import 'theme_config.dart';
 ///   "fontFileName": "font.ttf",
 ///   "hasCustomIcons": true,
 ///   "hasCustomDropzone": true,
-///   "hiddenTabs": ["dreamcast"],
+///   "hiddenTabs": ["tools"],
 ///   "ui": { "borderRadius": 16.0, "wallpaperOpacity": 0.25, "wallpaperBlur": 2.0 },
 ///   "colors": { "background": "#120e1f", "...": "..." }
 /// }
@@ -48,7 +48,6 @@ class SkinManifest {
     'home',
     'patcher',
     'tools',
-    'dreamcast',
     'plugins',
     'settings',
     'about',
@@ -76,6 +75,7 @@ class SkinManifest {
   final bool hasCustomDropzone;
 
   /// Navigation tab ids this skin hides (subset of [tabIds]).
+  /// Unknown ids from older skins (for example `dreamcast`) are ignored.
   final List<String> hiddenTabs;
 
   /// The full palette and geometry this skin describes.

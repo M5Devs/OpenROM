@@ -1,7 +1,6 @@
 // OpenROM — Universal ROM Compression Suite
 // M5 Dev | GPL v3
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -271,54 +270,6 @@ class CoreBridge {
       return path.isEmpty ? null : path;
     } catch (_) {
       return null;
-    }
-  }
-
-  /// Compatibility entry point for the small set of Dreamcast operations that
-  /// used to build an argv. These now hit the C ABI directly.
-  static Future<ProcessResult> runCore(List<String> args) async {
-    try {
-      if (args.contains('--read-gdi')) {
-        final path = args[args.indexOf('--read-gdi') + 1];
-        return ProcessResult(0, 0, jsonEncode(await _ffi.gdi(path)), '');
-      }
-      if (args.contains('--read-ipbin')) {
-        final path = args[args.indexOf('--read-ipbin') + 1];
-        return ProcessResult(0, 0, jsonEncode(await _ffi.readIpbin(path)), '');
-      }
-      if (args.contains('--write-ipbin')) {
-        final path = args[args.indexOf('--write-ipbin') + 1];
-        String? title;
-        String? region;
-        var vga = false;
-        for (var i = 0; i < args.length; i++) {
-          if (args[i] == '--set-title' && i + 1 < args.length) {
-            title = args[i + 1];
-          }
-          if (args[i] == '--set-region' && i + 1 < args.length) {
-            region = args[i + 1];
-          }
-          if (args[i] == '--set-vga') vga = true;
-        }
-        final result = await _ffi.writeIpbin(
-            path: path, title: title, region: region, vga: vga);
-        return ProcessResult(0, 0, jsonEncode(result), '');
-      }
-      if (args.contains('--dcp')) {
-        final dcp = args[args.indexOf('--dcp') + 1];
-        final disc = args[args.indexOf('--disc-dir') + 1];
-        final out = args[args.indexOf('--output') + 1];
-        final result = await _ffi.dcpApply(
-          dcpPath: dcp,
-          discDir: disc,
-          outputDir: out,
-          ignoreChecksum: args.contains('--ignore-checksum'),
-        );
-        return ProcessResult(0, 0, jsonEncode(result), '');
-      }
-      throw StateError('Unsupported core operation: ${args.join(' ')}');
-    } catch (e) {
-      return ProcessResult(0, 1, '', e.toString());
     }
   }
 

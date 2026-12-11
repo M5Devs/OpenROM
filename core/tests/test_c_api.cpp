@@ -108,27 +108,6 @@ TEST_CASE("C ABI ZIP compress and extract") {
   CHECK(testutil::read_bytes(extract_dir / "game.iso") == data);
 }
 
-TEST_CASE("C ABI DCP build and apply") {
-  testutil::TempDir tmp("c_api_dcp");
-  const auto original = tmp.path / "orig";
-  const auto modified = tmp.path / "mod";
-  const auto output = tmp.path / "output";
-  const auto dcp = tmp.path / "patch.dcp";
-  write_text(original / "1ST_READ.BIN", "ORIGINAL");
-  write_text(modified / "1ST_READ.BIN", "MODIFIED");
-
-  OpenRomDcpResult built{};
-  REQUIRE(openrom_dcp_build(original.string().c_str(), modified.string().c_str(),
-                            dcp.string().c_str(), 0, &built));
-  CHECK(built.success == 1);
-
-  OpenRomDcpResult applied{};
-  REQUIRE(openrom_dcp_apply(dcp.string().c_str(), original.string().c_str(),
-                            output.string().c_str(), 0, &applied));
-  CHECK(applied.success == 1);
-  CHECK(applied.files_patched >= 1);
-}
-
 #ifndef _WIN32
 TEST_CASE("C ABI conversion uses the resolved tool") {
   testutil::TempDir tmp("c_api_convert");

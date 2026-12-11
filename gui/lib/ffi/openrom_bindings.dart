@@ -85,19 +85,6 @@ final class OpenRomPluginActionResult extends Struct {
   external Array<Uint8> error;
 }
 
-final class OpenRomDcpResult extends Struct {
-  @Int32()
-  external int success;
-  @Int32()
-  external int filesPatched;
-  @Int32()
-  external int xdeltaApplied;
-  @Int32()
-  external int ipbinReplaced;
-  @Array(512)
-  external Array<Uint8> error;
-}
-
 final class OpenRomCompressionResult extends Struct {
   @Int32()
   external int success;
@@ -114,37 +101,6 @@ final class OpenRomHeaderInfo extends Struct {
   external int hasHeader;
   @Array(16)
   external Array<Uint8> confidence;
-}
-
-final class OpenRomIpbinInfo extends Struct {
-  @Array(17)
-  external Array<Uint8> hardwareId;
-  @Array(17)
-  external Array<Uint8> makerId;
-  @Array(11)
-  external Array<Uint8> productNumber;
-  @Array(7)
-  external Array<Uint8> productVersion;
-  @Array(9)
-  external Array<Uint8> releaseDate;
-  @Array(9)
-  external Array<Uint8> bootFilename;
-  @Array(17)
-  external Array<Uint8> softwareType;
-  @Array(9)
-  external Array<Uint8> regionCode;
-  @Array(9)
-  external Array<Uint8> peripherals;
-  @Array(17)
-  external Array<Uint8> productName;
-  @Array(17)
-  external Array<Uint8> productName2;
-  @Array(64)
-  external Array<Uint8> regions;
-  @Array(2048)
-  external Array<Uint8> raw;
-  @Int32()
-  external int hasRaw;
 }
 
 typedef _VoidC = Void Function();
@@ -263,18 +219,8 @@ typedef _BuildPatchD = int Function(
     Pointer<OpenRomPatchBuildResult>,
     _ProgressC,
     Pointer<Void>);
-typedef _DcpC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
-    Int32, Pointer<OpenRomDcpResult>);
-typedef _DcpD = int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int,
-    Pointer<OpenRomDcpResult>);
 typedef _I32StrC = Int32 Function(Pointer<Utf8>, Pointer<OpenRomHeaderInfo>);
 typedef _I32StrD = int Function(Pointer<Utf8>, Pointer<OpenRomHeaderInfo>);
-typedef _IpbinReadC = Int32 Function(Pointer<Utf8>, Pointer<OpenRomIpbinInfo>);
-typedef _IpbinReadD = int Function(Pointer<Utf8>, Pointer<OpenRomIpbinInfo>);
-typedef _IpbinWriteC = Int32 Function(Pointer<OpenRomIpbinInfo>, Pointer<Utf8>);
-typedef _IpbinWriteD = int Function(Pointer<OpenRomIpbinInfo>, Pointer<Utf8>);
-typedef _IpbinPtrC = Int32 Function(Pointer<OpenRomIpbinInfo>);
-typedef _IpbinPtrD = int Function(Pointer<OpenRomIpbinInfo>);
 typedef _CueC = Int32 Function(
     Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Size);
 typedef _CueD = int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int);
@@ -318,8 +264,6 @@ class OpenRomBindings {
       _lib.lookupFunction<_StrArgC, _StrArgD>('openrom_detect_folder_json');
   late final _StrArgD _hash =
       _lib.lookupFunction<_StrArgC, _StrArgD>('openrom_hash_file_json');
-  late final _StrArgD _gdi =
-      _lib.lookupFunction<_StrArgC, _StrArgD>('openrom_parse_gdi_json');
   late final _StrArgD _tool =
       _lib.lookupFunction<_StrArgC, _StrArgD>('openrom_tool_path');
   late final _StrArgD _datHeader =
@@ -338,10 +282,6 @@ class OpenRomBindings {
       _lib.lookupFunction<_PatchC, _PatchD>('openrom_patch');
   late final _BuildPatchD _buildPatch =
       _lib.lookupFunction<_BuildPatchC, _BuildPatchD>('openrom_build_patch');
-  late final _DcpD _dcpBuild =
-      _lib.lookupFunction<_DcpC, _DcpD>('openrom_dcp_build');
-  late final _DcpD _dcpApply =
-      _lib.lookupFunction<_DcpC, _DcpD>('openrom_dcp_apply');
   late final _MameD _mame =
       _lib.lookupFunction<_MameC, _MameD>('openrom_mame_audit_json');
   late final _ScanD _scan =
@@ -352,14 +292,6 @@ class OpenRomBindings {
       _lib.lookupFunction<_G1RC, _G1RD>('openrom_1g1r_json');
   late final _WatchD _watch =
       _lib.lookupFunction<_WatchC, _WatchD>('openrom_watch_folder_run');
-  late final _IpbinReadD _readIpbin =
-      _lib.lookupFunction<_IpbinReadC, _IpbinReadD>('openrom_read_ipbin');
-  late final _IpbinWriteD _writeIpbin =
-      _lib.lookupFunction<_IpbinWriteC, _IpbinWriteD>('openrom_write_ipbin');
-  late final _IpbinPtrD _regionFree =
-      _lib.lookupFunction<_IpbinPtrC, _IpbinPtrD>('openrom_set_region_free');
-  late final _IpbinPtrD _vga =
-      _lib.lookupFunction<_IpbinPtrC, _IpbinPtrD>('openrom_set_vga_enabled');
   late final _CueD _cue =
       _lib.lookupFunction<_CueC, _CueD>('openrom_generate_cue');
   late final _MergeD _merge =
@@ -425,16 +357,6 @@ class OpenRomBindings {
     final p = path.toNativeUtf8();
     try {
       return _take(_hash(p));
-    } finally {
-      malloc.free(p);
-    }
-  }
-
-  String gdiJson(String path) {
-    _clear();
-    final p = path.toNativeUtf8();
-    try {
-      return _take(_gdi(p));
     } finally {
       malloc.free(p);
     }
@@ -583,36 +505,6 @@ class OpenRomBindings {
     }
   }
 
-  int dcpBuild(String original, String modified, String out, int useXdelta,
-      Pointer<OpenRomDcpResult> result) {
-    _clear();
-    final a = original.toNativeUtf8();
-    final b = modified.toNativeUtf8();
-    final c = out.toNativeUtf8();
-    try {
-      return _dcpBuild(a, b, c, useXdelta, result);
-    } finally {
-      malloc.free(a);
-      malloc.free(b);
-      malloc.free(c);
-    }
-  }
-
-  int dcpApply(String dcp, String disc, String out, int ignoreChecksum,
-      Pointer<OpenRomDcpResult> result) {
-    _clear();
-    final a = dcp.toNativeUtf8();
-    final b = disc.toNativeUtf8();
-    final c = out.toNativeUtf8();
-    try {
-      return _dcpApply(a, b, c, ignoreChecksum, result);
-    } finally {
-      malloc.free(a);
-      malloc.free(b);
-      malloc.free(c);
-    }
-  }
-
   String mameAudit(String dat, String folder, bool verify, bool missing,
       bool onlyPresent, bool includeBios) {
     _clear();
@@ -668,36 +560,6 @@ class OpenRomBindings {
       malloc.free(a);
       malloc.free(b);
     }
-  }
-
-  int readIpbin(String path, Pointer<OpenRomIpbinInfo> out) {
-    _clear();
-    final p = path.toNativeUtf8();
-    try {
-      return _readIpbin(p, out);
-    } finally {
-      malloc.free(p);
-    }
-  }
-
-  int writeIpbin(Pointer<OpenRomIpbinInfo> info, String path) {
-    _clear();
-    final p = path.toNativeUtf8();
-    try {
-      return _writeIpbin(info, p);
-    } finally {
-      malloc.free(p);
-    }
-  }
-
-  int setRegionFree(Pointer<OpenRomIpbinInfo> info) {
-    _clear();
-    return _regionFree(info);
-  }
-
-  int setVga(Pointer<OpenRomIpbinInfo> info) {
-    _clear();
-    return _vga(info);
   }
 
   int generateCue(String bin, String outDir, Pointer<Utf8> out, int len) {

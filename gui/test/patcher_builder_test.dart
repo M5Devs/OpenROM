@@ -143,37 +143,4 @@ void main() {
     await _roundTrip(tempDir, 'xdelta', 'xdelta', 'xdelta', original,
         _modify(original, 500, 20));
   });
-
-  test('DCP build and apply', () async {
-    final originalDir = Directory('${tempDir.path}/dcp_orig');
-    final modifiedDir = Directory('${tempDir.path}/dcp_mod');
-    final outputDir = Directory('${tempDir.path}/dcp_out');
-    await originalDir.create(recursive: true);
-    await modifiedDir.create(recursive: true);
-    await outputDir.create(recursive: true);
-    await File('${originalDir.path}/IP.BIN').writeAsString('ORIG_IPBIN');
-    await File('${originalDir.path}/1ST_READ.BIN').writeAsString('ORIG_GAME');
-    await File('${modifiedDir.path}/IP.BIN').writeAsString('MOD_IPBIN');
-    await File('${modifiedDir.path}/1ST_READ.BIN').writeAsString('MOD_GAME');
-
-    final patchFile = File('${tempDir.path}/patch.dcp');
-    final built = await PatchBuilderService().buildPatch(
-      originalPath: originalDir.path,
-      modifiedPath: modifiedDir.path,
-      outputPath: patchFile.path,
-      format: 'DCP',
-    );
-    expect(built.format, 'DCP');
-    expect(await patchFile.exists(), isTrue);
-
-    final applied = await PatcherService().applyDcpPatch(
-      dcpPath: patchFile.path,
-      discDir: originalDir.path,
-      outputDir: outputDir.path,
-    );
-    expect(applied.success, isTrue);
-    expect(await File('${outputDir.path}/IP.BIN').readAsString(), 'MOD_IPBIN');
-    expect(await File('${outputDir.path}/1ST_READ.BIN').readAsString(),
-        'MOD_GAME');
-  });
 }

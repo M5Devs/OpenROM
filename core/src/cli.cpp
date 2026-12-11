@@ -21,10 +21,6 @@ void print_help() {
       << "  --generate-cue <bin> [--output <dir>]\n"
       << "  --detect-header <file>          NES/SNES/GB header detection\n"
       << "  --remove-header <file> [--output <dir>] [--no-backup]\n"
-      << "  --ipbin <file>                  Read Dreamcast IP.BIN fields\n"
-      << "  --write-ipbin <in> <out> [--region-free] [--vga]\n"
-      << "  --gdi <file>                    Parse a Dreamcast GDI (JSON)\n"
-      << "  --extract-ipbin <gdi> <out>     Extract IP.BIN from a GDI\n"
       << "  --convert <file> --target <fmt> [--output <dir>] [--compression <level>]\n"
       << "                                  [--verify] [--simd] [--platform <p>]\n"
       << "                                  [--media cd|dvd] [--audio-codec <c>]\n"
@@ -32,8 +28,6 @@ void print_help() {
       << "  --build-patch <orig> <mod> <out> --format <ips|ips32|bps|ups|ppf|ebp|aps-gba|aps-n64|xdelta>\n"
       << "                                  [--description <text>] [--image-type cd|dvd]\n"
       << "  --patch-format <patch>          Detect a patch format\n"
-      << "  --dcp-build <orig> <mod> <out> [--no-xdelta]\n"
-      << "  --dcp-apply <dcp> <disc> <out> [--ignore-checksum]\n"
       << "  --compress <file> --output <dir> [--format zip|7z] [--level fast|normal|ultra]\n"
       << "  --extract <archive> --output <dir> [--delete-source]\n"
       << "  --mame-audit <dat> <folder> [--include-bios] [--only-present]\n"
@@ -220,61 +214,6 @@ int main(int argc, char** argv) {
     return 0;
   }
 
-  if (command == "--ipbin" && args.size() >= 2) {
-    OpenRomIpbinInfo info{};
-    if (!openrom_read_ipbin(args[1].c_str(), &info)) {
-      return fail("IP.BIN read failed");
-    }
-    std::cout << "Hardware ID: " << info.hardware_id << "\n"
-              << "Maker ID: " << info.maker_id << "\n"
-              << "Product number: " << info.product_number << "\n"
-              << "Product version: " << info.product_version << "\n"
-              << "Release date: " << info.release_date << "\n"
-              << "Boot filename: " << info.boot_filename << "\n"
-              << "Software type: " << info.software_type << "\n"
-              << "Region code: " << info.region_code << "\n"
-              << "Peripherals: " << info.peripherals << "\n"
-              << "Product name: " << info.product_name << "\n"
-              << "Product name 2: " << info.product_name_2 << "\n"
-              << "Regions: " << info.regions << "\n";
-    return 0;
-  }
-
-  if (command == "--write-ipbin" && args.size() >= 3) {
-    OpenRomIpbinInfo info{};
-    if (!openrom_read_ipbin(args[1].c_str(), &info)) {
-      return fail("IP.BIN read failed");
-    }
-    if (has_flag(args, "--region-free")) openrom_set_region_free(&info);
-    if (has_flag(args, "--vga")) openrom_set_vga_enabled(&info);
-    if (!openrom_write_ipbin(&info, args[2].c_str())) {
-      return fail("IP.BIN write failed");
-    }
-    std::cout << args[2] << "\n";
-    return 0;
-  }
-
-  if (command == "--gdi" && args.size() >= 2) {
-    char* json = openrom_parse_gdi_json(args[1].c_str());
-    const std::string text = json ? json : "";
-    openrom_free_string(json);
-    std::cout << text << "\n";
-    return 0;
-  }
-
-  if (command == "--extract-ipbin" && args.size() >= 3) {
-    unsigned char buffer[2048]{};
-    const int written =
-        openrom_extract_ipbin_from_gdi(args[1].c_str(), buffer, sizeof(buffer));
-    if (written < 0) return fail("IP.BIN extraction failed");
-    std::ofstream out(args[2], std::ios::binary | std::ios::trunc);
-    if (!out) return fail("cannot write output");
-    out.write(reinterpret_cast<const char*>(buffer), written);
-    std::cout << args[2] << "\n";
-    return 0;
-  }
-
-
   if (command == "--convert" && args.size() >= 2) {
     const std::string output = option_value(args, "--output");
     const std::string target = option_value(args, "--target");
@@ -344,30 +283,6 @@ int main(int argc, char** argv) {
     char* value = openrom_patch_format(args[1].c_str());
     std::cout << (value ? value : "") << "\n";
     openrom_free_string(value);
-    return 0;
-  }
-
-  if (command == "--dcp-build" && args.size() >= 4) {
-    OpenRomDcpResult result{};
-    if (!openrom_dcp_build(args[1].c_str(), args[2].c_str(), args[3].c_str(),
-                           has_flag(args, "--no-xdelta") ? 0 : 1, &result)) {
-      return fail("DCP build failed");
-    }
-    std::cout << "DCP built: " << args[3] << "\n";
-    return 0;
-  }
-
-  if (command == "--dcp-apply" && args.size() >= 4) {
-    OpenRomDcpResult result{};
-    if (!openrom_dcp_apply(args[1].c_str(), args[2].c_str(), args[3].c_str(),
-                           has_flag(args, "--ignore-checksum") ? 1 : 0,
-                           &result)) {
-      return fail("DCP apply failed");
-    }
-    std::cout << "Files patched: " << result.files_patched << "\n"
-              << "xdelta applied: " << result.xdelta_applied << "\n"
-              << "IP.BIN replaced: " << (result.ipbin_replaced ? "yes" : "no")
-              << "\n";
     return 0;
   }
 
