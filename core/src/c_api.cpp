@@ -1038,6 +1038,22 @@ char* openrom_plugin_inspect_json(const char* plugins_dir,
   }
 }
 
+int openrom_semver_compare(const char* a, const char* b) {
+  const auto left = openrom::SemVer::try_parse_loose(a ? a : "");
+  const auto right = openrom::SemVer::try_parse_loose(b ? b : "");
+  if (!left || !right) return OPENROM_SEMVER_INVALID;
+  return left->compare(*right);
+}
+
+int openrom_plugin_is_compatible(const char* core_version,
+                                 const char* min_core_version) {
+  if (!min_core_version || !*min_core_version) return 1;
+  const auto minimum = openrom::SemVer::try_parse_loose(min_core_version);
+  if (!minimum) return 0;
+  const openrom::SemVer core = parse_core_version(core_version);
+  return core >= *minimum ? 1 : 0;
+}
+
 int openrom_run_plugin_action(const char* plugins_dir, const char* plugin_id,
                               const char* action_id, const char* fields_json,
                               const char* output_dir,

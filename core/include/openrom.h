@@ -107,6 +107,9 @@ typedef struct OpenRomCompressionResult {
 OPENROM_CORE_API const char* openrom_version(void);
 OPENROM_CORE_API void openrom_free_string(char* value);
 OPENROM_CORE_API const char* openrom_last_error(void);
+
+/// Returned by `openrom_semver_compare` when a version string is not parseable.
+#define OPENROM_SEMVER_INVALID (-2147483647 - 1)
 OPENROM_CORE_API char* openrom_last_error_copy(void);
 OPENROM_CORE_API void openrom_clear_error(void);
 
@@ -207,6 +210,13 @@ OPENROM_CORE_API char* openrom_plugin_run_json(
     const char* cue_path);
 OPENROM_CORE_API char* openrom_plugin_inspect_json(
     const char* plugins_dir, const char* plugin_id);
+/// SemVer 2.0.0 precedence of two version strings (loosely parsed).
+/// Returns -1, 0 or 1; `OPENROM_SEMVER_INVALID` when either side does not parse.
+OPENROM_CORE_API int openrom_semver_compare(const char* a, const char* b);
+/// 1 when `core_version` satisfies `min_core_version` (empty minimum = always),
+/// 0 otherwise. Same rule `openrom_plugin_list_json` applies when filtering.
+OPENROM_CORE_API int openrom_plugin_is_compatible(const char* core_version,
+                                                  const char* min_core_version);
 OPENROM_CORE_API int openrom_run_plugin_action(
     const char* plugins_dir, const char* plugin_id, const char* action_id,
     const char* fields_json, const char* output_dir,

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "hash.h"
+#include "openrom.h"
 #include "plugin.h"
 #include "test_util.h"
 #include "zip.h"
@@ -708,4 +709,27 @@ TEST_CASE("v3 javascript action runs through Node", "[plugin][v3]") {
   REQUIRE(testutil::read_text(openrom::from_utf8(report)) ==
           "--input|/tmp/source.iso");
 #endif
+}
+
+TEST_CASE("C ABI semver compare and compatibility mirror the core rules",
+          "[plugin][capi]") {
+  REQUIRE(openrom_semver_compare("1.2.3", "1.2.4") == -1);
+  REQUIRE(openrom_semver_compare("1.2.4", "1.2.3") == 1);
+  REQUIRE(openrom_semver_compare("1.2.3", "1.2.3") == 0);
+  // Loose parsing: a leading "v" and a truncated "3.9" are accepted.
+  REQUIRE(openrom_semver_compare("v1.2.3", "1.2.3") == 0);
+  REQUIRE(openrom_semver_compare("3.9", "3.9.0") == 0);
+  // Pre-release sorts below the release.
+  REQUIRE(openrom_semver_compare("1.0.0-rc.1", "1.0.0") == -1);
+  REQUIRE(openrom_semver_compare("not-a-version", "1.0.0") ==
+          OPENROM_SEMVER_INVALID);
+
+  REQUIRE(openrom_plugin_is_compatible("4.3.1", "3.9.0") == 1);
+  REQUIRE(openrom_plugin_is_compatible("4.3.1", "4.3.1") == 1);
+  REQUIRE(openrom_plugin_is_compatible("4.3.1", "4.3.2") == 0);
+  // An absent minimum imposes no constraint.
+  REQUIRE(openrom_plugin_is_compatible("4.3.1", "") == 1);
+  REQUIRE(openrom_plugin_is_compatible("4.3.1", nullptr) == 1);
+  // An unparseable minimum is treated as incompatible, matching the list filter.
+  REQUIRE(openrom_plugin_is_compatible("4.3.1", "soon") == 0);
 }
