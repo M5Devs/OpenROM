@@ -111,8 +111,14 @@ typedef _FreeC = Void Function(Pointer<Utf8>);
 typedef _FreeD = void Function(Pointer<Utf8>);
 typedef _StrArgC = Pointer<Utf8> Function(Pointer<Utf8>);
 typedef _StrArgD = Pointer<Utf8> Function(Pointer<Utf8>);
+
+/// Returned by [OpenRomBindings.semverCompare] when a version is unparseable.
+const int openRomSemverInvalid = -2147483648;
+
 typedef _TwoStrC = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
 typedef _TwoStrD = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
+typedef _TwoStrIntC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>);
+typedef _TwoStrIntD = int Function(Pointer<Utf8>, Pointer<Utf8>);
 typedef _StrIntC = Pointer<Utf8> Function(Pointer<Utf8>, Int32);
 typedef _StrIntD = Pointer<Utf8> Function(Pointer<Utf8>, int);
 typedef _ThreeStrC = Pointer<Utf8> Function(
@@ -314,6 +320,10 @@ class OpenRomBindings {
       _lib.lookupFunction<_SevenStrC, _SevenStrD>('openrom_plugin_run_json');
   late final _TwoStrD _pluginInspect =
       _lib.lookupFunction<_TwoStrC, _TwoStrD>('openrom_plugin_inspect_json');
+  late final _TwoStrIntD _semverCompare =
+      _lib.lookupFunction<_TwoStrIntC, _TwoStrIntD>('openrom_semver_compare');
+  late final _TwoStrIntD _pluginIsCompatible = _lib
+      .lookupFunction<_TwoStrIntC, _TwoStrIntD>('openrom_plugin_is_compatible');
   late final _PluginRunActionD _pluginRunAction =
       _lib.lookupFunction<_PluginRunActionC, _PluginRunActionD>(
           'openrom_run_plugin_action');
@@ -622,6 +632,31 @@ class OpenRomBindings {
     final a = path.toNativeUtf8(), b = ver.toNativeUtf8();
     try {
       return _take(_pluginValidate(a, b));
+    } finally {
+      malloc.free(a);
+      malloc.free(b);
+    }
+  }
+
+  /// SemVer precedence of [a] vs [b] as computed by the C++ core.
+  /// Returns [openRomSemverInvalid] when either string is not parseable.
+  int semverCompare(String a, String b) {
+    _clear();
+    final pa = a.toNativeUtf8(), pb = b.toNativeUtf8();
+    try {
+      return _semverCompare(pa, pb);
+    } finally {
+      malloc.free(pa);
+      malloc.free(pb);
+    }
+  }
+
+  /// True when [coreVersion] satisfies [minCoreVersion].
+  bool pluginIsCompatible(String coreVersion, String minCoreVersion) {
+    _clear();
+    final a = coreVersion.toNativeUtf8(), b = minCoreVersion.toNativeUtf8();
+    try {
+      return _pluginIsCompatible(a, b) == 1;
     } finally {
       malloc.free(a);
       malloc.free(b);

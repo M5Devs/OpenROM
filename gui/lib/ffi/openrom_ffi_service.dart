@@ -75,6 +75,19 @@ class OpenRomFfiService {
     return path;
   }
 
+  /// SemVer precedence computed by the C++ core; `null` when either side does
+  /// not parse. Every ordering/compatibility decision in the GUI goes through
+  /// the core so there is exactly one implementation.
+  int? semverCompare(String a, String b) {
+    final result =
+        OpenRomBindings.open(resolveLibraryPath()).semverCompare(a, b);
+    return result == openRomSemverInvalid ? null : result;
+  }
+
+  bool pluginIsCompatible(String coreVersion, String minCoreVersion) =>
+      OpenRomBindings.open(resolveLibraryPath())
+          .pluginIsCompatible(coreVersion, minCoreVersion);
+
   Future<Map<String, dynamic>> detectFile(String path) =>
       _run<Map<String, dynamic>>('detect', {'path': path});
 
