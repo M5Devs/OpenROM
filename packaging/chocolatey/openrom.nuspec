@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>openrom</id>
-    <version>4.3.2</version>
+    <version>5.0.0</version>
     <title>OpenROM</title>
     <authors>M5 Dev</authors>
     <owners>clausvalcatd</owners>
@@ -18,7 +18,7 @@
     <summary>Universal Retro Gaming and ROM Management Toolkit</summary>
     <description><![CDATA[OpenROM is a free, open-source universal toolkit to convert, compress, and patch ROMs.
 Features include batch conversion (ISO to CHD/CSO/RVZ), M3U playlist generation, BIN track merging, and support for 9 ROM patch formats (IPS, BPS, UPS, xdelta3, etc.).]]></description>
-    <releaseNotes>https://github.com/M5Devs/OpenROM/releases/tag/v4.3.2</releaseNotes>
+    <releaseNotes>https://github.com/M5Devs/OpenROM/releases/tag/v5.0.0</releaseNotes>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />

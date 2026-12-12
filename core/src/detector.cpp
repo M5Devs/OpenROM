@@ -18,7 +18,12 @@ const std::map<std::string, std::string> kSupportedInput = {
     {".cso", "CSO"},   {".ciso", "CISO"}, {".zso", "ZSO"},   {".rvz", "RVZ"},
     {".wia", "WIA"},
     {".wbfs", "WBFS"}, {".wud", "WUD"},   {".wux", "WUX"},   {".wua", "WUA"},
-    {".nkit.iso", "NKIT"}, {".gcz", "GCZ"}, {".cci", "CCI"}, {".zar", "ZAR"}};
+    {".nkit.iso", "NKIT"}, {".gcz", "GCZ"}, {".cci", "CCI"}, {".zar", "ZAR"},
+    {".3ds", "3DS"}, {".cxi", "CXC"},   {".cfa", "CFA"},   {".cia", "CIA"},
+    {".zcci", "Z3DS"}, {".zcxi", "Z3DS"}, {".zcia", "Z3DS"}, {".z3dsx", "Z3DS"},
+    {".bcci", "3DS"}, {".bcxi", "3DS"}, {".bcia", "3DS"},
+    {".nds", "NDS"}, {".dsi", "DSI"},   {".nsp", "NSP"},   {".xci", "XCI"},
+    {".nsz", "NSZ"}, {".xcz", "XCZ"},   {".pbp", "PBP"},   {".pkg", "PKG"}};
 
 const std::map<std::string, std::string> kPlatformMap = {
     {"ISO", "ISO Image"},       {"BIN", "CD Image"},
@@ -35,7 +40,15 @@ const std::map<std::string, std::string> kPlatformMap = {
     {"NKIT", "GameCube / Wii"}, {"Saturn", "Sega Saturn"},
     {"Sega CD", "Sega CD / Mega-CD"},
     {"PC-Engine CD", "PC-Engine CD / TurboGrafx-CD"},
-    {"Neo Geo CD", "Neo Geo CD"}};
+    {"Neo Geo CD", "Neo Geo CD"},
+    {"3DS", "Nintendo 3DS"},    {"CXC", "Nintendo 3DS"},
+    {"CFA", "Nintendo 3DS"},    {"CIA", "Nintendo 3DS"},
+    {"Z3DS", "Nintendo 3DS"},   {"NDS", "Nintendo DS"},
+    {"DSI", "Nintendo DSi"},    {"NSP", "Nintendo Switch"},
+    {"XCI", "Nintendo Switch"}, {"NSZ", "Nintendo Switch"},
+    {"XCZ", "Nintendo Switch"}, {"WUD", "Wii U"},
+    {"WUX", "Wii U"},           {"WUA", "Wii U"},
+    {"PBP", "PlayStation"},     {"PKG", "PlayStation"}};
 
 const std::map<std::string, std::string> kFormatColors = {
     {"ISO", "#e94560"},   {"BIN", "#f9a825"},   {"CUE", "#f9a825"},
@@ -46,6 +59,11 @@ const std::map<std::string, std::string> kFormatColors = {
     {"ZAR", "#388e3c"},   {"RVZ", "#3f51b5"},   {"WIA", "#5c6bc0"},
     {"WBFS", "#7986cb"},  {"GCZ", "#9fa8da"},   {"WUD", "#e65100"},
     {"WUX", "#ef6c00"},   {"WUA", "#e65100"},   {"NKIT", "#1a237e"},
+    {"3DS", "#4caf50"},   {"CXC", "#4caf50"},   {"CFA", "#4caf50"},
+    {"CIA", "#4caf50"},   {"Z3DS", "#4caf50"},  {"NDS", "#e91e63"},
+    {"DSI", "#e91e63"},   {"NSP", "#3f51b5"},   {"XCI", "#3f51b5"},
+    {"NSZ", "#3f51b5"},   {"XCZ", "#3f51b5"},   {"PBP", "#7b1fa2"},
+    {"PKG", "#7b1fa2"},
     {"UNKNOWN", "#7a8a9a"}, {"Saturn", "#1565c0"}, {"Sega CD", "#4a148c"},
     {"PC-Engine CD", "#bf360c"}, {"Neo Geo CD", "#b71c1c"}};
 
@@ -64,7 +82,13 @@ const std::map<std::string, std::vector<std::string>> kConversionMap = {
     {"RVZ", {"ISO"}},
     {"WIA", {"ISO"}},
     {"WBFS", {"ISO"}},
-    {"GCZ", {"ISO"}}};
+    {"GCZ", {"ISO"}},
+    // Newer formats are routed to Store .orplug plugins (d3DSe, z3ds-compress,
+    // nsz, wudtool, pstools, xbtools) rather than converted by core directly.
+    {"3DS", {}},   {"CXC", {}},   {"CFA", {}},   {"CIA", {}},
+    {"Z3DS", {}},  {"NDS", {}},   {"DSI", {}},   {"NSP", {}},
+    {"XCI", {}},   {"NSZ", {}},   {"XCZ", {}},   {"WUD", {}},
+    {"WUX", {}},   {"WUA", {}},   {"PBP", {}},   {"PKG", {}}};
 
 const std::map<std::string, std::string> kCommandTemplates = {
     {"ISO->CHD", "chdman createdvd -i \"{in}\" -o \"{out}\""},
@@ -107,6 +131,31 @@ const std::string kNeoGeoCd = "NEO-GEO CD";
 const std::string kXbox = "MICROSOFT*XBOX*MEDIA";
 constexpr uint32_t kGcMagic = 0xC2339F3D;
 constexpr uint32_t kWiiMagic = 0x5D1C9EA3;
+
+// ── Nintendo 3DS / Azahar ────────────────────────────────────────────────
+const std::string kNcsdMagic = "NCSD";  // at 0x100 in .cci/.3ds
+const std::string kNcchMagic = "NCCH";  // at 0x100 in .cxi/.cfa
+const std::string kZ3dsMagic = "Z3DS";  // compressed 3DS (.zcci/.zcxi/.zcia/.z3dsx)
+const std::string kBccBundleMagic = "BCC1";  // .bcci/.bcxi/.bcia bundles
+const std::string kCiaMagic = "CIA";  // .cia installer (also appears at 0x00)
+
+// ── Nintendo DS ──────────────────────────────────────────────────────────
+constexpr uint16_t kNdsRomSizeOffset = 0x10C;  // NDS header ROM size (bytes)
+// ".nds" trimmed carts have 0xFF/0x00 padding beyond the actual ROM size.
+
+// ── Nintendo Switch ──────────────────────────────────────────────────────
+const std::string kPfs0Magic = "PFS0";  // .nsp at 0x00
+const std::string kHeadMagic = "HEAD";  // .xci at 0x100
+const std::string kNszMagic = "NSZ0";   // .nsz
+const std::string kXczMagic = "XCZ0";   // .xcz
+
+// ── Wii U ────────────────────────────────────────────────────────────────
+const std::string kWuxMagic = "WUX0";   // .wux at 0x00
+// ".wud" detected by header layout; ".wua" via ZArchive footer magic below.
+
+// ── PlayStation ──────────────────────────────────────────────────────────
+const std::string kPbpMagic = "\x00PBP";        // .pbp at 0x00
+const std::string kPkgMagic = "\x7F" "CNT";     // .pkg at 0x00
 
 bool contains(const std::vector<uint8_t>& data, const std::string& needle,
               size_t start = 0, size_t end = std::string::npos) {
@@ -263,9 +312,49 @@ std::string guess_ciso_platform(const std::vector<uint8_t>& header) {
   return "UNKNOWN";
 }
 
+namespace {
+
+// ── Nintendo 3DS magic-byte disambiguation ───────────────────────────────
+// .cci/.3ds files use NCSD at 0x100; Xbox 360 .cci files do NOT, so we must
+// verify the magic before claiming a file is a 3DS image.
+bool is_3ds_image(const std::vector<uint8_t>& header) {
+  return equals_at(header, 0x100, kNcsdMagic);
+}
+
+bool is_cxi_image(const std::vector<uint8_t>& header) {
+  return equals_at(header, 0x100, kNcchMagic);
+}
+
+bool is_z3ds(const std::vector<uint8_t>& header) {
+  return contains(header, kZ3dsMagic, 0, 64);
+}
+
+bool is_bcc_bundle(const std::vector<uint8_t>& header) {
+  return equals_at(header, 0, kBccBundleMagic);
+}
+
+// ── Nintendo DS trimmed-cart detection ───────────────────────────────────
+// Reads the ROM-size field at 0x10C from the NDS/DSi header and reports
+// whether the file contains trailing 0xFF/0x00 padding (i.e. is trimmed).
+std::string nds_trim_state(const std::vector<uint8_t>& data) {
+  if (data.size() < kNdsRomSizeOffset + 4) return "UNKNOWN";
+  const uint32_t rom_size = le32(data, kNdsRomSizeOffset);
+  if (rom_size == 0 || rom_size > data.size()) return "UNKNOWN";
+  if (rom_size == data.size()) return "untrimmed";
+  // Verify the trailer beyond rom_size is padding (0xFF or 0x00).
+  bool all_ff = true, all_zero = true;
+  for (size_t i = rom_size; i < data.size(); ++i) {
+    if (data[i] != 0xFF) all_ff = false;
+    if (data[i] != 0x00) all_zero = false;
+    if (!all_ff && !all_zero) break;
+  }
+  return (all_ff || all_zero) ? "trimmed" : "untrimmed";
+}
+
+}  // namespace
+
 std::string guess_platform(const std::string& filepath, const std::string& fmt,
                            int64_t size, const std::vector<uint8_t>& header) {
-  if (fmt == "CCI") return "Xbox 360";
   if (fmt == "ZAR") return "Xbox 360";
   if (fmt == "GDI") return "Dreamcast";
   if (fmt == "CDI") return "Dreamcast";
@@ -278,6 +367,32 @@ std::string guess_platform(const std::string& filepath, const std::string& fmt,
     const auto platform = guess_cue_platform(filepath);
     return platform ? *platform : "UNKNOWN";
   }
+
+  // ── 3DS / Azahar (disambiguate .cci from Xbox 360 .cci) ────────────────
+  if (fmt == "CCI") {
+    return is_3ds_image(header) ? "3DS" : "Xbox 360";
+  }
+  if (fmt == "3DS") return is_3ds_image(header) ? "3DS" : "UNKNOWN";
+  if (fmt == "CXC") return is_cxi_image(header) ? "3DS (CXC)" : "UNKNOWN";
+  if (fmt == "CFA") return is_cxi_image(header) ? "3DS (CFA)" : "UNKNOWN";
+  if (fmt == "CIA") {
+    // .cia installer: CIA magic at 0x00 or at offset 8 (CIA wrapper).
+    if (equals_at(header, 0, kCiaMagic) || equals_at(header, 8, kCiaMagic)) {
+      return "3DS (CIA)";
+    }
+    return "UNKNOWN";
+  }
+  if (fmt == "Z3DS") return is_z3ds(header) ? "3DS (Z3DS)" : "UNKNOWN";
+  if (fmt == "NDS" || fmt == "DSI") return "Nintendo DS";
+  if (fmt == "NSP") return equals_at(header, 0, kPfs0Magic) ? "Nintendo Switch" : "UNKNOWN";
+  if (fmt == "XCI") return equals_at(header, 0x100, kHeadMagic) ? "Nintendo Switch" : "UNKNOWN";
+  if (fmt == "NSZ") return equals_at(header, 0, kNszMagic) ? "Nintendo Switch (NSZ)" : "UNKNOWN";
+  if (fmt == "XCZ") return equals_at(header, 0, kXczMagic) ? "Nintendo Switch (XCZ)" : "UNKNOWN";
+  if (fmt == "WUD") return "Wii U";
+  if (fmt == "WUX") return equals_at(header, 0, kWuxMagic) ? "Wii U" : "UNKNOWN";
+  if (fmt == "WUA") return "Wii U (ZArchive)";
+  if (fmt == "PBP") return equals_at(header, 0, kPbpMagic) ? "PlayStation (PSP/PS1/PS3 PBP)" : "UNKNOWN";
+  if (fmt == "PKG") return equals_at(header, 0, kPkgMagic) ? "PlayStation (PKG)" : "UNKNOWN";
 
   if (fmt == "ISO" || fmt == "BIN" || fmt == "IMG") {
     if (fmt == "ISO" || fmt == "IMG") {
@@ -299,6 +414,10 @@ std::string guess_platform(const std::string& filepath, const std::string& fmt,
       if (contains(header, "PSP_GAME", 0, 65536) ||
           contains(header, "UMD_DATA", 0, 65536)) {
         return "PSP";
+      }
+      // PS3 ISO disc header (SCE header at 0x100)
+      if (header.size() >= 0x108 && equals_at(header, 0x100, "SCE")) {
+        return "PlayStation 3";
       }
       if (header.size() >= 0x20 && be32(header, 0x1C) == kGcMagic) {
         return "GameCube";

@@ -16,7 +16,9 @@ struct ConversionJob {
   std::string output_dir;
   std::string target_format;
   std::string compression = "Normal";
-  bool verify = false;
+  bool verify = false;       // verify the produced output (chdman/nintool verify)
+  bool verify_after = false; // verify then, if ok, delete the source files
+  bool delete_source = false;
   bool simd = false;
   std::string force_platform;
   std::string media;
@@ -73,6 +75,7 @@ class Converter {
                   const std::string& target);
   bool from_nintool(ConversionJob& job, const std::string& src);
   bool run_command(ConversionJob& job, std::vector<std::string> args);
+  bool delete_source_files(ConversionJob& job);
   std::string out_path(ConversionJob& job, const std::string& src,
                        const std::string& extension);
   std::string auto_cue(ConversionJob& job, const std::string& bin_path);

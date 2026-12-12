@@ -12,6 +12,7 @@
 #include "detector.h"
 #include "hash.h"
 #include "modules.h"
+#include "organize.h"
 #include "compressor.h"
 #include "converter.h"
 #include "patcher.h"
@@ -361,6 +362,79 @@ int openrom_remove_header(const char* path, const char* output_dir, int backup,
   }
 }
 
+int openrom_trim_nds(const char* path, const char* output_dir, int untrim,
+                     OpenRomNdsTrimResult* out) {
+  openrom::clear_error();
+  if (!path || !out) {
+    openrom::set_error("path and out must not be null");
+    return 0;
+  }
+  try {
+    const auto result = openrom::trim_nds(path, output_dir ? output_dir : "",
+                                          untrim != 0);
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->output_path, sizeof(out->output_path), result.output_path);
+    out->original_size = result.original_size;
+    out->trimmed_size = result.trimmed_size;
+    out->was_trimmed = result.was_trimmed ? 1 : 0;
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.error.empty()) openrom::set_error(result.error);
+    return result.error.empty() ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+char* openrom_organize_list_presets_json(void) {
+  openrom::clear_error();
+  try {
+    const auto presets = openrom::list_frontend_presets();
+    std::ostringstream os;
+    os << "[";
+    for (size_t i = 0; i < presets.size(); ++i) {
+      if (i) os << ",";
+      os << "\"" << presets[i] << "\"";
+    }
+    os << "]";
+    return dup_string(os.str());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return dup_string("");
+  }
+}
+
+int openrom_organize_folder(const char* frontend, const char* source_folder,
+                            const char* output_root, int dry_run,
+                            OpenRomOrganizeResult* out) {
+  openrom::clear_error();
+  if (!frontend || !source_folder || !output_root || !out) {
+    openrom::set_error("frontend, source_folder, output_root and out must not be null");
+    return 0;
+  }
+  try {
+    const auto result = openrom::organize_folder(frontend, source_folder,
+                                                 output_root, dry_run != 0);
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->frontend, sizeof(out->frontend), result.frontend);
+    copy_buf(out->source_folder, sizeof(out->source_folder), result.source_folder);
+    copy_buf(out->output_root, sizeof(out->output_root), result.output_root);
+    out->dry_run = result.dry_run ? 1 : 0;
+    out->organized = result.organized;
+    out->skipped = result.skipped;
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.error.empty()) openrom::set_error(result.error);
+    return result.error.empty() ? 1 : 0;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
 int openrom_convert(const char* input, const char* output_dir,
                     const OpenRomConversionOptions* options,
                     OpenRomConversionResult* out, OpenRomProgressCallback cb,
@@ -381,6 +455,8 @@ int openrom_convert(const char* input, const char* output_dir,
       if (options->media) job.media = options->media;
       if (options->audio_codec) job.audio_codec = options->audio_codec;
       job.verify = options->verify != 0;
+      job.verify_after = options->verify_after != 0;
+      job.delete_source = options->delete_source != 0;
       job.simd = options->simd != 0;
     }
     openrom::Converter converter(

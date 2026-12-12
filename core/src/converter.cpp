@@ -193,7 +193,8 @@ bool Converter::convert(ConversionJob& job) {
     ok = false;
   }
 
-  if (ok && job.verify && upper_ascii(job.target_format) == "CHD") {
+  if (ok && (job.verify || job.verify_after) &&
+      upper_ascii(job.target_format) == "CHD") {
     const std::string chd = out_path(job, job.filepath, ".chd");
     if (path_exists(from_utf8(chd))) {
       log(job, "[VERIFY] Verifying CHD integrity: " + basename(from_utf8(chd)));
@@ -203,10 +204,46 @@ bool Converter::convert(ConversionJob& job) {
     }
   }
 
+  // --verify-after / --delete-source: only remove the original source files
+  // when the conversion succeeded AND (verify passed or verify was not
+  // requested). Source files are the input plus its common companions
+  // (.cue for .bin inputs, and the .bin/.cue/.gdi set for CD images).
+  if (ok && (job.delete_source || job.verify_after)) {
+    ok = delete_source_files(job);
+    if (ok) log(job, "[DELETE] Source files removed after successful conversion");
+    else log(job, "[WARN] Could not remove all source files: " + job.error);
+  }
+
   if (ok) job.output_size = measure_outputs(job);
   job.status = ok ? "Done" : "Failed";
   cleanup(job);
   return ok;
+}
+
+bool Converter::delete_source_files(ConversionJob& job) {
+  const fs::path src = from_utf8(job.filepath);
+  const std::string base = stem_of(job.filepath);
+  const fs::path dir = src.parent_path();
+  std::vector<fs::path> companions;
+  companions.push_back(src);
+  // Common source companions to remove together with the input.
+  const std::vector<std::string> exts = {".cue", ".bin", ".gdi", ".ccd", ".sub", ".img"};
+  for (const auto& ext : exts) {
+    fs::path cand = dir / (base + ext);
+    if (cand != src && path_exists(cand)) companions.push_back(cand);
+  }
+  bool all_ok = true;
+  for (const auto& p : companions) {
+    std::error_code ec;
+    if (fs::exists(p, ec) && !fs::remove(p, ec)) {
+      all_ok = false;
+      if (job.error.empty()) job.error = "Failed to remove: " + p.string();
+      log(job, "[DELETE] Failed to remove: " + p.string());
+    } else {
+      log(job, "[DELETE] Removed: " + basename(p));
+    }
+  }
+  return all_ok;
 }
 
 bool Converter::dispatch(ConversionJob& job) {

@@ -396,4 +396,103 @@ std::string remove_header(const std::string& path, const std::string& output_dir
   return to_utf8(clean);
 }
 
+namespace {
+
+// Reads the ROM-size field (big-endian u32) at NDS header offset 0x10C.
+uint32_t nds_rom_size(const std::vector<uint8_t>& data) {
+  if (data.size() < 0x110) return 0;
+  return (static_cast<uint32_t>(data[0x10C]) << 24) |
+         (static_cast<uint32_t>(data[0x10D]) << 16) |
+         (static_cast<uint32_t>(data[0x10E]) << 8) |
+         static_cast<uint32_t>(data[0x10F]);
+}
+
+// Determines whether the trailer beyond rom_size is 0xFF/0x00 padding.
+bool is_padding_trailer(const std::vector<uint8_t>& data, uint32_t rom_size) {
+  bool all_ff = true, all_zero = true;
+  for (size_t i = rom_size; i < data.size(); ++i) {
+    if (data[i] != 0xFF) all_ff = false;
+    if (data[i] != 0x00) all_zero = false;
+    if (!all_ff && !all_zero) return false;
+  }
+  return all_ff || all_zero;
+}
+
+}  // namespace
+
+NdsTrimResult trim_nds(const std::string& path, const std::string& output_dir,
+                       bool untrim) {
+  NdsTrimResult result;
+  const fs::path file = from_utf8(path);
+  if (!path_exists(file)) {
+    result.error = "NDS file not found: " + path;
+    return result;
+  }
+
+  const auto data = read_file(file);
+  if (data.empty()) {
+    result.error = "Failed to read NDS file: " + path;
+    return result;
+  }
+  const uint32_t rom_size = nds_rom_size(data);
+  if (rom_size == 0) {
+    result.error = "Invalid NDS ROM size field in header: " + path;
+    return result;
+  }
+
+  result.original_size = static_cast<int64_t>(data.size());
+  const bool already_trimmed = rom_size < data.size() && is_padding_trailer(data, rom_size);
+
+  const fs::path target_dir =
+      output_dir.empty() ? fs::weakly_canonical(file).parent_path()
+                         : from_utf8(output_dir);
+  fs::create_directories(target_dir);
+  const fs::path out = target_dir / file.filename();
+
+  if (untrim) {
+    // Restore padding back to the original cart size (field in header).
+    if (rom_size == data.size() && !already_trimmed) {
+      // Already untrimmed — just copy.
+      std::error_code ec;
+      fs::copy_file(file, out, fs::copy_options::overwrite_existing, ec);
+      if (ec) result.error = "Failed to copy NDS file: " + ec.message();
+      result.trimmed_size = result.original_size;
+      result.was_trimmed = false;
+      result.output_path = to_utf8(out);
+      return result;
+    }
+    std::vector<uint8_t> padded(rom_size, 0xFF);
+    std::memcpy(padded.data(), data.data(), data.size());
+    if (!write_file(out, padded)) {
+      result.error = "Failed to write untrimmed NDS: " + path;
+      return result;
+    }
+    result.trimmed_size = static_cast<int64_t>(rom_size);
+    result.was_trimmed = true;
+    result.output_path = to_utf8(out);
+    return result;
+  }
+
+  // Trim: strip trailing padding down to rom_size.
+  if (!already_trimmed && rom_size == data.size()) {
+    // Nothing to trim — copy unchanged.
+    std::error_code ec;
+    fs::copy_file(file, out, fs::copy_options::overwrite_existing, ec);
+    if (ec) result.error = "Failed to copy NDS file: " + ec.message();
+    result.trimmed_size = result.original_size;
+    result.was_trimmed = false;
+    result.output_path = to_utf8(out);
+    return result;
+  }
+  std::vector<uint8_t> trimmed(data.begin(), data.begin() + rom_size);
+  if (!write_file(out, trimmed)) {
+    result.error = "Failed to write trimmed NDS: " + path;
+    return result;
+  }
+  result.trimmed_size = static_cast<int64_t>(rom_size);
+  result.was_trimmed = true;
+  result.output_path = to_utf8(out);
+  return result;
+}
+
 }  // namespace openrom

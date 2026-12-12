@@ -92,6 +92,16 @@
   </screenshots>
 
   <releases>
+    <release version="5.0.0" date="2026-12-11">
+      <description>
+        <p>Major release: v5.0.0 brings the complete C++17 core rewrite (libopenrom with C ABI
+        and CLI), native C++17 patch builders (IPS/BPS/UPS/PPF/APS/EBP/xdelta), .orplug v3
+        runtime with dynamic UI, .ciso support, nintool replacing nodtool for GameCube/Wii,
+        opt-in Turbo SIMD Mode (chdman-simd), NDS trim/untrim, frontend folder organization,
+        magic-byte detection for 3DS/Switch/PS2/Dreamcast and more. See the GitHub Release
+        notes for the full changelog.</p>
+      </description>
+    </release>
     <release version="4.3.2" date="2026-12-11">
       <description>
         <p>Fixed the openrom --version string (was 'openrom-cli'). See the GitHub

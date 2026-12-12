@@ -13,6 +13,86 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--simd` or `--no-simd` is passed explicitly. Previously the key was declared
   but ignored because only string values were loaded.
 
+## [v5.0.0] - 2026-12-11
+
+### Added
+- **C++17 core rewrite** — the Dart `core/` is fully migrated to a headless
+  C++17 `libopenrom` shared library with a C ABI (`dart:ffi`) and an `openrom`
+  CLI. Ported modules with behavior parity: detector (magic-bytes + CUE/GDI/
+  CHD/ISO/CSO/ZSO/RVZ/ZAR/CCI matrix), hasher (streaming CRC32/MD5/SHA-1/
+  SHA-256), BIN merger (preserves relative `INDEX` timestamps), CUE generator,
+  header remover (NES/SNES/GB/GBA), IP.BIN editor, GDI reader/IP.BIN extraction.
+- **Native C++17 Patch Builders** — IPS, IPS32, BPS, UPS, PPF3, EBP, APS-GBA,
+  APS-N64 and xdelta patch *creation* moved into `libopenrom`, exposed through
+  the C ABI and `--build-patch` CLI, wired to the Flutter GUI via `dart:ffi`.
+  Fixes APS-N64 RLE source advancement and supports IPS truncation records for
+  shorter targets. Duplicate Dart patchers removed.
+- **`.orplug` v3 runtime & Dynamic UI** — schema v3 action/execution support in
+  the C++ core and FFI, a manifest-driven `PluginActionPanel` UI, per-action
+  routing (`actions[]`), script runtimes (`python3`/`node`), and runtime
+  discovery for script plugins.
+- **`.ciso` support** — automatic header-based routing: PSP/PS2 → `maxcso`,
+  GameCube/Wii → `nintool` (#192).
+- **`nintool` v1.0.1** — replaces the Rust `nodtool` for RVZ/WIA/WBFS/GCZ
+  handling, bringing GameCube/Wii conversion to Linux ARM64.
+- **Turbo SIMD Mode (`chdman-simd`)** — opt-in x86_64-accelerated CHD mode
+  (`--simd` / `--no-simd`, `"simd"` config option, Settings toggle with info
+  dialog), falling back to standard `chdman` on ARM64 or when the binary is
+  absent. Includes the `chdman` v1.0.1 `LSB_FIRST` header fix.
+- **Magic-byte detection expansions** — added `NCSD`/`NCCH` (3DS `.cci` at
+  `0x100`, disambiguated from Xbox 360 `.cci`), `NCCH` (`.cxi`), `PFS0`
+  (`.nsp`), `HEAD` (`.xci`), `NSZ`/`.nsz`, `XCZ`/`.xcz`, `NRO`, `WUD`/`WUX`/
+  `WUDX` (Wii U), `RPX`, `GDI`, `CDI`, `PKG` (Neo Geo), `SCE` (PS3 ISO),
+  plus Dreamcast (`GDI`/`CDI`) and NDS trim-state detection. Newer formats
+  route to Store `.orplug` plugins with no core targets.
+- **NDS trim / untrim (`--trim-nds`)** — reads the ROM-size field at NDS
+  header offset `0x10C` and strips trailing `0xFF`/`0x00` padding down to cart
+  size (trim), or restores padding up to the cart size (untrim). Exposed via
+  CLI, C ABI (`openrom_trim_nds`) and FFI.
+- **`--verify-after` & `--delete-source`** — post-conversion verification
+  (`chdman verify` for CHD outputs) and optional source-file deletion on
+  successful conversion, exposed through CLI, C ABI (`OpenRomConversionOptions`)
+  and FFI.
+- **Frontend organization (`--organize` / `--organize-list`)** — organizes (or
+  dry-runs) ROMs into frontend-specific folder structures under an output root:
+  Batocera, RetroDeck, ES-DE, OnionOS, MiSTer and ROMM. Mapped platform →
+  system-folder presets per frontend.
+- **36 new arcade/tools translations** across all 8 exposed locales (372/372
+  complete, thanks `@ainlee` #216), with ARB parity tests.
+
+### Changed
+- **Core engine** — converter, patcher, compressor and DCP modules ported to
+  C++17 (Phase 2); plugins, MAME audit, DAT renaming and watch folder ported
+  (Phase 3). Cross-platform process runner with live stdout/stderr streaming
+  and cancellation; tool resolver for `chdman`, `chdman-simd`, `nintool`/
+  `nodtool`, `maxcso`, `ecm`/`unecm`, `xdelta3`, `7z`; ZIP/7z compression with
+  Zip-Slip-safe extraction.
+- **window_manager** bumped 0.7.1 → 0.7.2 (#215).
+- `.orskin` spec moved to the canonical `OpenROMs/manifests` repo; this
+  repository no longer carries its own copy (docs, AGENTS.md and README now
+  point there).
+- Winstall badge added to README.
+
+### Fixed
+- **APS-N64 RLE source advancement** in native patch builders.
+- **IPS truncation records** now supported for shorter targets.
+- **`chdman` v1.0.1 `LSB_FIRST` header fix** in SIMD/CHD path.
+- **`openrom --version` string** — printed `openrom-cli` although the binary is
+  `openrom`; corrected to `openrom <version>`.
+- **3DS `.cci` vs Xbox 360 `.cci` disambiguation** — `NCSD` magic at `0x100`
+  now correctly routes `.cci` to 3DS instead of Xbox 360.
+
+### CI & Tooling
+- Quality Gate runs on Flutter 3.50.1 (Dart 3.14); `cpp-core-checks` job added
+  to `.github/workflows/quality.yml` for the C++ core (Catch2 + CTest).
+- Turned `openrom.sourceforge.io` into a redirect to `openroms.github.io`
+  (#214), and point downloads at the Store with docs at the new Docs site
+  (#212).
+- CI automates WinGet publishing and documents `winget install` (#211).
+- Flatpak builds a standalone 26.08 bundle with the Flathub runtime repo.
+- Only versioned release assets are published; duplicate Flatpak uploads avoided.
+- `actions/checkout` v7, `actions/upload-pages-artifact` v5.
+
 ## [v4.3.2] - 2026-12-11
 
 ### Fixed

@@ -64,6 +64,8 @@ typedef struct OpenRomConversionOptions {
   const char* target_format;
   const char* compression;
   int verify;
+  int verify_after;
+  int delete_source;
   int simd;
   const char* force_platform;
   const char* media;
@@ -141,6 +143,34 @@ OPENROM_CORE_API int openrom_generate_cue(const char* bin_path, const char* outp
 OPENROM_CORE_API int openrom_detect_header(const char* path, OpenRomHeaderInfo* out);
 OPENROM_CORE_API int openrom_remove_header(const char* path, const char* output_dir,
                                            int backup, char* out_path, size_t out_len);
+
+typedef struct OpenRomNdsTrimResult {
+  char output_path[OPENROM_PATH_MAX];
+  int64_t original_size;
+  int64_t trimmed_size;
+  int was_trimmed;
+  char error[512];
+} OpenRomNdsTrimResult;
+
+OPENROM_CORE_API int openrom_trim_nds(const char* path, const char* output_dir,
+                                      int untrim, OpenRomNdsTrimResult* out);
+
+typedef struct OpenRomOrganizeResult {
+  char frontend[64];
+  char source_folder[OPENROM_PATH_MAX];
+  char output_root[OPENROM_PATH_MAX];
+  int dry_run;
+  int organized;
+  int skipped;
+  char error[512];
+} OpenRomOrganizeResult;
+
+OPENROM_CORE_API char* openrom_organize_list_presets_json(void);
+OPENROM_CORE_API int openrom_organize_folder(const char* frontend,
+                                             const char* source_folder,
+                                             const char* output_root,
+                                             int dry_run,
+                                             OpenRomOrganizeResult* out);
 
 OPENROM_CORE_API int openrom_convert(const char* input, const char* output_dir,
                                      const OpenRomConversionOptions* options,

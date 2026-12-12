@@ -44,4 +44,18 @@ std::optional<HeaderInfo> detect_header(const std::string& path);
 std::string remove_header(const std::string& path, const std::string& output_dir,
                           bool backup);
 
+// ── Nintendo DS trim / untrim ──────────────────────────────────────────
+// Reads the ROM-size field at NDS header offset 0x10C and strips trailing
+// 0xFF/0x00 padding (trim), or restores padding up to the original cart size
+// (untrim). Returns the path to the produced file.
+struct NdsTrimResult {
+  std::string output_path;
+  int64_t original_size = 0;
+  int64_t trimmed_size = 0;
+  bool was_trimmed = false;
+  std::string error;
+};
+NdsTrimResult trim_nds(const std::string& path, const std::string& output_dir,
+                       bool untrim);
+
 }  // namespace openrom

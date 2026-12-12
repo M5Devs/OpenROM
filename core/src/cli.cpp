@@ -2,12 +2,11 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
 #include "openrom.h"
-
-#include "config.h"
 
 namespace {
 
@@ -23,8 +22,14 @@ void print_help() {
       << "  --generate-cue <bin> [--output <dir>]\n"
       << "  --detect-header <file>          NES/SNES/GB header detection\n"
       << "  --remove-header <file> [--output <dir>] [--no-backup]\n"
+      << "  --trim-nds <file> [--output <dir>] [--untrim]\n"
+      << "                  Trim or restore Nintendo DS (.nds) padding from header ROM size\n"
+      << "  --organize <frontend> <folder> --output <dir> [--dry-run]\n"
+      << "                  Organize ROMs into a frontend preset folder structure\n"
+      << "  --organize-list  List supported frontend presets\n"
       << "  --convert <file> --target <fmt> [--output <dir>] [--compression <level>]\n"
-      << "                                  [--verify] [--simd|--no-simd] [--platform <p>]\n"
+      << "                                  [--verify] [--verify-after] [--delete-source]\n"
+      << "                                  [--simd] [--platform <p>]\n"
       << "                                  [--media cd|dvd] [--audio-codec <c>]\n"
       << "  --patch <patch> <rom> <out> [--ignore-checksum]\n"
       << "  --build-patch <orig> <mod> <out> --format <ips|ips32|bps|ups|ppf|ebp|aps-gba|aps-n64|xdelta>\n"
@@ -47,7 +52,6 @@ void print_help() {
       << "  --plugin-run <id> <from> <to> <input> --output <dir> [--cue <cue>]\n"
       << "  --watch <input> <output> [--format CHD] [--compression Normal]\n"
       << "                                  [--verify] [--delete-source] [--settle 3]\n"
-      << "                                  [--simd|--no-simd]\n"
       << "  --tool <name>                   Resolve a bundled/external tool path\n"
       << "  --simd-available                Report chdman-simd availability\n"
       << "  --extension <name>              Resolve a known extension\n"
@@ -227,6 +231,49 @@ int main(int argc, char** argv) {
     return 0;
   }
 
+  if (command == "--trim-nds" && args.size() >= 2) {
+    const std::string output = option_value(args, "--output");
+    OpenRomNdsTrimResult result{};
+    if (!openrom_trim_nds(args[1].c_str(),
+                          output.empty() ? nullptr : output.c_str(),
+                          has_flag(args, "--untrim") ? 1 : 0, &result)) {
+      return fail("NDS trim failed");
+    }
+    std::cout << result.output_path << "\n"
+              << "Original size: " << result.original_size << "\n"
+              << "Trimmed size: " << result.trimmed_size << "\n"
+              << "Was trimmed: " << (result.was_trimmed ? "true" : "false") << "\n";
+    return 0;
+  }
+
+  if (command == "--organize-list") {
+    char* presets = openrom_organize_list_presets_json();
+    std::cout << (presets ? presets : "") << "\n";
+    openrom_free_string(presets);
+    return 0;
+  }
+
+  if (command == "--organize" && args.size() >= 3) {
+    const std::string frontend = args[1];
+    const std::string folder = args[2];
+    const std::string output = option_value(args, "--output");
+    if (output.empty()) {
+      std::cerr << "--organize requires --output <dir>\n";
+      return 1;
+    }
+    OpenRomOrganizeResult result{};
+    if (!openrom_organize_folder(frontend.c_str(), folder.c_str(),
+                                 output.c_str(), has_flag(args, "--dry-run") ? 1 : 0,
+                                 &result)) {
+      return fail("organize failed");
+    }
+    std::cout << "Frontend: " << result.frontend << "\n"
+              << "Dry run: " << (result.dry_run ? "true" : "false") << "\n"
+              << "Organized: " << result.organized << "\n"
+              << "Skipped: " << result.skipped << "\n";
+    return 0;
+  }
+
   if (command == "--convert" && args.size() >= 2) {
     const std::string output = option_value(args, "--output");
     const std::string target = option_value(args, "--target");
@@ -245,6 +292,8 @@ int main(int argc, char** argv) {
     const std::string audio = option_value(args, "--audio-codec");
     if (!audio.empty()) options.audio_codec = audio.c_str();
     options.verify = has_flag(args, "--verify") ? 1 : 0;
+    options.verify_after = has_flag(args, "--verify-after") ? 1 : 0;
+    options.delete_source = has_flag(args, "--delete-source") ? 1 : 0;
     options.simd = simd_enabled(args) ? 1 : 0;
 
     OpenRomConversionResult result{};

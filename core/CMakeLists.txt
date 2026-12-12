@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(openrom VERSION 4.3.2 LANGUAGES C CXX)
+project(openrom VERSION 5.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,6 +9,7 @@ add_library(openrom SHARED
   src/hash.cpp
   src/detector.cpp
   src/modules.cpp
+  src/organize.cpp
   src/c_api.cpp
   src/process.cpp
   src/tools.cpp
@@ -84,6 +85,8 @@ FetchContent_MakeAvailable(catch2_header)
 add_executable(openrom_core_tests
   tests/test_main.cpp
   tests/test_detector.cpp
+  tests/test_nds_trim.cpp
+  tests/test_organize.cpp
   tests/test_hasher.cpp
   tests/test_bin_merger.cpp
   tests/test_cue_generator.cpp

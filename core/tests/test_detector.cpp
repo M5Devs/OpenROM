@@ -211,3 +211,122 @@ TEST_CASE("human bytes and conversion helpers") {
   CHECK(get_valid_targets("chd") ==
         std::vector<std::string>({"ISO", "BIN/CUE"}));
 }
+
+TEST_CASE("3DS .cci is disambiguated from Xbox 360 .cci via NCSD at 0x100") {
+  testutil::TempDir tmp("detector_3ds_vs_xbox360");
+
+  // 3DS .cci with NCSD magic at 0x100.
+  std::vector<uint8_t> c3ds(0x200, 0);
+  std::memcpy(c3ds.data() + 0x100, "NCSD", 4);
+  const auto path3ds = tmp.path / "game.cci";
+  testutil::write_bytes(path3ds, c3ds);
+  FileInfo info3ds;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(path3ds), info3ds, error));
+  CHECK(info3ds.format == "CCI");
+  CHECK(info3ds.platform == "3DS");
+
+  // Xbox 360 .cci without NCSD magic.
+  std::vector<uint8_t> c360(0x200, 0);
+  const auto path360 = tmp.path / "game360.cci";
+  testutil::write_bytes(path360, c360);
+  FileInfo info360;
+  REQUIRE(detect_file(to_utf8(path360), info360, error));
+  CHECK(info360.format == "CCI");
+  CHECK(info360.platform == "Xbox 360");
+}
+
+TEST_CASE("3DS .cxi detected via NCCH at 0x100") {
+  testutil::TempDir tmp("detector_cxi");
+  std::vector<uint8_t> cxi(0x200, 0);
+  std::memcpy(cxi.data() + 0x100, "NCCH", 4);
+  const auto path = tmp.path / "boot.cxi";
+  testutil::write_bytes(path, cxi);
+  FileInfo info;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(path), info, error));
+  CHECK(info.format == "CXC");
+  CHECK(info.platform == "3DS (CXC)");
+}
+
+TEST_CASE("Nintendo Switch .nsp detected via PFS0 at 0x00") {
+  testutil::TempDir tmp("detector_nsp");
+  std::vector<uint8_t> nsp(0x100, 0);
+  std::memcpy(nsp.data(), "PFS0", 4);
+  const auto path = tmp.path / "game.nsp";
+  testutil::write_bytes(path, nsp);
+  FileInfo info;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(path), info, error));
+  CHECK(info.format == "NSP");
+  CHECK(info.platform == "Nintendo Switch");
+}
+
+TEST_CASE("Nintendo Switch .xci detected via HEAD at 0x100") {
+  testutil::TempDir tmp("detector_xci");
+  std::vector<uint8_t> xci(0x200, 0);
+  std::memcpy(xci.data() + 0x100, "HEAD", 4);
+  const auto path = tmp.path / "game.xci";
+  testutil::write_bytes(path, xci);
+  FileInfo info;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(path), info, error));
+  CHECK(info.format == "XCI");
+  CHECK(info.platform == "Nintendo Switch");
+}
+
+TEST_CASE("PlayStation .pkg detected via \\x7FCNT at 0x00") {
+  testutil::TempDir tmp("detector_pkg");
+  std::vector<uint8_t> pkg(0x100, 0);
+  pkg[0] = 0x7F;
+  std::memcpy(pkg.data() + 1, "CNT", 3);
+  const auto path = tmp.path / "game.pkg";
+  testutil::write_bytes(path, pkg);
+  FileInfo info;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(path), info, error));
+  CHECK(info.format == "PKG");
+  CHECK(info.platform == "PlayStation (PKG)");
+}
+
+TEST_CASE("PlayStation .pbp detected via \\x00PBP at 0x00") {
+  testutil::TempDir tmp("detector_pbp");
+  std::vector<uint8_t> pbp(0x100, 0);
+  std::memcpy(pbp.data(), "\x00PBP", 4);
+  const auto path = tmp.path / "eboot.pbp";
+  testutil::write_bytes(path, pbp);
+  FileInfo info;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(path), info, error));
+  CHECK(info.format == "PBP");
+  CHECK(info.platform == "PlayStation (PSP/PS1/PS3 PBP)");
+}
+
+TEST_CASE("PS3 ISO detected via SCE header at 0x100") {
+  testutil::TempDir tmp("detector_ps3");
+  std::vector<uint8_t> iso(0x200, 0);
+  std::memcpy(iso.data() + 0x100, "SCE", 3);
+  const auto path = tmp.path / "game.iso";
+  testutil::write_bytes(path, iso);
+  FileInfo info;
+  std::string error;
+  REQUIRE(detect_file(to_utf8(path), info, error));
+  CHECK(info.format == "ISO");
+  CHECK(info.platform == "PlayStation 3");
+}
+
+TEST_CASE("Newer formats route to Store .orplug plugins (no core targets)") {
+  testutil::TempDir tmp("detector_routing");
+  const std::vector<std::string> plugin_routed = {"3ds", "nds", "nsp", "xci",
+                                                   "nsz", "xcz", "wud", "pbp",
+                                                   "pkg"};
+  for (const auto& ext : plugin_routed) {
+    const auto path = tmp.path / ("game." + ext);
+    testutil::write_bytes(path, std::vector<uint8_t>(1024, 0));
+    FileInfo info;
+    std::string error;
+    INFO(ext);
+    REQUIRE(detect_file(to_utf8(path), info, error));
+    CHECK(info.valid_targets.empty());
+  }
+}

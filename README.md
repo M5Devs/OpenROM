@@ -437,6 +437,12 @@ Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for guideline
 
 ---
 
+## 🙏 Third-party Credits
+
+Parts of OpenROM are inspired by or derived from the following third-party project:
+
+- **DevYukine/rom-converto** (MIT License) — magic-byte detection patterns, matchers/converters, `--verify-after` and `--delete-source` CLI semantics, and platform-specific output naming. See [DevYukine/rom-converto](https://github.com/DevYukine/rom-converto).
+
 ## 📄 License
 
 OpenROM is licensed under the **GNU General Public License v3.0 (GPL v3)** — a free, copyleft license approved by the Open Source Initiative.
