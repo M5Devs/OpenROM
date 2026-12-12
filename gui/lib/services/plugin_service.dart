@@ -156,7 +156,7 @@ class PluginService {
       bytes,
       expectedSha256: artifact.sha256,
       expectedId: plugin.id,
-      expectedVersion: selected.semver,
+      expectedVersion: selected.version,
     );
 
     return result.success

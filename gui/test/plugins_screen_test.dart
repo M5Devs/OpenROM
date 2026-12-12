@@ -86,14 +86,15 @@ void main() {
 
   group('PluginController', () {
     test('loadInstalledPlugins updates controller state', () async {
-      final fakeManifest = PluginManifest(
-        id: 'test_plugin',
-        name: 'Test Plugin',
-        version: const SemVer(1, 0, 0),
-        minCoreVersion: const SemVer(3, 0, 0),
-        description: 'A test plugin.',
-        publisher: const PluginPublisher(id: 'tester', name: 'Test Author'),
-      );
+      final fakeManifest = PluginManifest.fromJson(const {
+        'schemaVersion': 3,
+        'id': 'test_plugin',
+        'name': 'Test Plugin',
+        'version': '1.0.0',
+        'minCoreVersion': '3.0.0',
+        'description': 'A test plugin.',
+        'publisher': {'id': 'tester', 'name': 'Test Author'},
+      });
 
       final controller = PluginController(
           service: FakePluginService(installed: [fakeManifest]));

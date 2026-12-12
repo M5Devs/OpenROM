@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gui/controllers/plugin_builder_controller.dart';
-import 'package:gui/core/core.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -16,7 +15,7 @@ void main() {
 
   setUp(() {
     tempDir = Directory.systemTemp.createTempSync('openrom_studio_test_');
-    controller = PluginBuilderController(coreVersion: const SemVer(3, 9, 0));
+    controller = PluginBuilderController(coreVersion: '3.9.0');
   });
 
   tearDown(() {
@@ -209,7 +208,7 @@ void main() {
       raw['description'] = 'Edited on disk.';
       manifestFile.writeAsStringSync(jsonEncode(raw));
 
-      final fresh = PluginBuilderController(coreVersion: const SemVer(3, 9, 0));
+      final fresh = PluginBuilderController(coreVersion: '3.9.0');
       await fresh.openProject(dir);
 
       expect(fresh.projectLoaded, isTrue);

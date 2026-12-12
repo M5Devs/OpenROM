@@ -9,7 +9,6 @@ import '../../ffi/openrom_ffi_service.dart';
 import '../version.dart';
 import 'plugin_manifest.dart';
 import 'plugin_results.dart';
-import 'plugin_version.dart';
 
 class PluginManager {
   static final PluginManager instance = PluginManager._();
@@ -17,12 +16,12 @@ class PluginManager {
 
   final OpenRomFfiService _ffi = OpenRomFfiService.instance;
   String? _customPluginsDir;
-  SemVer? _coreVersionOverride;
+  String? _coreVersionOverride;
   List<PluginManifest> _installed = const [];
 
   void setCustomPluginsDir(String? dirPath) => _customPluginsDir = dirPath;
 
-  void setCoreVersionOverride(SemVer? version) =>
+  void setCoreVersionOverride(String? version) =>
       _coreVersionOverride = version;
 
   String get pluginsDir {
@@ -49,15 +48,13 @@ class PluginManager {
     return p.join(Directory.current.path, 'plugins');
   }
 
-  SemVer get coreVersion =>
-      _coreVersionOverride ??
-      SemVer.tryParseLoose(readAppVersion()) ??
-      const SemVer(0, 0, 0);
+  /// The version string handed to the core, which owns parsing and comparison.
+  String get coreVersion => _coreVersionOverride ?? readAppVersion();
 
   Future<void> loadInstalledPlugins() async {
     Directory(pluginsDir).createSync(recursive: true);
     try {
-      final list = _ffi.pluginListSync(pluginsDir, coreVersion: '$coreVersion');
+      final list = _ffi.pluginListSync(pluginsDir, coreVersion: coreVersion);
       _installed = list
           .whereType<Map>()
           .map((e) => PluginManifest.fromJson(e.cast<String, dynamic>()))
@@ -72,7 +69,7 @@ class PluginManager {
   Future<bool> installPlugin(String path,
       {String? expectedSha256,
       String? expectedId,
-      SemVer? expectedVersion}) async {
+      String? expectedVersion}) async {
     final result = await installPluginDetailed(path,
         expectedSha256: expectedSha256,
         expectedId: expectedId,
@@ -83,7 +80,7 @@ class PluginManager {
   Future<PluginInstallResult> installPluginDetailed(String path,
       {String? expectedSha256,
       String? expectedId,
-      SemVer? expectedVersion}) async {
+      String? expectedVersion}) async {
     Directory(pluginsDir).createSync(recursive: true);
     try {
       final json = await _ffi.pluginInstall(
@@ -91,8 +88,8 @@ class PluginManager {
         pluginsDir,
         expectedSha256: expectedSha256 ?? '',
         expectedId: expectedId ?? '',
-        expectedVersion: expectedVersion?.toString() ?? '',
-        coreVersion: '$coreVersion',
+        expectedVersion: expectedVersion ?? '',
+        coreVersion: coreVersion,
       );
       if (json['success'] != true) {
         return PluginInstallResult.failure(json['error']?.toString());
@@ -112,7 +109,7 @@ class PluginManager {
     List<int> bytes, {
     String? expectedSha256,
     String? expectedId,
-    SemVer? expectedVersion,
+    String? expectedVersion,
   }) async {
     final dir = Directory(pluginsDir)..createSync(recursive: true);
     final temp = File(p.join(

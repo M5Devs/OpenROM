@@ -1,7 +1,7 @@
 // OpenROM — Universal ROM Compression Suite
 // M5 Dev | GPL v3
 
-import 'plugin_version.dart';
+import '../../ffi/openrom_ffi_service.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────
 /// Dynamic store contract (pure models — no networking).
@@ -106,9 +106,6 @@ class StoreChannel {
         'artifacts': artifacts.map((k, v) => MapEntry(k, v.toJson())),
       };
 
-  SemVer? get semver => SemVer.tryParse(version);
-  SemVer? get minCoreSemver => SemVer.tryParseLoose(minCoreVersion);
-
   /// The artifact for [platformKey] in this channel, if published.
   StoreArtifact? artifactFor(String platformKey) => artifacts[platformKey];
 }
@@ -198,15 +195,18 @@ class StorePlugin {
   /// Preferred channel lookup with a graceful fallback to `stable`.
   StoreChannel? channel(String name) => channels[name] ?? channels['stable'];
 
-  /// The latest version across all channels (by SemVer).
+  /// The latest version across all channels, ordered by the core's SemVer.
   String get latestVersion {
-    SemVer? best;
-    for (final c in channels.values) {
-      final v = c.semver;
-      if (v == null) continue;
-      if (best == null || v > best) best = v;
+    final ffi = OpenRomFfiService.instance;
+    var best = '';
+    for (final channel in channels.values) {
+      final candidate = channel.version;
+      if (ffi.semverCompare(candidate, candidate) == null) continue;
+      if (best.isEmpty || (ffi.semverCompare(candidate, best) ?? 0) > 0) {
+        best = candidate;
+      }
     }
-    return best?.toString() ?? '';
+    return best;
   }
 
   // Convenience display fields mirroring the legacy flat store model.

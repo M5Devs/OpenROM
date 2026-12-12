@@ -65,8 +65,8 @@ class StudioBinary {
 class PluginBuilderController extends ChangeNotifier {
   final OrplugBuilder _builder;
 
-  PluginBuilderController({OrplugBuilder? builder, SemVer? coreVersion})
-      : _builder = builder ?? OrplugBuilder(coreVersion: coreVersion);
+  PluginBuilderController({OrplugBuilder? builder, String? coreVersion})
+      : _builder = builder ?? OrplugBuilder(coreVersion: coreVersion ?? '');
 
   // ── Form fields ────────────────────────────────────────────────────────────
   String _id = '';
@@ -524,8 +524,8 @@ class PluginBuilderController extends ChangeNotifier {
   void _applyManifest(PluginManifest manifest) {
     _id = manifest.id;
     _name = manifest.name;
-    _version = manifest.version.toString();
-    _minCoreVersion = manifest.minCoreVersion?.toString() ?? _minCoreVersion;
+    _version = manifest.version;
+    _minCoreVersion = manifest.minCoreVersion ?? _minCoreVersion;
     _publisherId = manifest.publisher.id;
     _publisherName = manifest.publisher.name;
     _publisherVerified = manifest.publisher.verified;

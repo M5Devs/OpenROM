@@ -9,7 +9,6 @@ import '../../ffi/openrom_bindings.dart';
 import '../../ffi/openrom_ffi_service.dart';
 import 'plugin_manifest.dart';
 import 'plugin_results.dart';
-import 'plugin_version.dart';
 
 /// Maps a `bin/<os>/<arch>/…` executable path to the manifest platform key.
 String? platformKeyFromExecutable(String relPath) {
@@ -34,12 +33,12 @@ String? platformKeyFromExecutable(String relPath) {
 
 /// Thin synchronous facade over the C++ plugin builder.
 class OrplugBuilder {
-  final SemVer coreVersion;
+  /// Core version to build against; empty lets the core use its own default.
+  final String coreVersion;
   final void Function(String message) log;
 
-  OrplugBuilder({SemVer? coreVersion, void Function(String message)? log})
-      : coreVersion = coreVersion ?? const SemVer(3, 9, 0),
-        log = log ?? ((_) {});
+  OrplugBuilder({this.coreVersion = '', void Function(String message)? log})
+      : log = log ?? ((_) {});
 
   OpenRomBindings get _b =>
       OpenRomBindings.open(OpenRomFfiService.instance.resolveLibraryPath());
@@ -50,8 +49,8 @@ class OrplugBuilder {
     String? id,
     String? category,
   }) {
-    final raw = _b.pluginInit(targetDir, name ?? '', id ?? '', category ?? '',
-        coreVersion.toString());
+    final raw = _b.pluginInit(
+        targetDir, name ?? '', id ?? '', category ?? '', coreVersion);
     final json = jsonDecode(raw) as Map<String, dynamic>;
     if (json['error'] != null && json['success'] != true) {
       return PluginBuildResult.failure(json['error'].toString());
