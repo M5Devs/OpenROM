@@ -52,10 +52,10 @@ mandatory dependency or an `.orplug` route:
   The script requests `chdman-simd` from
   [OpenROMs/bins](https://github.com/OpenROMs/bins) alongside the standard
   tools and verifies it against the published SHA-256 checksums. The bins
-  project needs a `chdman-simd` entry published from the
+  project publishes the binary from the
   [OpenROMs/chdman-simd](https://github.com/OpenROMs/chdman-simd/releases)
-  release assets before this opt-in succeeds; until then the fetch exits with
-  a clear "no matching binaries" error instead of installing anything.
+  release assets; if an architecture has no published entry, the fetch exits
+  with a clear "no matching binaries" error instead of installing anything.
 - `--with-simd` is rejected unless `--arch x86_64` is given.
 - Users can also point `chdman-simd` at a custom path in `config.json`:
 
