@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--simd` or `--no-simd` is passed explicitly. Previously the key was declared
   but ignored because only string values were loaded.
 
-## [v5.0.0] - 2026-12-11
+## [v4.4.0] - 2026-12-11
 
 ### Added
 - **C++17 core rewrite** — the Dart `core/` is fully migrated to a headless

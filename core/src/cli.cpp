@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "openrom.h"
+#include "config.h"
 
 namespace {
 
