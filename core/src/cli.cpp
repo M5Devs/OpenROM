@@ -7,6 +7,8 @@
 
 #include "openrom.h"
 
+#include "config.h"
+
 namespace {
 
 void print_help() {
@@ -22,7 +24,7 @@ void print_help() {
       << "  --detect-header <file>          NES/SNES/GB header detection\n"
       << "  --remove-header <file> [--output <dir>] [--no-backup]\n"
       << "  --convert <file> --target <fmt> [--output <dir>] [--compression <level>]\n"
-      << "                                  [--verify] [--simd] [--platform <p>]\n"
+      << "                                  [--verify] [--simd|--no-simd] [--platform <p>]\n"
       << "                                  [--media cd|dvd] [--audio-codec <c>]\n"
       << "  --patch <patch> <rom> <out> [--ignore-checksum]\n"
       << "  --build-patch <orig> <mod> <out> --format <ips|ips32|bps|ups|ppf|ebp|aps-gba|aps-n64|xdelta>\n"
@@ -45,6 +47,7 @@ void print_help() {
       << "  --plugin-run <id> <from> <to> <input> --output <dir> [--cue <cue>]\n"
       << "  --watch <input> <output> [--format CHD] [--compression Normal]\n"
       << "                                  [--verify] [--delete-source] [--settle 3]\n"
+      << "                                  [--simd|--no-simd]\n"
       << "  --tool <name>                   Resolve a bundled/external tool path\n"
       << "  --simd-available                Report chdman-simd availability\n"
       << "  --extension <name>              Resolve a known extension\n"
@@ -78,6 +81,16 @@ std::vector<std::string> option_values(const std::vector<std::string>& args,
     if (args[i] == option) values.push_back(args[i + 1]);
   }
   return values;
+}
+
+bool simd_enabled(const std::vector<std::string>& args) {
+  if (has_flag(args, "--no-simd")) return false;
+  if (has_flag(args, "--simd")) return true;
+  const auto config = openrom::load_config();
+  const auto it = config.find("simd");
+  if (it == config.end()) return false;
+  return it->second == "true" || it->second == "1" || it->second == "yes" ||
+         it->second == "on";
 }
 
 int emit_json(char* value) {
@@ -232,7 +245,7 @@ int main(int argc, char** argv) {
     const std::string audio = option_value(args, "--audio-codec");
     if (!audio.empty()) options.audio_codec = audio.c_str();
     options.verify = has_flag(args, "--verify") ? 1 : 0;
-    options.simd = has_flag(args, "--simd") ? 1 : 0;
+    options.simd = simd_enabled(args) ? 1 : 0;
 
     OpenRomConversionResult result{};
     if (!openrom_convert(args[1].c_str(), output.c_str(), &options, &result,
@@ -488,7 +501,7 @@ int main(int argc, char** argv) {
         has_flag(args, "--verify") ? 1 : 0,
         has_flag(args, "--delete-source") ? 1 : 0,
         settle.empty() ? 3 : std::atoi(settle.c_str()),
-        has_flag(args, "--simd") ? 1 : 0);
+        simd_enabled(args) ? 1 : 0);
     return result ? 0 : fail("watch folder failed");
   }
 
