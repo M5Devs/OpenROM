@@ -178,7 +178,13 @@ std::map<std::string, std::string> load_config() {
       const nlohmann::json json = nlohmann::json::parse(in);
       if (json.is_object()) {
         for (const auto& [key, value] : json.items()) {
-          if (value.is_string()) config[key] = value.get<std::string>();
+          if (value.is_string()) {
+            config[key] = value.get<std::string>();
+          } else if (value.is_boolean()) {
+            config[key] = value.get<bool>() ? "true" : "false";
+          } else if (value.is_number()) {
+            config[key] = value.dump();
+          }
         }
       }
     } catch (...) {

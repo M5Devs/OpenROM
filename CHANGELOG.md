@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **SIMD config option now works.** `config.json` accepts `"simd": true` (and
+  `false`, `1`/`0`), and `openrom --convert` / `--watch` honor it unless
+  `--simd` or `--no-simd` is passed explicitly. Previously the key was declared
+  but ignored because only string values were loaded.
+
 ## [v4.3.2] - 2026-12-11
 
 ### Fixed
