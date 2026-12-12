@@ -66,7 +66,7 @@ TEST_CASE("organize dry-run plans copies without writing") {
   testutil::write_bytes(tmp.path / "readme.txt", std::vector<uint8_t>{'h','i'});
 
   OrganizeResult result =
-      organize_folder("batocera", tmp.path, out.path, true);
+      organize_folder("batocera", tmp.path.string(), out.path.string(), true);
   REQUIRE(result.error.empty());
   CHECK(result.dry_run == true);
   CHECK(result.organized == 2);
@@ -86,7 +86,7 @@ TEST_CASE("organize for real writes files into frontend folders") {
   testutil::write_bytes(tmp.path / "game1.iso", ps1_data);
 
   OrganizeResult result =
-      organize_folder("batocera", tmp.path, out.path, false);
+      organize_folder("batocera", tmp.path.string(), out.path.string(), false);
   REQUIRE(result.error.empty());
   CHECK(result.dry_run == false);
   CHECK(result.organized == 1);
@@ -97,7 +97,7 @@ TEST_CASE("organize unknown frontend errors") {
   testutil::TempDir tmp("organize_bad");
   testutil::TempDir out("organize_bad_out");
   OrganizeResult result =
-      organize_folder("notafrontend", tmp.path, out.path, true);
+      organize_folder("notafrontend", tmp.path.string(), out.path.string(), true);
   CHECK(result.error.empty());
   CHECK(result.organized == 0);
   CHECK(result.skipped == 0);

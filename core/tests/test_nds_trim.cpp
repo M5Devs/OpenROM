@@ -20,7 +20,7 @@ TEST_CASE("NDS trim strips trailing 0xFF padding down to header ROM size") {
   const auto path = tmp.path / "game.nds";
   testutil::write_bytes(path, data);
 
-  NdsTrimResult result = trim_nds(path, tmp.path / "out", false);
+  NdsTrimResult result = trim_nds(path.string(), (tmp.path / "out").string(), false);
   INFO("Error: " << result.error);
   REQUIRE(result.error.empty());
   CHECK(result.was_trimmed == true);
@@ -39,7 +39,7 @@ TEST_CASE("NDS untrim restores padding back to header ROM size") {
   const auto path = tmp.path / "game.nds";
   testutil::write_bytes(path, data);
 
-  NdsTrimResult result = trim_nds(path, tmp.path / "out", true);
+  NdsTrimResult result = trim_nds(path.string(), (tmp.path / "out").string(), true);
   REQUIRE(result.error.empty());
   CHECK(result.was_trimmed == true);
   CHECK(result.original_size == 0x1000);
@@ -60,7 +60,7 @@ TEST_CASE("NDS untrim on already-untrimmed file copies unchanged") {
   const auto path = tmp.path / "game.nds";
   testutil::write_bytes(path, data);
 
-  NdsTrimResult result = trim_nds(path, tmp.path / "out", true);
+  NdsTrimResult result = trim_nds(path.string(), (tmp.path / "out").string(), true);
   REQUIRE(result.error.empty());
   CHECK(result.was_trimmed == false);
   CHECK(result.original_size == 0x2000);
@@ -77,7 +77,7 @@ TEST_CASE("NDS trim on already-trimmed file copies unchanged") {
   const auto path = tmp.path / "game.nds";
   testutil::write_bytes(path, data);
 
-  NdsTrimResult result = trim_nds(path, tmp.path / "out", false);
+  NdsTrimResult result = trim_nds(path.string(), (tmp.path / "out").string(), false);
   REQUIRE(result.error.empty());
   CHECK(result.was_trimmed == false);
   CHECK(result.original_size == 0x1000);
@@ -90,7 +90,7 @@ TEST_CASE("NDS trim rejects invalid ROM size field") {
   const auto path = tmp.path / "game.nds";
   testutil::write_bytes(path, data);
 
-  NdsTrimResult result = trim_nds(path, tmp.path / "out", false);
+  NdsTrimResult result = trim_nds(path.string(), (tmp.path / "out").string(), false);
   CHECK(result.was_trimmed == false);
   CHECK(!result.error.empty());
 }
@@ -105,12 +105,12 @@ TEST_CASE("trim_nds round-trip: trim then untrim recovers padded size") {
   const auto path = tmp.path / "game.nds";
   testutil::write_bytes(path, data);
 
-  NdsTrimResult trimmed = trim_nds(path, tmp.path / "trimmed", false);
+  NdsTrimResult trimmed = trim_nds(path.string(), (tmp.path / "trimmed").string(), false);
   REQUIRE(trimmed.error.empty());
   CHECK(trimmed.trimmed_size == 0x1000);
 
   NdsTrimResult untrimmed =
-      trim_nds(trimmed.output_path, tmp.path / "untrimmed", true);
+      trim_nds(trimmed.output_path, (tmp.path / "untrimmed").string(), true);
   REQUIRE(untrimmed.error.empty());
   CHECK(untrimmed.trimmed_size == 4096);
 }
