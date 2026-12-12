@@ -569,53 +569,28 @@ jobs:
         with:
           path: artifacts/
 
+      - name: Generate changelog release notes
+        id: changelog
+        shell: bash
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          awk -v ver="v$VERSION" '
+            $0 == "## [" ver "]" { in_block=1; next }
+            /^## \[/ && in_block { exit }
+            in_block { print }
+          ' CHANGELOG.md > release_notes.md
+          # Ensure a trailing newline
+          echo >> release_notes.md
+          echo "body<<EOF" >> $GITHUB_OUTPUT
+          cat release_notes.md >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ github.event.inputs.version }}
           name: OpenROM v${{ github.event.inputs.version }}
-          body: |
-            ## OpenROM v${{ github.event.inputs.version }}
-
-            Universal Retro Gaming Toolkit for retro gaming enthusiasts.
-
-            Each download includes:
-            - **OpenROM** — Flutter desktop GUI
-            - **openrom** — headless CLI and C++ engine
-
-            ### CLI usage
-            ```
-            openrom --detect game.iso
-            openrom --convert game.iso --target CHD --compression max
-            openrom --detect-folder /roms/
-            openrom --hash game.iso --json
-            openrom --help
-            ```
-
-            ### Supported Formats
-            - PS1/Dreamcast/Saturn/Sega CD: BIN/CUE → CHD (createcd)
-            - PS2/GameCube/Wii: ISO → CHD (createdvd), CSO, RVZ
-            - Xbox: ISO → CHD (createdvd), CSO (XISO via community extension)
-            - PSP: ISO → CSO
-            - Universal: ZIP/7Z compression, IPS/BPS/xdelta3/SSP patching; Dreamcast DCP via the dctool plugin
-
-            ### Downloads
-            | Platform | File |
-            |----------|------|
-            | 🪟 Windows (Portable) | `OpenROM-v${{ github.event.inputs.version }}_Windows_Portable.zip` |
-            | 🪟 Windows (Installer) | `OpenROM-v${{ github.event.inputs.version }}-Setup.exe` |
-            | 🐧 Linux x86_64 (AppImage) | `OpenROM-v${{ github.event.inputs.version }}_Linux_x86_64.AppImage` |
-            | 🐧 Linux ARM64 (AppImage) | `OpenROM-v${{ github.event.inputs.version }}_Linux_arm64.AppImage` |
-            | 🐧 Linux x86_64 (Flatpak) | `OpenROM-v${{ github.event.inputs.version }}.flatpak` |
-            | 🐧 Linux x86_64 (Core CLI) | `OpenROM-Core-v${{ github.event.inputs.version }}_Linux_x86_64.zip` |
-            | 🐧 Linux ARM64 (Core CLI) | `OpenROM-Core-v${{ github.event.inputs.version }}_Linux_arm64.zip` |
-            | 🍎 macOS Apple Silicon | `OpenROM-v${{ github.event.inputs.version }}_macOS_arm64.dmg` |
-            | 🍎 macOS Intel | `OpenROM-v${{ github.event.inputs.version }}_macOS_x86_64.dmg` |
-
-            ### Linux notes
-            - **AppImage** — full GUI with the bundled `openrom` C++ engine and all tools. Run it directly, no unzip needed.
-            - **Flatpak** — single-file bundle. Install with `flatpak install --user OpenROM-v${{ github.event.inputs.version }}.flatpak`; Flathub is embedded as the runtime repo, so the runtime installs automatically.
-            - **Core CLI ZIP** — standalone `openrom` binary with light tools (xdelta3, ecm, unecm) for scripting and automation.
+          body: ${{ steps.changelog.outputs.body }}
 
           files: |
             artifacts/OpenROM_Windows/OpenROM-v${{ github.event.inputs.version }}_Windows_Portable.zip

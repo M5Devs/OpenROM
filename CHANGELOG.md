@@ -93,6 +93,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Only versioned release assets are published; duplicate Flatpak uploads avoided.
 - `actions/checkout` v7, `actions/upload-pages-artifact` v5.
 
+### AI Disclosure
+- This release was prepared with AI assistance (OpenHands agent) on behalf of
+  the maintainer. All code was reviewed and all builds verified through the
+  project's Quality Gate before release.
+
 ## [v4.3.2] - 2026-12-11
 
 ### Fixed
