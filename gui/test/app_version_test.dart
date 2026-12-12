@@ -9,7 +9,7 @@ void main() {
     test('AppVersion.current returns dynamic current version string', () {
       final version = AppVersion.current;
       expect(version, isNotEmpty);
-      expect(version, equals('4.3.1'));
+      expect(version, equals('4.3.2'));
     });
   });
 }

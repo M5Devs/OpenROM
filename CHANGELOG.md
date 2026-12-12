@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v4.3.2] - 2026-12-11
+
+### Fixed
+- **`openrom --version` string** — printed `openrom-cli` although the binary is
+  `openrom`; corrected to `openrom <version>`.
+
 ## [v4.3.1] - 2026-12-11
 
 ### Changed

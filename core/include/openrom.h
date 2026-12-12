@@ -18,7 +18,7 @@ extern "C" {
 #  define OPENROM_CORE_API __attribute__((visibility("default")))
 #endif
 
-#define OPENROM_CORE_VERSION "4.3.1"
+#define OPENROM_CORE_VERSION "4.3.2"
 #define OPENROM_PATH_MAX 1024
 
 typedef void (*OpenRomProgressCallback)(double percent, void* user_data);

@@ -92,6 +92,12 @@
   </screenshots>
 
   <releases>
+    <release version="4.3.2" date="2026-12-11">
+      <description>
+        <p>Fixed the openrom --version string (was 'openrom-cli'). See the GitHub
+        Release notes for the full changelog.</p>
+      </description>
+    </release>
     <release version="4.3.1" date="2026-12-11">
       <description>
         <p>RVZ/WIA compression is ~19x faster by default: nintool 1.0.2 drops the

@@ -1,6 +1,6 @@
 name: openrom
 base: core24
-version: '4.3.1'
+version: '4.3.2'
 summary: Universal Retro Gaming & ROM Management Toolkit
 description: |
   OpenROM is a free, open-source universal toolkit to convert, compress, 

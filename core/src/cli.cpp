@@ -111,7 +111,7 @@ int main(int argc, char** argv) {
     return 0;
   }
   if (args[0] == "--version") {
-    std::cout << "openrom-cli " << openrom_version() << "\n";
+    std::cout << "openrom " << openrom_version() << "\n";
     return 0;
   }
 
