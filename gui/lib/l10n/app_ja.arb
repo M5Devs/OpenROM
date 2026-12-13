@@ -374,5 +374,19 @@
   "pluginUiLog": "出力",
   "pluginUiExitCode": "終了コード: {code}",
   "pluginUiScriptWarning": "このプラグインは OpenROM のサンドボックス外でスクリプトを実行します。信頼できるプラグインのみ実行してください。",
-  "pluginUiUnsupported": "未対応の UI 要素: {type}"
+  "pluginUiUnsupported": "未対応の UI 要素: {type}",
+  "patcherOutputNaming": "出力名",
+  "patcherNamingSuffix": "接尾辞 (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "パッチファイル名",
+  "patcherArchiveRom": "アーカイブ — ROM はその場でパッチされます",
+  "patcherBatchBuild": "バッチ作成",
+  "patcherBatchHint": "変更済み ROM ごとに 1 つのパッチを作成",
+  "patcherBatchModified": "変更済み ROM",
+  "patcherBatchAddFiles": "ファイルを追加",
+  "patcherBatchEmpty": "変更済み ROM はまだ追加されていません。",
+  "patcherBatchOutputDir": "出力フォルダー",
+  "patcherBatchRun": "パッチを作成",
+  "patcherBatchResults": "バッチ結果",
+  "patcherBatchSummary": "作成: {built} • 失敗: {failed}"
 }

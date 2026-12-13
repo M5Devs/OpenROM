@@ -239,6 +239,27 @@ class OpenRomFfiService {
           },
           onProgress: onProgress);
 
+  Future<Map<String, dynamic>> buildPatchBatch({
+    required String originalPath,
+    required List<String> modifiedPaths,
+    required String outputDir,
+    required String format,
+    String description = 'Created with OpenROM',
+    int imageType = 0,
+    FfiProgress? onProgress,
+  }) =>
+      _run<Map<String, dynamic>>(
+          'buildPatchBatch',
+          {
+            'originalPath': originalPath,
+            'modifiedPaths': modifiedPaths,
+            'outputDir': outputDir,
+            'format': format,
+            'description': description,
+            'imageType': imageType,
+          },
+          onProgress: onProgress);
+
   Future<Map<String, dynamic>> mameAudit({
     required String datPath,
     required String folder,
@@ -499,6 +520,8 @@ dynamic _dispatch(
       return _fixChecksum(b, a);
     case 'buildPatch':
       return _buildPatch(b, a, send);
+    case 'buildPatchBatch':
+      return _buildPatchBatch(b, a, send);
     case 'mameAudit':
       return _jsonMap(b.mameAudit(
           a['datPath'] as String,
@@ -873,6 +896,28 @@ Map<String, dynamic> _buildPatch(
   } finally {
     cb.close();
     calloc.free(out);
+  }
+}
+
+Map<String, dynamic> _buildPatchBatch(
+    OpenRomBindings b, Map<String, Object?> a, SendPort send) {
+  final cb = _callback(send, allocate: true);
+  try {
+    final raw = b.buildPatchBatch(
+      a['originalPath'] as String,
+      (a['modifiedPaths'] as List).cast<String>(),
+      a['outputDir'] as String,
+      a['format'] as String,
+      a['description'] as String,
+      a['imageType'] as int,
+      cb.pointer,
+      nullptr,
+    );
+    final decoded = jsonDecode(raw);
+    if (decoded is Map<String, dynamic>) return decoded;
+    throw StateError('Unexpected batch patch response');
+  } finally {
+    cb.close();
   }
 }
 

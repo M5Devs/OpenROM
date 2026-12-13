@@ -8,6 +8,7 @@
 
 #include "openrom.h"
 #include "config.h"
+#include "patcher.h"
 
 namespace {
 
@@ -40,7 +41,11 @@ void print_help() {
       << "                                  [--simd] [--platform <p>]\n"
       << "                                  [--media cd|dvd] [--audio-codec <c>]\n"
       << "  --patch <patch> <rom> <out> [--ignore-checksum]\n"
+      << "                                  [--output-naming patch|patched|suffix]\n"
+      << "                  <rom>/<patch> may be .zip or .7z (patched in place inside)\n"
       << "  --build-patch <orig> <mod> <out> --format <ips|ips32|bps|ups|ppf|ebp|aps-gba|aps-n64|xdelta>\n"
+      << "                                  [--description <text>] [--image-type cd|dvd]\n"
+      << "  --build-patch-batch <orig> <outdir> <mod1> [mod2 ...] --format <fmt>\n"
       << "                                  [--description <text>] [--image-type cd|dvd]\n"
       << "  --patch-format <patch>          Detect a patch format\n"
       << "  --compress <file> --output <dir> [--format zip|7z] [--level fast|normal|ultra]\n"
@@ -274,7 +279,7 @@ int main(int argc, char** argv) {
 
   if (command == "--patch-chain" && args.size() >= 4) {
     const std::string rom = args[1];
-    const std::string out = args[2];
+    std::string out = args[2];
     std::vector<std::string> patches;
     for (size_t i = 3; i < args.size(); ++i) {
       if (args[i].rfind("--", 0) == 0) continue;  // skip flags
@@ -283,6 +288,11 @@ int main(int argc, char** argv) {
     if (patches.empty()) {
       std::cerr << "--patch-chain requires at least one patch file\n";
       return 1;
+    }
+    if (out == "auto" || out == "-") {
+      std::string naming = option_value(args, "--output-naming");
+      if (naming.empty()) naming = openrom::patch_output_naming();
+      out = openrom::patch_output_path(rom, patches.back(), naming);
     }
     const std::string header = option_value(args, "--header");
     const std::string checksum_system = option_value(args, "--checksum-system");
@@ -384,12 +394,18 @@ int main(int argc, char** argv) {
   }
 
   if (command == "--patch" && args.size() >= 4) {
+    std::string out = args[3];
+    if (out == "auto" || out == "-") {
+      std::string naming = option_value(args, "--output-naming");
+      if (naming.empty()) naming = openrom::patch_output_naming();
+      out = openrom::patch_output_path(args[2], args[1], naming);
+    }
     OpenRomPatchResult result{};
-    if (!openrom_patch(args[1].c_str(), args[2].c_str(), args[3].c_str(),
+    if (!openrom_patch(args[1].c_str(), args[2].c_str(), out.c_str(),
                        has_flag(args, "--ignore-checksum") ? 1 : 0, &result)) {
       return fail("patch failed");
     }
-    std::cout << "Patched (" << result.format << "): " << args[3] << "\n";
+    std::cout << "Patched (" << result.format << "): " << out << "\n";
     return 0;
   }
 
@@ -414,6 +430,38 @@ int main(int argc, char** argv) {
     if (result.manifest_path[0]) {
       std::cout << "Manifest: " << result.manifest_path << "\n";
     }
+    return 0;
+  }
+
+  if (command == "--build-patch-batch" && args.size() >= 4) {
+    const std::string format = option_value(args, "--format");
+    if (format.empty()) {
+      std::cerr << "--build-patch-batch requires --format\n";
+      return 1;
+    }
+    std::vector<std::string> modified;
+    for (size_t i = 3; i < args.size(); ++i) {
+      if (args[i].rfind("--", 0) == 0) break;
+      modified.push_back(args[i]);
+    }
+    if (modified.empty()) {
+      std::cerr << "--build-patch-batch requires at least one modified ROM\n";
+      return 1;
+    }
+    const std::string description = option_value(args, "--description");
+    const std::string image_type = option_value(args, "--image-type");
+    const bool dvd = image_type == "dvd" || image_type == "DVD";
+    std::vector<const char*> modified_ptrs;
+    modified_ptrs.reserve(modified.size());
+    for (const auto& path : modified) modified_ptrs.push_back(path.c_str());
+    char* json = openrom_build_patch_batch(
+        args[1].c_str(), modified_ptrs.data(),
+        static_cast<int>(modified_ptrs.size()), args[2].c_str(), format.c_str(),
+        description.empty() ? nullptr : description.c_str(), dvd ? 1 : 0,
+        nullptr, nullptr);
+    if (!json) return fail("patch batch build failed");
+    std::cout << json << "\n";
+    openrom_free_string(json);
     return 0;
   }
 

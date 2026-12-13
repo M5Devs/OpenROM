@@ -1254,4 +1254,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String pluginUiUnsupported(String type) {
     return 'عنصر واجهة غير مدعوم: $type';
   }
+
+  @override
+  String get patcherOutputNaming => 'اسم الإخراج';
+
+  @override
+  String get patcherNamingSuffix => 'لاحقة (_patched)';
+
+  @override
+  String get patcherNamingPatched => '(patched)';
+
+  @override
+  String get patcherNamingPatch => 'اسم ملف الرقعة';
+
+  @override
+  String get patcherArchiveRom => 'أرشيف — يتم ترقيع ROM في مكانه';
+
+  @override
+  String get patcherBatchBuild => 'إنشاء دفعي';
+
+  @override
+  String get patcherBatchHint => 'إنشاء رقعة واحدة لكل ROM معدّل';
+
+  @override
+  String get patcherBatchModified => 'ROM معدّلة';
+
+  @override
+  String get patcherBatchAddFiles => 'إضافة ملفات';
+
+  @override
+  String get patcherBatchEmpty => 'لم تتم إضافة أي ROM معدّلة بعد.';
+
+  @override
+  String get patcherBatchOutputDir => 'مجلد الإخراج';
+
+  @override
+  String get patcherBatchRun => 'إنشاء الرقعات';
+
+  @override
+  String get patcherBatchResults => 'نتائج الدفعة';
+
+  @override
+  String patcherBatchSummary(int built, int failed) {
+    return 'تم الإنشاء: $built • فشل: $failed';
+  }
 }

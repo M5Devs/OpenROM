@@ -5,14 +5,6 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Fixed
-- **SIMD config option now works.** `config.json` accepts `"simd": true` (and
-  `false`, `1`/`0`), and `openrom --convert` / `--watch` honor it unless
-  `--simd` or `--no-simd` is passed explicitly. Previously the key was declared
-  but ignored because only string values were loaded.
-
 ## [v4.5.0] - 2026-12-11
 
 Feature release focused on patching power tools and broader patch-format
@@ -40,12 +32,34 @@ coverage, inspired by `DevYukine/rom-converto` (MIT).
   tool), and BSDiff `.bdf`/`.bsdiff`.
 - **Bundled bzip2 1.0.8** (`core/third_party/bz2/`) to decode BSDiff's bzip2
   blocks without a system dependency.
+- **Patch archives (`.zip` / `.7z`).** `apply_patch()` and `patch_chain()` now
+  accept an archive as the ROM source: the ROM is extracted, patched and
+  repacked into a new archive with its original layout preserved. Patches may
+  also be supplied inside a `.zip`/`.7z` bundle. Extraction is Zip-Slip safe
+  (traversal, absolute and drive-letter entries rejected) and 7-Zip archives
+  are staged through the bundled/system `7z` binary.
+- **Batch patch building.** New `build_patch_batch()` core API,
+  `openrom_build_patch_batch` C ABI and
+  `--build-patch-batch <orig> <outdir> <mod...> --format <fmt>` CLI. Builds one
+  patch per modified ROM with per-item success/error reporting.
+- **Batch Build GUI tab.** A fourth Patcher tab picks an original ROM, a list of
+  modified ROMs and an output folder, then builds every patch in one run and
+  shows per-file results.
+
+### Fixed
+- **SIMD config option now works.** `config.json` accepts `"simd": true` (and
+  `false`, `1`/`0`), and `openrom --convert` / `--watch` honor it unless
+  `--simd` or `--no-simd` is passed explicitly. Previously the key was declared
+  but ignored because only string values were loaded.
 
 ### Changed
 - XDelta detection now distinguishes classic XDelta1 (`%XDELTA%` simple
   streams), decoded natively, from VCDIFF `.xdelta`, which still uses
   `xdelta3`.
 - `patch_format_for_path` recognises `rup`, `bdf`/`bspatch`, and `pmsr`/`mod`.
+- The Patcher UI recognises `.zip`/`.7z` ROMs, offers three output-naming modes
+  (`_patched`, `(patched)`, or the patch filename), and the Patch Queue tab now
+  accepts dropped patch and ROM files.
 
 ### Credits
 - Feature inspiration: `DevYukine/rom-converto` (MIT).

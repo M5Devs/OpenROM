@@ -374,5 +374,19 @@
   "pluginUiLog": "الإخراج",
   "pluginUiExitCode": "رمز الخروج: {code}",
   "pluginUiScriptWarning": "تشغّل هذه الإضافة برنامجًا خارج حماية OpenROM. شغّل فقط الإضافات التي تثق بها.",
-  "pluginUiUnsupported": "عنصر واجهة غير مدعوم: {type}"
+  "pluginUiUnsupported": "عنصر واجهة غير مدعوم: {type}",
+  "patcherOutputNaming": "اسم الإخراج",
+  "patcherNamingSuffix": "لاحقة (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "اسم ملف الرقعة",
+  "patcherArchiveRom": "أرشيف — يتم ترقيع ROM في مكانه",
+  "patcherBatchBuild": "إنشاء دفعي",
+  "patcherBatchHint": "إنشاء رقعة واحدة لكل ROM معدّل",
+  "patcherBatchModified": "ROM معدّلة",
+  "patcherBatchAddFiles": "إضافة ملفات",
+  "patcherBatchEmpty": "لم تتم إضافة أي ROM معدّلة بعد.",
+  "patcherBatchOutputDir": "مجلد الإخراج",
+  "patcherBatchRun": "إنشاء الرقعات",
+  "patcherBatchResults": "نتائج الدفعة",
+  "patcherBatchSummary": "تم الإنشاء: {built} • فشل: {failed}"
 }

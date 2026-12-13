@@ -374,5 +374,19 @@
   "pluginUiLog": "Saída",
   "pluginUiExitCode": "Código de saída: {code}",
   "pluginUiScriptWarning": "Este plugin executa um script fora do sandbox do OpenROM. Execute apenas plugins confiáveis.",
-  "pluginUiUnsupported": "Elemento de interface não suportado: {type}"
+  "pluginUiUnsupported": "Elemento de interface não suportado: {type}",
+  "patcherOutputNaming": "Nome de saída",
+  "patcherNamingSuffix": "Sufixo (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "Nome do arquivo de patch",
+  "patcherArchiveRom": "Arquivo — a ROM é aplicada no local",
+  "patcherBatchBuild": "Criação em lote",
+  "patcherBatchHint": "Crie um patch para cada ROM modificada",
+  "patcherBatchModified": "ROMs modificadas",
+  "patcherBatchAddFiles": "Adicionar arquivos",
+  "patcherBatchEmpty": "Nenhuma ROM modificada adicionada.",
+  "patcherBatchOutputDir": "Pasta de saída",
+  "patcherBatchRun": "Criar patches",
+  "patcherBatchResults": "Resultados do lote",
+  "patcherBatchSummary": "Criados: {built} • Falharam: {failed}"
 }

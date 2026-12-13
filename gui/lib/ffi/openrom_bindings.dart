@@ -258,6 +258,26 @@ typedef _BuildPatchD = int Function(
     Pointer<OpenRomPatchBuildResult>,
     _ProgressC,
     Pointer<Void>);
+typedef _BuildPatchBatchC = Pointer<Utf8> Function(
+    Pointer<Utf8>,
+    Pointer<Pointer<Utf8>>,
+    Int32,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Int32,
+    _ProgressC,
+    Pointer<Void>);
+typedef _BuildPatchBatchD = Pointer<Utf8> Function(
+    Pointer<Utf8>,
+    Pointer<Pointer<Utf8>>,
+    int,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    Pointer<Utf8>,
+    int,
+    _ProgressC,
+    Pointer<Void>);
 typedef _I32StrC = Int32 Function(Pointer<Utf8>, Pointer<OpenRomHeaderInfo>);
 typedef _I32StrD = int Function(Pointer<Utf8>, Pointer<OpenRomHeaderInfo>);
 typedef _CueC = Int32 Function(
@@ -343,6 +363,9 @@ class OpenRomBindings {
       _lib.lookupFunction<_PatchC, _PatchD>('openrom_patch');
   late final _BuildPatchD _buildPatch =
       _lib.lookupFunction<_BuildPatchC, _BuildPatchD>('openrom_build_patch');
+  late final _BuildPatchBatchD _buildPatchBatch =
+      _lib.lookupFunction<_BuildPatchBatchC, _BuildPatchBatchD>(
+          'openrom_build_patch_batch');
   late final _MameD _mame =
       _lib.lookupFunction<_MameC, _MameD>('openrom_mame_audit_json');
   late final _ScanD _scan =
@@ -573,6 +596,44 @@ class OpenRomBindings {
       malloc.free(c);
       malloc.free(d);
       malloc.free(e);
+    }
+  }
+
+  String buildPatchBatch(
+      String original,
+      List<String> modified,
+      String outputDir,
+      String format,
+      String description,
+      int imageType,
+      _ProgressC callback,
+      Pointer<Void> userData) {
+    _clear();
+    final a = original.toNativeUtf8();
+    final outDir = outputDir.toNativeUtf8();
+    final fmt = format.toNativeUtf8();
+    final desc = description.toNativeUtf8();
+    final pointers = <Pointer<Utf8>>[];
+    Pointer<Pointer<Utf8>> array = nullptr;
+    try {
+      for (final path in modified) {
+        pointers.add(path.toNativeUtf8());
+      }
+      array = calloc<Pointer<Utf8>>(pointers.length);
+      for (var i = 0; i < pointers.length; i++) {
+        array[i] = pointers[i];
+      }
+      return _take(_buildPatchBatch(a, array, pointers.length, outDir, fmt,
+          desc, imageType, callback, userData));
+    } finally {
+      for (final pointer in pointers) {
+        malloc.free(pointer);
+      }
+      if (array != nullptr) calloc.free(array);
+      malloc.free(a);
+      malloc.free(outDir);
+      malloc.free(fmt);
+      malloc.free(desc);
     }
   }
 

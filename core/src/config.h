@@ -17,6 +17,14 @@ std::string get_tool_path(const std::string& tool);
 std::string read_app_version();
 void log_message(const std::string& message);
 
+namespace patch_prefs {
+inline constexpr const char* kOutputNaming = "patch_output_naming";
+}
+
+// Returns the configured patched-output naming mode ("suffix", "patched" or
+// "patch"). Defaults to "suffix".
+std::string patch_output_naming();
+
 namespace online_prefs {
 inline constexpr const char* kAutoUpdateEnabled = "online_auto_update_enabled";
 inline constexpr const char* kRaEnabled = "online_ra_enabled";

@@ -1261,4 +1261,48 @@ class AppLocalizationsRu extends AppLocalizations {
   String pluginUiUnsupported(String type) {
     return 'Unsupported UI element: $type';
   }
+
+  @override
+  String get patcherOutputNaming => 'Имя вывода';
+
+  @override
+  String get patcherNamingSuffix => 'Суффикс (_patched)';
+
+  @override
+  String get patcherNamingPatched => '(patched)';
+
+  @override
+  String get patcherNamingPatch => 'Имя файла патча';
+
+  @override
+  String get patcherArchiveRom => 'Архив — ROM патчится на месте';
+
+  @override
+  String get patcherBatchBuild => 'Пакетная сборка';
+
+  @override
+  String get patcherBatchHint => 'Собрать один патч для каждой изменённой ROM';
+
+  @override
+  String get patcherBatchModified => 'Изменённые ROM';
+
+  @override
+  String get patcherBatchAddFiles => 'Добавить файлы';
+
+  @override
+  String get patcherBatchEmpty => 'Изменённые ROM ещё не добавлены.';
+
+  @override
+  String get patcherBatchOutputDir => 'Папка вывода';
+
+  @override
+  String get patcherBatchRun => 'Собрать патчи';
+
+  @override
+  String get patcherBatchResults => 'Результаты пакета';
+
+  @override
+  String patcherBatchSummary(int built, int failed) {
+    return 'Собрано: $built • Ошибок: $failed';
+  }
 }

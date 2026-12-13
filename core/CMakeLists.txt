@@ -15,6 +15,7 @@ add_library(openrom SHARED
   src/tools.cpp
   src/converter.cpp
   src/patcher.cpp
+  src/patch_archive.cpp
   src/patch_builder.cpp
   src/checksum.cpp
   src/bz2_decompress.cpp
@@ -105,6 +106,7 @@ add_executable(openrom_core_tests
   tests/test_patcher.cpp
   tests/test_patcher_upgrades.cpp
   tests/test_patch_builder.cpp
+  tests/test_patch_archive.cpp
   tests/test_compressor.cpp
   tests/test_process.cpp
   tests/test_tools.cpp
@@ -115,7 +117,7 @@ add_executable(openrom_core_tests
   tests/test_watch_folder.cpp
   tests/test_phase3_c_api.cpp
 )
-target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party ${CMAKE_CURRENT_SOURCE_DIR}/third_party/bz2)
+target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party ${CMAKE_CURRENT_SOURCE_DIR}/third_party/bz2 ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz)
 target_link_libraries(openrom_core_tests PRIVATE openrom)
 
 add_test(NAME cpp_unit COMMAND openrom_core_tests)

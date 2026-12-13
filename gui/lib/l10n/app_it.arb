@@ -146,5 +146,19 @@
       }
     }
   },
-  "headerRemoverNoHeader": "No copier header detected."
+  "headerRemoverNoHeader": "No copier header detected.",
+  "patcherOutputNaming": "Nome output",
+  "patcherNamingSuffix": "Suffisso (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "Nome file patch",
+  "patcherArchiveRom": "Archivio — la ROM viene patchata sul posto",
+  "patcherBatchBuild": "Creazione in batch",
+  "patcherBatchHint": "Crea una patch per ogni ROM modificata",
+  "patcherBatchModified": "ROM modificate",
+  "patcherBatchAddFiles": "Aggiungi file",
+  "patcherBatchEmpty": "Nessuna ROM modificata aggiunta.",
+  "patcherBatchOutputDir": "Cartella di output",
+  "patcherBatchRun": "Crea patch",
+  "patcherBatchResults": "Risultati batch",
+  "patcherBatchSummary": "Creati: {built} • Non riusciti: {failed}"
 }

@@ -146,5 +146,19 @@
       }
     }
   },
-  "headerRemoverNoHeader": "No copier header detected."
+  "headerRemoverNoHeader": "No copier header detected.",
+  "patcherOutputNaming": "Имя вывода",
+  "patcherNamingSuffix": "Суффикс (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "Имя файла патча",
+  "patcherArchiveRom": "Архив — ROM патчится на месте",
+  "patcherBatchBuild": "Пакетная сборка",
+  "patcherBatchHint": "Собрать один патч для каждой изменённой ROM",
+  "patcherBatchModified": "Изменённые ROM",
+  "patcherBatchAddFiles": "Добавить файлы",
+  "patcherBatchEmpty": "Изменённые ROM ещё не добавлены.",
+  "patcherBatchOutputDir": "Папка вывода",
+  "patcherBatchRun": "Собрать патчи",
+  "patcherBatchResults": "Результаты пакета",
+  "patcherBatchSummary": "Собрано: {built} • Ошибок: {failed}"
 }

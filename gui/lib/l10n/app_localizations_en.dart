@@ -1260,4 +1260,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String pluginUiUnsupported(String type) {
     return 'Unsupported UI element: $type';
   }
+
+  @override
+  String get patcherOutputNaming => 'Output name';
+
+  @override
+  String get patcherNamingSuffix => 'Suffix (_patched)';
+
+  @override
+  String get patcherNamingPatched => '(patched)';
+
+  @override
+  String get patcherNamingPatch => 'Patch filename';
+
+  @override
+  String get patcherArchiveRom => 'Archive — the ROM is patched in place';
+
+  @override
+  String get patcherBatchBuild => 'Batch Build';
+
+  @override
+  String get patcherBatchHint => 'Build one patch per modified ROM';
+
+  @override
+  String get patcherBatchModified => 'Modified ROMs';
+
+  @override
+  String get patcherBatchAddFiles => 'Add Files';
+
+  @override
+  String get patcherBatchEmpty => 'No modified ROMs added yet.';
+
+  @override
+  String get patcherBatchOutputDir => 'Output Folder';
+
+  @override
+  String get patcherBatchRun => 'Build Patches';
+
+  @override
+  String get patcherBatchResults => 'Batch Results';
+
+  @override
+  String patcherBatchSummary(int built, int failed) {
+    return 'Built: $built • Failed: $failed';
+  }
 }

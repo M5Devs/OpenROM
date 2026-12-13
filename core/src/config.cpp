@@ -25,7 +25,7 @@ const std::map<std::string, std::string>& default_config() {
   static const std::map<std::string, std::string> values = {
       {"chdman", ""},  {"chdman-simd", ""}, {"maxcso", ""},
       {"ecm", ""},     {"unecm", ""},       {"nintool", ""},
-      {"xdelta3", ""}, {"simd", "false"}};
+      {"xdelta3", ""}, {"simd", "false"},   {"patch_output_naming", "suffix"}};
   return values;
 }
 
@@ -219,6 +219,13 @@ std::string get_tool_path(const std::string& tool) {
     return it->second;
   }
   return default_bundled_path(tool);
+}
+
+std::string patch_output_naming() {
+  const auto config = load_config();
+  const auto it = config.find(patch_prefs::kOutputNaming);
+  if (it != config.end() && !it->second.empty()) return it->second;
+  return "suffix";
 }
 
 std::string read_app_version() {

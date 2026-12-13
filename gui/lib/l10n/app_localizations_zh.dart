@@ -1221,6 +1221,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String pluginUiUnsupported(String type) {
     return '不支持的 UI 元素：$type';
   }
+
+  @override
+  String get patcherOutputNaming => '输出名称';
+
+  @override
+  String get patcherNamingSuffix => '后缀 (_patched)';
+
+  @override
+  String get patcherNamingPatched => '(patched)';
+
+  @override
+  String get patcherNamingPatch => '补丁文件名';
+
+  @override
+  String get patcherArchiveRom => '压缩包 — ROM 将就地打补丁';
+
+  @override
+  String get patcherBatchBuild => '批量生成';
+
+  @override
+  String get patcherBatchHint => '为每个修改后的 ROM 生成一个补丁';
+
+  @override
+  String get patcherBatchModified => '修改后的 ROM';
+
+  @override
+  String get patcherBatchAddFiles => '添加文件';
+
+  @override
+  String get patcherBatchEmpty => '尚未添加修改后的 ROM。';
+
+  @override
+  String get patcherBatchOutputDir => '输出文件夹';
+
+  @override
+  String get patcherBatchRun => '生成补丁';
+
+  @override
+  String get patcherBatchResults => '批量结果';
+
+  @override
+  String patcherBatchSummary(int built, int failed) {
+    return '已生成：$built • 失败：$failed';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2439,5 +2483,49 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String pluginUiUnsupported(String type) {
     return '不支援的 UI 元素：$type';
+  }
+
+  @override
+  String get patcherOutputNaming => '輸出名稱';
+
+  @override
+  String get patcherNamingSuffix => '後綴 (_patched)';
+
+  @override
+  String get patcherNamingPatched => '(patched)';
+
+  @override
+  String get patcherNamingPatch => '補丁檔案名稱';
+
+  @override
+  String get patcherArchiveRom => '壓縮檔 — ROM 將就地套用補丁';
+
+  @override
+  String get patcherBatchBuild => '批次產生';
+
+  @override
+  String get patcherBatchHint => '為每個修改後的 ROM 產生一個補丁';
+
+  @override
+  String get patcherBatchModified => '修改後的 ROM';
+
+  @override
+  String get patcherBatchAddFiles => '新增檔案';
+
+  @override
+  String get patcherBatchEmpty => '尚未新增修改後的 ROM。';
+
+  @override
+  String get patcherBatchOutputDir => '輸出資料夾';
+
+  @override
+  String get patcherBatchRun => '產生補丁';
+
+  @override
+  String get patcherBatchResults => '批次結果';
+
+  @override
+  String patcherBatchSummary(int built, int failed) {
+    return '已產生：$built • 失敗：$failed';
   }
 }

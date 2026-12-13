@@ -659,6 +659,88 @@ bool build_patch(const std::string& original_path,
   }
 }
 
+bool build_patch_batch(const std::string& original_path,
+                       const std::vector<std::string>& modified_paths,
+                       const std::string& output_dir, const std::string& format,
+                       const PatchBuildOptions& options,
+                       PatchBuildBatchResult& out, PatchBuildProgress progress,
+                       void* user_data, ToolResolver* resolver) {
+  out = {};
+  try {
+    const std::string normalized = normalize_patch_build_format(format);
+    if (normalized.empty()) {
+      throw std::runtime_error("Unsupported patch format: " + format);
+    }
+    if (modified_paths.empty()) {
+      throw std::runtime_error("No modified ROMs provided.");
+    }
+    std::error_code ec;
+    fs::create_directories(from_utf8(output_dir), ec);
+    if (ec) {
+      throw std::runtime_error("Cannot create output directory: " +
+                               ec.message());
+    }
+
+    std::string extension = ".patch";
+    if (normalized == "ips") extension = ".ips";
+    else if (normalized == "ips32") extension = ".ips32";
+    else if (normalized == "bps") extension = ".bps";
+    else if (normalized == "ups") extension = ".ups";
+    else if (normalized == "ppf") extension = ".ppf";
+    else if (normalized == "ebp") extension = ".ebp";
+    else if (normalized == "aps-gba" || normalized == "aps-n64") extension = ".aps";
+    else if (normalized == "xdelta") extension = ".xdelta";
+
+    struct ProgressContext {
+      PatchBuildProgress callback;
+      void* user_data;
+      int base;
+      int total;
+    };
+    auto relay = [](double percent, void* context) {
+      auto* state = static_cast<ProgressContext*>(context);
+      if (state->callback && state->total > 0) {
+        const double overall =
+            (state->base + percent / 100.0) / state->total * 100.0;
+        state->callback(overall, state->user_data);
+      }
+    };
+
+    const int total = static_cast<int>(modified_paths.size());
+    for (int index = 0; index < total; ++index) {
+      const std::string& modified = modified_paths[static_cast<size_t>(index)];
+      PatchBuildBatchItem item;
+      item.modified_path = modified;
+      const std::string stem = to_utf8(from_utf8(modified).stem());
+      const std::string out_path =
+          to_utf8(from_utf8(output_dir) / from_utf8(stem + extension));
+      ProgressContext context{progress, user_data, index, total};
+      PatchBuildProgress relay_cb = nullptr;
+      void* relay_ctx = nullptr;
+      if (progress) {
+        relay_cb = relay;
+        relay_ctx = &context;
+      }
+      const bool ok = build_patch(original_path, modified, out_path, normalized,
+                                  options, item.result, relay_cb, relay_ctx,
+                                  resolver);
+      if (ok) {
+        ++out.built;
+      } else {
+        ++out.failed;
+        if (out.error.empty()) out.error = item.result.error;
+      }
+      out.items.push_back(std::move(item));
+    }
+    out.success = out.built > 0;
+    return out.success;
+  } catch (const std::exception& error) {
+    out.success = false;
+    out.error = error.what();
+    return false;
+  }
+}
+
 bool validate_patch_manifest(const std::string& patch_path,
                              const std::string& rom_path, std::string& error) {
   const std::string manifest_path = patch_path + ".json";

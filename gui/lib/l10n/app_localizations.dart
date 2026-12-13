@@ -2366,6 +2366,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsupported UI element: {type}'**
   String pluginUiUnsupported(String type);
+
+  /// No description provided for @patcherOutputNaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Output name'**
+  String get patcherOutputNaming;
+
+  /// No description provided for @patcherNamingSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix (_patched)'**
+  String get patcherNamingSuffix;
+
+  /// No description provided for @patcherNamingPatched.
+  ///
+  /// In en, this message translates to:
+  /// **'(patched)'**
+  String get patcherNamingPatched;
+
+  /// No description provided for @patcherNamingPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Patch filename'**
+  String get patcherNamingPatch;
+
+  /// No description provided for @patcherArchiveRom.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive — the ROM is patched in place'**
+  String get patcherArchiveRom;
+
+  /// No description provided for @patcherBatchBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Build'**
+  String get patcherBatchBuild;
+
+  /// No description provided for @patcherBatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Build one patch per modified ROM'**
+  String get patcherBatchHint;
+
+  /// No description provided for @patcherBatchModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified ROMs'**
+  String get patcherBatchModified;
+
+  /// No description provided for @patcherBatchAddFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Files'**
+  String get patcherBatchAddFiles;
+
+  /// No description provided for @patcherBatchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No modified ROMs added yet.'**
+  String get patcherBatchEmpty;
+
+  /// No description provided for @patcherBatchOutputDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Output Folder'**
+  String get patcherBatchOutputDir;
+
+  /// No description provided for @patcherBatchRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Build Patches'**
+  String get patcherBatchRun;
+
+  /// No description provided for @patcherBatchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch Results'**
+  String get patcherBatchResults;
+
+  /// No description provided for @patcherBatchSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Built: {built} • Failed: {failed}'**
+  String patcherBatchSummary(int built, int failed);
 }
 
 class _AppLocalizationsDelegate

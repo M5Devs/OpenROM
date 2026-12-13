@@ -447,5 +447,19 @@
   "pluginUiLog": "输出",
   "pluginUiExitCode": "退出代码：{code}",
   "pluginUiScriptWarning": "此插件在 OpenROM 沙箱外运行脚本。请仅运行你信任的插件。",
-  "pluginUiUnsupported": "不支持的 UI 元素：{type}"
+  "pluginUiUnsupported": "不支持的 UI 元素：{type}",
+  "patcherOutputNaming": "输出名称",
+  "patcherNamingSuffix": "后缀 (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "补丁文件名",
+  "patcherArchiveRom": "压缩包 — ROM 将就地打补丁",
+  "patcherBatchBuild": "批量生成",
+  "patcherBatchHint": "为每个修改后的 ROM 生成一个补丁",
+  "patcherBatchModified": "修改后的 ROM",
+  "patcherBatchAddFiles": "添加文件",
+  "patcherBatchEmpty": "尚未添加修改后的 ROM。",
+  "patcherBatchOutputDir": "输出文件夹",
+  "patcherBatchRun": "生成补丁",
+  "patcherBatchResults": "批量结果",
+  "patcherBatchSummary": "已生成：{built} • 失败：{failed}"
 }

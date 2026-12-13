@@ -447,5 +447,19 @@
   "pluginUiLog": "輸出",
   "pluginUiExitCode": "結束代碼：{code}",
   "pluginUiScriptWarning": "此外掛在 OpenROM 沙箱外執行指令碼。請僅執行你信任的外掛。",
-  "pluginUiUnsupported": "不支援的 UI 元素：{type}"
+  "pluginUiUnsupported": "不支援的 UI 元素：{type}",
+  "patcherOutputNaming": "輸出名稱",
+  "patcherNamingSuffix": "後綴 (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "補丁檔案名稱",
+  "patcherArchiveRom": "壓縮檔 — ROM 將就地套用補丁",
+  "patcherBatchBuild": "批次產生",
+  "patcherBatchHint": "為每個修改後的 ROM 產生一個補丁",
+  "patcherBatchModified": "修改後的 ROM",
+  "patcherBatchAddFiles": "新增檔案",
+  "patcherBatchEmpty": "尚未新增修改後的 ROM。",
+  "patcherBatchOutputDir": "輸出資料夾",
+  "patcherBatchRun": "產生補丁",
+  "patcherBatchResults": "批次結果",
+  "patcherBatchSummary": "已產生：{built} • 失敗：{failed}"
 }

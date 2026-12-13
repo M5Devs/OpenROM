@@ -12,6 +12,7 @@
 #include "checksum.h"
 #include "hash.h"
 #include "modules.h"
+#include "patch_archive.h"
 #include "patch_builder.h"
 #include "process.h"
 
@@ -957,8 +958,8 @@ bool yay0_decode(const Bytes& in, Bytes& out) {
   return true;
 }
 
-PatchReport apply_pmsr(const Bytes& patch, const Bytes& rom, bool ignore_checksum,
-                       Bytes& output) {
+PatchReport apply_pmsr(const Bytes& patch, const Bytes& rom,
+                       bool /*ignore_checksum*/, Bytes& output) {
   Bytes data = patch;
   if (patch.size() >= 4 &&
       std::string(reinterpret_cast<const char*>(patch.data()), 4) == "Yay0") {
@@ -1145,9 +1146,18 @@ bool is_supported_patch(const std::string& path) {
   return supported.count(ext) > 0;
 }
 
-PatchResult apply_patch(const std::string& patch_path, const std::string& rom_path,
-                        const std::string& output_path, bool ignore_checksum,
-                        ToolResolver* resolver) {
+namespace {
+
+std::string temp_base_for(const std::string& output_path) {
+  fs::path parent = from_utf8(output_path).parent_path();
+  if (parent.empty()) parent = fs::current_path();
+  return to_utf8(parent);
+}
+
+PatchResult apply_patch_file(const std::string& patch_path,
+                             const std::string& rom_path,
+                             const std::string& output_path,
+                             bool ignore_checksum, ToolResolver* resolver) {
   try {
     if (!ignore_checksum) {
       std::string manifest_error;
@@ -1204,6 +1214,97 @@ PatchResult apply_patch(const std::string& patch_path, const std::string& rom_pa
   }
 }
 
+PatchResult apply_patch_to_archive(const std::string& patch_path,
+                                   const std::string& rom_archive,
+                                   const std::string& output_archive,
+                                   bool ignore_checksum,
+                                   ToolResolver* resolver,
+                                   std::vector<fs::path>& temps) {
+  const std::string work =
+      create_temp_directory(temp_base_for(output_archive), "openrom-romzip-");
+  if (work.empty()) {
+    return PatchResult{false, {}, "Cannot create temporary directory."};
+  }
+  temps.push_back(from_utf8(work));
+  const fs::path root = from_utf8(work) / "rom";
+  std::string error;
+  if (!extract_archive_safe(rom_archive, to_utf8(root), error, resolver)) {
+    return PatchResult{false, {}, error};
+  }
+  const std::string rom = find_rom_in_directory(to_utf8(root));
+  if (rom.empty()) {
+    return PatchResult{false, {},
+                       "No ROM file found inside archive: " + rom_archive};
+  }
+  const std::string patched = rom + ".openrom-patched";
+  PatchResult step =
+      apply_patch_file(patch_path, rom, patched, ignore_checksum, resolver);
+  if (!step.success) {
+    std::error_code ec;
+    fs::remove(from_utf8(patched), ec);
+    return step;
+  }
+  std::error_code ec;
+  fs::remove(from_utf8(rom), ec);
+  fs::rename(from_utf8(patched), from_utf8(rom), ec);
+  if (ec) {
+    return PatchResult{false, {},
+                       "Cannot replace ROM inside archive: " + ec.message()};
+  }
+  if (!pack_directory_to_archive(to_utf8(root), output_archive, error,
+                                 resolver)) {
+    return PatchResult{false, {}, error};
+  }
+  return step;
+}
+
+}  // namespace
+
+PatchResult apply_patch(const std::string& patch_path, const std::string& rom_path,
+                        const std::string& output_path, bool ignore_checksum,
+                        ToolResolver* resolver) {
+  std::vector<fs::path> temps;
+  auto cleanup = [&temps]() {
+    for (const auto& dir : temps) {
+      std::error_code ec;
+      fs::remove_all(dir, ec);
+    }
+  };
+
+  std::string effective_patch = patch_path;
+  if (is_archive_path(patch_path)) {
+    const std::string work =
+        create_temp_directory(temp_base_for(output_path), "openrom-patchzip-");
+    if (work.empty()) {
+      return PatchResult{false, {}, "Cannot create temporary directory."};
+    }
+    temps.push_back(from_utf8(work));
+    std::string error;
+    if (!extract_archive_safe(patch_path, work, error, resolver)) {
+      cleanup();
+      return PatchResult{false, {}, error};
+    }
+    const std::vector<std::string> patches = find_patches_in_directory(work);
+    if (patches.empty()) {
+      cleanup();
+      return PatchResult{false, {},
+                         "No supported patch found in archive: " + patch_path};
+    }
+    effective_patch = patches.front();
+  }
+
+  PatchResult result;
+  if (is_archive_path(rom_path)) {
+    result = apply_patch_to_archive(effective_patch, rom_path, output_path,
+                                    ignore_checksum, resolver, temps);
+  } else {
+    result = apply_patch_file(effective_patch, rom_path, output_path,
+                              ignore_checksum, resolver);
+  }
+  cleanup();
+  return result;
+}
+
 namespace {
 
 Bytes make_fake_header(const std::string& type, uint64_t rom_size) {
@@ -1232,6 +1333,70 @@ Bytes make_fake_header(const std::string& type, uint64_t rom_size) {
 
 }  // namespace
 
+namespace {
+
+PatchChainResult patch_chain_archive(
+    const std::string& rom_archive,
+    const std::vector<std::string>& patch_paths, const std::string& dest,
+    const PatchChainOptions& options, ToolResolver* resolver) {
+  PatchChainResult result;
+  std::error_code ec;
+  const std::string work =
+      create_temp_directory(temp_base_for(dest), "openrom-chainzip-");
+  if (work.empty()) {
+    result.error = "Cannot create temporary directory.";
+    return result;
+  }
+  const fs::path root = from_utf8(work) / "rom";
+  auto cleanup = [&work]() {
+    std::error_code ec;
+    fs::remove_all(from_utf8(work), ec);
+  };
+  std::string error;
+  if (!extract_archive_safe(rom_archive, to_utf8(root), error, resolver)) {
+    result.error = error;
+    cleanup();
+    return result;
+  }
+  const std::string rom = find_rom_in_directory(to_utf8(root));
+  if (rom.empty()) {
+    result.error = "No ROM file found inside archive: " + rom_archive;
+    cleanup();
+    return result;
+  }
+  const std::string patched = rom + ".openrom-chain-out";
+  PatchChainOptions inner = options;
+  inner.overwrite = false;
+  PatchChainResult step =
+      patch_chain(rom, patch_paths, patched, inner, resolver);
+  if (!step.success) {
+    result.error = step.error;
+    fs::remove(from_utf8(patched), ec);
+    cleanup();
+    return result;
+  }
+  fs::remove(from_utf8(rom), ec);
+  fs::rename(from_utf8(patched), from_utf8(rom), ec);
+  if (ec) {
+    result.error = "Cannot replace ROM inside archive: " + ec.message();
+    cleanup();
+    return result;
+  }
+  if (!pack_directory_to_archive(to_utf8(root), dest, error, resolver)) {
+    result.error = error;
+    cleanup();
+    return result;
+  }
+  cleanup();
+  result.success = true;
+  result.format = step.format;
+  result.steps = step.steps;
+  result.output_path = dest;
+  return result;
+}
+
+}  // namespace
+
 PatchChainResult patch_chain(const std::string& rom_path,
                              const std::vector<std::string>& patch_paths,
                              const std::string& output_path,
@@ -1243,7 +1408,7 @@ PatchChainResult patch_chain(const std::string& rom_path,
   auto cleanup = [&temps]() {
     for (const auto& temp : temps) {
       std::error_code ec;
-      fs::remove(temp, ec);
+      fs::remove_all(temp, ec);
     }
   };
 
@@ -1256,7 +1421,50 @@ PatchChainResult patch_chain(const std::string& rom_path,
       result.error = "ROM file not found: " + rom_path;
       return result;
     }
+
+    std::vector<std::string> effective_patches;
+    for (const auto& patch : patch_paths) {
+      if (!is_archive_path(patch)) {
+        effective_patches.push_back(patch);
+        continue;
+      }
+      const std::string bundle_dir = create_temp_directory(
+          temp_base_for(output_path.empty() ? rom_path : output_path),
+          "openrom-patchbundle-");
+      if (bundle_dir.empty()) {
+        result.error = "Cannot create temporary directory.";
+        cleanup();
+        return result;
+      }
+      temps.push_back(from_utf8(bundle_dir));
+      std::string bundle_error;
+      if (!extract_archive_safe(patch, bundle_dir, bundle_error, resolver)) {
+        result.error = bundle_error;
+        cleanup();
+        return result;
+      }
+      const std::vector<std::string> found =
+          find_patches_in_directory(bundle_dir);
+      if (found.empty()) {
+        result.error = "No supported patch found in archive: " + patch;
+        cleanup();
+        return result;
+      }
+      effective_patches.insert(effective_patches.end(), found.begin(),
+                               found.end());
+    }
+    if (effective_patches.empty()) {
+      result.error = "No patches provided.";
+      return result;
+    }
+
     const std::string dest = options.overwrite ? rom_path : output_path;
+    if (is_archive_path(rom_path)) {
+      PatchChainResult archived = patch_chain_archive(
+          rom_path, effective_patches, dest, options, resolver);
+      cleanup();
+      return archived;
+    }
     const fs::path out = from_utf8(dest);
     fs::path workdir = out.parent_path();
     if (workdir.empty()) workdir = fs::current_path();
@@ -1293,11 +1501,11 @@ PatchChainResult patch_chain(const std::string& rom_path,
     temps.push_back(current);
     write_all(to_utf8(current), rom);
 
-    for (size_t i = 0; i < patch_paths.size(); ++i) {
+    for (size_t i = 0; i < effective_patches.size(); ++i) {
       fs::path next =
           workdir / (stem + ".openrom-chain-" + std::to_string(i + 1) + ".tmp");
       temps.push_back(next);
-      const PatchResult step = apply_patch(patch_paths[i], to_utf8(current),
+      const PatchResult step = apply_patch(effective_patches[i], to_utf8(current),
                                            to_utf8(next), options.ignore_checksum,
                                            resolver);
       if (!step.success) {
@@ -1346,6 +1554,27 @@ PatchChainResult patch_chain(const std::string& rom_path,
     cleanup();
     return result;
   }
+}
+
+std::string patch_output_path(const std::string& rom_path,
+                              const std::string& patch_path,
+                              const std::string& mode) {
+  const fs::path rom = from_utf8(rom_path);
+  const std::string dir = to_utf8(rom.parent_path());
+  const std::string ext = to_utf8(rom.extension());
+  const std::string stem = to_utf8(rom.stem());
+  const std::string key = lower_ascii(trim(mode));
+  std::string name;
+  if (key == "patch") {
+    std::string patch_stem = to_utf8(from_utf8(patch_path).stem());
+    if (patch_stem.empty()) patch_stem = stem;
+    name = patch_stem + ext;
+  } else if (key == "patched") {
+    name = stem + " (patched)" + ext;
+  } else {
+    name = stem + "_patched" + ext;
+  }
+  return dir.empty() ? name : to_utf8(from_utf8(dir) / from_utf8(name));
 }
 
 }  // namespace openrom

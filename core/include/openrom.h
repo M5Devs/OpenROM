@@ -222,6 +222,14 @@ OPENROM_CORE_API int openrom_build_patch(
     const char* original_path, const char* modified_path, const char* output_path,
     const char* format, const char* description, int image_type,
     OpenRomPatchBuildResult* out, OpenRomProgressCallback cb, void* user_data);
+// Builds one patch per modified ROM into `output_dir`. Returns a malloc'd JSON
+// object: {"built":N,"failed":M,"items":[{"modified_path":...,"success":...,
+// "format":...,"output_path":...,"output_size":...,"error":...}]}. Free with
+// openrom_free_string. Returns NULL on a fatal error (see openrom_last_error).
+OPENROM_CORE_API char* openrom_build_patch_batch(
+    const char* original_path, const char* const* modified_paths, int count,
+    const char* output_dir, const char* format, const char* description,
+    int image_type, OpenRomProgressCallback cb, void* user_data);
 OPENROM_CORE_API char* openrom_patch_format(const char* patch_path);
 OPENROM_CORE_API int openrom_is_supported_patch(const char* patch_path);
 OPENROM_CORE_API int openrom_compress(const char* input, const char* output_dir,

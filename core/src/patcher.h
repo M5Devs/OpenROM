@@ -57,4 +57,13 @@ PatchChainResult patch_chain(const std::string& rom_path,
                              const PatchChainOptions& options,
                              ToolResolver* resolver = nullptr);
 
+// Computes an output path for a patched ROM. `mode` is one of:
+//   "suffix"  -> "<rom stem>_patched<ext>" (default)
+//   "patched" -> "<rom stem> (patched)<ext>"
+//   "patch"   -> "<patch stem><ext>"
+// The result is placed in the ROM's directory.
+std::string patch_output_path(const std::string& rom_path,
+                              const std::string& patch_path,
+                              const std::string& mode);
+
 }  // namespace openrom

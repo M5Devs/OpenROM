@@ -1239,4 +1239,48 @@ class AppLocalizationsJa extends AppLocalizations {
   String pluginUiUnsupported(String type) {
     return '未対応の UI 要素: $type';
   }
+
+  @override
+  String get patcherOutputNaming => '出力名';
+
+  @override
+  String get patcherNamingSuffix => '接尾辞 (_patched)';
+
+  @override
+  String get patcherNamingPatched => '(patched)';
+
+  @override
+  String get patcherNamingPatch => 'パッチファイル名';
+
+  @override
+  String get patcherArchiveRom => 'アーカイブ — ROM はその場でパッチされます';
+
+  @override
+  String get patcherBatchBuild => 'バッチ作成';
+
+  @override
+  String get patcherBatchHint => '変更済み ROM ごとに 1 つのパッチを作成';
+
+  @override
+  String get patcherBatchModified => '変更済み ROM';
+
+  @override
+  String get patcherBatchAddFiles => 'ファイルを追加';
+
+  @override
+  String get patcherBatchEmpty => '変更済み ROM はまだ追加されていません。';
+
+  @override
+  String get patcherBatchOutputDir => '出力フォルダー';
+
+  @override
+  String get patcherBatchRun => 'パッチを作成';
+
+  @override
+  String get patcherBatchResults => 'バッチ結果';
+
+  @override
+  String patcherBatchSummary(int built, int failed) {
+    return '作成: $built • 失敗: $failed';
+  }
 }

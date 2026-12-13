@@ -649,6 +649,60 @@ char* openrom_patch_format(const char* patch_path) {
   return dup_string(openrom::patch_format_for_path(patch_path));
 }
 
+char* openrom_build_patch_batch(const char* original_path,
+                                const char* const* modified_paths, int count,
+                                const char* output_dir, const char* format,
+                                const char* description, int image_type,
+                                OpenRomProgressCallback cb, void* user_data) {
+  openrom::clear_error();
+  if (!original_path || !modified_paths || count <= 0 || !output_dir ||
+      !format) {
+    openrom::set_error(
+        "original_path, modified_paths, count, output_dir and format are required");
+    return nullptr;
+  }
+  try {
+    std::vector<std::string> modified;
+    modified.reserve(static_cast<size_t>(count));
+    for (int i = 0; i < count; ++i) {
+      if (!modified_paths[i]) {
+        openrom::set_error("modified path must not be null");
+        return nullptr;
+      }
+      modified.emplace_back(modified_paths[i]);
+    }
+    openrom::PatchBuildOptions options;
+    if (description && *description) options.description = description;
+    options.image_type = image_type;
+    openrom::PatchBuildBatchResult result;
+    openrom::build_patch_batch(
+        original_path, modified, output_dir, format, options, result,
+        reinterpret_cast<openrom::PatchBuildProgress>(cb), user_data);
+    nlohmann::json items = nlohmann::json::array();
+    for (const auto& item : result.items) {
+      items.push_back(nlohmann::json{{"modified_path", item.modified_path},
+                                     {"success", item.result.success},
+                                     {"format", item.result.format},
+                                     {"output_path", item.result.output_path},
+                                     {"manifest_path", item.result.manifest_path},
+                                     {"output_size", item.result.output_size},
+                                     {"error", item.result.error}});
+    }
+    nlohmann::json payload{{"success", result.success},
+                           {"built", result.built},
+                           {"failed", result.failed},
+                           {"error", result.error},
+                           {"items", items}};
+    if (!result.success && !result.error.empty()) {
+      openrom::set_error(result.error);
+    }
+    return dup_string(payload.dump());
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return nullptr;
+  }
+}
+
 int openrom_is_supported_patch(const char* patch_path) {
   if (!patch_path) return 0;
   return openrom::is_supported_patch(patch_path) ? 1 : 0;

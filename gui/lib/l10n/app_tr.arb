@@ -146,5 +146,19 @@
       }
     }
   },
-  "headerRemoverNoHeader": "No copier header detected."
+  "headerRemoverNoHeader": "No copier header detected.",
+  "patcherOutputNaming": "Çıktı adı",
+  "patcherNamingSuffix": "Sonek (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "Yama dosyası adı",
+  "patcherArchiveRom": "Arşiv — ROM yerinde yamalanır",
+  "patcherBatchBuild": "Toplu Oluşturma",
+  "patcherBatchHint": "Her değiştirilmiş ROM için bir yama oluştur",
+  "patcherBatchModified": "Değiştirilmiş ROM'lar",
+  "patcherBatchAddFiles": "Dosya Ekle",
+  "patcherBatchEmpty": "Henüz değiştirilmiş ROM eklenmedi.",
+  "patcherBatchOutputDir": "Çıktı Klasörü",
+  "patcherBatchRun": "Yama Oluştur",
+  "patcherBatchResults": "Toplu Sonuçlar",
+  "patcherBatchSummary": "Oluşturulan: {built} • Başarısız: {failed}"
 }

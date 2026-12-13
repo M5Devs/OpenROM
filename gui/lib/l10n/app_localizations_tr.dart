@@ -1260,4 +1260,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String pluginUiUnsupported(String type) {
     return 'Unsupported UI element: $type';
   }
+
+  @override
+  String get patcherOutputNaming => 'Çıktı adı';
+
+  @override
+  String get patcherNamingSuffix => 'Sonek (_patched)';
+
+  @override
+  String get patcherNamingPatched => '(patched)';
+
+  @override
+  String get patcherNamingPatch => 'Yama dosyası adı';
+
+  @override
+  String get patcherArchiveRom => 'Arşiv — ROM yerinde yamalanır';
+
+  @override
+  String get patcherBatchBuild => 'Toplu Oluşturma';
+
+  @override
+  String get patcherBatchHint => 'Her değiştirilmiş ROM için bir yama oluştur';
+
+  @override
+  String get patcherBatchModified => 'Değiştirilmiş ROM\'lar';
+
+  @override
+  String get patcherBatchAddFiles => 'Dosya Ekle';
+
+  @override
+  String get patcherBatchEmpty => 'Henüz değiştirilmiş ROM eklenmedi.';
+
+  @override
+  String get patcherBatchOutputDir => 'Çıktı Klasörü';
+
+  @override
+  String get patcherBatchRun => 'Yama Oluştur';
+
+  @override
+  String get patcherBatchResults => 'Toplu Sonuçlar';
+
+  @override
+  String patcherBatchSummary(int built, int failed) {
+    return 'Oluşturulan: $built • Başarısız: $failed';
+  }
 }

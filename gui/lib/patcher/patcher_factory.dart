@@ -23,10 +23,56 @@ class PatcherFactory {
     'xd',
     'vcdiff',
     'ssp',
+    'rup',
+    'bdf',
+    'bspatch',
+    'pmsr',
+    'mod',
   };
+
+  /// Archive containers that can hold a ROM (patched in place) or a patch.
+  static const Set<String> archiveExtensions = {'zip', '7z'};
+
+  /// Extensions offered by the patch picker: real patches plus .zip/.7z
+  /// bundles (the core extracts the contained patch).
+  static final Set<String> patchPickerExtensions = {
+    ...supportedExtensions,
+    ...archiveExtensions,
+  };
+
+  /// Patched-output naming modes surfaced in the UI.
+  static const List<String> outputNamingModes = ['suffix', 'patched', 'patch'];
 
   static String _extension(String path) =>
       p.extension(path).toLowerCase().replaceFirst('.', '');
+
+  /// Returns true if [path] is an archive that may contain a ROM.
+  static bool isArchiveRom(String path) =>
+      archiveExtensions.contains(_extension(path));
+
+  /// Returns true if [path] is a .zip/.7z that may contain a patch.
+  static bool isPatchBundle(String path) =>
+      archiveExtensions.contains(_extension(path));
+
+  /// Computes the patched output path for [romPath] using [mode]:
+  ///   suffix  -> `<rom>_patched<ext>`
+  ///   patched -> `<rom> (patched)<ext>`
+  ///   patch   -> `<patch name><ext>`
+  static String outputName(String romPath, String patchPath, String mode) {
+    final dir = p.dirname(romPath);
+    final ext = p.extension(romPath);
+    final stem = p.basenameWithoutExtension(romPath);
+    switch (mode) {
+      case 'patch':
+        final patchStem = p.basenameWithoutExtension(patchPath);
+        return p.join(dir, '${patchStem.isEmpty ? stem : patchStem}$ext');
+      case 'patched':
+        return p.join(dir, '$stem (patched)$ext');
+      case 'suffix':
+      default:
+        return p.join(dir, '${stem}_patched$ext');
+    }
+  }
 
   /// Returns true if [path] is an SSP patch (requires external binary).
   static bool isSspPatch(String path) => _extension(path) == 'ssp';
@@ -60,6 +106,18 @@ class PatcherFactory {
       case 'xd':
       case 'vcdiff':
         return 'xdelta';
+      case 'rup':
+        return 'RUP';
+      case 'bdf':
+      case 'bspatch':
+        return 'BSDiff';
+      case 'pmsr':
+        return 'PMSR';
+      case 'mod':
+        return 'MOD';
+      case 'zip':
+      case '7z':
+        return 'Archive';
       case 'ssp':
         return 'SSP (Saturn)';
       default:
