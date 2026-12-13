@@ -66,6 +66,11 @@ coverage, inspired by `DevYukine/rom-converto` (MIT).
 - Patch-format reference: `marcrobledo/RomPatcher.js` and
   `btimofeev/UniPatcher` (GPL-3.0-only).
 
+### AI Disclosure
+- This release was prepared with AI assistance (OpenHands agent) on behalf of
+  the maintainer. All code was reviewed and all builds verified through the
+  project's Quality Gate before release.
+
 ## [v4.4.0] - 2026-12-11
 
 ### Added
