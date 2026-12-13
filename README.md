@@ -439,9 +439,12 @@ Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) for guideline
 
 ## 🙏 Third-party Credits
 
-Parts of OpenROM are inspired by or derived from the following third-party project:
+Parts of OpenROM are inspired by or derived from the following third-party projects:
 
 - **DevYukine/rom-converto** (MIT License) — magic-byte detection patterns, matchers/converters, `--verify-after` and `--delete-source` CLI semantics, and platform-specific output naming. See [DevYukine/rom-converto](https://github.com/DevYukine/rom-converto).
+- **marcrobledo/RomPatcher.js** (GPL-3.0) — reference for the RUP (Ninja2), PMSR, classic XDelta1 and BSDiff patch formats. See [marcrobledo/RomPatcher.js](https://github.com/marcrobledo/RomPatcher.js).
+- **btimofeev/UniPatcher** (GPL-3.0) — reference for checksum fixers (SNES/GB/GBA/Mega Drive/SMS/N64) and header injection. See [btimofeev/UniPatcher](https://github.com/btimofeev/UniPatcher).
+- **bzip2 1.0.8** (BSD-style) — bundled decompressor/compressor used by the BSDiff patcher, vendored under `core/third_party/bz2/`. See [bzip2](https://sourceware.org/bzip2/).
 
 ## 📄 License
 

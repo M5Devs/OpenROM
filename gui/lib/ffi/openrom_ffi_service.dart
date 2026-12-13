@@ -179,6 +179,45 @@ class OpenRomFfiService {
         'ignoreChecksum': ignoreChecksum,
       });
 
+  Future<Map<String, dynamic>> patchChain({
+    required String romPath,
+    required List<String> patchPaths,
+    required String outputPath,
+    bool ignoreChecksum = false,
+    bool overwrite = false,
+    bool fixChecksum = false,
+    String headerMode = '',
+    String checksumSystem = '',
+  }) =>
+      _run<Map<String, dynamic>>('patchChain', {
+        'romPath': romPath,
+        'patchPaths': patchPaths,
+        'outputPath': outputPath,
+        'ignoreChecksum': ignoreChecksum,
+        'overwrite': overwrite,
+        'fixChecksum': fixChecksum,
+        'headerMode': headerMode,
+        'checksumSystem': checksumSystem,
+      });
+
+  Future<String> addHeader(String path,
+          {String? outputDir, required String type, bool backup = true}) =>
+      _run<String>('addHeader', {
+        'path': path,
+        'outputDir': outputDir ?? '',
+        'type': type,
+        'backup': backup,
+      });
+
+  Future<Map<String, dynamic>> fixChecksum(String path,
+          {String? outputDir, String system = '', bool backup = true}) =>
+      _run<Map<String, dynamic>>('fixChecksum', {
+        'path': path,
+        'outputDir': outputDir ?? '',
+        'system': system,
+        'backup': backup,
+      });
+
   Future<Map<String, dynamic>> buildPatch({
     required String originalPath,
     required String modifiedPath,
@@ -452,6 +491,12 @@ dynamic _dispatch(
       return _extract(b, a, send);
     case 'patch':
       return _patch(b, a);
+    case 'patchChain':
+      return _patchChain(b, a);
+    case 'addHeader':
+      return _addHeader(b, a);
+    case 'fixChecksum':
+      return _fixChecksum(b, a);
     case 'buildPatch':
       return _buildPatch(b, a, send);
     case 'mameAudit':
@@ -729,6 +774,73 @@ Map<String, dynamic> _patch(OpenRomBindings b, Map<String, Object?> a) {
     if (ok == 0) throw StateError(_str(r.error));
     return {'success': true, 'format': _str(r.format)};
   } finally {
+    calloc.free(out);
+  }
+}
+
+String _addHeader(OpenRomBindings b, Map<String, Object?> a) {
+  final raw = malloc<Uint8>(1024);
+  final out = raw.cast<Utf8>();
+  try {
+    final ok = b.addHeader(a['path'] as String, a['outputDir'] as String,
+        a['type'] as String, (a['backup'] as bool) ? 1 : 0, out, 1023);
+    if (ok == 0) throw StateError(b.lastError());
+    return _chars(out, 1023);
+  } finally {
+    calloc.free(out);
+  }
+}
+
+Map<String, dynamic> _fixChecksum(OpenRomBindings b, Map<String, Object?> a) {
+  final out = calloc<OpenRomChecksumResult>();
+  try {
+    final ok = b.fixChecksum(a['path'] as String, a['outputDir'] as String,
+        a['system'] as String, (a['backup'] as bool) ? 1 : 0, out);
+    final r = out.ref;
+    if (ok == 0) throw StateError(_str(r.error));
+    return {
+      'fixed': r.fixed != 0,
+      'changed': r.changed != 0,
+      'system': _str(r.system),
+    };
+  } finally {
+    calloc.free(out);
+  }
+}
+
+Map<String, dynamic> _patchChain(OpenRomBindings b, Map<String, Object?> a) {
+  final out = calloc<OpenRomPatchChainResult>();
+  final opts = calloc<OpenRomPatchChainOptions>();
+  Pointer<Utf8> headerPtr = nullptr;
+  Pointer<Utf8> systemPtr = nullptr;
+  try {
+    final header = (a['headerMode'] as String?) ?? '';
+    final system = (a['checksumSystem'] as String?) ?? '';
+    if (header.isNotEmpty) {
+      headerPtr = header.toNativeUtf8();
+      opts.ref.headerMode = headerPtr;
+    }
+    if (system.isNotEmpty) {
+      systemPtr = system.toNativeUtf8();
+      opts.ref.checksumSystem = systemPtr;
+    }
+    opts.ref.ignoreChecksum = (a['ignoreChecksum'] as bool) ? 1 : 0;
+    opts.ref.overwrite = (a['overwrite'] as bool) ? 1 : 0;
+    opts.ref.fixChecksum = (a['fixChecksum'] as bool) ? 1 : 0;
+    final patches = (a['patchPaths'] as List).cast<String>();
+    final ok = b.patchChain(a['romPath'] as String, patches,
+        a['outputPath'] as String, opts, out);
+    final r = out.ref;
+    if (ok == 0) throw StateError(_str(r.error));
+    return {
+      'success': true,
+      'format': _str(r.format),
+      'output_path': _arrayStr(r.outputPath, 1024),
+    };
+  } finally {
+    if (headerPtr != nullptr) malloc.free(headerPtr);
+    if (systemPtr != nullptr) malloc.free(systemPtr);
+    calloc.free(opts);
     calloc.free(out);
   }
 }

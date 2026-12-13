@@ -74,6 +74,39 @@ final class OpenRomPatchBuildResult extends Struct {
   external Array<Uint8> error;
 }
 
+final class OpenRomChecksumResult extends Struct {
+  @Int32()
+  external int fixed;
+  @Int32()
+  external int changed;
+  @Array(16)
+  external Array<Uint8> system;
+  @Array(512)
+  external Array<Uint8> error;
+}
+
+final class OpenRomPatchChainOptions extends Struct {
+  @Int32()
+  external int ignoreChecksum;
+  @Int32()
+  external int overwrite;
+  @Int32()
+  external int fixChecksum;
+  external Pointer<Utf8> headerMode;
+  external Pointer<Utf8> checksumSystem;
+}
+
+final class OpenRomPatchChainResult extends Struct {
+  @Int32()
+  external int success;
+  @Array(32)
+  external Array<Uint8> format;
+  @Array(1024)
+  external Array<Uint8> outputPath;
+  @Array(512)
+  external Array<Uint8> error;
+}
+
 final class OpenRomPluginActionResult extends Struct {
   @Int32()
   external int success;
@@ -238,6 +271,28 @@ typedef _RemoveHeaderC = Int32 Function(
     Pointer<Utf8>, Pointer<Utf8>, Int32, Pointer<Utf8>, Size);
 typedef _RemoveHeaderD = int Function(
     Pointer<Utf8>, Pointer<Utf8>, int, Pointer<Utf8>, int);
+typedef _AddHeaderC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>,
+    Pointer<Utf8>, Int32, Pointer<Utf8>, Size);
+typedef _AddHeaderD = int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
+    int, Pointer<Utf8>, int);
+typedef _FixChecksumC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>,
+    Pointer<Utf8>, Int32, Pointer<OpenRomChecksumResult>);
+typedef _FixChecksumD = int Function(Pointer<Utf8>, Pointer<Utf8>,
+    Pointer<Utf8>, int, Pointer<OpenRomChecksumResult>);
+typedef _PatchChainC = Int32 Function(
+    Pointer<Utf8>,
+    Pointer<Pointer<Utf8>>,
+    Int32,
+    Pointer<Utf8>,
+    Pointer<OpenRomPatchChainOptions>,
+    Pointer<OpenRomPatchChainResult>);
+typedef _PatchChainD = int Function(
+    Pointer<Utf8>,
+    Pointer<Pointer<Utf8>>,
+    int,
+    Pointer<Utf8>,
+    Pointer<OpenRomPatchChainOptions>,
+    Pointer<OpenRomPatchChainResult>);
 typedef _MameC = Pointer<Utf8> Function(
     Pointer<Utf8>, Pointer<Utf8>, Int32, Int32, Int32, Int32);
 typedef _MameD = Pointer<Utf8> Function(
@@ -304,6 +359,12 @@ class OpenRomBindings {
       _lib.lookupFunction<_MergeC, _MergeD>('openrom_merge_bins_ex');
   late final _RemoveHeaderD _removeHeader = _lib
       .lookupFunction<_RemoveHeaderC, _RemoveHeaderD>('openrom_remove_header');
+  late final _AddHeaderD _addHeader =
+      _lib.lookupFunction<_AddHeaderC, _AddHeaderD>('openrom_add_header');
+  late final _FixChecksumD _fixChecksum =
+      _lib.lookupFunction<_FixChecksumC, _FixChecksumD>('openrom_fix_checksum');
+  late final _PatchChainD _patchChain =
+      _lib.lookupFunction<_PatchChainC, _PatchChainD>('openrom_patch_chain');
   late final _FiveStrD _pluginInit =
       _lib.lookupFunction<_FiveStrC, _FiveStrD>('openrom_plugin_init_json');
   late final _TwoStrD _pluginValidate =
@@ -607,6 +668,64 @@ class OpenRomBindings {
     } finally {
       malloc.free(a);
       malloc.free(b);
+    }
+  }
+
+  int addHeader(String path, String outDir, String type, int backup,
+      Pointer<Utf8> out, int len) {
+    _clear();
+    final a = path.toNativeUtf8();
+    final b = outDir.toNativeUtf8();
+    final c = type.toNativeUtf8();
+    try {
+      return _addHeader(a, b, c, backup, out, len);
+    } finally {
+      malloc.free(a);
+      malloc.free(b);
+      malloc.free(c);
+    }
+  }
+
+  int fixChecksum(String path, String outDir, String system, int backup,
+      Pointer<OpenRomChecksumResult> out) {
+    _clear();
+    final a = path.toNativeUtf8();
+    final b = outDir.toNativeUtf8();
+    final c = system.toNativeUtf8();
+    try {
+      return _fixChecksum(a, b, c, backup, out);
+    } finally {
+      malloc.free(a);
+      malloc.free(b);
+      malloc.free(c);
+    }
+  }
+
+  int patchChain(
+      String rom,
+      List<String> patches,
+      String outPath,
+      Pointer<OpenRomPatchChainOptions> options,
+      Pointer<OpenRomPatchChainResult> result) {
+    _clear();
+    final r = rom.toNativeUtf8();
+    final o = outPath.toNativeUtf8();
+    final ptrs = calloc<Pointer<Utf8>>(patches.length);
+    final allocated = <Pointer<Utf8>>[];
+    try {
+      for (var i = 0; i < patches.length; i++) {
+        final p = patches[i].toNativeUtf8();
+        allocated.add(p);
+        ptrs[i] = p;
+      }
+      return _patchChain(r, ptrs, patches.length, o, options, result);
+    } finally {
+      for (final p in allocated) {
+        malloc.free(p);
+      }
+      calloc.free(ptrs);
+      malloc.free(r);
+      malloc.free(o);
     }
   }
 

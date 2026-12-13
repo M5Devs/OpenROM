@@ -13,6 +13,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--simd` or `--no-simd` is passed explicitly. Previously the key was declared
   but ignored because only string values were loaded.
 
+## [v4.5.0] - 2026-12-11
+
+Feature release focused on patching power tools and broader patch-format
+coverage, inspired by `DevYukine/rom-converto` (MIT).
+
+### Added
+- **Multi-patch queue (sequential patching).** Apply several patches to one ROM
+  in order and write a single output. New `patch_chain()` core API,
+  `openrom_patch_chain` C ABI, `--patch-chain <rom> <out> <patch...>` CLI, and
+  `PatcherService.applyPatchChain` in the Flutter layer. Options include
+  ignoring checksums, in-place `--overwrite`, a post-chain `--fix-checksum`,
+  and header handling (`--header auto|strip|add:smc|add:ines|add:fds|add:lnx`)
+  that strips a copier header before patching and reinserts it afterwards.
+- **In-app checksum fixers (`fix_checksum`).** Recomputes and rewrites internal
+  checksums for SNES (LoROM/HiROM, 512-byte copier-header aware), Game Boy,
+  Game Boy Advance, Mega Drive/Genesis, Master System/Game Gear, and Nintendo
+  64 (CIC 6101/6102/6103/6105/6106 bootcode detection). Exposed via
+  `openrom_fix_checksum`, `--fix-checksum`, and the FFI bindings.
+- **Manual header injection (`add_header`).** Prepends a copier/emulator header
+  (`.smc` 512-byte, iNES, FDS, Lynx) via `openrom_add_header` and
+  `--add-header <file> --type <smc|ines|fds|lnx>`, complementing
+  `--remove-header`.
+- **New patch formats.** RUP (Ninja2, forward apply), PMSR/`.mod` (Paper Mario
+  Star Rod), classic XDelta1 simple streams (decoded natively, no external
+  tool), and BSDiff `.bdf`/`.bsdiff`.
+- **Bundled bzip2 1.0.8** (`core/third_party/bz2/`) to decode BSDiff's bzip2
+  blocks without a system dependency.
+
+### Changed
+- XDelta detection now distinguishes classic XDelta1 (`%XDELTA%` simple
+  streams), decoded natively, from VCDIFF `.xdelta`, which still uses
+  `xdelta3`.
+- `patch_format_for_path` recognises `rup`, `bdf`/`bspatch`, and `pmsr`/`mod`.
+
+### Credits
+- Feature inspiration: `DevYukine/rom-converto` (MIT).
+- Patch-format reference: `marcrobledo/RomPatcher.js` and
+  `btimofeev/UniPatcher` (GPL-3.0-only).
+
 ## [v4.4.0] - 2026-12-11
 
 ### Added

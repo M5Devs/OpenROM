@@ -23,6 +23,13 @@ void print_help() {
       << "  --generate-cue <bin> [--output <dir>]\n"
       << "  --detect-header <file>          NES/SNES/GB header detection\n"
       << "  --remove-header <file> [--output <dir>] [--no-backup]\n"
+      << "  --add-header <file> --type <smc|ines|fds|lnx> [--output <dir>] [--no-backup]\n"
+      << "  --fix-checksum <file> [--output <dir>] [--system <snes|gb|md|n64|gba|sms|gg>]\n"
+      << "                                  [--no-backup]\n"
+      << "  --patch-chain <rom> <out> <patch1> [patch2 ...]\n"
+      << "                                  [--ignore-checksum] [--overwrite] [--fix-checksum]\n"
+      << "                                  [--header auto|strip|add:smc|add:ines]\n"
+      << "                                  [--checksum-system <s>]\n"
       << "  --trim-nds <file> [--output <dir>] [--untrim]\n"
       << "                  Trim or restore Nintendo DS (.nds) padding from header ROM size\n"
       << "  --organize <frontend> <folder> --output <dir> [--dry-run]\n"
@@ -229,6 +236,74 @@ int main(int argc, char** argv) {
       return fail("header removal failed");
     }
     std::cout << path << "\n";
+    return 0;
+  }
+
+  if (command == "--add-header" && args.size() >= 2) {
+    const std::string output = option_value(args, "--output");
+    const std::string type = option_value(args, "--type");
+    if (type.empty()) {
+      std::cerr << "--add-header requires --type <smc|ines|fds|lnx>\n";
+      return 1;
+    }
+    char path[OPENROM_PATH_MAX]{};
+    if (!openrom_add_header(args[1].c_str(),
+                            output.empty() ? nullptr : output.c_str(),
+                            type.c_str(), has_flag(args, "--no-backup") ? 0 : 1,
+                            path, sizeof(path))) {
+      return fail("header addition failed");
+    }
+    std::cout << path << "\n";
+    return 0;
+  }
+
+  if (command == "--fix-checksum" && args.size() >= 2) {
+    const std::string output = option_value(args, "--output");
+    const std::string system = option_value(args, "--system");
+    OpenRomChecksumResult result{};
+    if (!openrom_fix_checksum(args[1].c_str(),
+                              output.empty() ? nullptr : output.c_str(),
+                              system.empty() ? nullptr : system.c_str(),
+                              has_flag(args, "--no-backup") ? 0 : 1, &result)) {
+      return fail("checksum fix failed");
+    }
+    std::cout << "System: " << result.system << "\n"
+              << "Changed: " << (result.changed ? "true" : "false") << "\n";
+    return 0;
+  }
+
+  if (command == "--patch-chain" && args.size() >= 4) {
+    const std::string rom = args[1];
+    const std::string out = args[2];
+    std::vector<std::string> patches;
+    for (size_t i = 3; i < args.size(); ++i) {
+      if (args[i].rfind("--", 0) == 0) continue;  // skip flags
+      patches.push_back(args[i]);
+    }
+    if (patches.empty()) {
+      std::cerr << "--patch-chain requires at least one patch file\n";
+      return 1;
+    }
+    const std::string header = option_value(args, "--header");
+    const std::string checksum_system = option_value(args, "--checksum-system");
+    OpenRomPatchChainOptions options{};
+    options.ignore_checksum = has_flag(args, "--ignore-checksum") ? 1 : 0;
+    options.overwrite = has_flag(args, "--overwrite") ? 1 : 0;
+    options.fix_checksum = has_flag(args, "--fix-checksum") ? 1 : 0;
+    options.header_mode = header.empty() ? nullptr : header.c_str();
+    options.checksum_system =
+        checksum_system.empty() ? nullptr : checksum_system.c_str();
+    std::vector<const char*> patch_ptrs;
+    patch_ptrs.reserve(patches.size());
+    for (const auto& p : patches) patch_ptrs.push_back(p.c_str());
+    OpenRomPatchChainResult result{};
+    if (!openrom_patch_chain(rom.c_str(), patch_ptrs.data(),
+                             static_cast<int>(patch_ptrs.size()), out.c_str(),
+                             &options, &result)) {
+      return fail("patch chain failed");
+    }
+    std::cout << "Patched (" << result.format << "): " << result.output_path
+              << "\n";
     return 0;
   }
 

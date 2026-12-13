@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "common.h"
+#include "checksum.h"
 #include "detector.h"
 #include "hash.h"
 #include "modules.h"
@@ -358,6 +359,102 @@ int openrom_remove_header(const char* path, const char* output_dir, int backup,
     return 1;
   } catch (const std::exception& e) {
     openrom::set_error(e.what());
+    return 0;
+  }
+}
+
+int openrom_add_header(const char* path, const char* output_dir,
+                       const char* header_type, int backup, char* out_path,
+                       size_t out_len) {
+  openrom::clear_error();
+  if (!path || !header_type) {
+    openrom::set_error("path and header_type must not be null");
+    return 0;
+  }
+  try {
+    const std::string result = openrom::add_header(
+        path, output_dir ? output_dir : "", header_type, backup != 0);
+    copy_buf(out_path, out_len, result);
+    return 1;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return 0;
+  }
+}
+
+int openrom_fix_checksum(const char* path, const char* output_dir,
+                         const char* system, int backup,
+                         OpenRomChecksumResult* out) {
+  openrom::clear_error();
+  if (!path || !out) {
+    openrom::set_error("path and out must not be null");
+    return 0;
+  }
+  try {
+    const openrom::ChecksumFixResult result = openrom::fix_checksum_file(
+        path, output_dir ? output_dir : "", system ? system : "", backup != 0);
+    std::memset(out, 0, sizeof(*out));
+    out->fixed = result.fixed ? 1 : 0;
+    out->changed = result.changed ? 1 : 0;
+    copy_buf(out->system, sizeof(out->system), result.system);
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.error.empty()) {
+      openrom::set_error(result.error);
+      return 0;
+    }
+    return 1;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
+    return 0;
+  }
+}
+
+int openrom_patch_chain(const char* rom_path, const char* const* patch_paths,
+                        int patch_count, const char* output_path,
+                        const OpenRomPatchChainOptions* options,
+                        OpenRomPatchChainResult* out) {
+  openrom::clear_error();
+  if (!rom_path || !output_path || !patch_paths || patch_count <= 0 || !out) {
+    openrom::set_error(
+        "rom_path, output_path, patch_paths, patch_count and out are required");
+    return 0;
+  }
+  try {
+    openrom::PatchChainOptions opts;
+    if (options) {
+      opts.ignore_checksum = options->ignore_checksum != 0;
+      opts.overwrite = options->overwrite != 0;
+      opts.fix_checksum = options->fix_checksum != 0;
+      if (options->header_mode) opts.header_mode = options->header_mode;
+      if (options->checksum_system) opts.checksum_system = options->checksum_system;
+    }
+    std::vector<std::string> patches;
+    patches.reserve(static_cast<size_t>(patch_count));
+    for (int i = 0; i < patch_count; ++i) {
+      if (!patch_paths[i]) {
+        openrom::set_error("patch path must not be null");
+        return 0;
+      }
+      patches.emplace_back(patch_paths[i]);
+    }
+    const openrom::PatchChainResult result =
+        openrom::patch_chain(rom_path, patches, output_path, opts, nullptr);
+    std::memset(out, 0, sizeof(*out));
+    out->success = result.success ? 1 : 0;
+    copy_buf(out->format, sizeof(out->format), result.format);
+    copy_buf(out->output_path, sizeof(out->output_path), result.output_path);
+    copy_buf(out->error, sizeof(out->error), result.error);
+    if (!result.success) {
+      openrom::set_error(result.error);
+      return 0;
+    }
+    return 1;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    std::memset(out, 0, sizeof(*out));
+    copy_buf(out->error, sizeof(out->error), e.what());
     return 0;
   }
 }

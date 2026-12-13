@@ -44,6 +44,12 @@ std::optional<HeaderInfo> detect_header(const std::string& path);
 std::string remove_header(const std::string& path, const std::string& output_dir,
                           bool backup);
 
+// Prepends a copier/emulator header to a ROM. `header_type` is one of
+// "smc" (512-byte SNES copier), "ines" (16-byte iNES), "fds" (16-byte fwNES),
+// or "lnx" (64-byte LNX). Returns the path to the produced file.
+std::string add_header(const std::string& path, const std::string& output_dir,
+                       const std::string& header_type, bool backup);
+
 // ── Nintendo DS trim / untrim ──────────────────────────────────────────
 // Reads the ROM-size field at NDS header offset 0x10C and strips trailing
 // 0xFF/0x00 padding (trim), or restores padding up to the original cart size

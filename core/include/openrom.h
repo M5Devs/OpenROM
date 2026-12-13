@@ -18,7 +18,7 @@ extern "C" {
 #  define OPENROM_CORE_API __attribute__((visibility("default")))
 #endif
 
-#define OPENROM_CORE_VERSION "4.3.2"
+#define OPENROM_CORE_VERSION "4.5.0"
 #define OPENROM_PATH_MAX 1024
 
 typedef void (*OpenRomProgressCallback)(double percent, void* user_data);
@@ -143,6 +143,45 @@ OPENROM_CORE_API int openrom_generate_cue(const char* bin_path, const char* outp
 OPENROM_CORE_API int openrom_detect_header(const char* path, OpenRomHeaderInfo* out);
 OPENROM_CORE_API int openrom_remove_header(const char* path, const char* output_dir,
                                            int backup, char* out_path, size_t out_len);
+
+/// Prepends a copier/emulator header (smc/ines/fds/lnx) to a ROM.
+OPENROM_CORE_API int openrom_add_header(const char* path, const char* output_dir,
+                                        const char* header_type, int backup,
+                                        char* out_path, size_t out_len);
+
+typedef struct OpenRomChecksumResult {
+  int fixed;
+  int changed;
+  char system[16];
+  char error[512];
+} OpenRomChecksumResult;
+
+/// Rewrites the internal checksum of a ROM (auto-detected or `system`-forced).
+OPENROM_CORE_API int openrom_fix_checksum(const char* path, const char* output_dir,
+                                          const char* system, int backup,
+                                          OpenRomChecksumResult* out);
+
+typedef struct OpenRomPatchChainOptions {
+  int ignore_checksum;
+  int overwrite;
+  int fix_checksum;
+  const char* header_mode;      // NULL or "" for none; "auto"/"strip"/"add:smc"...
+  const char* checksum_system;  // NULL or "" for auto-detection
+} OpenRomPatchChainOptions;
+
+typedef struct OpenRomPatchChainResult {
+  int success;
+  char format[32];
+  char output_path[OPENROM_PATH_MAX];
+  char error[512];
+} OpenRomPatchChainResult;
+
+/// Applies multiple patches sequentially onto one ROM, writing a single output.
+OPENROM_CORE_API int openrom_patch_chain(const char* rom_path,
+                                         const char* const* patch_paths,
+                                         int patch_count, const char* output_path,
+                                         const OpenRomPatchChainOptions* options,
+                                         OpenRomPatchChainResult* out);
 
 typedef struct OpenRomNdsTrimResult {
   char output_path[OPENROM_PATH_MAX];

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(openrom VERSION 4.4.0 LANGUAGES C CXX)
+project(openrom VERSION 4.5.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,6 +16,8 @@ add_library(openrom SHARED
   src/converter.cpp
   src/patcher.cpp
   src/patch_builder.cpp
+  src/checksum.cpp
+  src/bz2_decompress.cpp
   src/zip.cpp
   src/compressor.cpp
   src/xml.cpp
@@ -24,6 +26,13 @@ add_library(openrom SHARED
   src/renamer.cpp
   src/plugin.cpp
   src/watch_folder.cpp
+  third_party/bz2/decompress.c
+  third_party/bz2/bzlib.c
+  third_party/bz2/compress.c
+  third_party/bz2/blocksort.c
+  third_party/bz2/huffman.c
+  third_party/bz2/crctable.c
+  third_party/bz2/randtable.c
   third_party/miniz/miniz.c
   third_party/miniz/miniz_tdef.c
   third_party/miniz/miniz_tinfl.c
@@ -31,7 +40,7 @@ add_library(openrom SHARED
 )
 target_include_directories(openrom
   PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
-  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz ${CMAKE_CURRENT_SOURCE_DIR}/third_party
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/miniz ${CMAKE_CURRENT_SOURCE_DIR}/third_party ${CMAKE_CURRENT_SOURCE_DIR}/third_party/bz2
 )
 target_compile_definitions(openrom PRIVATE OPENROM_CORE_BUILD)
 set_target_properties(openrom PROPERTIES
@@ -94,6 +103,7 @@ add_executable(openrom_core_tests
   tests/test_argument_parsing.cpp
   tests/test_converter.cpp
   tests/test_patcher.cpp
+  tests/test_patcher_upgrades.cpp
   tests/test_patch_builder.cpp
   tests/test_compressor.cpp
   tests/test_process.cpp
@@ -105,7 +115,7 @@ add_executable(openrom_core_tests
   tests/test_watch_folder.cpp
   tests/test_phase3_c_api.cpp
 )
-target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+target_include_directories(openrom_core_tests PRIVATE ${catch2_header_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/third_party ${CMAKE_CURRENT_SOURCE_DIR}/third_party/bz2)
 target_link_libraries(openrom_core_tests PRIVATE openrom)
 
 add_test(NAME cpp_unit COMMAND openrom_core_tests)

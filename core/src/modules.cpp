@@ -396,6 +396,85 @@ std::string remove_header(const std::string& path, const std::string& output_dir
   return to_utf8(clean);
 }
 
+std::string add_header(const std::string& path, const std::string& output_dir,
+                       const std::string& header_type, bool backup) {
+  const fs::path file = from_utf8(path);
+  if (!path_exists(file)) {
+    throw std::runtime_error("ROM file not found: " + path);
+  }
+  const std::string type = lower_ascii(trim(header_type));
+  std::vector<uint8_t> header;
+  if (type == "smc" || type == "snes" || type == "sfc") {
+    header.assign(512, 0);
+  } else if (type == "ines" || type == "nes") {
+    header.assign(16, 0);
+    header[0] = 'N';
+    header[1] = 'E';
+    header[2] = 'S';
+    header[3] = 0x1A;
+  } else if (type == "fds" || type == "fwnes") {
+    header.assign(16, 0);
+    header[0] = 'F';
+    header[1] = 'D';
+    header[2] = 'S';
+    header[3] = 0x1A;
+    const uint64_t size = path_size(file);
+    header[4] = static_cast<uint8_t>((size / 65500) & 0xFF);
+  } else if (type == "lnx" || type == "lynx") {
+    header.assign(64, 0);
+    header[0] = 'L';
+    header[1] = 'Y';
+    header[2] = 'N';
+    header[3] = 'X';
+    const uint64_t pages = (path_size(file) + 0xFF) / 0x100;
+    header[4] = static_cast<uint8_t>(pages & 0xFF);
+    header[5] = static_cast<uint8_t>((pages >> 8) & 0xFF);
+  } else {
+    throw std::runtime_error(
+        "Unknown header type '" + header_type +
+        "' (expected smc, ines, fds or lnx).");
+  }
+
+  const fs::path target_dir =
+      output_dir.empty() ? fs::weakly_canonical(file).parent_path()
+                         : from_utf8(output_dir);
+  fs::create_directories(target_dir);
+  const fs::path target = target_dir / file.filename();
+
+  if (backup && fs::weakly_canonical(target) == fs::weakly_canonical(file)) {
+    const fs::path bak = fs::path(path + ".bak");
+    if (!path_exists(bak)) {
+      std::error_code ec;
+      fs::copy_file(file, bak, fs::copy_options::overwrite_existing, ec);
+    }
+  }
+
+  const fs::path temp = fs::path(to_utf8(target) + ".tmp");
+  {
+    std::ifstream in(file, std::ios::binary);
+    std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+    if (!in || !out) {
+      throw std::runtime_error("Failed to add header: " + path);
+    }
+    out.write(reinterpret_cast<const char*>(header.data()),
+              static_cast<std::streamsize>(header.size()));
+    std::vector<char> buffer(1024 * 1024);
+    while (in) {
+      in.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
+      const auto got = in.gcount();
+      if (got <= 0) break;
+      out.write(buffer.data(), got);
+    }
+  }
+  std::error_code ec;
+  fs::rename(temp, target, ec);
+  if (ec) {
+    fs::copy_file(temp, target, fs::copy_options::overwrite_existing, ec);
+    fs::remove(temp, ec);
+  }
+  return to_utf8(target);
+}
+
 namespace {
 
 // Reads the ROM-size field (big-endian u32) at NDS header offset 0x10C.

@@ -32,6 +32,41 @@ class PatcherService {
     }
   }
 
+  /// Applies several patches to one ROM in order, writing a single output.
+  Future<PatchChainReport> applyPatchChain({
+    required String romPath,
+    required List<String> patchPaths,
+    required String outputPath,
+    bool ignoreChecksum = false,
+    bool overwrite = false,
+    bool fixChecksum = false,
+    String headerMode = '',
+    String checksumSystem = '',
+  }) async {
+    try {
+      final result = await OpenRomFfiService.instance.patchChain(
+        romPath: romPath,
+        patchPaths: patchPaths,
+        outputPath: outputPath,
+        ignoreChecksum: ignoreChecksum,
+        overwrite: overwrite,
+        fixChecksum: fixChecksum,
+        headerMode: headerMode,
+        checksumSystem: checksumSystem,
+      );
+      return PatchChainReport(
+        format: result['format'] as String? ?? '',
+        outputPath: result['output_path'] as String? ?? outputPath,
+      );
+    } catch (e) {
+      if (e is OpenROMException) rethrow;
+      throw OpenROMException(
+        OpenROMError.conversionFailed,
+        details: e.toString(),
+      );
+    }
+  }
+
   /// Apply an SSP patch via the `saturn-patcher` tool.
   ///
   /// SSP patches the BIN file in-place — no output file is created.

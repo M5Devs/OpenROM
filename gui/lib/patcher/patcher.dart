@@ -41,3 +41,14 @@ class PatchReport {
 
   const PatchReport({required this.format, this.checks = const []});
 }
+
+/// Outcome of applying a sequence of patches to a single ROM.
+class PatchChainReport {
+  /// Format label of the last patch that was applied.
+  final String format;
+
+  /// Path of the file written by the chain.
+  final String outputPath;
+
+  const PatchChainReport({required this.format, required this.outputPath});
+}

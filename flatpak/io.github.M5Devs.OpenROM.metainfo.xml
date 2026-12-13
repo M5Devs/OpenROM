@@ -92,6 +92,14 @@
   </screenshots>
 
   <releases>
+    <release version="4.5.0" date="2026-12-11">
+      <description>
+        <p>Feature release: multi-patch queue (sequential patch chaining), in-app
+        checksum fixers (SNES/GB/GBA/Mega Drive/Master System/N64), manual header
+        injection, and new patch formats (RUP, PMSR, classic XDelta1, BSDiff).
+        See the GitHub Release notes for the full changelog.</p>
+      </description>
+    </release>
     <release version="4.4.0" date="2026-12-11">
       <description>
         <p>Major release: v4.4.0 brings the complete C++17 core rewrite (libopenrom with C ABI
