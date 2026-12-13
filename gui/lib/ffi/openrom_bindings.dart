@@ -271,10 +271,10 @@ typedef _RemoveHeaderC = Int32 Function(
     Pointer<Utf8>, Pointer<Utf8>, Int32, Pointer<Utf8>, Size);
 typedef _RemoveHeaderD = int Function(
     Pointer<Utf8>, Pointer<Utf8>, int, Pointer<Utf8>, int);
-typedef _AddHeaderC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>,
-    Pointer<Utf8>, Int32, Pointer<Utf8>, Size);
-typedef _AddHeaderD = int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>,
-    int, Pointer<Utf8>, int);
+typedef _AddHeaderC = Int32 Function(
+    Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Int32, Pointer<Utf8>, Size);
+typedef _AddHeaderD = int Function(
+    Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int, Pointer<Utf8>, int);
 typedef _FixChecksumC = Int32 Function(Pointer<Utf8>, Pointer<Utf8>,
     Pointer<Utf8>, Int32, Pointer<OpenRomChecksumResult>);
 typedef _FixChecksumD = int Function(Pointer<Utf8>, Pointer<Utf8>,

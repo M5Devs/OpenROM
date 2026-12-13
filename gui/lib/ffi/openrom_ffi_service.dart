@@ -828,8 +828,8 @@ Map<String, dynamic> _patchChain(OpenRomBindings b, Map<String, Object?> a) {
     opts.ref.overwrite = (a['overwrite'] as bool) ? 1 : 0;
     opts.ref.fixChecksum = (a['fixChecksum'] as bool) ? 1 : 0;
     final patches = (a['patchPaths'] as List).cast<String>();
-    final ok = b.patchChain(a['romPath'] as String, patches,
-        a['outputPath'] as String, opts, out);
+    final ok = b.patchChain(
+        a['romPath'] as String, patches, a['outputPath'] as String, opts, out);
     final r = out.ref;
     if (ok == 0) throw StateError(_str(r.error));
     return {
