@@ -164,6 +164,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get patcherChecksumSkipped => '已跳过';
 
   @override
+  String get patcherQueueTab => '补丁队列';
+
+  @override
+  String get patcherQueueAddPatch => '添加补丁';
+
+  @override
+  String get patcherQueueEmpty => '添加补丁以按顺序应用。';
+
+  @override
+  String get patcherQueueApplyButton => '应用队列';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return '已应用 $count 个补丁';
+  }
+
+  @override
+  String get patcherQueueRemove => '移除';
+
+  @override
+  String get patcherQueueMoveUp => '上移';
+
+  @override
+  String get patcherQueueMoveDown => '下移';
+
+  @override
+  String get patcherQueueOverwrite => '覆盖源 ROM';
+
+  @override
   String get patcherDropHint => '将 ROM 和补丁文件拖放到此处';
 
   @override
@@ -1352,6 +1381,35 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get patcherChecksumSkipped => '略過';
+
+  @override
+  String get patcherQueueTab => '補丁佇列';
+
+  @override
+  String get patcherQueueAddPatch => '新增補丁';
+
+  @override
+  String get patcherQueueEmpty => '新增補丁以依序套用。';
+
+  @override
+  String get patcherQueueApplyButton => '套用佇列';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return '已套用 $count 個補丁';
+  }
+
+  @override
+  String get patcherQueueRemove => '移除';
+
+  @override
+  String get patcherQueueMoveUp => '上移';
+
+  @override
+  String get patcherQueueMoveDown => '下移';
+
+  @override
+  String get patcherQueueOverwrite => '覆寫來源 ROM';
 
   @override
   String get patcherDropHint => '將 ROM 與修補檔案拖曳至此';

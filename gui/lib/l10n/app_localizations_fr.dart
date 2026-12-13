@@ -174,6 +174,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get patcherChecksumSkipped => 'ignoré';
 
   @override
+  String get patcherQueueTab => 'File de correctifs';
+
+  @override
+  String get patcherQueueAddPatch => 'Ajouter un correctif';
+
+  @override
+  String get patcherQueueEmpty =>
+      'Ajoutez des correctifs pour les appliquer dans l\'ordre.';
+
+  @override
+  String get patcherQueueApplyButton => 'Appliquer la file';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return 'Correctifs appliqués : $count';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Retirer';
+
+  @override
+  String get patcherQueueMoveUp => 'Monter';
+
+  @override
+  String get patcherQueueMoveDown => 'Descendre';
+
+  @override
+  String get patcherQueueOverwrite => 'Écraser la ROM source';
+
+  @override
   String get patcherDropHint => 'Déposez les fichiers ROM et Patch ici';
 
   @override

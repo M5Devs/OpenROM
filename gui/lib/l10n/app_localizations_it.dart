@@ -171,6 +171,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String get patcherChecksumSkipped => 'skipped';
 
   @override
+  String get patcherQueueTab => 'Coda di patch';
+
+  @override
+  String get patcherQueueAddPatch => 'Aggiungi patch';
+
+  @override
+  String get patcherQueueEmpty => 'Aggiungi patch per applicarli in ordine.';
+
+  @override
+  String get patcherQueueApplyButton => 'Applica coda';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return 'Applicati $count patch';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Rimuovi';
+
+  @override
+  String get patcherQueueMoveUp => 'Sposta su';
+
+  @override
+  String get patcherQueueMoveDown => 'Sposta giù';
+
+  @override
+  String get patcherQueueOverwrite => 'Sovrascrivi la ROM di origine';
+
+  @override
   String get patcherDropHint => 'Drop ROM + Patch files here';
 
   @override

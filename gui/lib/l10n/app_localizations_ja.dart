@@ -165,6 +165,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get patcherChecksumSkipped => 'スキップ';
 
   @override
+  String get patcherQueueTab => 'パッチキュー';
+
+  @override
+  String get patcherQueueAddPatch => 'パッチを追加';
+
+  @override
+  String get patcherQueueEmpty => 'パッチを追加して順番に適用します。';
+
+  @override
+  String get patcherQueueApplyButton => 'キューを適用';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return '$count 件のパッチを適用しました';
+  }
+
+  @override
+  String get patcherQueueRemove => '削除';
+
+  @override
+  String get patcherQueueMoveUp => '上へ';
+
+  @override
+  String get patcherQueueMoveDown => '下へ';
+
+  @override
+  String get patcherQueueOverwrite => '元の ROM を上書き';
+
+  @override
   String get patcherDropHint => 'ここにROMとパッチファイルをドロップ';
 
   @override

@@ -173,6 +173,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get patcherChecksumSkipped => 'omitido';
 
   @override
+  String get patcherQueueTab => 'Cola de parches';
+
+  @override
+  String get patcherQueueAddPatch => 'Añadir parche';
+
+  @override
+  String get patcherQueueEmpty => 'Añade parches para aplicarlos en orden.';
+
+  @override
+  String get patcherQueueApplyButton => 'Aplicar cola';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return 'Se aplicaron $count parches';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Quitar';
+
+  @override
+  String get patcherQueueMoveUp => 'Subir';
+
+  @override
+  String get patcherQueueMoveDown => 'Bajar';
+
+  @override
+  String get patcherQueueOverwrite => 'Sobrescribir la ROM de origen';
+
+  @override
   String get patcherDropHint =>
       'Arrastra y suelta los archivos ROM y parche aquí';
 

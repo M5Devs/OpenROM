@@ -58,6 +58,22 @@
   "patcherFormat": "Format",
   "patcherChecksumPassed": "passed",
   "patcherChecksumSkipped": "skipped",
+  "patcherQueueTab": "Patch Queue",
+  "patcherQueueAddPatch": "Add Patch",
+  "patcherQueueEmpty": "Add patches to apply them in order.",
+  "patcherQueueApplyButton": "Apply Queue",
+  "patcherQueueSuccess": "Applied {count} patches",
+  "patcherQueueRemove": "Remove",
+  "patcherQueueMoveUp": "Move up",
+  "patcherQueueMoveDown": "Move down",
+  "patcherQueueOverwrite": "Overwrite the source ROM",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patcherDropHint": "Drop ROM + Patch files here",
   "toolsTitle": "Tools",
   "compressorTitle": "ROM Compressor",

@@ -171,6 +171,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get patcherChecksumSkipped => 'skipped';
 
   @override
+  String get patcherQueueTab => 'Очередь патчей';
+
+  @override
+  String get patcherQueueAddPatch => 'Добавить патч';
+
+  @override
+  String get patcherQueueEmpty =>
+      'Добавьте патчи, чтобы применить их по порядку.';
+
+  @override
+  String get patcherQueueApplyButton => 'Применить очередь';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return 'Применено патчей: $count';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Удалить';
+
+  @override
+  String get patcherQueueMoveUp => 'Вверх';
+
+  @override
+  String get patcherQueueMoveDown => 'Вниз';
+
+  @override
+  String get patcherQueueOverwrite => 'Перезаписать исходный ROM';
+
+  @override
   String get patcherDropHint => 'Drop ROM + Patch files here';
 
   @override

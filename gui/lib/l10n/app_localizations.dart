@@ -87,7 +87,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -95,7 +96,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -419,6 +422,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'skipped'**
   String get patcherChecksumSkipped;
+
+  /// No description provided for @patcherQueueTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Patch Queue'**
+  String get patcherQueueTab;
+
+  /// No description provided for @patcherQueueAddPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Patch'**
+  String get patcherQueueAddPatch;
+
+  /// No description provided for @patcherQueueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add patches to apply them in order.'**
+  String get patcherQueueEmpty;
+
+  /// No description provided for @patcherQueueApplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Queue'**
+  String get patcherQueueApplyButton;
+
+  /// No description provided for @patcherQueueSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied {count} patches'**
+  String patcherQueueSuccess(int count);
+
+  /// No description provided for @patcherQueueRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get patcherQueueRemove;
+
+  /// No description provided for @patcherQueueMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get patcherQueueMoveUp;
+
+  /// No description provided for @patcherQueueMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get patcherQueueMoveDown;
+
+  /// No description provided for @patcherQueueOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite the source ROM'**
+  String get patcherQueueOverwrite;
 
   /// No description provided for @patcherDropHint.
   ///

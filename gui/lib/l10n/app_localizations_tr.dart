@@ -171,6 +171,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get patcherChecksumSkipped => 'skipped';
 
   @override
+  String get patcherQueueTab => 'Yama Kuyruğu';
+
+  @override
+  String get patcherQueueAddPatch => 'Yama Ekle';
+
+  @override
+  String get patcherQueueEmpty => 'Yamaları sırayla uygulamak için ekleyin.';
+
+  @override
+  String get patcherQueueApplyButton => 'Kuyruğu Uygula';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return '$count yama uygulandı';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Kaldır';
+
+  @override
+  String get patcherQueueMoveUp => 'Yukarı taşı';
+
+  @override
+  String get patcherQueueMoveDown => 'Aşağı taşı';
+
+  @override
+  String get patcherQueueOverwrite => 'Kaynak ROM\'un üzerine yaz';
+
+  @override
   String get patcherDropHint => 'Drop ROM + Patch files here';
 
   @override

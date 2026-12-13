@@ -167,6 +167,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patcherChecksumSkipped => 'تم التخطي';
 
   @override
+  String get patcherQueueTab => 'قائمة التصحيحات';
+
+  @override
+  String get patcherQueueAddPatch => 'إضافة تصحيح';
+
+  @override
+  String get patcherQueueEmpty => 'أضف التصحيحات لتطبيقها بالترتيب.';
+
+  @override
+  String get patcherQueueApplyButton => 'تطبيق القائمة';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return 'تم تطبيق $count من التصحيحات';
+  }
+
+  @override
+  String get patcherQueueRemove => 'إزالة';
+
+  @override
+  String get patcherQueueMoveUp => 'أعلى';
+
+  @override
+  String get patcherQueueMoveDown => 'أسفل';
+
+  @override
+  String get patcherQueueOverwrite => 'الكتابة فوق ROM المصدر';
+
+  @override
   String get patcherDropHint => 'اسحب وأسقط ملفات الـ ROM والتصحيح هنا';
 
   @override

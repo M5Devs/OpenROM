@@ -173,6 +173,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String get patcherChecksumSkipped => 'ignorado';
 
   @override
+  String get patcherQueueTab => 'Fila de patches';
+
+  @override
+  String get patcherQueueAddPatch => 'Adicionar patch';
+
+  @override
+  String get patcherQueueEmpty => 'Adicione patches para aplicá-los em ordem.';
+
+  @override
+  String get patcherQueueApplyButton => 'Aplicar fila';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return '$count patches aplicados';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Remover';
+
+  @override
+  String get patcherQueueMoveUp => 'Mover para cima';
+
+  @override
+  String get patcherQueueMoveDown => 'Mover para baixo';
+
+  @override
+  String get patcherQueueOverwrite => 'Sobrescrever a ROM de origem';
+
+  @override
   String get patcherDropHint => 'Arraste e solte os arquivos ROM e Patch aqui';
 
   @override

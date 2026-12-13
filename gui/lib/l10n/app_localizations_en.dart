@@ -171,6 +171,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get patcherChecksumSkipped => 'skipped';
 
   @override
+  String get patcherQueueTab => 'Patch Queue';
+
+  @override
+  String get patcherQueueAddPatch => 'Add Patch';
+
+  @override
+  String get patcherQueueEmpty => 'Add patches to apply them in order.';
+
+  @override
+  String get patcherQueueApplyButton => 'Apply Queue';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return 'Applied $count patches';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Remove';
+
+  @override
+  String get patcherQueueMoveUp => 'Move up';
+
+  @override
+  String get patcherQueueMoveDown => 'Move down';
+
+  @override
+  String get patcherQueueOverwrite => 'Overwrite the source ROM';
+
+  @override
   String get patcherDropHint => 'Drop ROM + Patch files here';
 
   @override

@@ -171,6 +171,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get patcherChecksumSkipped => 'skipped';
 
   @override
+  String get patcherQueueTab => 'Patch-Warteschlange';
+
+  @override
+  String get patcherQueueAddPatch => 'Patch hinzufügen';
+
+  @override
+  String get patcherQueueEmpty =>
+      'Füge Patches hinzu, um sie der Reihe nach anzuwenden.';
+
+  @override
+  String get patcherQueueApplyButton => 'Warteschlange anwenden';
+
+  @override
+  String patcherQueueSuccess(int count) {
+    return '$count Patches angewendet';
+  }
+
+  @override
+  String get patcherQueueRemove => 'Entfernen';
+
+  @override
+  String get patcherQueueMoveUp => 'Nach oben';
+
+  @override
+  String get patcherQueueMoveDown => 'Nach unten';
+
+  @override
+  String get patcherQueueOverwrite => 'Quell-ROM überschreiben';
+
+  @override
   String get patcherDropHint => 'Drop ROM + Patch files here';
 
   @override

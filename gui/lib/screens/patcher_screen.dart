@@ -40,7 +40,7 @@ class _PatcherScreenState extends State<PatcherScreen> {
     final theme = widget.theme;
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Column(
@@ -54,6 +54,7 @@ class _PatcherScreenState extends State<PatcherScreen> {
                 tabs: const [
                   Tab(icon: Icon(Icons.healing_outlined), text: 'Apply Patch'),
                   Tab(icon: Icon(Icons.build_outlined), text: 'Build Patch'),
+                  Tab(icon: Icon(Icons.queue_outlined), text: 'Patch Queue'),
                 ],
               ),
             ),
@@ -67,6 +68,10 @@ class _PatcherScreenState extends State<PatcherScreen> {
                   _BuildPatchTab(
                     theme: theme,
                     patchBuilderService: widget.patchBuilderService,
+                  ),
+                  _PatchQueueTab(
+                    theme: theme,
+                    patcherService: widget.patcherService,
                   ),
                 ],
               ),
@@ -1127,6 +1132,526 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
           ],
         ),
       ],
+    );
+  }
+}
+
+// ── Tab 3: Patch Queue ────────────────────────────────────────────────────────
+
+class _PatchQueueTab extends StatefulWidget {
+  final ThemeConfig theme;
+  final PatcherService? patcherService;
+
+  const _PatchQueueTab({required this.theme, this.patcherService});
+
+  @override
+  State<_PatchQueueTab> createState() => _PatchQueueTabState();
+}
+
+class _PatchQueueTabState extends State<_PatchQueueTab> {
+  late final PatcherService _patcherService;
+
+  String _romPath = '';
+  final List<String> _patchPaths = [];
+  String _outputPath = '';
+  bool _sameFolder = true;
+  bool _ignoreChecksum = false;
+  bool _overwrite = false;
+  bool _isRunning = false;
+  PatchChainReport? _report;
+
+  @override
+  void initState() {
+    super.initState();
+    _patcherService = widget.patcherService ?? PatcherService();
+  }
+
+  void _updateOutputPath() {
+    if (_overwrite || _romPath.isEmpty || !_sameFolder) return;
+    final dir = p.dirname(_romPath);
+    final ext = p.extension(_romPath);
+    final name = p.basenameWithoutExtension(_romPath);
+    setState(() => _outputPath = p.join(dir, '${name}_patched$ext'));
+  }
+
+  Future<void> _pickRomFile() async {
+    final result = await FilePicker.pickFile(type: FileType.any);
+    if (result?.path != null) {
+      setState(() {
+        _romPath = result!.path!;
+        _report = null;
+      });
+      _updateOutputPath();
+    }
+  }
+
+  Future<void> _addPatches() async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: PatcherFactory.supportedExtensions.toList(),
+    );
+    final paths = result.map((f) => f.path).whereType<String>().toList();
+    if (paths.isEmpty) return;
+    setState(() {
+      _patchPaths.addAll(paths);
+      _report = null;
+    });
+  }
+
+  Future<void> _pickOutputFile() async {
+    String? initialDir;
+    String? initialName;
+    if (_romPath.isNotEmpty) {
+      initialDir = p.dirname(_romPath);
+      final ext = p.extension(_romPath);
+      initialName = '${p.basenameWithoutExtension(_romPath)}_patched$ext';
+    }
+    final outUri = await FilePicker.saveFile(
+      dialogTitle: 'Select Output File',
+      fileName: initialName ?? 'patched_game',
+      initialDirectory: initialDir,
+      bytes: Uint8List(0),
+    );
+    final savePath = _pathFromSaveUri(outUri);
+    if (savePath != null && savePath.isNotEmpty) {
+      setState(() {
+        _outputPath = savePath;
+        _report = null;
+      });
+    }
+  }
+
+  void _removePatch(int index) {
+    setState(() {
+      _patchPaths.removeAt(index);
+      _report = null;
+    });
+  }
+
+  void _move(int index, int delta) {
+    final target = index + delta;
+    if (target < 0 || target >= _patchPaths.length) return;
+    setState(() {
+      final item = _patchPaths.removeAt(index);
+      _patchPaths.insert(target, item);
+      _report = null;
+    });
+  }
+
+  Future<void> _applyQueue() async {
+    if (_romPath.isEmpty || _patchPaths.isEmpty) return;
+    if (!_overwrite && _outputPath.isEmpty) return;
+
+    setState(() {
+      _isRunning = true;
+      _report = null;
+    });
+
+    try {
+      final report = await _patcherService.applyPatchChain(
+        romPath: _romPath,
+        patchPaths: List.unmodifiable(_patchPaths),
+        outputPath: _outputPath,
+        ignoreChecksum: _ignoreChecksum,
+        overwrite: _overwrite,
+      );
+      if (mounted) {
+        setState(() {
+          _report = report;
+          _isRunning = false;
+        });
+      }
+    } on OpenROMException catch (e) {
+      if (mounted) {
+        setState(() => _isRunning = false);
+        showOpenROMError(context, e.error, details: e.details);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isRunning = false);
+        showOpenROMError(
+          context,
+          OpenROMError.conversionFailed,
+          details: e.toString(),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = widget.theme;
+    final canApply = !_isRunning &&
+        _romPath.isNotEmpty &&
+        _patchPaths.isNotEmpty &&
+        (_overwrite || _outputPath.isNotEmpty);
+
+    return Container(
+      color: theme.background,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28.0),
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Text('🧩', style: TextStyle(fontSize: 28)),
+                    const SizedBox(width: 12),
+                    Text(
+                      l10n.patcherQueueTab,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: theme.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _fileSection(
+                  label: l10n.patcherRomFile,
+                  path: _romPath,
+                  onBrowse: _pickRomFile,
+                  theme: theme,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Text(
+                      l10n.patcherPatchFile,
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: _addPatches,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l10n.patcherQueueAddPatch),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (_patchPaths.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: theme.surface,
+                      borderRadius: BorderRadius.circular(theme.borderRadius),
+                      border: Border.all(color: Colors.white12),
+                    ),
+                    child: Text(
+                      l10n.patcherQueueEmpty,
+                      style: TextStyle(
+                        color: theme.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                  )
+                else
+                  ...List.generate(
+                    _patchPaths.length,
+                    (i) => _patchRow(i, theme, l10n),
+                  ),
+                const SizedBox(height: 20),
+                if (!_overwrite) ...[
+                  _fileSection(
+                    label: l10n.patcherOutputFile,
+                    path: _outputPath,
+                    onBrowse: _pickOutputFile,
+                    theme: theme,
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                _checkbox(
+                  value: _overwrite,
+                  title: l10n.patcherQueueOverwrite,
+                  theme: theme,
+                  onChanged: (val) {
+                    setState(() {
+                      _overwrite = val;
+                      if (_overwrite) _outputPath = '';
+                    });
+                    if (!_overwrite) _updateOutputPath();
+                  },
+                ),
+                _checkbox(
+                  value: _sameFolder,
+                  title: l10n.patcherSameFolder,
+                  theme: theme,
+                  onChanged: (val) {
+                    setState(() => _sameFolder = val);
+                    _updateOutputPath();
+                  },
+                ),
+                _checkbox(
+                  value: _ignoreChecksum,
+                  title: l10n.patcherIgnoreChecksum,
+                  theme: theme,
+                  onChanged: (val) => setState(() => _ignoreChecksum = val),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.accent,
+                      disabledBackgroundColor: theme.accent.withValues(
+                        alpha: 0.4,
+                      ),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          theme.borderRadius,
+                        ),
+                      ),
+                    ),
+                    onPressed: canApply ? _applyQueue : null,
+                    child: _isRunning
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.5,
+                            ),
+                          )
+                        : Text(
+                            l10n.patcherQueueApplyButton,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+                if (_report != null) ...[
+                  const SizedBox(height: 28),
+                  const Divider(color: Colors.white12),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: theme.surface,
+                      borderRadius: BorderRadius.circular(theme.borderRadius),
+                      border: Border.all(
+                        color: Colors.green.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.check_circle,
+                              color: Colors.greenAccent,
+                              size: 24,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              l10n.patcherQueueSuccess(_patchPaths.length),
+                              style: const TextStyle(
+                                color: Colors.greenAccent,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          '${l10n.patcherFormat}: ${_report!.format.toUpperCase()}',
+                          style: TextStyle(
+                            color: theme.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _report!.outputPath,
+                          style: TextStyle(
+                            color: theme.textSecondary,
+                            fontSize: 13,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _patchRow(int index, ThemeConfig theme, AppLocalizations l10n) {
+    final path = _patchPaths[index];
+    final badge = PatcherFactory.formatName(path);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(theme.borderRadius),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: Row(
+        children: [
+          Text(
+            '${index + 1}.',
+            style: TextStyle(
+              color: theme.textSecondary,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              p.basename(path),
+              style: TextStyle(color: theme.textPrimary, fontSize: 13),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (badge != null) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: theme.accent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                badge,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ],
+          IconButton(
+            tooltip: l10n.patcherQueueMoveUp,
+            onPressed: index == 0 ? null : () => _move(index, -1),
+            icon: const Icon(Icons.arrow_upward, size: 18),
+          ),
+          IconButton(
+            tooltip: l10n.patcherQueueMoveDown,
+            onPressed:
+                index == _patchPaths.length - 1 ? null : () => _move(index, 1),
+            icon: const Icon(Icons.arrow_downward, size: 18),
+          ),
+          IconButton(
+            tooltip: l10n.patcherQueueRemove,
+            onPressed: () => _removePatch(index),
+            icon: const Icon(Icons.close, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fileSection({
+    required String label,
+    required String path,
+    required VoidCallback onBrowse,
+    required ThemeConfig theme,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: theme.textPrimary,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: theme.surface,
+                  borderRadius: BorderRadius.circular(theme.borderRadius),
+                  border: Border.all(color: Colors.white12),
+                ),
+                child: Text(
+                  path.isEmpty ? '...' : path,
+                  style: TextStyle(
+                    color:
+                        path.isEmpty ? theme.textSecondary : theme.textPrimary,
+                    fontSize: 13,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            IconButton.filledTonal(
+              style: IconButton.styleFrom(
+                backgroundColor: theme.surface,
+                foregroundColor: theme.textPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(theme.borderRadius),
+                  side: const BorderSide(color: Colors.white12),
+                ),
+                padding: const EdgeInsets.all(12),
+              ),
+              onPressed: onBrowse,
+              tooltip: AppLocalizations.of(context).browse,
+              icon: const Icon(Icons.folder_open, size: 20),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _checkbox({
+    required bool value,
+    required String title,
+    required ThemeConfig theme,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: CheckboxListTile(
+        value: value,
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        controlAffinity: ListTileControlAffinity.leading,
+        activeColor: theme.accent,
+        title: Text(
+          title,
+          style: TextStyle(color: theme.textPrimary, fontSize: 14),
+        ),
+        onChanged: (val) => onChanged(val ?? false),
+      ),
     );
   }
 }
