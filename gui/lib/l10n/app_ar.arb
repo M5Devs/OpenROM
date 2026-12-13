@@ -683,5 +683,29 @@
         "type": "String"
       }
     }
+  },
+  "patcherOutputNaming": "Output name",
+  "patcherNamingSuffix": "Suffix (_patched)",
+  "patcherNamingPatched": "(patched)",
+  "patcherNamingPatch": "Patch filename",
+  "patcherArchiveRom": "Archive — the ROM is patched in place",
+  "patcherBatchBuild": "Batch Build",
+  "patcherBatchHint": "Build one patch per modified ROM",
+  "patcherBatchModified": "Modified ROMs",
+  "patcherBatchAddFiles": "Add Files",
+  "patcherBatchEmpty": "No modified ROMs added yet.",
+  "patcherBatchOutputDir": "Output Folder",
+  "patcherBatchRun": "Build Patches",
+  "patcherBatchResults": "Batch Results",
+  "patcherBatchSummary": "Built: {built} • Failed: {failed}",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
   }
 }
