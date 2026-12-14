@@ -18,7 +18,7 @@ dependencies:
   intl: ^0.20.3
   path: ^1.9.0
   desktop_drop: ^0.8.0
-  archive: ^3.6.1
+  archive: ^4.7.1
   file_picker: 13.4.1
   window_manager: ^0.7.2
   shared_preferences: ^2.5.6
