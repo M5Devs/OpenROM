@@ -632,7 +632,13 @@ jobs:
             echo "> **Nightly pre-release** — ${NIGHTLY_VERSION}, built from \`main\` at \`${GITHUB_SHA:0:7}\`."
             echo "> Not for production. The latest stable release is [v${stable}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${stable})."
             echo
-            echo "### Changes since ${base:-the last release}"
+            if [ "$base" = "nightly" ]; then
+              echo "### Changes since the previous nightly"
+            elif [ -n "$base" ]; then
+              echo "### Changes since $base"
+            else
+              echo "### Recent changes"
+            fi
             if [ -n "$base" ]; then
               git log "$base..HEAD" --no-merges --pretty='- %s (%h)' | head -50
             else
