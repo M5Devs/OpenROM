@@ -2,6 +2,7 @@
 // M5 Dev | GPL v3
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/home_controller.dart';
 import '../l10n/app_localizations.dart';
@@ -91,9 +92,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _handleError(OpenROMException e) {
-    if (mounted) {
-      showOpenROMError(context, e.error, details: e.details);
-    }
+    if (!mounted) return;
+    showOpenROMError(
+      context,
+      e.error,
+      details: e.details,
+      onAction: e.error == OpenROMError.sandboxPermissionDenied
+          ? () => launchUrl(
+                Uri.parse(
+                  'https://flathub.org/apps/com.github.tchx84.Flatseal',
+                ),
+              )
+          : null,
+    );
   }
 
   @override

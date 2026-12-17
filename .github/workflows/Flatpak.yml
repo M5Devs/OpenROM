@@ -11,6 +11,10 @@ on:
         description: "Attach the bundle to the GitHub release"
         type: boolean
         default: true
+      core_version:
+        description: "Optional OPENROM_CORE_VERSION override (nightly builds)"
+        required: false
+        default: ""
   workflow_call:
     inputs:
       version:
@@ -22,6 +26,11 @@ on:
         required: false
         type: boolean
         default: false
+      core_version:
+        description: "Optional OPENROM_CORE_VERSION override (nightly builds)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -37,6 +46,11 @@ jobs:
 
       - name: Set version
         run: echo "${{ inputs.version }}" > VERSION
+
+      - name: Patch core version
+        if: inputs.core_version != ''
+        run: |
+          sed -i 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "${{ inputs.core_version }}"/' core/include/openrom.h
 
       - name: Patch pubspec version
         run: |

@@ -1,0 +1,676 @@
+name: Nightly
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'CHANGELOG.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# A newer push supersedes an in-flight nightly build.
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+
+  # ── Version ──────────────────────────────────────────────
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.compute.outputs.version }}
+      numeric: ${{ steps.compute.outputs.numeric }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compute nightly version
+        id: compute
+        shell: bash
+        run: |
+          base=$(tr -d '[:space:]' < VERSION)
+          if [[ ! "$base" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "Invalid VERSION '$base' (expected X.Y.Z)" >&2
+            exit 1
+          fi
+          major=${BASH_REMATCH[1]}
+          minor=${BASH_REMATCH[2]}
+          patch=${BASH_REMATCH[3]}
+          next="$major.$minor.$((patch + 1))"
+          version="$next-nightly.$(date -u +%Y%m%d).${{ github.run_number }}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "numeric=$next.0" >> "$GITHUB_OUTPUT"
+          echo "Nightly version: $version (numeric $next.0)"
+
+
+  # ── Windows — Flutter GUI + C++ CLI ────────────────────
+  build-windows:
+    needs: version
+    runs-on: windows-2022
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      OPENROM_BINS_REF: main
+    steps:
+      - name: Validate release version
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]; then
+            echo "Error: invalid version '$RELEASE_VERSION' (expected e.g. 3.5.0)" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Fetch binaries from SourceForge
+        shell: bash
+        run: |
+          bash scripts/fetch-binaries.sh --os windows --arch x86_64 --dest assets/windows
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Install Flutter Windows dependencies (VC++ workload)
+        run: |
+          choco install visualstudio2022buildtools `
+            --package-parameters "--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended" `
+            -y --no-progress
+
+      - name: Set version
+        shell: pwsh
+        run: |
+          "$env:RELEASE_VERSION" | Out-File -FilePath VERSION -Encoding utf8 -NoNewline
+          (Get-Content core/include/openrom.h) `
+            -replace '#define OPENROM_CORE_VERSION ".*"', "#define OPENROM_CORE_VERSION `"$env:RELEASE_VERSION`"" |
+            Set-Content core/include/openrom.h
+
+      - name: Patch pubspec version
+        run: |
+          $version = "$env:RELEASE_VERSION"
+          (Get-Content gui/pubspec.yaml) `
+            -replace '^version: .*', "version: $version+1" |
+            Set-Content gui/pubspec.yaml
+
+      - name: Build C++ core
+        run: |
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
+
+      # flutter-action's bash setup script shells out to `unzip`, which the
+      # windows-2022 image stopped shipping.
+      - name: Ensure unzip is available
+        shell: bash
+        run: command -v unzip >/dev/null 2>&1 || choco install unzip -y --no-progress
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Flutter dependencies
+        working-directory: gui
+        run: flutter pub get
+
+      - name: Build Flutter Windows
+        working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}\core\build\Release\openrom.dll
+        run: flutter build windows --release
+
+      - name: Prepare release files
+        run: |
+          $releaseDir = "gui/build/windows/x64/runner/Release"
+
+          Copy-Item -Force "core\build\Release\openrom.dll" "$releaseDir\"
+          Copy-Item -Force "core\build\Release\openrom.exe" "$releaseDir\"
+          Copy-Item -Force "VERSION" "$releaseDir\"
+          Copy-Item -Recurse -Force "themes/" "$releaseDir/themes/"
+          Copy-Item -Recurse -Force "assets/" "$releaseDir/assets/"
+
+          $version = "$env:RELEASE_VERSION"
+          $readme = "OpenROM v$version - Windows`n======================================================`nRUN THIS: OpenROM-GUI.exe`n`nopenrom.exe is the headless CLI engine; the GUI bundles the C++ core library automatically.`n`nDocs: https://github.com/M5Devs/OpenROM"
+          Set-Content -Path "$releaseDir/README.txt" -Value $readme
+
+          New-Item -ItemType Directory -Path dist\release -Force
+          Copy-Item -Recurse "$releaseDir/*" dist\release/
+
+          Write-Host "dist\release contents:"
+          Get-ChildItem dist\release\ | Select-Object Name
+
+      - name: Package ZIP
+        run: |
+          $releaseDir = "gui/build/windows/x64/runner/Release"
+          Compress-Archive -Path "$releaseDir/*" `
+            -DestinationPath OpenROM-v${env:RELEASE_VERSION}_Windows_Portable.zip
+
+      - name: Install NSIS and dependencies
+        run: |
+          choco install nsis -y --no-progress
+          choco install imagemagick -y --no-progress
+
+      - name: Download NSIS EnVar plugin
+        run: |
+          $url = "https://nsis.sourceforge.io/mediawiki/images/7/7f/EnVar_plugin.zip"
+          Invoke-WebRequest -Uri $url -OutFile EnVar.zip
+          Expand-Archive -Path EnVar.zip -DestinationPath EnVar
+          Copy-Item -Path "EnVar\Plugins\x86-unicode\EnVar.dll" `
+            -Destination "C:\Program Files (x86)\NSIS\Plugins\x86-unicode\"
+
+      - name: Convert SECURITY.md to txt
+        run: Get-Content SECURITY.md | Out-File -FilePath SECURITY.txt -Encoding utf8
+
+      - name: Generate installer images
+        run: |
+          magick assets/icons/icon.png `
+            -resize 164x314 -background "#090910" -gravity center `
+            -extent 164x314 -type TrueColor -depth 24 `
+            BMP3:assets/icons/installer-sidebar.bmp
+          magick assets/icons/OpenROM-Banner.jpeg `
+            -resize 150x57 -type TrueColor -depth 24 `
+            BMP3:assets/icons/installer-header.bmp
+          magick assets/icons/icon.png `
+            -define icon:auto-resize=256,128,64,48,32,16 `
+            assets/icons/icon.ico
+
+      - name: Build Windows installer
+        run: |
+          $version = "$env:RELEASE_VERSION"
+          makensis /DAPP_VERSION=$version /DAPP_VERSION_NUMERIC=${{ needs.version.outputs.numeric }} openrom.nsi
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_Windows
+          path: OpenROM-v${{ needs.version.outputs.version }}_Windows_Portable.zip
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_Windows_Installer
+          path: OpenROM-v${{ needs.version.outputs.version }}-Setup.exe
+
+  # ── Linux — Flutter AppImage + C++ CLI ─────────────────
+  build-linux:
+    needs: version
+    runs-on: ubuntu-22.04
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      OPENROM_BINS_REF: main
+    steps:
+      - name: Validate release version
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]; then
+            echo "Error: invalid version '$RELEASE_VERSION' (expected e.g. 3.5.0)" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Fetch binaries from SourceForge
+        run: |
+          bash scripts/fetch-binaries.sh --os linux --arch x86_64 --dest assets/linux/x86_64
+
+      - name: Install system dependencies
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/google-chrome*.list \
+                     /etc/apt/sources.list.d/microsoft-*.list \
+                     /etc/apt/sources.list.d/azure-cli.list \
+                     /etc/apt/sources.list.d/github-cli.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -q \
+            libfuse2 wget fuse zip file \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libglib2.0-dev libgdk-pixbuf2.0-dev \
+            patchelf ccache
+
+      - name: Set version
+        run: |
+          echo "$RELEASE_VERSION" > VERSION
+          sed -i 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
+
+      - name: Patch pubspec version
+        run: |
+          VERSION="$RELEASE_VERSION"
+          sed -i "s/^version: .*/version: ${VERSION}+1/" gui/pubspec.yaml
+
+      - name: Build C++ core
+        run: |
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Flutter dependencies
+        working-directory: gui
+        run: flutter pub get
+
+      - name: Build Flutter Linux
+        working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}/core/build/libopenrom.so
+        run: flutter build linux --release
+
+      - name: Download appimagetool
+        run: |
+          wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage \
+            -O appimagetool
+          chmod +x appimagetool
+
+      - name: Create AppDir structure
+        run: |
+          mkdir -p AppDir/usr/bin
+          mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
+
+          cp -r gui/build/linux/x64/release/bundle/. AppDir/usr/bin/
+          cp core/build/openrom AppDir/usr/bin/openrom
+          chmod +x AppDir/usr/bin/openrom
+          # $ORIGIN runpath: the CLI resolves libopenrom.so.1 beside itself.
+          cp -L core/build/libopenrom.so.1 AppDir/usr/bin/libopenrom.so.1
+          cp VERSION AppDir/usr/bin/VERSION
+          cp -r themes/ AppDir/usr/bin/themes/
+          cp -r assets/ AppDir/usr/bin/assets/
+          cp assets/icons/icon.png AppDir/openrom.png
+          cp assets/icons/icon.png \
+            AppDir/usr/share/icons/hicolor/256x256/apps/openrom.png
+
+          cat > AppDir/OpenROM.desktop << EOF
+          [Desktop Entry]
+          Name=OpenROM
+          Exec=OpenROM-GUI
+          Icon=openrom
+          Type=Application
+          Categories=Utility;
+          Comment=Universal Retro Gaming Toolkit
+          EOF
+
+          cat > AppDir/AppRun << 'EOF'
+          #!/bin/bash
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          export LD_LIBRARY_PATH="$HERE/usr/bin/lib:$LD_LIBRARY_PATH"
+          exec "$HERE/usr/bin/OpenROM-GUI" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+
+      - name: Build AppImage
+        run: |
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          ARCH=x86_64 ./appimagetool AppDir \
+            "OpenROM-v${RELEASE_VERSION}_Linux_x86_64.AppImage"
+          chmod +x "OpenROM-v${RELEASE_VERSION}_Linux_x86_64.AppImage"
+
+      - name: Package Core CLI ZIP
+        run: |
+          set -e
+          VERSION="$RELEASE_VERSION"
+          CORE="release-core"
+          rm -rf "$CORE"
+          mkdir -p "$CORE/assets/linux/x86_64"
+
+          cp core/build/openrom "$CORE/openrom"
+          chmod +x "$CORE/openrom"
+          # The CLI links libopenrom.so.1 (SONAME) via an $ORIGIN runpath.
+          cp -L core/build/libopenrom.so.1 "$CORE/libopenrom.so.1"
+          cp VERSION "$CORE/VERSION"
+
+          for tool in xdelta3 ecm unecm; do
+            if [ -f "assets/linux/x86_64/$tool" ]; then
+              cp "assets/linux/x86_64/$tool" "$CORE/assets/linux/x86_64/$tool"
+              chmod +x "$CORE/assets/linux/x86_64/$tool"
+            fi
+          done
+
+          printf 'OpenROM Core CLI - Linux x86_64\n======================================================\nRUN THIS: ./openrom --help\n\nopenrom is the headless CLI engine. The Flutter GUI ships\nseparately as OpenROM-v%s_Linux_x86_64.AppImage.\n\nBundled light tools: xdelta3, ecm, unecm.\nFor CHD/CSO/RVZ conversions use the AppImage build.\n\nDocs: https://github.com/M5Devs/OpenROM\n' \
+            "$VERSION" > "$CORE/README.txt"
+
+          ( cd "$CORE" && zip -r "../OpenROM-Core-v${VERSION}_Linux_x86_64.zip" . )
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_Linux
+          path: |
+            OpenROM-v${{ needs.version.outputs.version }}_Linux_x86_64.AppImage
+            OpenROM-Core-v${{ needs.version.outputs.version }}_Linux_x86_64.zip
+
+  # ── Linux ARM64 ──────────────────────────────────────────
+  build-linux-arm64:
+    needs: version
+    runs-on: ubuntu-24.04-arm
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      OPENROM_BINS_REF: main
+    steps:
+      - name: Validate release version
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]; then
+            echo "Error: invalid version '$RELEASE_VERSION' (expected e.g. 3.5.0)" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Fetch binaries from SourceForge
+        run: |
+          bash scripts/fetch-binaries.sh --os linux --arch arm64 --dest assets/linux/arm64
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -q \
+            wget zip file \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libglib2.0-dev libgdk-pixbuf2.0-dev \
+            gcc make git \
+            patchelf ccache
+
+      - name: Set version
+        run: |
+          echo "$RELEASE_VERSION" > VERSION
+          sed -i 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
+
+      - name: Patch pubspec version
+        run: |
+          VERSION="$RELEASE_VERSION"
+          sed -i "s/^version: .*/version: ${VERSION}+1/" gui/pubspec.yaml
+
+      - name: Build C++ core
+        run: |
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
+
+      - name: Set up Flutter (manual install for ARM64)
+        run: |
+          git clone https://github.com/flutter/flutter.git \
+            --depth 1 --branch stable \
+            $HOME/flutter
+          echo "$HOME/flutter/bin" >> $GITHUB_PATH
+
+      - name: Flutter precache Linux
+        run: flutter precache --linux
+
+      - name: Flutter dependencies
+        working-directory: gui
+        run: flutter pub get
+
+      - name: Build Flutter Linux ARM64
+        working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}/core/build/libopenrom.so
+        run: flutter build linux --release
+
+      - name: Download appimagetool
+        run: |
+          wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-aarch64.AppImage \
+            -O appimagetool
+          chmod +x appimagetool
+
+      - name: Create AppDir structure
+        run: |
+          mkdir -p AppDir/usr/bin
+          mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
+
+          cp -r gui/build/linux/arm64/release/bundle/. AppDir/usr/bin/
+          cp core/build/openrom AppDir/usr/bin/openrom
+          chmod +x AppDir/usr/bin/openrom
+          # $ORIGIN runpath: the CLI resolves libopenrom.so.1 beside itself.
+          cp -L core/build/libopenrom.so.1 AppDir/usr/bin/libopenrom.so.1
+          cp VERSION AppDir/usr/bin/VERSION
+          cp -r themes/ AppDir/usr/bin/themes/
+          cp -r assets/ AppDir/usr/bin/assets/
+          cp assets/icons/icon.png AppDir/openrom.png
+          cp assets/icons/icon.png \
+            AppDir/usr/share/icons/hicolor/256x256/apps/openrom.png
+
+          cat > AppDir/OpenROM.desktop << EOF
+          [Desktop Entry]
+          Name=OpenROM
+          Exec=OpenROM-GUI
+          Icon=openrom
+          Type=Application
+          Categories=Utility;
+          Comment=Universal Retro Gaming Toolkit
+          EOF
+
+          cat > AppDir/AppRun << 'EOF'
+          #!/bin/bash
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          export LD_LIBRARY_PATH="$HERE/usr/bin/lib:$LD_LIBRARY_PATH"
+          exec "$HERE/usr/bin/OpenROM-GUI" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+
+      - name: Build AppImage
+        run: |
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          ARCH=aarch64 ./appimagetool AppDir \
+            "OpenROM-v${RELEASE_VERSION}_Linux_arm64.AppImage"
+          chmod +x "OpenROM-v${RELEASE_VERSION}_Linux_arm64.AppImage"
+
+      - name: Package Core CLI ZIP
+        run: |
+          set -e
+          VERSION="$RELEASE_VERSION"
+          CORE="release-core"
+          rm -rf "$CORE"
+          mkdir -p "$CORE/assets/linux/arm64"
+
+          cp core/build/openrom "$CORE/openrom"
+          chmod +x "$CORE/openrom"
+          # The CLI links libopenrom.so.1 (SONAME) via an $ORIGIN runpath.
+          cp -L core/build/libopenrom.so.1 "$CORE/libopenrom.so.1"
+          cp VERSION "$CORE/VERSION"
+
+          for tool in xdelta3 ecm unecm; do
+            if [ -f "assets/linux/arm64/$tool" ]; then
+              cp "assets/linux/arm64/$tool" "$CORE/assets/linux/arm64/$tool"
+              chmod +x "$CORE/assets/linux/arm64/$tool"
+            fi
+          done
+
+          printf 'OpenROM Core CLI - Linux ARM64\n======================================================\nRUN THIS: ./openrom --help\n\nopenrom is the headless CLI engine. The Flutter GUI ships\nseparately as OpenROM-v%s_Linux_arm64.AppImage.\n\nBundled light tools: xdelta3, ecm, unecm.\nFor CHD/CSO/RVZ conversions use the AppImage build.\n\nDocs: https://github.com/M5Devs/OpenROM\n' \
+            "$VERSION" > "$CORE/README.txt"
+
+          ( cd "$CORE" && zip -r "../OpenROM-Core-v${VERSION}_Linux_arm64.zip" . )
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_Linux_arm64
+          path: |
+            OpenROM-v${{ needs.version.outputs.version }}_Linux_arm64.AppImage
+            OpenROM-Core-v${{ needs.version.outputs.version }}_Linux_arm64.zip
+
+  # ── macOS ────────────────────────────────────────────────
+  build-macos:
+    needs: version
+    strategy:
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      OPENROM_BINS_REF: main
+      MATRIX_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Validate release version
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.]+)?$ ]]; then
+            echo "Error: invalid version '$RELEASE_VERSION' (expected e.g. 3.5.0)" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Fetch binaries from SourceForge
+        run: |
+          bash scripts/fetch-binaries.sh --os macos --arch "$MATRIX_ARCH" --dest "assets/macos/$MATRIX_ARCH"
+
+      - name: Set version
+        run: |
+          echo "$RELEASE_VERSION" > VERSION
+          sed -i '' -e 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
+
+      - name: Patch pubspec version
+        run: |
+          VERSION="$RELEASE_VERSION"
+          sed -i "" "s/^version: .*/version: ${VERSION}+1/" gui/pubspec.yaml
+
+      - name: Build C++ core
+        run: |
+          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build --config Release --parallel
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Flutter dependencies
+        working-directory: gui
+        run: flutter pub get
+
+      - name: Build Flutter macOS
+        working-directory: gui
+        env:
+          OPENROM_CORE_LIB: ${{ github.workspace }}/core/build/libopenrom.dylib
+        run: flutter build macos --release
+
+      - name: Embed C++ core in .app bundle
+        run: |
+          APP=$(find gui/build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          APP_MACOS="$APP/Contents/MacOS"
+          echo "Found .app at: $APP"
+          echo "MacOS dir: $APP_MACOS"
+          # The CLI links @rpath/libopenrom.1.dylib (SOVERSION 1); the GUI
+          # dlopens the unversioned libopenrom.dylib. Ship both real files.
+          cp -L core/build/libopenrom.dylib "$APP_MACOS/libopenrom.dylib"
+          cp -L core/build/libopenrom.1.dylib "$APP_MACOS/libopenrom.1.dylib"
+          cp core/build/openrom "$APP_MACOS/openrom"
+          chmod +x "$APP_MACOS/openrom"
+          cp VERSION "$APP_MACOS/VERSION"
+          cp -r themes/ "$APP_MACOS/themes/"
+          cp -r assets/ "$APP_MACOS/assets/"
+
+      - name: Sign app bundle (ad-hoc)
+        run: |
+          APP=$(find gui/build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          echo "Signing: $APP"
+          xattr -cr "$APP"
+          codesign --deep --force \
+            --entitlements macos_entitlements.plist \
+            --sign - \
+            "$APP"
+
+      - name: Create DMG
+        run: |
+          APP=$(find gui/build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -1)
+          echo "Packaging: $APP"
+          mkdir -p dmg_contents
+          cp -r "$APP" dmg_contents/OpenROM.app
+          hdiutil create \
+            -volname "OpenROM" \
+            -srcfolder dmg_contents \
+            -ov \
+            -format UDZO \
+            "OpenROM-v${RELEASE_VERSION}_macOS_$MATRIX_ARCH.dmg"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_macOS_${{ matrix.arch }}
+          path: OpenROM-v${{ needs.version.outputs.version }}_macOS_${{ matrix.arch }}.dmg
+
+  # ── Linux — Flatpak bundle ───────────────────────────────
+  build-flatpak:
+    needs: version
+    uses: ./.github/workflows/Flatpak.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      core_version: ${{ needs.version.outputs.version }}
+      publish: false
+    permissions:
+      contents: write
+
+  # ── Nightly pre-release ──────────────────────────────────
+  release:
+    needs: [version, build-windows, build-linux, build-linux-arm64, build-macos, build-flatpak]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts/
+
+      - name: Generate nightly notes
+        shell: bash
+        env:
+          NIGHTLY_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          stable=$(tr -d '[:space:]' < VERSION)
+          base=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          {
+            echo "> **Nightly pre-release** — ${NIGHTLY_VERSION}, built from \`main\` at \`${GITHUB_SHA:0:7}\`."
+            echo "> Not for production. The latest stable release is [v${stable}](https://github.com/${GITHUB_REPOSITORY}/releases/tag/v${stable})."
+            echo
+            echo "### Changes since ${base:-the last release}"
+            if [ -n "$base" ]; then
+              git log "$base..HEAD" --no-merges --pretty='- %s (%h)' | head -50
+            else
+              git log -20 --no-merges --pretty='- %s (%h)'
+            fi
+            echo
+            echo "Full changelog: https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/CHANGELOG.md"
+            echo
+            echo "---"
+            echo "This nightly build and its notes were generated automatically by an AI agent (OpenHands) on behalf of the maintainers."
+          } > notes.md
+          cat notes.md
+
+      - name: Remove previous nightly release and tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete nightly --yes --cleanup-tag || true
+          git push origin :refs/tags/nightly || true
+
+      - name: Publish nightly pre-release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: nightly
+          name: OpenROM Nightly (${{ needs.version.outputs.version }})
+          body_path: notes.md
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          files: |
+            artifacts/OpenROM_Windows/OpenROM-v${{ needs.version.outputs.version }}_Windows_Portable.zip
+            artifacts/OpenROM_Windows_Installer/OpenROM-v${{ needs.version.outputs.version }}-Setup.exe
+            artifacts/OpenROM_Linux/OpenROM-v${{ needs.version.outputs.version }}_Linux_x86_64.AppImage
+            artifacts/OpenROM_Linux/OpenROM-Core-v${{ needs.version.outputs.version }}_Linux_x86_64.zip
+            artifacts/OpenROM_Linux_arm64/OpenROM-v${{ needs.version.outputs.version }}_Linux_arm64.AppImage
+            artifacts/OpenROM_Linux_arm64/OpenROM-Core-v${{ needs.version.outputs.version }}_Linux_arm64.zip
+            artifacts/OpenROM_macOS_arm64/OpenROM-v${{ needs.version.outputs.version }}_macOS_arm64.dmg
+            artifacts/OpenROM_macOS_x86_64/OpenROM-v${{ needs.version.outputs.version }}_macOS_x86_64.dmg
+            artifacts/OpenROM_Flatpak/OpenROM-v${{ needs.version.outputs.version }}.flatpak
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

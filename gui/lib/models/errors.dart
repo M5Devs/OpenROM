@@ -12,6 +12,7 @@ enum OpenROMError {
   fileNotFound, // input file missing or moved
   outputDirNotFound, // output directory doesn't exist
   permissionDenied, // can't write to output directory
+  sandboxPermissionDenied, // Flatpak sandbox hides an input path
   corruptedFile, // file is unreadable or 0 bytes
   unknownError, // fallback for anything else
 }
@@ -35,6 +36,8 @@ extension OpenROMErrorX on OpenROMError {
         return 'Output Folder Missing';
       case OpenROMError.permissionDenied:
         return 'Permission Denied';
+      case OpenROMError.sandboxPermissionDenied:
+        return 'Flatpak Permission Needed';
       case OpenROMError.corruptedFile:
         return 'Corrupted File';
       case OpenROMError.unknownError:
@@ -60,6 +63,8 @@ extension OpenROMErrorX on OpenROMError {
         return 'The selected output folder no longer exists.';
       case OpenROMError.permissionDenied:
         return "OpenROM can't write to the output folder.";
+      case OpenROMError.sandboxPermissionDenied:
+        return "OpenROM can't read this path inside the Flatpak sandbox.";
       case OpenROMError.corruptedFile:
         return 'The file appears to be corrupted or is 0 bytes.';
       case OpenROMError.unknownError:
@@ -85,6 +90,8 @@ extension OpenROMErrorX on OpenROMError {
         return 'Choose a different output folder in Settings.';
       case OpenROMError.permissionDenied:
         return 'Choose a folder you have write access to.';
+      case OpenROMError.sandboxPermissionDenied:
+        return 'Grant access to this folder in Flatseal, then drop it again.';
       case OpenROMError.corruptedFile:
         return 'Try re-downloading or re-ripping the ROM.';
       case OpenROMError.unknownError:
@@ -110,6 +117,8 @@ extension OpenROMErrorX on OpenROMError {
       case OpenROMError.outputDirNotFound:
       case OpenROMError.permissionDenied:
         return 'Open Settings';
+      case OpenROMError.sandboxPermissionDenied:
+        return 'Open Flatseal';
       case OpenROMError.unknownError:
         return 'Report Bug';
     }
@@ -133,6 +142,8 @@ extension OpenROMErrorX on OpenROMError {
         return Icons.create_new_folder_outlined;
       case OpenROMError.permissionDenied:
         return Icons.lock_outline;
+      case OpenROMError.sandboxPermissionDenied:
+        return Icons.folder_shared_outlined;
       case OpenROMError.corruptedFile:
         return Icons.broken_image_outlined;
       case OpenROMError.unknownError:
@@ -146,6 +157,7 @@ extension OpenROMErrorX on OpenROMError {
       case OpenROMError.toolFailed:
       case OpenROMError.conversionFailed:
       case OpenROMError.permissionDenied:
+      case OpenROMError.sandboxPermissionDenied:
       case OpenROMError.corruptedFile:
       case OpenROMError.unknownError:
         return Colors.red;

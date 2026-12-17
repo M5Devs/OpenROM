@@ -120,6 +120,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorDetailsLabel => 'Details';
 
   @override
+  String get errorSandboxPermissionTitle => 'Требуется разрешение Flatpak';
+
+  @override
+  String get errorSandboxPermission =>
+      'OpenROM не может прочитать этот путь в песочнице Flatpak. Разрешите доступ к этой папке в Flatseal и повторите попытку.';
+
+  @override
+  String get errorSandboxPermissionActionLabel => 'Открыть Flatseal';
+
+  @override
   String get retryButton => 'Retry';
 
   @override

@@ -120,6 +120,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorDetailsLabel => 'Details';
 
   @override
+  String get errorSandboxPermissionTitle => 'Flatpak Permission Needed';
+
+  @override
+  String get errorSandboxPermission =>
+      'OpenROM can\'t read this path inside the Flatpak sandbox. Grant access to this folder in Flatseal, then try again.';
+
+  @override
+  String get errorSandboxPermissionActionLabel => 'Open Flatseal';
+
+  @override
   String get retryButton => 'Retry';
 
   @override

@@ -40,6 +40,9 @@ class _OpenROMErrorDialogState extends State<OpenROMErrorDialog> {
   bool _isDetailsExpanded = false;
 
   String _getLocalizedTitle(AppLocalizations? l10n) {
+    if (l10n != null && widget.error == OpenROMError.sandboxPermissionDenied) {
+      return l10n.errorSandboxPermissionTitle;
+    }
     return widget.error.title;
   }
 
@@ -62,6 +65,8 @@ class _OpenROMErrorDialogState extends State<OpenROMErrorDialog> {
         return l10n.errorOutputDirNotFound;
       case OpenROMError.permissionDenied:
         return l10n.errorPermissionDenied;
+      case OpenROMError.sandboxPermissionDenied:
+        return l10n.errorSandboxPermission;
       case OpenROMError.corruptedFile:
         return l10n.errorCorruptedFile;
       case OpenROMError.unknownError:
@@ -80,6 +85,8 @@ class _OpenROMErrorDialogState extends State<OpenROMErrorDialog> {
       case OpenROMError.fileNotFound:
       case OpenROMError.corruptedFile:
         return l10n.closeButton;
+      case OpenROMError.sandboxPermissionDenied:
+        return l10n.errorSandboxPermissionActionLabel;
       default:
         return widget.error.actionLabel;
     }

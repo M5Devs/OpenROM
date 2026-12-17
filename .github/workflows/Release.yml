@@ -142,7 +142,8 @@ jobs:
       - name: Build Windows installer
         run: |
           $version = "$env:RELEASE_VERSION"
-          makensis /DAPP_VERSION=$version openrom.nsi
+          $numeric = ($version -split '-')[0] + ".0"
+          makensis /DAPP_VERSION=$version /DAPP_VERSION_NUMERIC=$numeric openrom.nsi
 
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v7

@@ -33,13 +33,14 @@ class RomFile {
   });
 
   factory RomFile.fromJson(Map<String, dynamic> json) {
+    final filepath = (json['filepath'] ?? '').toString();
+    final filename = (json['filename'] ?? '').toString().trim();
     return RomFile(
-      filepath: json['filepath'] ?? '',
-      filename: json['filename'] ??
-          (json['filepath'] != null ? json['filepath'].split('/')['last'] : ''),
+      filepath: filepath,
+      filename: filename.isEmpty ? _basename(filepath) : filename,
       format: json['format'] ?? 'UNKNOWN',
       platform: json['platform'] ?? 'ROM File',
-      sizeBytes: json['size_bytes'] ?? 0,
+      sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,
       sizeStr: json['size_str'] ?? '0 B',
       validTargets: (json['valid_targets'] as List<dynamic>?)
               ?.map((e) => e.toString())
@@ -50,7 +51,15 @@ class RomFile {
       pairedCue: json['paired_cue'],
       pairedBin: json['paired_bin'],
       chdType: json['chd_type'],
-      fileSizeBytes: json['size_bytes'],
+      fileSizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,
     );
+  }
+
+  /// Handles both POSIX and Windows separators; the core may omit `filename`
+  /// when it only reports a detected path.
+  static String _basename(String path) {
+    final normalized = path.replaceAll('\\', '/');
+    final slash = normalized.lastIndexOf('/');
+    return slash == -1 ? normalized : normalized.substring(slash + 1);
   }
 }

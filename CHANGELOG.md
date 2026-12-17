@@ -5,6 +5,26 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Dreamcast drag & drop crash (#224).** Dropping a `.gdi`/disc image or a
+  folder onto the Converter no longer fails with
+  `type 'String' is not a subtype of type 'int' of 'index'`. `RomFile.fromJson`
+  derived the filename by indexing a `List` with `'last'` whenever the core
+  omitted `filename`; the core now always reports `filepath`/`filename`, and the
+  model derives the basename safely for POSIX and Windows paths.
+- **Flatpak sandbox guidance.** When a dropped or browsed path is not readable
+  inside the Flatpak sandbox, OpenROM now shows a localized dialog explaining
+  how to grant access in Flatseal instead of silently ignoring the drop.
+
+### Added
+- **Nightly pre-releases.** A new `nightly.yml` workflow builds Windows, Linux
+  x64/arm64, macOS x64/arm64 and Flatpak from every push to `main` and publishes
+  a rolling `nightly` pre-release. Versions use a clean SemVer pre-release
+  (`X.Y.(Z+1)-nightly.YYYYMMDD.RUN`) without touching `VERSION` on `main`; the
+  Windows installer receives a four-part numeric version for `VIProductVersion`.
+
 ## [v4.5.0] - 2026-12-11
 
 Feature release focused on patching power tools and broader patch-format

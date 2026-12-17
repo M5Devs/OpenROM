@@ -79,6 +79,41 @@ void main() {
     );
 
     testWidgets(
+      'Flatpak sandbox error is localized and offers Flatseal guidance',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapWithLocalizations(
+            Builder(
+              builder: (context) {
+                return ElevatedButton(
+                  onPressed: () => showOpenROMError(
+                    context,
+                    OpenROMError.sandboxPermissionDenied,
+                    details: '/mnt/games/Dreamcast',
+                  ),
+                  child: const Text('Show Sandbox Error'),
+                );
+              },
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Show Sandbox Error'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Flatpak Permission Needed'), findsOneWidget);
+        expect(
+          find.text(
+            "OpenROM can't read this path inside the Flatpak sandbox. "
+            'Grant access to this folder in Flatseal, then try again.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Open Flatseal'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'RomCard displays failed state with error icon and responds to tap',
       (tester) async {
         final rom = RomFile(

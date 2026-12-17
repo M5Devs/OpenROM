@@ -321,6 +321,24 @@ abstract class AppLocalizations {
   /// **'Details'**
   String get errorDetailsLabel;
 
+  /// No description provided for @errorSandboxPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flatpak Permission Needed'**
+  String get errorSandboxPermissionTitle;
+
+  /// No description provided for @errorSandboxPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenROM can\'t read this path inside the Flatpak sandbox. Grant access to this folder in Flatseal, then try again.'**
+  String get errorSandboxPermission;
+
+  /// No description provided for @errorSandboxPermissionActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Flatseal'**
+  String get errorSandboxPermissionActionLabel;
+
   /// No description provided for @retryButton.
   ///
   /// In en, this message translates to:

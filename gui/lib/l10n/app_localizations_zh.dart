@@ -113,6 +113,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorDetailsLabel => '详细信息';
 
   @override
+  String get errorSandboxPermissionTitle => '需要 Flatpak 权限';
+
+  @override
+  String get errorSandboxPermission =>
+      'OpenROM 无法在 Flatpak 沙盒中读取此路径。请在 Flatseal 中授予此文件夹的访问权限，然后重试。';
+
+  @override
+  String get errorSandboxPermissionActionLabel => '打开 Flatseal';
+
+  @override
   String get retryButton => '重试';
 
   @override
@@ -1374,6 +1384,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get errorDetailsLabel => '詳細資料';
+
+  @override
+  String get errorSandboxPermissionTitle => '需要 Flatpak 權限';
+
+  @override
+  String get errorSandboxPermission =>
+      'OpenROM 無法在 Flatpak 沙盒中讀取此路徑。請在 Flatseal 中授予此資料夾的存取權限，然後再試一次。';
+
+  @override
+  String get errorSandboxPermissionActionLabel => '開啟 Flatseal';
 
   @override
   String get retryButton => '重試';

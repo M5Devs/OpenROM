@@ -114,6 +114,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorDetailsLabel => '詳細';
 
   @override
+  String get errorSandboxPermissionTitle => 'Flatpak の権限が必要です';
+
+  @override
+  String get errorSandboxPermission =>
+      'OpenROM は Flatpak サンドボックス内でこのパスを読み取れません。Flatseal でこのフォルダーへのアクセスを許可してから、もう一度お試しください。';
+
+  @override
+  String get errorSandboxPermissionActionLabel => 'Flatseal を開く';
+
+  @override
   String get retryButton => '再試行';
 
   @override

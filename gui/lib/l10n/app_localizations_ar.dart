@@ -116,6 +116,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorDetailsLabel => 'التفاصيل';
 
   @override
+  String get errorSandboxPermissionTitle => 'إذن Flatpak مطلوب';
+
+  @override
+  String get errorSandboxPermission =>
+      'لا يستطيع OpenROM قراءة هذا المسار داخل بيئة Flatpak المعزولة. امنح الوصول إلى هذا المجلد في Flatseal ثم حاول مرة أخرى.';
+
+  @override
+  String get errorSandboxPermissionActionLabel => 'فتح Flatseal';
+
+  @override
   String get retryButton => 'إعادة المحاولة';
 
   @override

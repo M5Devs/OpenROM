@@ -579,6 +579,8 @@ bool detect_file(const std::string& path, FileInfo& out, std::string& error) {
   const auto header = read_prefix(file_path, 0x210000);
 
   out = FileInfo{};
+  out.filepath = path;
+  out.filename = name;
   out.format = fmt;
   out.platform = guess_platform(path, fmt, size, header);
   out.size_bytes = size;

@@ -9,6 +9,7 @@ import '../models/conversion_job.dart';
 import '../models/errors.dart';
 import '../services/core_bridge.dart';
 import '../services/file_detector.dart';
+import '../utils/flatpak.dart';
 
 class HomeController extends ChangeNotifier {
   final List<ConversionJob> _jobs = [];
@@ -46,6 +47,18 @@ class HomeController extends ChangeNotifier {
     void Function(OpenROMException e)? onError,
   }) async {
     try {
+      final unreadable = paths.where((path) => !isPathReadable(path)).toList();
+      if (unreadable.isNotEmpty) {
+        if (isFlatpak) {
+          throw OpenROMException(OpenROMError.sandboxPermissionDenied,
+              details: unreadable.join('\n'));
+        }
+        if (unreadable.length == paths.length) {
+          throw OpenROMException(OpenROMError.fileNotFound,
+              details: unreadable.join('\n'));
+        }
+      }
+
       final roms = await FileDetector.detectPaths(paths);
       for (final rom in roms) {
         if (!_jobs.any((j) => j.romFile.filepath == rom.filepath)) {
@@ -64,6 +77,11 @@ class HomeController extends ChangeNotifier {
     } on OpenROMException catch (e) {
       if (onError != null) {
         onError(e);
+      }
+    } catch (e, stack) {
+      if (onError != null) {
+        onError(
+            OpenROMException(OpenROMError.unknownError, details: '$e\n$stack'));
       }
     }
   }

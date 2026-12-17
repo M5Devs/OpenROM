@@ -14,6 +14,12 @@ Unicode True
   !define APP_VERSION "0.0.0"
 !endif
 
+; VIProductVersion requires four numeric components; nightly pre-release
+; versions pass this separately from the display version.
+!ifndef APP_VERSION_NUMERIC
+  !define APP_VERSION_NUMERIC "0.0.0.0"
+!endif
+
 Name            "${APP_NAME} ${APP_VERSION}"
 OutFile         "OpenROM-v${APP_VERSION}-Setup.exe"
 InstallDir      "$PROGRAMFILES64\OpenROM"
@@ -21,6 +27,14 @@ InstallDirRegKey HKLM "${REG_APP}" "InstallDir"
 RequestExecutionLevel admin
 SetCompressor   /SOLID lzma
 BrandingText    "OpenROM v${APP_VERSION} — M5 Dev | GPL v3"
+
+VIProductVersion "${APP_VERSION_NUMERIC}"
+VIAddVersionKey  "ProductName"     "${APP_NAME}"
+VIAddVersionKey  "ProductVersion"  "${APP_VERSION}"
+VIAddVersionKey  "FileVersion"     "${APP_VERSION}"
+VIAddVersionKey  "FileDescription" "OpenROM Installer"
+VIAddVersionKey  "CompanyName"     "M5 Dev"
+VIAddVersionKey  "LegalCopyright"  "GPL v3"
 
 ; ── Modern UI ─────────────────────────────────────────────────────────────────
 !include "MUI2.nsh"
