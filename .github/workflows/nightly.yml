@@ -652,17 +652,10 @@ jobs:
           } > notes.md
           cat notes.md
 
-      - name: Remove previous nightly release and tag
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release delete nightly --yes --cleanup-tag || true
-          git push origin :refs/tags/nightly || true
-
       - name: Publish nightly pre-release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: nightly
+          tag_name: v${{ needs.version.outputs.version }}
           name: OpenROM Nightly (${{ needs.version.outputs.version }})
           body_path: notes.md
           target_commitish: ${{ github.sha }}
@@ -684,10 +677,11 @@ jobs:
       - name: Remove third-party badges from nightly notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NIGHTLY_TAG: v${{ needs.version.outputs.version }}
         run: |
           # The SourceForge GitHub app appends a download badge to published
           # releases; nightlies must not advertise the stable SourceForge channel.
           sleep 20
-          gh release view nightly --json body --jq .body |
+          gh release view "$NIGHTLY_TAG" --json body --jq .body |
             grep -v 'a.fsdn.com' > nightly_body.md || true
-          gh release edit nightly --notes-file nightly_body.md
+          gh release edit "$NIGHTLY_TAG" --notes-file nightly_body.md
