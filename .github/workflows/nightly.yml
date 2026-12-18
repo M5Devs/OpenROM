@@ -679,9 +679,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NIGHTLY_TAG: v${{ needs.version.outputs.version }}
         run: |
-          # The SourceForge GitHub app appends a download badge to published
-          # releases; nightlies must not advertise the stable SourceForge channel.
-          sleep 20
-          gh release view "$NIGHTLY_TAG" --json body --jq .body |
-            grep -v 'a.fsdn.com' > nightly_body.md || true
-          gh release edit "$NIGHTLY_TAG" --notes-file nightly_body.md
+          # The SourceForge GitHub app appends a download badge shortly after a
+          # release is published; poll so a late append is also removed.
+          for attempt in $(seq 1 16); do
+            sleep 15
+            if ! gh release view "$NIGHTLY_TAG" --json body --jq .body > nightly_body.md; then
+              continue
+            fi
+            if grep -q 'a.fsdn.com' nightly_body.md; then
+              grep -v 'a.fsdn.com' nightly_body.md > nightly_body_clean.md
+              gh release edit "$NIGHTLY_TAG" --notes-file nightly_body_clean.md
+              echo "Removed third-party badge on attempt $attempt"
+            fi
+          done
+          if grep -q 'a.fsdn.com' nightly_body.md; then
+            echo "::warning::Third-party badge still present on $NIGHTLY_TAG"
+          fi
