@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../controllers/home_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../models/conversion_job.dart';
+import '../models/emulator_preset.dart';
 import '../models/errors.dart';
 import '../models/theme_config.dart';
 import '../services/core_bridge.dart';
@@ -20,8 +21,16 @@ import '../widgets/terminal_panel.dart';
 class HomeScreen extends StatefulWidget {
   final ThemeConfig theme;
   final HomeController controller;
+  final String selectedPreset;
+  final ValueChanged<String>? onPresetSelected;
 
-  const HomeScreen({super.key, required this.theme, required this.controller});
+  const HomeScreen({
+    super.key,
+    required this.theme,
+    required this.controller,
+    this.selectedPreset = '',
+    this.onPresetSelected,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -107,6 +116,110 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  String _presetName(AppLocalizations l10n, String id) {
+    switch (id) {
+      case 'pcsx2':
+        return l10n.presetPcsx2;
+      case 'duckstation':
+        return l10n.presetDuckstation;
+      case 'ppsspp':
+        return l10n.presetPpsspp;
+      case 'dolphin':
+        return l10n.presetDolphin;
+      case 'emudeck':
+        return l10n.presetEmudeck;
+      case 'retrodeck':
+        return l10n.presetRetrodeck;
+      case 'batocera':
+        return l10n.presetBatocera;
+      default:
+        return l10n.presetNone;
+    }
+  }
+
+  String _presetDescription(AppLocalizations l10n, String id) {
+    switch (id) {
+      case 'pcsx2':
+        return l10n.presetPcsx2Desc;
+      case 'duckstation':
+        return l10n.presetDuckstationDesc;
+      case 'ppsspp':
+        return l10n.presetPpssppDesc;
+      case 'dolphin':
+        return l10n.presetDolphinDesc;
+      case 'emudeck':
+        return l10n.presetEmudeckDesc;
+      case 'retrodeck':
+        return l10n.presetRetrodeckDesc;
+      case 'batocera':
+        return l10n.presetBatoceraDesc;
+      default:
+        return l10n.presetNoneDesc;
+    }
+  }
+
+  Widget _buildPresetBar(BuildContext context, AppLocalizations l10n) {
+    final theme = widget.theme;
+    final selected = emulatorPresetById(widget.selectedPreset);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(theme.borderRadius),
+        border: Border.all(color: theme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.sports_esports_outlined,
+                  color: theme.accent, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                l10n.presetTitle,
+                style: TextStyle(
+                  color: theme.textPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButton<String>(
+                  value: widget.selectedPreset,
+                  isExpanded: true,
+                  dropdownColor: theme.surface,
+                  style: TextStyle(color: theme.textPrimary),
+                  items: [
+                    DropdownMenuItem(value: '', child: Text(l10n.presetNone)),
+                    for (final preset in kEmulatorPresets)
+                      DropdownMenuItem(
+                        value: preset.id,
+                        child: Text(_presetName(l10n, preset.id)),
+                      ),
+                  ],
+                  onChanged: (value) =>
+                      widget.onPresetSelected?.call(value ?? ''),
+                ),
+              ),
+            ],
+          ),
+          if (selected != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, left: 28),
+              child: Text(
+                _presetDescription(l10n, selected.id),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: theme.textSecondary, fontSize: 12),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -138,6 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+          if (widget.onPresetSelected != null) _buildPresetBar(context, l10n),
           Expanded(
             child: jobs.isEmpty
                 ? Center(

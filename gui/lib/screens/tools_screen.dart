@@ -12,6 +12,7 @@ import 'tools/tabs/mame_auditor_tab.dart';
 import 'tools/tabs/one_g_one_r_tab.dart';
 import 'tools/tabs/rom_hasher_tab.dart';
 import 'tools/tabs/rom_renamer_tab.dart';
+import 'tools/tabs/sync_tab.dart';
 import 'tools/tabs/watch_folder_tab.dart';
 
 class ToolsScreen extends StatefulWidget {
@@ -27,7 +28,7 @@ class _ToolsScreenState extends State<ToolsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 11, vsync: this);
+    _tabController = TabController(length: 12, vsync: this);
   }
 
   @override
@@ -81,6 +82,9 @@ class _ToolsScreenState extends State<ToolsScreen>
                   icon: const Icon(Icons.folder_shared_outlined),
                   text: l10n.toolsWatchTitle),
               Tab(
+                  icon: const Icon(Icons.sd_storage_outlined),
+                  text: l10n.syncTitle),
+              Tab(
                   icon: const Icon(Icons.videogame_asset_outlined),
                   text: l10n.toolsArcadeTitle),
             ],
@@ -100,6 +104,7 @@ class _ToolsScreenState extends State<ToolsScreen>
               OneGOneRCleanerTab(theme: widget.theme),
               RomHasherTab(theme: widget.theme),
               WatchFolderTab(theme: widget.theme),
+              SyncTab(theme: widget.theme),
               MameAuditorTab(theme: widget.theme),
             ],
           ),

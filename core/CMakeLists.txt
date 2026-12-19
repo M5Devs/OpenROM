@@ -10,6 +10,8 @@ add_library(openrom SHARED
   src/detector.cpp
   src/modules.cpp
   src/organize.cpp
+  src/presets.cpp
+  src/sync.cpp
   src/c_api.cpp
   src/process.cpp
   src/tools.cpp
@@ -97,6 +99,8 @@ add_executable(openrom_core_tests
   tests/test_detector.cpp
   tests/test_nds_trim.cpp
   tests/test_organize.cpp
+  tests/test_presets.cpp
+  tests/test_sync.cpp
   tests/test_hasher.cpp
   tests/test_bin_merger.cpp
   tests/test_cue_generator.cpp

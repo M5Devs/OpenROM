@@ -464,5 +464,89 @@
   "patcherBatchOutputDir": "输出文件夹",
   "patcherBatchRun": "生成补丁",
   "patcherBatchResults": "批量结果",
-  "patcherBatchSummary": "已生成：{built} • 失败：{failed}"
+  "patcherBatchSummary": "已生成：{built} • 失败：{failed}",
+  "presetTitle": "模拟器预设",
+  "presetNone": "无",
+  "presetNoneDesc": "使用设置中选择的格式。",
+  "presetAuto": "自动（按主机选择最佳）",
+  "presetPcsx2": "PCSX2 (PS2)",
+  "presetPcsx2Desc": "PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.",
+  "presetDuckstation": "DuckStation (PS1)",
+  "presetDuckstationDesc": "PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.",
+  "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
+  "presetPpssppDesc": "PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.",
+  "presetDolphin": "Dolphin (GameCube / Wii)",
+  "presetDolphinDesc": "GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.",
+  "presetEmudeck": "EmuDeck",
+  "presetEmudeckDesc": "Best format per console, copied into EmuDeck/ES-DE folders.",
+  "presetRetrodeck": "RetroDECK",
+  "presetRetrodeckDesc": "Best format per console, copied into RetroDECK folders.",
+  "presetBatocera": "Batocera",
+  "presetBatoceraDesc": "Best format per console, copied into Batocera folders.",
+  "deleteSourceAfterConversion": "转换后删除源文件",
+  "settingsDeleteSourceSub": "Only after a successful integrity check.",
+  "settingsDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
+  "syncTitle": "掌机同步",
+  "syncIntro": "Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.",
+  "syncSourceFolder": "源文件夹",
+  "syncTargetFolder": "目标文件夹（SD 卡）",
+  "syncFrontend": "文件夹结构",
+  "syncPreset": "预设",
+  "syncFrontendNone": "Flat (no console folders)",
+  "syncFrontendEsde": "ES-DE",
+  "syncFrontendOnion": "OnionOS",
+  "syncRaPreferred": "优先 RetroAchievements 版本",
+  "syncRaPreferredSub": "When duplicate titles exist, keep the edition RA recognises.",
+  "syncVerifyAfter": "转换后校验",
+  "syncVerifyAfterSub": "Checks CHD/nintool output and CSO data before finishing.",
+  "syncDeleteSource": "同步后删除源文件",
+  "syncDeleteSourceSub": "Only after a successful integrity check.",
+  "syncDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
+  "syncEstimate": "估算",
+  "syncStart": "开始同步",
+  "syncChooseFolders": "Choose a source folder and a target folder.",
+  "syncPlanTitle": "同步计划",
+  "syncPlanScanned": "Files scanned: {count}",
+  "syncPlanRequired": "Required: {required} - Free: {free}",
+  "syncNotEnoughSpace": "目标空间不足。",
+  "syncPlanResult": "Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}",
+  "syncLastPlan": "Last estimate",
+  "syncDeleteConfirmTitle": "Delete source files?",
+  "syncDeleteConfirmBody": "Source files are deleted only after each output passes verification. This cannot be undone.",
+  "syncDeleteConfirmAction": "Delete sources",
+  "cancel": "取消",
+  "close": "关闭",
+  "@syncPlanScanned": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@syncPlanRequired": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "@syncPlanResult": {
+    "placeholders": {
+      "converted": {
+        "type": "String"
+      },
+      "copied": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  }
 }

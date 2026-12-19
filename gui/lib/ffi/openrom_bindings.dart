@@ -33,6 +33,10 @@ final class OpenRomConversionOptions extends Struct {
   @Int32()
   external int verify;
   @Int32()
+  external int verifyAfter;
+  @Int32()
+  external int deleteSource;
+  @Int32()
   external int simd;
   external Pointer<Utf8> forcePlatform;
   external Pointer<Utf8> media;
@@ -136,6 +140,43 @@ final class OpenRomHeaderInfo extends Struct {
   external Array<Uint8> confidence;
 }
 
+final class OpenRomPresetPlan extends Struct {
+  @Int32()
+  external int known;
+  @Array(16)
+  external Array<Uint8> targetFormat;
+  @Array(32)
+  external Array<Uint8> compression;
+  @Array(8)
+  external Array<Uint8> media;
+  @Array(32)
+  external Array<Uint8> frontend;
+  @Int32()
+  external int autoM3u;
+  @Int32()
+  external int copyOriginal;
+  @Array(512)
+  external Array<Uint8> explanation;
+}
+
+final class OpenRomSyncOptions extends Struct {
+  external Pointer<Utf8> sourceFolder;
+  external Pointer<Utf8> targetFolder;
+  external Pointer<Utf8> frontend;
+  external Pointer<Utf8> preset;
+  @Int32()
+  external int preferRetroachievements;
+  @Int32()
+  external int verifyAfter;
+  @Int32()
+  external int deleteSource;
+  @Int32()
+  external int dryRun;
+  external Pointer<Pointer<Utf8>> preferredPaths;
+  @Int32()
+  external int preferredPathCount;
+}
+
 typedef _VoidC = Void Function();
 typedef _VoidD = void Function();
 typedef _StrC = Pointer<Utf8> Function();
@@ -212,6 +253,15 @@ typedef _ConvertD = int Function(
     Pointer<OpenRomConversionResult>,
     _ProgressC,
     Pointer<Void>);
+typedef _PresetsC = Pointer<Utf8> Function();
+typedef _PresetsD = Pointer<Utf8> Function();
+typedef _PresetPlanC = Pointer<Utf8> Function(
+    Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Int32);
+typedef _PresetPlanD = Pointer<Utf8> Function(
+    Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int);
+typedef _SyncC = Pointer<Utf8> Function(Pointer<OpenRomSyncOptions>);
+typedef _SyncD = Pointer<Utf8> Function(Pointer<OpenRomSyncOptions>);
+
 typedef _CompressC = Int32 Function(
     Pointer<Utf8>,
     Pointer<Utf8>,
@@ -355,6 +405,12 @@ class OpenRomBindings {
       _lib.lookupFunction<_I32StrC, _I32StrD>('openrom_detect_header');
   late final _ConvertD _convert =
       _lib.lookupFunction<_ConvertC, _ConvertD>('openrom_convert');
+  late final _PresetsD _presets =
+      _lib.lookupFunction<_PresetsC, _PresetsD>('openrom_presets_json');
+  late final _PresetPlanD _presetPlan = _lib
+      .lookupFunction<_PresetPlanC, _PresetPlanD>('openrom_preset_plan_json');
+  late final _SyncD _sync =
+      _lib.lookupFunction<_SyncC, _SyncD>('openrom_sync_handheld_json');
   late final _CompressD _compress =
       _lib.lookupFunction<_CompressC, _CompressD>('openrom_compress');
   late final _ExtractD _extract =
@@ -443,6 +499,75 @@ class OpenRomBindings {
       return _take(_detectFolder(p));
     } finally {
       malloc.free(p);
+    }
+  }
+
+  String presetsJson() {
+    _clear();
+    return _take(_presets());
+  }
+
+  String presetPlanJson(
+      String preset, String platform, String inputFormat, int discCount) {
+    _clear();
+    final a = preset.toNativeUtf8();
+    final b = platform.toNativeUtf8();
+    final c = inputFormat.toNativeUtf8();
+    try {
+      return _take(_presetPlan(a, b, c, discCount));
+    } finally {
+      malloc.free(a);
+      malloc.free(b);
+      malloc.free(c);
+    }
+  }
+
+  String syncHandheldJson({
+    required String sourceFolder,
+    required String targetFolder,
+    required String frontend,
+    required String preset,
+    required bool preferRetroachievements,
+    required bool verifyAfter,
+    required bool deleteSource,
+    required bool dryRun,
+    required List<String> preferredPaths,
+  }) {
+    _clear();
+    final opts = calloc<OpenRomSyncOptions>();
+    final strings = <Pointer<Utf8>>[];
+    Pointer<Utf8> s(String value) {
+      final p = value.toNativeUtf8();
+      strings.add(p);
+      return p;
+    }
+
+    Pointer<Pointer<Utf8>> preferred = nullptr;
+    try {
+      if (preferredPaths.isNotEmpty) {
+        preferred = calloc<Pointer<Utf8>>(preferredPaths.length);
+        for (var i = 0; i < preferredPaths.length; i++) {
+          preferred[i] = s(preferredPaths[i]);
+        }
+      }
+      opts.ref
+        ..sourceFolder = s(sourceFolder)
+        ..targetFolder = s(targetFolder)
+        ..frontend = s(frontend)
+        ..preset = s(preset)
+        ..preferRetroachievements = preferRetroachievements ? 1 : 0
+        ..verifyAfter = verifyAfter ? 1 : 0
+        ..deleteSource = deleteSource ? 1 : 0
+        ..dryRun = dryRun ? 1 : 0
+        ..preferredPaths = preferred
+        ..preferredPathCount = preferredPaths.length;
+      return _take(_sync(opts));
+    } finally {
+      for (final p in strings) {
+        malloc.free(p);
+      }
+      if (preferred != nullptr) calloc.free(preferred);
+      calloc.free(opts);
     }
   }
 

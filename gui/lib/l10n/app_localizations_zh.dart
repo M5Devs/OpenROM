@@ -1275,6 +1275,180 @@ class AppLocalizationsZh extends AppLocalizations {
   String patcherBatchSummary(int built, int failed) {
     return '已生成：$built • 失败：$failed';
   }
+
+  @override
+  String get presetTitle => '模拟器预设';
+
+  @override
+  String get presetNone => '无';
+
+  @override
+  String get presetNoneDesc => '使用设置中选择的格式。';
+
+  @override
+  String get presetAuto => '自动（按主机选择最佳）';
+
+  @override
+  String get presetPcsx2 => 'PCSX2 (PS2)';
+
+  @override
+  String get presetPcsx2Desc =>
+      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+
+  @override
+  String get presetDuckstation => 'DuckStation (PS1)';
+
+  @override
+  String get presetDuckstationDesc =>
+      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+
+  @override
+  String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
+
+  @override
+  String get presetPpssppDesc =>
+      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+
+  @override
+  String get presetDolphin => 'Dolphin (GameCube / Wii)';
+
+  @override
+  String get presetDolphinDesc =>
+      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+
+  @override
+  String get presetEmudeck => 'EmuDeck';
+
+  @override
+  String get presetEmudeckDesc =>
+      'Best format per console, copied into EmuDeck/ES-DE folders.';
+
+  @override
+  String get presetRetrodeck => 'RetroDECK';
+
+  @override
+  String get presetRetrodeckDesc =>
+      'Best format per console, copied into RetroDECK folders.';
+
+  @override
+  String get presetBatocera => 'Batocera';
+
+  @override
+  String get presetBatoceraDesc =>
+      'Best format per console, copied into Batocera folders.';
+
+  @override
+  String get deleteSourceAfterConversion => '转换后删除源文件';
+
+  @override
+  String get settingsDeleteSourceSub =>
+      'Only after a successful integrity check.';
+
+  @override
+  String get settingsDeleteSourceWarning =>
+      'Warning: source files are permanently deleted. Keep backups.';
+
+  @override
+  String get syncTitle => '掌机同步';
+
+  @override
+  String get syncIntro =>
+      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+
+  @override
+  String get syncSourceFolder => '源文件夹';
+
+  @override
+  String get syncTargetFolder => '目标文件夹（SD 卡）';
+
+  @override
+  String get syncFrontend => '文件夹结构';
+
+  @override
+  String get syncPreset => '预设';
+
+  @override
+  String get syncFrontendNone => 'Flat (no console folders)';
+
+  @override
+  String get syncFrontendEsde => 'ES-DE';
+
+  @override
+  String get syncFrontendOnion => 'OnionOS';
+
+  @override
+  String get syncRaPreferred => '优先 RetroAchievements 版本';
+
+  @override
+  String get syncRaPreferredSub =>
+      'When duplicate titles exist, keep the edition RA recognises.';
+
+  @override
+  String get syncVerifyAfter => '转换后校验';
+
+  @override
+  String get syncVerifyAfterSub =>
+      'Checks CHD/nintool output and CSO data before finishing.';
+
+  @override
+  String get syncDeleteSource => '同步后删除源文件';
+
+  @override
+  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+
+  @override
+  String get syncDeleteSourceWarning =>
+      'Warning: source files are permanently deleted. Keep backups.';
+
+  @override
+  String get syncEstimate => '估算';
+
+  @override
+  String get syncStart => '开始同步';
+
+  @override
+  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+
+  @override
+  String get syncPlanTitle => '同步计划';
+
+  @override
+  String syncPlanScanned(String count) {
+    return 'Files scanned: $count';
+  }
+
+  @override
+  String syncPlanRequired(String required, String free) {
+    return 'Required: $required - Free: $free';
+  }
+
+  @override
+  String get syncNotEnoughSpace => '目标空间不足。';
+
+  @override
+  String syncPlanResult(
+      String converted, String copied, String skipped, String failed) {
+    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+  }
+
+  @override
+  String get syncLastPlan => 'Last estimate';
+
+  @override
+  String get syncDeleteConfirmTitle => 'Delete source files?';
+
+  @override
+  String get syncDeleteConfirmBody =>
+      'Source files are deleted only after each output passes verification. This cannot be undone.';
+
+  @override
+  String get syncDeleteConfirmAction => 'Delete sources';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get close => '关闭';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -2548,4 +2722,178 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String patcherBatchSummary(int built, int failed) {
     return '已產生：$built • 失敗：$failed';
   }
+
+  @override
+  String get presetTitle => '模擬器預設';
+
+  @override
+  String get presetNone => '無';
+
+  @override
+  String get presetNoneDesc => '使用設定中選擇的格式。';
+
+  @override
+  String get presetAuto => '自動（依主機選擇最佳）';
+
+  @override
+  String get presetPcsx2 => 'PCSX2 (PS2)';
+
+  @override
+  String get presetPcsx2Desc =>
+      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+
+  @override
+  String get presetDuckstation => 'DuckStation (PS1)';
+
+  @override
+  String get presetDuckstationDesc =>
+      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+
+  @override
+  String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
+
+  @override
+  String get presetPpssppDesc =>
+      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+
+  @override
+  String get presetDolphin => 'Dolphin (GameCube / Wii)';
+
+  @override
+  String get presetDolphinDesc =>
+      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+
+  @override
+  String get presetEmudeck => 'EmuDeck';
+
+  @override
+  String get presetEmudeckDesc =>
+      'Best format per console, copied into EmuDeck/ES-DE folders.';
+
+  @override
+  String get presetRetrodeck => 'RetroDECK';
+
+  @override
+  String get presetRetrodeckDesc =>
+      'Best format per console, copied into RetroDECK folders.';
+
+  @override
+  String get presetBatocera => 'Batocera';
+
+  @override
+  String get presetBatoceraDesc =>
+      'Best format per console, copied into Batocera folders.';
+
+  @override
+  String get deleteSourceAfterConversion => '轉換後刪除來源檔案';
+
+  @override
+  String get settingsDeleteSourceSub =>
+      'Only after a successful integrity check.';
+
+  @override
+  String get settingsDeleteSourceWarning =>
+      'Warning: source files are permanently deleted. Keep backups.';
+
+  @override
+  String get syncTitle => '掌機同步';
+
+  @override
+  String get syncIntro =>
+      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+
+  @override
+  String get syncSourceFolder => '來源資料夾';
+
+  @override
+  String get syncTargetFolder => '目標資料夾（SD 卡）';
+
+  @override
+  String get syncFrontend => '資料夾結構';
+
+  @override
+  String get syncPreset => '預設';
+
+  @override
+  String get syncFrontendNone => 'Flat (no console folders)';
+
+  @override
+  String get syncFrontendEsde => 'ES-DE';
+
+  @override
+  String get syncFrontendOnion => 'OnionOS';
+
+  @override
+  String get syncRaPreferred => '優先 RetroAchievements 版本';
+
+  @override
+  String get syncRaPreferredSub =>
+      'When duplicate titles exist, keep the edition RA recognises.';
+
+  @override
+  String get syncVerifyAfter => '轉換後驗證';
+
+  @override
+  String get syncVerifyAfterSub =>
+      'Checks CHD/nintool output and CSO data before finishing.';
+
+  @override
+  String get syncDeleteSource => '同步後刪除來源檔案';
+
+  @override
+  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+
+  @override
+  String get syncDeleteSourceWarning =>
+      'Warning: source files are permanently deleted. Keep backups.';
+
+  @override
+  String get syncEstimate => '估算';
+
+  @override
+  String get syncStart => '開始同步';
+
+  @override
+  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+
+  @override
+  String get syncPlanTitle => '同步計畫';
+
+  @override
+  String syncPlanScanned(String count) {
+    return 'Files scanned: $count';
+  }
+
+  @override
+  String syncPlanRequired(String required, String free) {
+    return 'Required: $required - Free: $free';
+  }
+
+  @override
+  String get syncNotEnoughSpace => '目標空間不足。';
+
+  @override
+  String syncPlanResult(
+      String converted, String copied, String skipped, String failed) {
+    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+  }
+
+  @override
+  String get syncLastPlan => 'Last estimate';
+
+  @override
+  String get syncDeleteConfirmTitle => 'Delete source files?';
+
+  @override
+  String get syncDeleteConfirmBody =>
+      'Source files are deleted only after each output passes verification. This cannot be undone.';
+
+  @override
+  String get syncDeleteConfirmAction => 'Delete sources';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get close => '關閉';
 }

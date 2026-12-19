@@ -1315,4 +1315,179 @@ class AppLocalizationsDe extends AppLocalizations {
   String patcherBatchSummary(int built, int failed) {
     return 'Erstellt: $built • Fehlgeschlagen: $failed';
   }
+
+  @override
+  String get presetTitle => 'Emulator-Voreinstellung';
+
+  @override
+  String get presetNone => 'Keine';
+
+  @override
+  String get presetNoneDesc =>
+      'Das in den Einstellungen gewählte Format verwenden.';
+
+  @override
+  String get presetAuto => 'Auto (bestes pro Konsole)';
+
+  @override
+  String get presetPcsx2 => 'PCSX2 (PS2)';
+
+  @override
+  String get presetPcsx2Desc =>
+      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+
+  @override
+  String get presetDuckstation => 'DuckStation (PS1)';
+
+  @override
+  String get presetDuckstationDesc =>
+      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+
+  @override
+  String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
+
+  @override
+  String get presetPpssppDesc =>
+      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+
+  @override
+  String get presetDolphin => 'Dolphin (GameCube / Wii)';
+
+  @override
+  String get presetDolphinDesc =>
+      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+
+  @override
+  String get presetEmudeck => 'EmuDeck';
+
+  @override
+  String get presetEmudeckDesc =>
+      'Best format per console, copied into EmuDeck/ES-DE folders.';
+
+  @override
+  String get presetRetrodeck => 'RetroDECK';
+
+  @override
+  String get presetRetrodeckDesc =>
+      'Best format per console, copied into RetroDECK folders.';
+
+  @override
+  String get presetBatocera => 'Batocera';
+
+  @override
+  String get presetBatoceraDesc =>
+      'Best format per console, copied into Batocera folders.';
+
+  @override
+  String get deleteSourceAfterConversion => 'Quelle nach Konvertierung löschen';
+
+  @override
+  String get settingsDeleteSourceSub =>
+      'Only after a successful integrity check.';
+
+  @override
+  String get settingsDeleteSourceWarning =>
+      'Warning: source files are permanently deleted. Keep backups.';
+
+  @override
+  String get syncTitle => 'Handheld-Sync';
+
+  @override
+  String get syncIntro =>
+      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+
+  @override
+  String get syncSourceFolder => 'Quellordner';
+
+  @override
+  String get syncTargetFolder => 'Zielordner (SD-Karte)';
+
+  @override
+  String get syncFrontend => 'Ordnerstruktur';
+
+  @override
+  String get syncPreset => 'Voreinstellung';
+
+  @override
+  String get syncFrontendNone => 'Flat (no console folders)';
+
+  @override
+  String get syncFrontendEsde => 'ES-DE';
+
+  @override
+  String get syncFrontendOnion => 'OnionOS';
+
+  @override
+  String get syncRaPreferred => 'RetroAchievements-Editionen bevorzugen';
+
+  @override
+  String get syncRaPreferredSub =>
+      'When duplicate titles exist, keep the edition RA recognises.';
+
+  @override
+  String get syncVerifyAfter => 'Nach Konvertierung prüfen';
+
+  @override
+  String get syncVerifyAfterSub =>
+      'Checks CHD/nintool output and CSO data before finishing.';
+
+  @override
+  String get syncDeleteSource => 'Quelle nach Sync löschen';
+
+  @override
+  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+
+  @override
+  String get syncDeleteSourceWarning =>
+      'Warning: source files are permanently deleted. Keep backups.';
+
+  @override
+  String get syncEstimate => 'Schätzen';
+
+  @override
+  String get syncStart => 'Sync starten';
+
+  @override
+  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+
+  @override
+  String get syncPlanTitle => 'Sync-Plan';
+
+  @override
+  String syncPlanScanned(String count) {
+    return 'Files scanned: $count';
+  }
+
+  @override
+  String syncPlanRequired(String required, String free) {
+    return 'Required: $required - Free: $free';
+  }
+
+  @override
+  String get syncNotEnoughSpace => 'Nicht genug freier Speicher am Ziel.';
+
+  @override
+  String syncPlanResult(
+      String converted, String copied, String skipped, String failed) {
+    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+  }
+
+  @override
+  String get syncLastPlan => 'Last estimate';
+
+  @override
+  String get syncDeleteConfirmTitle => 'Delete source files?';
+
+  @override
+  String get syncDeleteConfirmBody =>
+      'Source files are deleted only after each output passes verification. This cannot be undone.';
+
+  @override
+  String get syncDeleteConfirmAction => 'Delete sources';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get close => 'Schließen';
 }

@@ -111,6 +111,8 @@ class OpenRomFfiService {
     required String targetFormat,
     String compression = 'Normal',
     bool verify = false,
+    bool verifyAfter = false,
+    bool deleteSource = false,
     bool simd = false,
     String? forcePlatform,
     String? media,
@@ -125,12 +127,53 @@ class OpenRomFfiService {
             'targetFormat': targetFormat,
             'compression': compression,
             'verify': verify,
+            'verifyAfter': verifyAfter,
+            'deleteSource': deleteSource,
             'simd': simd,
             'forcePlatform': forcePlatform ?? '',
             'media': media ?? '',
             'audioCodec': audioCodec ?? '',
           },
           onProgress: onProgress);
+
+  Future<List<dynamic>> presets() =>
+      _run<List<dynamic>>('presets', <String, Object?>{});
+
+  Future<Map<String, dynamic>> presetPlan({
+    required String preset,
+    required String platform,
+    required String inputFormat,
+    int discCount = 1,
+  }) =>
+      _run<Map<String, dynamic>>('presetPlan', {
+        'preset': preset,
+        'platform': platform,
+        'inputFormat': inputFormat,
+        'discCount': discCount,
+      });
+
+  Future<Map<String, dynamic>> syncHandheld({
+    required String sourceFolder,
+    required String targetFolder,
+    String frontend = '',
+    String preset = '',
+    bool preferRetroachievements = false,
+    bool verifyAfter = false,
+    bool deleteSource = false,
+    bool dryRun = false,
+    List<String> preferredPaths = const [],
+  }) =>
+      _run<Map<String, dynamic>>('syncHandheld', {
+        'sourceFolder': sourceFolder,
+        'targetFolder': targetFolder,
+        'frontend': frontend,
+        'preset': preset,
+        'preferRetroachievements': preferRetroachievements,
+        'verifyAfter': verifyAfter,
+        'deleteSource': deleteSource,
+        'dryRun': dryRun,
+        'preferredPaths': preferredPaths,
+      });
 
   Future<Map<String, dynamic>> compress({
     required String input,
@@ -506,6 +549,26 @@ dynamic _dispatch(
       return _header(b, a['path'] as String);
     case 'convert':
       return _convert(b, a, send);
+    case 'presets':
+      return _jsonList(b.presetsJson());
+    case 'presetPlan':
+      return _jsonMap(b.presetPlanJson(
+          a['preset'] as String,
+          a['platform'] as String,
+          a['inputFormat'] as String,
+          a['discCount'] as int));
+    case 'syncHandheld':
+      return _jsonMap(b.syncHandheldJson(
+        sourceFolder: a['sourceFolder'] as String,
+        targetFolder: a['targetFolder'] as String,
+        frontend: a['frontend'] as String,
+        preset: a['preset'] as String,
+        preferRetroachievements: a['preferRetroachievements'] as bool,
+        verifyAfter: a['verifyAfter'] as bool,
+        deleteSource: a['deleteSource'] as bool,
+        dryRun: a['dryRun'] as bool,
+        preferredPaths: (a['preferredPaths'] as List).cast<String>(),
+      ));
     case 'compress':
       return _compress(b, a, send);
     case 'extract':
@@ -726,6 +789,8 @@ Map<String, dynamic> _convert(
       ..targetFormat = s('targetFormat')
       ..compression = s('compression')
       ..verify = (a['verify'] as bool) ? 1 : 0
+      ..verifyAfter = (a['verifyAfter'] as bool) ? 1 : 0
+      ..deleteSource = (a['deleteSource'] as bool) ? 1 : 0
       ..simd = (a['simd'] as bool) ? 1 : 0
       ..forcePlatform = s('forcePlatform')
       ..media = s('media')

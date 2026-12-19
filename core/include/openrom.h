@@ -72,6 +72,30 @@ typedef struct OpenRomConversionOptions {
   const char* audio_codec;
 } OpenRomConversionOptions;
 
+typedef struct OpenRomPresetPlan {
+  int known;
+  char target_format[16];
+  char compression[32];
+  char media[8];
+  char frontend[32];
+  int auto_m3u;
+  int copy_original;
+  char explanation[512];
+} OpenRomPresetPlan;
+
+typedef struct OpenRomSyncOptions {
+  const char* source_folder;
+  const char* target_folder;
+  const char* frontend;  // NULL/"" = flat target
+  const char* preset;    // NULL/"" = auto per-console
+  int prefer_retroachievements;
+  int verify_after;
+  int delete_source;
+  int dry_run;
+  const char* const* preferred_paths;
+  int preferred_path_count;
+} OpenRomSyncOptions;
+
 typedef struct OpenRomConversionResult {
   int success;
   int64_t original_size;
@@ -203,6 +227,24 @@ typedef struct OpenRomOrganizeResult {
   int skipped;
   char error[512];
 } OpenRomOrganizeResult;
+
+/// Emulator/handheld conversion presets (JSON array). Free with
+/// openrom_free_string.
+OPENROM_CORE_API char* openrom_presets_json(void);
+/// Resolve a preset for a detected platform/format (JSON object).
+OPENROM_CORE_API char* openrom_preset_plan_json(const char* preset,
+                                                const char* platform,
+                                                const char* input_format,
+                                                int disc_count);
+/// Plan or run a convert-on-copy sync to an SD card / handheld. Returns a
+/// malloc'd JSON object with totals, storage estimate and per-file actions.
+OPENROM_CORE_API char* openrom_sync_handheld_json(
+    const OpenRomSyncOptions* options);
+OPENROM_CORE_API int openrom_resolve_preset(const char* preset,
+                                             const char* platform,
+                                             const char* input_format,
+                                             int disc_count,
+                                             OpenRomPresetPlan* out);
 
 OPENROM_CORE_API char* openrom_organize_list_presets_json(void);
 OPENROM_CORE_API int openrom_organize_folder(const char* frontend,

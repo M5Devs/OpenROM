@@ -36,10 +36,15 @@ void print_help() {
       << "  --organize <frontend> <folder> --output <dir> [--dry-run]\n"
       << "                  Organize ROMs into a frontend preset folder structure\n"
       << "  --organize-list  List supported frontend presets\n"
-      << "  --convert <file> --target <fmt> [--output <dir>] [--compression <level>]\n"
+      << "  --list-presets   List emulator/handheld conversion presets (JSON)\n"
+      << "  --convert <file> [--target <fmt>] [--preset <id>] [--output <dir>]\n"
+      << "                                  [--compression <level>]\n"
       << "                                  [--verify] [--verify-after] [--delete-source]\n"
       << "                                  [--simd] [--platform <p>]\n"
       << "                                  [--media cd|dvd] [--audio-codec <c>]\n"
+      << "  --sync-handheld <source> <target> [--frontend <id>] [--preset <id>]\n"
+      << "                                  [--preferred <file>]... [--dry-run]\n"
+      << "                                  [--verify-after] [--delete-source]\n"
       << "  --patch <patch> <rom> <out> [--ignore-checksum]\n"
       << "                                  [--output-naming patch|patched|suffix]\n"
       << "                  <rom>/<patch> may be .zip or .7z (patched in place inside)\n"
@@ -332,6 +337,37 @@ int main(int argc, char** argv) {
     return 0;
   }
 
+  if (command == "--list-presets") {
+    char* presets = openrom_presets_json();
+    std::cout << (presets ? presets : "") << "\n";
+    openrom_free_string(presets);
+    return 0;
+  }
+
+  if (command == "--sync-handheld" && args.size() >= 3) {
+    const std::string frontend = option_value(args, "--frontend");
+    const std::string preset = option_value(args, "--preset");
+    const auto preferred = option_values(args, "--preferred");
+    std::vector<const char*> preferred_ptrs;
+    preferred_ptrs.reserve(preferred.size());
+    for (const auto& path : preferred) preferred_ptrs.push_back(path.c_str());
+    OpenRomSyncOptions options{};
+    options.source_folder = args[1].c_str();
+    options.target_folder = args[2].c_str();
+    options.frontend = frontend.empty() ? nullptr : frontend.c_str();
+    options.preset = preset.empty() ? nullptr : preset.c_str();
+    options.prefer_retroachievements = has_flag(args, "--ra-preferred") ? 1 : 0;
+    options.verify_after = has_flag(args, "--verify-after") ? 1 : 0;
+    options.delete_source = has_flag(args, "--delete-source") ? 1 : 0;
+    options.dry_run = has_flag(args, "--dry-run") ? 1 : 0;
+    options.preferred_paths = preferred_ptrs.empty() ? nullptr : preferred_ptrs.data();
+    options.preferred_path_count = static_cast<int>(preferred_ptrs.size());
+    char* json = openrom_sync_handheld_json(&options);
+    if (!json) return fail("sync failed");
+    const int code = emit_json(json);
+    return code;
+  }
+
   if (command == "--organize-list") {
     char* presets = openrom_organize_list_presets_json();
     std::cout << (presets ? presets : "") << "\n";
@@ -362,18 +398,37 @@ int main(int argc, char** argv) {
 
   if (command == "--convert" && args.size() >= 2) {
     const std::string output = option_value(args, "--output");
-    const std::string target = option_value(args, "--target");
-    if (output.empty() || target.empty()) {
-      std::cerr << "--convert requires --target and --output\n";
+    std::string target = option_value(args, "--target");
+    const std::string preset = option_value(args, "--preset");
+    std::string compression = option_value(args, "--compression");
+    std::string media = option_value(args, "--media");
+    if (output.empty()) {
+      std::cerr << "--convert requires --output\n";
+      return 1;
+    }
+    if (!preset.empty()) {
+      OpenRomFileInfo info{};
+      if (!openrom_detect_file(args[1].c_str(), &info)) {
+        return fail("preset detection failed");
+      }
+      OpenRomPresetPlan plan{};
+      if (!openrom_resolve_preset(preset.c_str(), info.platform, info.format,
+                                  1, &plan)) {
+        return fail("unknown preset");
+      }
+      if (target.empty() && !plan.copy_original) target = plan.target_format;
+      if (compression.empty()) compression = plan.compression;
+      if (media.empty()) media = plan.media;
+    }
+    if (target.empty()) {
+      std::cerr << "--convert requires --target or a --preset with a target\n";
       return 1;
     }
     OpenRomConversionOptions options{};
     options.target_format = target.c_str();
-    const std::string compression = option_value(args, "--compression");
     if (!compression.empty()) options.compression = compression.c_str();
     const std::string platform = option_value(args, "--platform");
     if (!platform.empty()) options.force_platform = platform.c_str();
-    const std::string media = option_value(args, "--media");
     if (!media.empty()) options.media = media.c_str();
     const std::string audio = option_value(args, "--audio-codec");
     if (!audio.empty()) options.audio_codec = audio.c_str();

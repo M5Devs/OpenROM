@@ -391,5 +391,89 @@
   "patcherBatchOutputDir": "Carpeta de salida",
   "patcherBatchRun": "Crear parches",
   "patcherBatchResults": "Resultados del lote",
-  "patcherBatchSummary": "Creados: {built} • Fallidos: {failed}"
+  "patcherBatchSummary": "Creados: {built} • Fallidos: {failed}",
+  "presetTitle": "Ajuste de emulador",
+  "presetNone": "Ninguno",
+  "presetNoneDesc": "Usar el formato seleccionado en Ajustes.",
+  "presetAuto": "Auto (mejor por consola)",
+  "presetPcsx2": "PCSX2 (PS2)",
+  "presetPcsx2Desc": "PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.",
+  "presetDuckstation": "DuckStation (PS1)",
+  "presetDuckstationDesc": "PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.",
+  "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
+  "presetPpssppDesc": "PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.",
+  "presetDolphin": "Dolphin (GameCube / Wii)",
+  "presetDolphinDesc": "GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.",
+  "presetEmudeck": "EmuDeck",
+  "presetEmudeckDesc": "Best format per console, copied into EmuDeck/ES-DE folders.",
+  "presetRetrodeck": "RetroDECK",
+  "presetRetrodeckDesc": "Best format per console, copied into RetroDECK folders.",
+  "presetBatocera": "Batocera",
+  "presetBatoceraDesc": "Best format per console, copied into Batocera folders.",
+  "deleteSourceAfterConversion": "Eliminar origen tras convertir",
+  "settingsDeleteSourceSub": "Only after a successful integrity check.",
+  "settingsDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
+  "syncTitle": "Sincronización portátil",
+  "syncIntro": "Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.",
+  "syncSourceFolder": "Carpeta de origen",
+  "syncTargetFolder": "Carpeta de destino (SD)",
+  "syncFrontend": "Estructura de carpetas",
+  "syncPreset": "Ajuste",
+  "syncFrontendNone": "Flat (no console folders)",
+  "syncFrontendEsde": "ES-DE",
+  "syncFrontendOnion": "OnionOS",
+  "syncRaPreferred": "Preferir ediciones de RetroAchievements",
+  "syncRaPreferredSub": "When duplicate titles exist, keep the edition RA recognises.",
+  "syncVerifyAfter": "Verificar tras convertir",
+  "syncVerifyAfterSub": "Checks CHD/nintool output and CSO data before finishing.",
+  "syncDeleteSource": "Eliminar origen tras sincronizar",
+  "syncDeleteSourceSub": "Only after a successful integrity check.",
+  "syncDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
+  "syncEstimate": "Estimar",
+  "syncStart": "Iniciar sincronización",
+  "syncChooseFolders": "Choose a source folder and a target folder.",
+  "syncPlanTitle": "Plan de sincronización",
+  "syncPlanScanned": "Files scanned: {count}",
+  "syncPlanRequired": "Required: {required} - Free: {free}",
+  "syncNotEnoughSpace": "No hay espacio libre suficiente en el destino.",
+  "syncPlanResult": "Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}",
+  "syncLastPlan": "Last estimate",
+  "syncDeleteConfirmTitle": "Delete source files?",
+  "syncDeleteConfirmBody": "Source files are deleted only after each output passes verification. This cannot be undone.",
+  "syncDeleteConfirmAction": "Delete sources",
+  "cancel": "Cancelar",
+  "close": "Cerrar",
+  "@syncPlanScanned": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@syncPlanRequired": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "@syncPlanResult": {
+    "placeholders": {
+      "converted": {
+        "type": "String"
+      },
+      "copied": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      },
+      "failed": {
+        "type": "String"
+      }
+    }
+  }
 }

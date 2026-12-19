@@ -14,6 +14,8 @@
 #include "hash.h"
 #include "modules.h"
 #include "organize.h"
+#include "presets.h"
+#include "sync.h"
 #include "compressor.h"
 #include "converter.h"
 #include "patcher.h"
@@ -482,6 +484,99 @@ int openrom_trim_nds(const char* path, const char* output_dir, int untrim,
     std::memset(out, 0, sizeof(*out));
     copy_buf(out->error, sizeof(out->error), e.what());
     return 0;
+  }
+}
+
+char* openrom_presets_json(void) {
+  openrom::clear_error();
+  const std::string json = openrom::emulator_presets_json();
+  char* out = static_cast<char*>(std::malloc(json.size() + 1));
+  if (!out) {
+    openrom::set_error("out of memory");
+    return nullptr;
+  }
+  std::memcpy(out, json.c_str(), json.size() + 1);
+  return out;
+}
+
+char* openrom_preset_plan_json(const char* preset, const char* platform,
+                               const char* input_format, int disc_count) {
+  openrom::clear_error();
+  const std::string json = openrom::preset_plan_json(
+      preset ? preset : "", platform ? platform : "",
+      input_format ? input_format : "", disc_count);
+  char* out = static_cast<char*>(std::malloc(json.size() + 1));
+  if (!out) {
+    openrom::set_error("out of memory");
+    return nullptr;
+  }
+  std::memcpy(out, json.c_str(), json.size() + 1);
+  return out;
+}
+
+int openrom_resolve_preset(const char* preset, const char* platform,
+                           const char* input_format, int disc_count,
+                           OpenRomPresetPlan* out) {
+  openrom::clear_error();
+  if (!out) {
+    openrom::set_error("out must not be null");
+    return 0;
+  }
+  const openrom::PresetPlan plan = openrom::plan_emulator_preset(
+      preset ? preset : "", platform ? platform : "",
+      input_format ? input_format : "", disc_count);
+  std::memset(out, 0, sizeof(*out));
+  out->known = plan.known ? 1 : 0;
+  copy_buf(out->target_format, sizeof(out->target_format),
+           plan.target_format);
+  copy_buf(out->compression, sizeof(out->compression), plan.compression);
+  copy_buf(out->media, sizeof(out->media), plan.media);
+  copy_buf(out->frontend, sizeof(out->frontend), plan.frontend);
+  out->auto_m3u = plan.auto_m3u ? 1 : 0;
+  out->copy_original = plan.copy_original ? 1 : 0;
+  copy_buf(out->explanation, sizeof(out->explanation), plan.explanation);
+  if (!plan.known) {
+    openrom::set_error(plan.explanation);
+    return 0;
+  }
+  return 1;
+}
+
+char* openrom_sync_handheld_json(const OpenRomSyncOptions* options) {
+  openrom::clear_error();
+  if (!options || !options->source_folder || !options->target_folder) {
+    openrom::set_error("source_folder and target_folder must not be null");
+    return nullptr;
+  }
+  try {
+    openrom::SyncOptions sync;
+    sync.source_folder = options->source_folder;
+    sync.target_folder = options->target_folder;
+    if (options->frontend) sync.frontend = options->frontend;
+    if (options->preset) sync.preset = options->preset;
+    sync.prefer_retroachievements =
+        options->prefer_retroachievements != 0;
+    sync.verify_after = options->verify_after != 0;
+    sync.delete_source = options->delete_source != 0;
+    sync.dry_run = options->dry_run != 0;
+    for (int i = 0; i < options->preferred_path_count; ++i) {
+      if (options->preferred_paths && options->preferred_paths[i]) {
+        sync.preferred_paths.push_back(options->preferred_paths[i]);
+      }
+    }
+    const openrom::SyncResult result = openrom::sync_handheld(sync);
+    if (!result.success) openrom::set_error(result.error);
+    const std::string json = openrom::sync_result_json(result);
+    char* out = static_cast<char*>(std::malloc(json.size() + 1));
+    if (!out) {
+      openrom::set_error("out of memory");
+      return nullptr;
+    }
+    std::memcpy(out, json.c_str(), json.size() + 1);
+    return out;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return nullptr;
   }
 }
 

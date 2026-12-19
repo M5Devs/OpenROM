@@ -127,6 +127,28 @@ inline bool write_file(const fs::path& path, const std::vector<uint8_t>& data) {
   return static_cast<bool>(out);
 }
 
+inline uint64_t free_space_bytes(const fs::path& path) {
+  std::error_code ec;
+  fs::path probe = path;
+  while (!probe.empty() && !fs::exists(probe, ec)) {
+    probe = probe.parent_path();
+  }
+  if (probe.empty()) probe = fs::current_path(ec);
+  const auto info = fs::space(probe, ec);
+  return ec ? 0 : static_cast<uint64_t>(info.available);
+}
+
+inline uint64_t total_space_bytes(const fs::path& path) {
+  std::error_code ec;
+  fs::path probe = path;
+  while (!probe.empty() && !fs::exists(probe, ec)) {
+    probe = probe.parent_path();
+  }
+  if (probe.empty()) probe = fs::current_path(ec);
+  const auto info = fs::space(probe, ec);
+  return ec ? 0 : static_cast<uint64_t>(info.capacity);
+}
+
 inline std::string basename(const fs::path& path) { return to_utf8(path.filename()); }
 inline std::string dirname(const fs::path& path) { return to_utf8(path.parent_path()); }
 

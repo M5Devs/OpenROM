@@ -147,6 +147,18 @@ not supported and fail fast.
 - **Queue Manager** — Drag to reorder conversion jobs before running. Clear completed jobs with one click.
 - **Compression Preview** — See estimated output size before converting, based on format and compression level.
 
+### 🎮 Emulator & Handheld Presets
+- **One-click presets** — choose PCSX2 (PS2 → CHD, DVD mode), DuckStation
+  (PS1 → CHD, CD mode + M3U), PPSSPP/Adrenaline (PSP → CSO), Dolphin
+  (GameCube/Wii → RVZ), or EmuDeck / RetroDECK / Batocera auto layouts.
+- **Per-console routing** — presets pick the right format, CHD media mode and
+  folder layout automatically; the same rules are available in the GUI and the
+  CLI (`--preset`, `--list-presets`).
+- **Handheld Sync tab** — convert-on-copy only the games missing from an SD
+  card, preview the storage estimate, optionally keep the RetroAchievements
+  edition when duplicate titles exist, and verify every output before deleting
+  a source.
+
 ### 🔎 ROM Hasher & Identification
 - **Streaming hashes** — CRC32, MD5, SHA-1 and SHA-256 in a single pass over a 1 MiB buffer, even for multi-GB ISOs (`--hash`).
 - **Hasheous lookup** — optional, key-free game identification by hash (`--identify`); off by default and only the file hash is sent.
@@ -236,6 +248,15 @@ openrom --folder /roms/ --format CHD --compression Max
 
 # Convert with verification
 openrom --input game.iso --format CHD --verify
+
+# One-click presets (GUI and CLI share the same rules)
+openrom --list-presets
+openrom --convert "PS2 Game.iso" --preset pcsx2 --output /roms/ps2
+openrom --convert "PS1 Game.cue" --preset duckstation --output /roms/ps1
+
+# Convert-on-copy only the missing games to an SD card
+openrom --sync-handheld /roms /media/sd --frontend emudeck --preset emudeck --dry-run
+openrom --sync-handheld /roms /media/sd --frontend emudeck --preset emudeck --verify-after
 
 # Convert to ZSO (PSP / PS Vita Adrenaline-safe)
 openrom --input game.iso --format ZSO

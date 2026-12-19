@@ -16,7 +16,8 @@ using namespace openrom;
 
 TEST_CASE("list_frontend_presets returns all six presets") {
   const auto presets = list_frontend_presets();
-  CHECK(presets.size() == 6);
+  CHECK(presets.size() == 7);
+  CHECK(std::find(presets.begin(), presets.end(), "emudeck") != presets.end());
   CHECK(std::find(presets.begin(), presets.end(), "batocera") != presets.end());
   CHECK(std::find(presets.begin(), presets.end(), "retrodeck") != presets.end());
   CHECK(std::find(presets.begin(), presets.end(), "es-de") != presets.end());

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'controllers/home_controller.dart';
 import 'controllers/plugin_builder_controller.dart';
 import 'l10n/app_localizations.dart';
+import 'models/emulator_preset.dart';
 import 'models/skin_manifest.dart';
 import 'models/theme_config.dart';
 import 'providers/locale_provider.dart';
@@ -49,6 +50,8 @@ class _OpenROMAppState extends State<OpenROMApp> {
   String _format = 'CHD';
   String _compression = 'Normal';
   bool _verify = false;
+  bool _deleteSource = false;
+  String _presetId = '';
   String _outputDir = '';
   String _audioCodec = 'flac';
   bool _simdMode = false;
@@ -108,7 +111,9 @@ class _OpenROMAppState extends State<OpenROMApp> {
     _homeController.startConversion(
       globalFormat: _format,
       compression: _compression,
-      verify: _verify,
+      verifyAfter: _verify,
+      deleteSource: _deleteSource,
+      presetId: _presetId,
       outputDir: _outputDir,
       audioCodec: _audioCodec,
       simdMode: _simdMode,
@@ -137,6 +142,17 @@ class _OpenROMAppState extends State<OpenROMApp> {
         );
       },
     );
+  }
+
+  void _onPresetSelected(String id) {
+    setState(() {
+      _presetId = id;
+      final preset = emulatorPresetById(id);
+      if (preset != null && !preset.isAuto) {
+        _format = preset.targetFormat;
+        _compression = preset.compression;
+      }
+    });
   }
 
   void _onAddFilesPressed() {
@@ -232,12 +248,13 @@ class _OpenROMAppState extends State<OpenROMApp> {
       theme: theme,
       themeService: widget.themeService,
       localeProvider: widget.localeProvider,
-      onSettingsChanged: (format, compression, verify, outputDir, sameFolder,
-          audioCodec, simdMode) {
+      onSettingsChanged: (format, compression, verify, deleteSource, outputDir,
+          sameFolder, audioCodec, simdMode) {
         setState(() {
           _format = format;
           _compression = compression;
           _verify = verify;
+          _deleteSource = deleteSource;
           _outputDir = outputDir;
           _audioCodec = audioCodec;
           _simdMode = simdMode;
@@ -246,7 +263,12 @@ class _OpenROMAppState extends State<OpenROMApp> {
     );
 
     final screens = [
-      HomeScreen(theme: theme, controller: _homeController),
+      HomeScreen(
+        theme: theme,
+        controller: _homeController,
+        selectedPreset: _presetId,
+        onPresetSelected: _onPresetSelected,
+      ),
       PatcherScreen(theme: theme),
       ToolsScreen(theme: theme),
       PluginsScreen(

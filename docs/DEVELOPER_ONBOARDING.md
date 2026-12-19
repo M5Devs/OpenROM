@@ -35,6 +35,8 @@ OpenROM/
 │   ├── src/hash.cpp            # CRC32/MD5/SHA-1/SHA-256
 │   ├── src/mame_auditor.cpp    # MAME/Logiqx DAT auditing
 │   ├── src/watch_folder.cpp    # folder watcher
+│   ├── src/presets.cpp         # ★ emulator/handheld presets (PCSX2, DuckStation, …)
+│   ├── src/sync.cpp            # ★ convert-on-copy planner + executor
 │   ├── src/renamer.cpp         # DAT import + rename
 │   └── tests/                  # Catch2 unit tests (ctest)
 │
@@ -460,5 +462,10 @@ On every PR/push to `main` it:
 - **The contract between layers is the JSON-lines protocol in §1.2.** Change the C ABI in `core/include/openrom.h` and the Dart binding together.
 - **All tool discovery is `core/src/config.cpp`.** Change it there; both the CLI and the GUI pick it up.
 - **Adding a conversion route:** add the extension/format to `detector.cpp` maps, add a handler in `converter.cpp:_dispatch`, and a tool to `config.cpp` `defaultConfig`. Plugins can add routes without touching core (`plugin.cpp`).
+- **Adding an emulator preset:** add an `EmulatorPreset` in `presets.cpp` (and
+  the GUI label list in `gui/lib/models/emulator_preset.dart`), then keep the
+  `--preset`/`openrom_preset_plan_json` contract unchanged. `sync.cpp` reuses
+  the same plan for convert-on-copy; never duplicate format/media rules in the
+  GUI.
 - **Adding a screen:** create `gui/lib/screens/<x>_screen.dart`, add it to the `screens` list and nav items in `app.dart` (+ `sidebar.dart` icons, `_mobileScreenIndices` if mobile-visible).
 - **Releasing:** follow the checklist in [AGENTS.md §4](../AGENTS.md#4-release--version-bump-checklist) (`VERSION`, `gui/pubspec.yaml` + lock, `AppVersion.fallback`/test, Chocolatey, Flatpak metainfo, `CHANGELOG.md`, Snap), commit to `main`, then dispatch `Release.yml` (which now builds the Flatpak bundle too) and `chocolatey.yml` as needed with the version input.

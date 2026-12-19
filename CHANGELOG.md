@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **`--verify-after` no longer deletes the source.** Verification and source
+  deletion are now separate: `--verify-after` checks the output and keeps the
+  source, while `--delete-source` (which still implies verification) removes it
+  only after the check passes. The GUI exposes both switches with explicit
+  warnings.
 - **Dreamcast drag & drop crash (#224).** Dropping a `.gdi`/disc image or a
   folder onto the Converter no longer fails with
   `type 'String' is not a subtype of type 'int' of 'index'`. `RomFile.fromJson`
@@ -19,6 +24,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   how to grant access in Flatseal instead of silently ignoring the drop.
 
 ### Added
+- **One-click emulator & handheld presets.** `--preset <id>` and the Converter
+  preset selector now resolve per-console rules in the core:
+  - `pcsx2` — PS2 disc images to CHD in DVD mode.
+  - `duckstation` — PS1 disc images to CHD in CD mode, with an automatic M3U
+    for multi-disc games.
+  - `ppsspp` — PSP ISOs to CSO with 2048-byte blocks for PPSSPP and PS Vita
+    Adrenaline.
+  - `dolphin` — GameCube/Wii images to RVZ (`zstd:5`).
+  - `emudeck`, `retrodeck`, `batocera` — per-console auto routing into the
+    frontend's folder layout.
+  New `openrom_presets_json`, `openrom_preset_plan_json` and
+  `openrom_resolve_preset` C ABI, `--list-presets`, and a GUI preset bar.
+- **Handheld Sync tab.** Convert-on-copy only the missing games to an SD card
+  or handheld. The planner reports scanned files, estimated/required bytes and
+  free space, skips files already present, supports EmuDeck/RetroDECK/Batocera/
+  ES-DE/OnionOS layouts, optional RetroAchievements-preferred editions,
+  verify-after and delete-source (with confirmation), and writes M3U playlists
+  for multi-disc sets. New `--sync-handheld` CLI and
+  `openrom_sync_handheld_json` C ABI.
+- **Verify-after and delete-source in the GUI.** Converter settings now expose
+  a safe verify-after-conversion switch and an explicitly warned
+  delete-source switch; both are wired through the C ABI.
 - **Nightly pre-releases.** A new `nightly.yml` workflow builds Windows, Linux
   x64/arm64, macOS x64/arm64 and Flatpak from every push to `main` and publishes
   a rolling `nightly` pre-release. Versions use a clean SemVer pre-release

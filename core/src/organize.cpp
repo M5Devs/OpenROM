@@ -17,13 +17,15 @@ namespace fs = std::filesystem;
 
 // Supported frontend preset names.
 const std::vector<std::string> kFrontends = {
-    "batocera",   "retrodeck",  "es-de",     "onionos",
-    "mister",     "romm"};
+    "batocera",   "retrodeck",  "es-de",     "emudeck",
+    "onionos",    "mister",     "romm"};
 
 // Map a detected OpenROM platform to a frontend-specific system folder.
 // Returns empty when the frontend doesn't support that platform.
 std::string frontend_system_folder_impl(const std::string& frontend,
                                         const std::string& platform) {
+  // EmuDeck uses the ES-DE system directory names.
+  const std::string front = frontend == "emudeck" ? "es-de" : frontend;
   const std::string p = lower_ascii(platform);
 
   // Helper to match substrings.
@@ -53,7 +55,7 @@ std::string frontend_system_folder_impl(const std::string& frontend,
   const bool is_xbox = match({"xbox"}) && !match({"xbox 360"});
   const bool is_xbox360 = match({"xbox 360"});
 
-  if (frontend == "batocera") {
+  if (front == "batocera") {
     if (is_3ds) return "nintendo3ds";
     if (is_ds) return "nintendoDS";
     if (is_switch) return "nintendoSwitch";
@@ -74,7 +76,7 @@ std::string frontend_system_folder_impl(const std::string& frontend,
     return {};
   }
 
-  if (frontend == "retrodeck") {
+  if (front == "retrodeck") {
     if (is_3ds) return "nintendo3ds";
     if (is_ds) return "nintendoDS";
     if (is_switch) return "nintendoSwitch";
@@ -95,7 +97,7 @@ std::string frontend_system_folder_impl(const std::string& frontend,
     return {};
   }
 
-  if (frontend == "es-de") {
+  if (front == "es-de") {
     if (is_3ds) return "nintendo3ds";
     if (is_ds) return "nintendoDS";
     if (is_switch) return "nintendoSwitch";
@@ -116,7 +118,7 @@ std::string frontend_system_folder_impl(const std::string& frontend,
     return {};
   }
 
-  if (frontend == "onionos") {
+  if (front == "onionos") {
     if (is_3ds) return "3DS";
     if (is_ds) return "NDS";
     if (is_switch) return "Switch";
@@ -137,7 +139,7 @@ std::string frontend_system_folder_impl(const std::string& frontend,
     return {};
   }
 
-  if (frontend == "mister") {
+  if (front == "mister") {
     if (is_3ds) return {};
     if (is_ds) return {};
     if (is_switch) return {};
@@ -158,7 +160,7 @@ std::string frontend_system_folder_impl(const std::string& frontend,
     return {};
   }
 
-  if (frontend == "romm") {
+  if (front == "romm") {
     if (is_3ds) return "Nintendo 3DS";
     if (is_ds) return "Nintendo DS";
     if (is_switch) return "Nintendo Switch";

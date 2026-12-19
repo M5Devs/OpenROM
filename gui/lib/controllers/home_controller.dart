@@ -1,7 +1,10 @@
 // OpenROM — Universal ROM Compression Suite
 // M5 Dev | GPL v3
 
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter/foundation.dart';
 
 import '../models/batch_stats.dart';
@@ -100,6 +103,9 @@ class HomeController extends ChangeNotifier {
     String? globalFormat,
     String compression = 'Normal',
     bool verify = false,
+    bool verifyAfter = false,
+    bool deleteSource = false,
+    String presetId = '',
     String outputDir = '',
     String audioCodec = 'flac',
     bool simdMode = false,
@@ -115,6 +121,7 @@ class HomeController extends ChangeNotifier {
     _logs.add('[START] Batch conversion started at ${DateTime.now()}');
     notifyListeners();
 
+    final _m3uCandidates = <ConversionJob>[];
     for (final job in _jobs) {
       if (globalFormat != null && globalFormat.isNotEmpty) {
         if (job.romFile.validTargets.contains(globalFormat) ||
@@ -123,6 +130,40 @@ class HomeController extends ChangeNotifier {
         }
       }
       job.compression = compression;
+      if (presetId.isNotEmpty) {
+        try {
+          final plan = await CoreBridge.presetPlan(
+            preset: presetId,
+            platform: job.romFile.platform,
+            inputFormat: job.romFile.format,
+            discCount: 1,
+          );
+          final target = (plan['target_format'] as String?) ?? '';
+          final planCompression = (plan['compression'] as String?) ?? '';
+          final planMedia = (plan['media'] as String?) ?? '';
+          if (target.isNotEmpty &&
+              target != 'COPY' &&
+              (job.romFile.validTargets.contains(target) ||
+                  target == 'BIN/CUE')) {
+            job.targetFormat = target;
+          } else if (target.isNotEmpty && target != 'COPY') {
+            _logs.add(
+              '[PRESET] ${job.romFile.filename}: $target is not a valid target '
+              'for ${job.romFile.format}; keeping ${job.targetFormat}.',
+            );
+          }
+          if (planCompression.isNotEmpty) job.compression = planCompression;
+          if (planMedia.isNotEmpty) job.media = planMedia;
+          if (plan['auto_m3u'] == true) _m3uCandidates.add(job);
+          final explanation = (plan['explanation'] as String?) ?? '';
+          if (explanation.isNotEmpty) {
+            _logs.add('[PRESET] ${job.romFile.filename}: $explanation');
+          }
+        } catch (e) {
+          _logs.add('[PRESET] Could not resolve $presetId: $e');
+        }
+      }
+
       job.verify = verify;
       job.audioCodec = audioCodec;
       job.simdMode = simdMode;
@@ -195,6 +236,8 @@ class HomeController extends ChangeNotifier {
           onBatchStats: (stats) {
             _lastBatchStats = _lastBatchStats + stats;
           },
+          verifyAfter: verifyAfter,
+          deleteSource: deleteSource,
         );
       } on OpenROMException catch (e) {
         job.status = JobStatus.failed;
@@ -214,9 +257,77 @@ class HomeController extends ChangeNotifier {
       }
     }
 
+    await _writeMultiDiscPlaylists(_m3uCandidates, outputDir);
     _isConverting = false;
     _logs.add('[FINISHED] All jobs processed.');
     notifyListeners();
+  }
+
+  Future<void> _writeMultiDiscPlaylists(
+    List<ConversionJob> candidates,
+    String outputDir,
+  ) async {
+    if (candidates.length < 2) return;
+    final groups = <String, List<ConversionJob>>{};
+    for (final job in candidates) {
+      if (job.status != JobStatus.done) continue;
+      final title = _discTitle(job.romFile.filename);
+      final key = '$title|${job.romFile.platform}';
+      groups.putIfAbsent(key, () => []).add(job);
+    }
+    for (final entry in groups.entries) {
+      if (entry.value.length < 2) continue;
+      final first = entry.value.first;
+      final dir = outputDir.isNotEmpty
+          ? outputDir
+          : File(first.romFile.filepath).parent.path;
+      final ordered = [...entry.value]
+        ..sort((a, b) => a.romFile.filename.compareTo(b.romFile.filename));
+      final discs = <String>[];
+      for (final job in ordered) {
+        final path = _findOutput(dir, job.romFile.filename, job.targetFormat);
+        if (path != null) discs.add(path);
+      }
+      if (discs.length < 2) continue;
+      final title = entry.key.split('|').first;
+      final m3u = File(p.join(dir, '$title.m3u'));
+      final buffer = StringBuffer();
+      for (final path in discs) {
+        buffer.writeln(p.basename(path));
+      }
+      await m3u.writeAsString(buffer.toString());
+      _logs.add('[M3U] ${m3u.path}');
+    }
+  }
+
+  String _discTitle(String filename) {
+    var title = p.basenameWithoutExtension(filename);
+    title = title.replaceAll(
+      RegExp(r'\s*[\(\[](?:disc|disk|cd)\s*\d+[\)\]]', caseSensitive: false),
+      '',
+    );
+    title = title.replaceAll(
+      RegExp(r'\s*[-–]\s*(?:disc|disk|cd)\s*\d+', caseSensitive: false),
+      '',
+    );
+    return title.trim().isEmpty ? 'game' : title.trim();
+  }
+
+  String? _findOutput(String dir, String sourceName, String targetFormat) {
+    final stem = p.basenameWithoutExtension(sourceName);
+    final ext = targetFormat.toLowerCase() == 'chd'
+        ? 'chd'
+        : targetFormat.toLowerCase();
+    final exact = File(p.join(dir, '$stem.$ext'));
+    if (exact.existsSync()) return exact.path;
+    if (!Directory(dir).existsSync()) return null;
+    final wanted = '$stem.$ext'.toLowerCase();
+    for (final entity in Directory(dir).listSync()) {
+      if (entity is File && p.basename(entity.path).toLowerCase() == wanted) {
+        return entity.path;
+      }
+    }
+    return null;
   }
 
   void removeJob(int index) {

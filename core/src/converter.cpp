@@ -17,6 +17,7 @@
 #include "common.h"
 #include "detector.h"
 #include "modules.h"
+#include "hash.h"
 #include "process.h"
 
 namespace openrom {
@@ -193,22 +194,20 @@ bool Converter::convert(ConversionJob& job) {
     ok = false;
   }
 
-  if (ok && (job.verify || job.verify_after) &&
-      upper_ascii(job.target_format) == "CHD") {
-    const std::string chd = out_path(job, job.filepath, ".chd");
-    if (path_exists(from_utf8(chd))) {
-      log(job, "[VERIFY] Verifying CHD integrity: " + basename(from_utf8(chd)));
-      std::vector<std::string> args = {resolver_->chdman(job.simd), "verify",
-                                       "-i", chd};
-      ok = run_command(job, args);
+  // --verify / --verify-after / --delete-source all require a successful
+  // integrity check. --delete-source implies verification so a source is
+  // never removed just because the encoder exited 0.
+  if (ok && (job.verify || job.verify_after || job.delete_source)) {
+    ok = verify_output(job);
+    if (!ok && job.error.empty()) {
+      job.error = "Integrity verification failed; source files preserved.";
+      log(job, "[ERROR] " + job.error);
     }
   }
 
-  // --verify-after / --delete-source: only remove the original source files
-  // when the conversion succeeded AND (verify passed or verify was not
-  // requested). Source files are the input plus its common companions
-  // (.cue for .bin inputs, and the .bin/.cue/.gdi set for CD images).
-  if (ok && (job.delete_source || job.verify_after)) {
+  // Source files are the input plus its common companions (.cue for .bin
+  // inputs, and the .bin/.cue/.gdi set for CD images).
+  if (ok && job.delete_source) {
     ok = delete_source_files(job);
     if (ok) log(job, "[DELETE] Source files removed after successful conversion");
     else log(job, "[WARN] Could not remove all source files: " + job.error);
@@ -218,6 +217,105 @@ bool Converter::convert(ConversionJob& job) {
   job.status = ok ? "Done" : "Failed";
   cleanup(job);
   return ok;
+}
+
+bool Converter::verify_output(ConversionJob& job) {
+  if (job.output_paths.empty()) {
+    job.error = "No output file was produced; cannot verify.";
+    log(job, "[VERIFY] " + job.error);
+    return false;
+  }
+  const std::string output = job.output_paths.back();
+  if (!path_exists(from_utf8(output))) {
+    job.error = "Output file missing; cannot verify: " + output;
+    log(job, "[VERIFY] " + job.error);
+    return false;
+  }
+
+  const std::string ext = lower_ascii(extension_of(output));
+  const std::string target = upper_ascii(job.target_format);
+  log(job, "[VERIFY] Checking " + basename(from_utf8(output)) + " ...");
+
+  if (ext == "chd") {
+    const bool ok = run_command(
+        job, {resolver_->chdman(job.simd), "verify", "-i", output});
+    if (ok) log(job, "[VERIFY] CHD integrity OK");
+    return ok;
+  }
+  if (ext == "rvz" || ext == "wia" || ext == "gcz" || ext == "wbfs") {
+    const bool ok =
+        run_command(job, {resolver_->nintool(), "verify", "-i", output});
+    if (ok) log(job, "[VERIFY] " + upper_ascii(ext) + " integrity OK");
+    return ok;
+  }
+  if (ext == "cso" || ext == "zso" || ext == "ciso") {
+    return verify_cso(job, output);
+  }
+
+  // Extracting a CHD can still be verified against the source CHD. Any other
+  // route has no trustworthy verifier, so preserve the source.
+  if (upper_ascii(extension_of(job.filepath)) == "CHD" &&
+      (target == "ISO" || target == "BIN" || target == "BIN/CUE")) {
+    const bool ok = run_command(
+        job, {resolver_->chdman(job.simd), "verify", "-i", job.filepath});
+    if (ok) log(job, "[VERIFY] Source CHD integrity OK");
+    return ok;
+  }
+
+  job.error = "No integrity verifier available for " + target +
+              "; source files preserved.";
+  log(job, "[VERIFY] " + job.error);
+  return false;
+}
+
+bool Converter::verify_cso(ConversionJob& job, const std::string& output) {
+  // Nintendo CISO images are written by nintool and verified by nintool.
+  FileInfo info;
+  std::string detect_error;
+  if (detect_file(output, info, detect_error) &&
+      is_nintendo_disc_platform(info.platform)) {
+    const bool ok =
+        run_command(job, {resolver_->nintool(), "verify", "-i", output});
+    if (ok) log(job, "[VERIFY] CISO integrity OK");
+    return ok;
+  }
+
+  if (upper_ascii(extension_of(job.filepath)) != "ISO") {
+    job.error = "CSO verification needs an ISO source to compare against.";
+    log(job, "[VERIFY] " + job.error);
+    return false;
+  }
+
+  const std::string temp = output + ".verify.iso";
+  std::error_code ec;
+  fs::remove(from_utf8(temp), ec);
+  const bool decompressed =
+      run_command(job, {resolver_->resolve("maxcso"), "--decompress", output,
+                        "-o", temp});
+  if (!decompressed) {
+    fs::remove(from_utf8(temp), ec);
+    return false;
+  }
+
+  std::string source_hash;
+  std::string output_hash;
+  std::string hash_error;
+  const bool source_ok =
+      sha256_file(job.filepath, source_hash, hash_error);
+  const bool output_ok = sha256_file(temp, output_hash, hash_error);
+  fs::remove(from_utf8(temp), ec);
+  if (!source_ok || !output_ok) {
+    job.error = "CSO verification failed: " + hash_error;
+    log(job, "[VERIFY] " + job.error);
+    return false;
+  }
+  if (source_hash != output_hash) {
+    job.error = "CSO verification failed: decompressed data differs from source.";
+    log(job, "[VERIFY] " + job.error);
+    return false;
+  }
+  log(job, "[VERIFY] CSO decompressed data matches source SHA-256");
+  return true;
 }
 
 bool Converter::delete_source_files(ConversionJob& job) {
@@ -472,9 +570,27 @@ bool Converter::to_nintool(ConversionJob& job, const std::string& src,
                            const std::string& target) {
   const std::string nintool = resolver_->nintool();
   const std::string out = out_path(job, src, lower_ascii(target));
+  std::vector<std::string> args = {nintool, "convert"};
+  const std::string tgt = upper_ascii(target);
+  if (tgt == "RVZ" || tgt == "WIA") {
+    std::string level = "5";
+    if (job.compression.rfind("zstd:", 0) == 0) {
+      level = job.compression.substr(5);
+    } else if (job.compression == "High") {
+      level = "15";
+    } else if (job.compression == "Max") {
+      level = "19";
+    }
+    args.push_back("-c");
+    args.push_back("zstd:" + level);
+  }
+  args.push_back("-i");
+  args.push_back(src);
+  args.push_back("-o");
+  args.push_back(out);
   log(job, "[" + target + "] " + basename(from_utf8(src)) + " → " +
                basename(from_utf8(out)));
-  return run_command(job, {nintool, "convert", src, out});
+  return run_command(job, args);
 }
 
 bool Converter::from_nintool(ConversionJob& job, const std::string& src) {
@@ -482,7 +598,7 @@ bool Converter::from_nintool(ConversionJob& job, const std::string& src) {
   const std::string out = out_path(job, src, ".iso");
   log(job, "[" + upper_ascii(extension_of(src)) + "→ISO] " +
                basename(from_utf8(src)) + " → " + basename(from_utf8(out)));
-  return run_command(job, {nintool, "convert", src, out});
+  return run_command(job, {nintool, "convert", "-i", src, "-o", out});
 }
 
 bool Converter::run_command(ConversionJob& job,

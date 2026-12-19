@@ -25,6 +25,7 @@ class SettingsScreen extends StatefulWidget {
     String format,
     String compression,
     bool verify,
+    bool deleteSource,
     String outputDir,
     bool sameFolder,
     String audioCodec,
@@ -48,6 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _selectedCompression = 'Normal';
   String _selectedAudioCodec = 'flac';
   bool _verifyAfterConversion = false;
+  bool _deleteSourceAfterConversion = false;
   bool _simdMode = false;
   bool _sameFolderAsSource = true;
   String _outputDestination = '';
@@ -155,6 +157,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _selectedCompression = prefs.getString('default_compression') ?? 'Normal';
       _selectedAudioCodec = prefs.getString('cd_audio_codec') ?? 'flac';
       _verifyAfterConversion = prefs.getBool('verify_conversion') ?? false;
+      _deleteSourceAfterConversion =
+          prefs.getBool('delete_source_conversion') ?? false;
       _simdMode = prefs.getBool('simd_mode') ?? false;
       _sameFolderAsSource = prefs.getBool('same_folder') ?? true;
       _outputDestination = prefs.getString('output_dir') ?? '';
@@ -181,6 +185,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await prefs.setString('default_compression', _selectedCompression);
     await prefs.setString('cd_audio_codec', _selectedAudioCodec);
     await prefs.setBool('verify_conversion', _verifyAfterConversion);
+    await prefs.setBool(
+        'delete_source_conversion', _deleteSourceAfterConversion);
     await prefs.setBool('simd_mode', _simdMode);
     await prefs.setBool('same_folder', _sameFolderAsSource);
     await prefs.setString('output_dir', _outputDestination);
@@ -205,6 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _selectedFormat,
       _selectedCompression,
       _verifyAfterConversion,
+      _deleteSourceAfterConversion,
       _sameFolderAsSource ? '' : _outputDestination,
       _sameFolderAsSource,
       _selectedAudioCodec,
@@ -500,6 +507,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
+          const SizedBox(height: 8),
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile(
+              title: Text(
+                l10n.deleteSourceAfterConversion,
+                style: TextStyle(color: theme.textPrimary),
+              ),
+              subtitle: Text(
+                l10n.settingsDeleteSourceSub,
+                style: TextStyle(color: theme.textSecondary),
+              ),
+              value: _deleteSourceAfterConversion,
+              activeThumbColor: theme.accent,
+              onChanged: (val) {
+                setState(() => _deleteSourceAfterConversion = val);
+                _saveSettings();
+              },
+            ),
+          ),
+          if (_deleteSourceAfterConversion)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l10n.settingsDeleteSourceWarning,
+                style: const TextStyle(color: Colors.orange, fontSize: 12),
+              ),
+            ),
           const SizedBox(height: 24),
 
           // Output Folder

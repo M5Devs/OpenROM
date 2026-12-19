@@ -84,6 +84,51 @@ class CoreBridge {
     }
   }
 
+  static Future<List<dynamic>> presets() async {
+    if (!await coreExists()) throw OpenROMException(OpenROMError.coreNotFound);
+    return _ffi.presets();
+  }
+
+  static Future<Map<String, dynamic>> presetPlan({
+    required String preset,
+    required String platform,
+    required String inputFormat,
+    int discCount = 1,
+  }) async {
+    if (!await coreExists()) throw OpenROMException(OpenROMError.coreNotFound);
+    return _ffi.presetPlan(
+      preset: preset,
+      platform: platform,
+      inputFormat: inputFormat,
+      discCount: discCount,
+    );
+  }
+
+  static Future<Map<String, dynamic>> syncHandheld({
+    required String sourceFolder,
+    required String targetFolder,
+    String frontend = '',
+    String preset = '',
+    bool preferRetroachievements = false,
+    bool verifyAfter = false,
+    bool deleteSource = false,
+    bool dryRun = false,
+    List<String> preferredPaths = const [],
+  }) async {
+    if (!await coreExists()) throw OpenROMException(OpenROMError.coreNotFound);
+    return _ffi.syncHandheld(
+      sourceFolder: sourceFolder,
+      targetFolder: targetFolder,
+      frontend: frontend,
+      preset: preset,
+      preferRetroachievements: preferRetroachievements,
+      verifyAfter: verifyAfter,
+      deleteSource: deleteSource,
+      dryRun: dryRun,
+      preferredPaths: preferredPaths,
+    );
+  }
+
   static Future<void> runConversion({
     required ConversionJob job,
     required String outputDir,
@@ -91,6 +136,8 @@ class CoreBridge {
     required LogCallback onLog,
     required DoneCallback onDone,
     BatchDoneCallback? onBatchStats,
+    bool verifyAfter = false,
+    bool deleteSource = false,
   }) async {
     if (!await coreExists()) {
       onDone(false, 'C++ core library missing');
@@ -116,6 +163,8 @@ class CoreBridge {
         targetFormat: job.targetFormat,
         compression: job.compression,
         verify: job.verify,
+        verifyAfter: verifyAfter,
+        deleteSource: deleteSource,
         simd: job.simdMode,
         media: job.media,
         audioCodec: job.audioCodec,

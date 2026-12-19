@@ -51,6 +51,36 @@ std::string make_mock_tool(const testutil::fs::path& dir,
   return script.string();
 }
 
+std::string make_mock_output_tool(const testutil::fs::path& dir,
+                                  const std::string& name,
+                                  bool fail_verify) {
+  const auto args_file = dir / (name + "_args.txt");
+  const auto script = dir / name;
+  std::ofstream out(script, std::ios::binary | std::ios::trunc);
+  out << "#!/bin/sh\n";
+  if (fail_verify) {
+    out << "if [ \"$1\" = \"verify\" ]; then exit 1; fi\n";
+  }
+  out << "in=\"\"\nout=\"\"\nprev=\"\"\n"
+         "for a in \"$@\"; do\n"
+         "  if [ \"$prev\" = \"-o\" ]; then out=\"$a\"; fi\n"
+         "  if [ \"$prev\" = \"-i\" ]; then in=\"$a\"; fi\n"
+         "  prev=\"$a\"\n"
+         "done\n"
+         "if [ -z \"$in\" ] && [ -n \"$1\" ] && [ \"${1#-}\" = \"$1\" ]; then in=\"$1\"; fi\n"
+         "printf '%s\\n' \"$@\" >> \"" << args_file.string() << "\"\n"
+         "if [ -n \"$out\" ]; then mkdir -p \"$(dirname \"$out\")\"; : > \"$out\"; fi\n"
+         "exit 0\n";
+  out.close();
+  std::error_code ec;
+  testutil::fs::permissions(script,
+                            testutil::fs::perms::owner_exec |
+                                testutil::fs::perms::group_exec |
+                                testutil::fs::perms::others_exec,
+                            testutil::fs::perm_options::add, ec);
+  return script.string();
+}
+
 std::vector<std::string> read_lines(const testutil::fs::path& path) {
   std::ifstream in(path);
   std::vector<std::string> lines;
@@ -289,3 +319,160 @@ TEST_CASE("SIMD selects chdman-simd on x86_64 with fallback") {
   unset_env("OPENROM_CHDMAN");
 }
 #endif  // _WIN32
+
+TEST_CASE("verify-after checks the output but preserves the source") {
+  testutil::TempDir tmp("converter_verify_after");
+  const auto iso = tmp.path / "ps2_game.iso";
+  std::vector<uint8_t> data(0x9000, 0);
+  std::memcpy(data.data() + 0x8000, "PLAYSTATION", 11);
+  testutil::write_bytes(iso, data);
+  const std::string mock = make_mock_output_tool(tmp.path, "mock_chdman_ok", false);
+  set_env("OPENROM_CHDMAN", mock);
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CHD";
+  job.media = "dvd";
+  job.verify_after = true;
+  Converter converter;
+  REQUIRE(converter.convert(job));
+  CHECK(testutil::fs::exists(iso));
+  const auto args = read_lines(tmp.path / "mock_chdman_ok_args.txt");
+  CHECK(contains(args, "verify"));
+  CHECK(contains(args, "-i"));
+  unset_env("OPENROM_CHDMAN");
+}
+
+TEST_CASE("delete-source removes the source after verification") {
+  testutil::TempDir tmp("converter_delete_ok");
+  const auto iso = tmp.path / "ps2_game.iso";
+  std::vector<uint8_t> data(0x9000, 0);
+  std::memcpy(data.data() + 0x8000, "PLAYSTATION", 11);
+  testutil::write_bytes(iso, data);
+  const std::string mock =
+      make_mock_output_tool(tmp.path, "mock_chdman_delete_ok", false);
+  set_env("OPENROM_CHDMAN", mock);
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CHD";
+  job.media = "dvd";
+  job.delete_source = true;
+  Converter converter;
+  REQUIRE(converter.convert(job));
+  CHECK_FALSE(testutil::fs::exists(iso));
+  unset_env("OPENROM_CHDMAN");
+}
+
+TEST_CASE("failed verification preserves the source") {
+  testutil::TempDir tmp("converter_verify_fail");
+  const auto iso = tmp.path / "ps2_game.iso";
+  std::vector<uint8_t> data(0x9000, 0);
+  std::memcpy(data.data() + 0x8000, "PLAYSTATION", 11);
+  testutil::write_bytes(iso, data);
+  const std::string mock =
+      make_mock_output_tool(tmp.path, "mock_chdman_bad", true);
+  set_env("OPENROM_CHDMAN", mock);
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CHD";
+  job.media = "dvd";
+  job.verify_after = true;
+  Converter converter;
+  CHECK_FALSE(converter.convert(job));
+  CHECK(job.status == "Failed");
+  CHECK(testutil::fs::exists(iso));
+  unset_env("OPENROM_CHDMAN");
+}
+
+TEST_CASE("delete-source implies verification") {
+  testutil::TempDir tmp("converter_delete_verify");
+  const auto iso = tmp.path / "ps2_game.iso";
+  std::vector<uint8_t> data(0x9000, 0);
+  std::memcpy(data.data() + 0x8000, "PLAYSTATION", 11);
+  testutil::write_bytes(iso, data);
+  const std::string mock =
+      make_mock_output_tool(tmp.path, "mock_chdman_delete_bad", true);
+  set_env("OPENROM_CHDMAN", mock);
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CHD";
+  job.media = "dvd";
+  job.delete_source = true;
+  Converter converter;
+  CHECK_FALSE(converter.convert(job));
+  CHECK(testutil::fs::exists(iso));
+  unset_env("OPENROM_CHDMAN");
+}
+
+TEST_CASE("nintool verify runs for RVZ and uses zstd:5") {
+  testutil::TempDir tmp("converter_nintool_verify");
+  const auto iso = tmp.path / "wii_game.iso";
+  std::vector<uint8_t> data(0x9000, 0);
+  const uint32_t gc_magic = 0xC2339F3D;
+  data[0x1C] = static_cast<uint8_t>(gc_magic >> 24);
+  data[0x1D] = static_cast<uint8_t>(gc_magic >> 16);
+  data[0x1E] = static_cast<uint8_t>(gc_magic >> 8);
+  data[0x1F] = static_cast<uint8_t>(gc_magic);
+  testutil::write_bytes(iso, data);
+  const std::string mock = make_mock_output_tool(tmp.path, "mock_nintool_ok", false);
+  set_env("OPENROM_NINTOOL", mock);
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "RVZ";
+  job.verify_after = true;
+  job.delete_source = true;
+  Converter converter;
+  REQUIRE(converter.convert(job));
+  CHECK_FALSE(testutil::fs::exists(iso));
+  const auto args = read_lines(tmp.path / "mock_nintool_ok_args.txt");
+  CHECK(contains(args, "verify"));
+  CHECK(contains(args, "zstd:5"));
+  unset_env("OPENROM_NINTOOL");
+}
+
+TEST_CASE("CSO verification compares decompressed SHA-256 before deleting") {
+  testutil::TempDir tmp("converter_cso_verify");
+  const auto iso = tmp.path / "psp_game.iso";
+  testutil::write_bytes(iso, std::vector<uint8_t>(2048, 0x42));
+  const auto args_file = tmp.path / "mock_maxcso_ok_args.txt";
+  const auto script = tmp.path / "mock_maxcso_ok";
+  std::ofstream out(script, std::ios::binary | std::ios::trunc);
+  out << "#!/bin/sh\n"
+         "printf '%s\\n' \"$@\" >> \"" << args_file.string() << "\"\n"
+         "if [ \"$1\" = \"--decompress\" ]; then\n"
+         "  cp \"$2\" \"$4\"\n"
+         "else\n"
+         "  cp \"$3\" \"$5\"\n"
+         "fi\n"
+         "exit 0\n";
+  out.close();
+  std::error_code ec;
+  testutil::fs::permissions(script,
+                            testutil::fs::perms::owner_exec |
+                                testutil::fs::perms::group_exec |
+                                testutil::fs::perms::others_exec,
+                            testutil::fs::perm_options::add, ec);
+  set_env("OPENROM_MAXCSO", script.string());
+
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CSO";
+  job.verify_after = true;
+  job.delete_source = true;
+  Converter converter;
+  REQUIRE(converter.convert(job));
+  CHECK_FALSE(testutil::fs::exists(iso));
+  const auto args = read_lines(args_file);
+  CHECK(contains(args, "--decompress"));
+  unset_env("OPENROM_MAXCSO");
+}

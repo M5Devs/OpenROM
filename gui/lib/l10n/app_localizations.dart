@@ -2468,6 +2468,313 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Built: {built} • Failed: {failed}'**
   String patcherBatchSummary(int built, int failed);
+
+  /// No description provided for @presetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emulator preset'**
+  String get presetTitle;
+
+  /// No description provided for @presetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get presetNone;
+
+  /// No description provided for @presetNoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the format selected in Settings.'**
+  String get presetNoneDesc;
+
+  /// No description provided for @presetAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (best per console)'**
+  String get presetAuto;
+
+  /// No description provided for @presetPcsx2.
+  ///
+  /// In en, this message translates to:
+  /// **'PCSX2 (PS2)'**
+  String get presetPcsx2;
+
+  /// No description provided for @presetPcsx2Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.'**
+  String get presetPcsx2Desc;
+
+  /// No description provided for @presetDuckstation.
+  ///
+  /// In en, this message translates to:
+  /// **'DuckStation (PS1)'**
+  String get presetDuckstation;
+
+  /// No description provided for @presetDuckstationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.'**
+  String get presetDuckstationDesc;
+
+  /// No description provided for @presetPpsspp.
+  ///
+  /// In en, this message translates to:
+  /// **'PPSSPP / Adrenaline (PSP)'**
+  String get presetPpsspp;
+
+  /// No description provided for @presetPpssppDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.'**
+  String get presetPpssppDesc;
+
+  /// No description provided for @presetDolphin.
+  ///
+  /// In en, this message translates to:
+  /// **'Dolphin (GameCube / Wii)'**
+  String get presetDolphin;
+
+  /// No description provided for @presetDolphinDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.'**
+  String get presetDolphinDesc;
+
+  /// No description provided for @presetEmudeck.
+  ///
+  /// In en, this message translates to:
+  /// **'EmuDeck'**
+  String get presetEmudeck;
+
+  /// No description provided for @presetEmudeckDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Best format per console, copied into EmuDeck/ES-DE folders.'**
+  String get presetEmudeckDesc;
+
+  /// No description provided for @presetRetrodeck.
+  ///
+  /// In en, this message translates to:
+  /// **'RetroDECK'**
+  String get presetRetrodeck;
+
+  /// No description provided for @presetRetrodeckDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Best format per console, copied into RetroDECK folders.'**
+  String get presetRetrodeckDesc;
+
+  /// No description provided for @presetBatocera.
+  ///
+  /// In en, this message translates to:
+  /// **'Batocera'**
+  String get presetBatocera;
+
+  /// No description provided for @presetBatoceraDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Best format per console, copied into Batocera folders.'**
+  String get presetBatoceraDesc;
+
+  /// No description provided for @deleteSourceAfterConversion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete source after conversion'**
+  String get deleteSourceAfterConversion;
+
+  /// No description provided for @settingsDeleteSourceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Only after a successful integrity check.'**
+  String get settingsDeleteSourceSub;
+
+  /// No description provided for @settingsDeleteSourceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: source files are permanently deleted. Keep backups.'**
+  String get settingsDeleteSourceWarning;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Handheld Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.'**
+  String get syncIntro;
+
+  /// No description provided for @syncSourceFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Source folder'**
+  String get syncSourceFolder;
+
+  /// No description provided for @syncTargetFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Target folder (SD card)'**
+  String get syncTargetFolder;
+
+  /// No description provided for @syncFrontend.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder layout'**
+  String get syncFrontend;
+
+  /// No description provided for @syncPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset'**
+  String get syncPreset;
+
+  /// No description provided for @syncFrontendNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat (no console folders)'**
+  String get syncFrontendNone;
+
+  /// No description provided for @syncFrontendEsde.
+  ///
+  /// In en, this message translates to:
+  /// **'ES-DE'**
+  String get syncFrontendEsde;
+
+  /// No description provided for @syncFrontendOnion.
+  ///
+  /// In en, this message translates to:
+  /// **'OnionOS'**
+  String get syncFrontendOnion;
+
+  /// No description provided for @syncRaPreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer RetroAchievements editions'**
+  String get syncRaPreferred;
+
+  /// No description provided for @syncRaPreferredSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When duplicate titles exist, keep the edition RA recognises.'**
+  String get syncRaPreferredSub;
+
+  /// No description provided for @syncVerifyAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify after conversion'**
+  String get syncVerifyAfter;
+
+  /// No description provided for @syncVerifyAfterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks CHD/nintool output and CSO data before finishing.'**
+  String get syncVerifyAfterSub;
+
+  /// No description provided for @syncDeleteSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete source after sync'**
+  String get syncDeleteSource;
+
+  /// No description provided for @syncDeleteSourceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Only after a successful integrity check.'**
+  String get syncDeleteSourceSub;
+
+  /// No description provided for @syncDeleteSourceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: source files are permanently deleted. Keep backups.'**
+  String get syncDeleteSourceWarning;
+
+  /// No description provided for @syncEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get syncEstimate;
+
+  /// No description provided for @syncStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Sync'**
+  String get syncStart;
+
+  /// No description provided for @syncChooseFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a source folder and a target folder.'**
+  String get syncChooseFolders;
+
+  /// No description provided for @syncPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync plan'**
+  String get syncPlanTitle;
+
+  /// No description provided for @syncPlanScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Files scanned: {count}'**
+  String syncPlanScanned(String count);
+
+  /// No description provided for @syncPlanRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required: {required} - Free: {free}'**
+  String syncPlanRequired(String required, String free);
+
+  /// No description provided for @syncNotEnoughSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on the target.'**
+  String get syncNotEnoughSpace;
+
+  /// No description provided for @syncPlanResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}'**
+  String syncPlanResult(
+      String converted, String copied, String skipped, String failed);
+
+  /// No description provided for @syncLastPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Last estimate'**
+  String get syncLastPlan;
+
+  /// No description provided for @syncDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete source files?'**
+  String get syncDeleteConfirmTitle;
+
+  /// No description provided for @syncDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Source files are deleted only after each output passes verification. This cannot be undone.'**
+  String get syncDeleteConfirmBody;
+
+  /// No description provided for @syncDeleteConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sources'**
+  String get syncDeleteConfirmAction;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

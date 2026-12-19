@@ -75,6 +75,8 @@ class Converter {
                   const std::string& target);
   bool from_nintool(ConversionJob& job, const std::string& src);
   bool run_command(ConversionJob& job, std::vector<std::string> args);
+  bool verify_output(ConversionJob& job);
+  bool verify_cso(ConversionJob& job, const std::string& output);
   bool delete_source_files(ConversionJob& job);
   std::string out_path(ConversionJob& job, const std::string& src,
                        const std::string& extension);
