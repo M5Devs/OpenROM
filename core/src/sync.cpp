@@ -379,7 +379,7 @@ SyncResult sync_handheld(const SyncOptions& options) {
       job.output_dir = to_utf8(dest.parent_path());
       job.target_format = item.format;
       PresetPlan plan = plan_emulator_preset(
-          options.preset, item.platform, item.format, 1);
+          options.preset, item.platform, extension_of_source(item.source_path), 1);
       job.compression = plan.compression.empty() ? "Normal" : plan.compression;
       job.media = plan.media;
       job.verify_after = options.verify_after;

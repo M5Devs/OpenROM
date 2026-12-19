@@ -22,10 +22,19 @@ bool is_ps1(const std::string& platform) {
                                  "playstation portable"});
 }
 
-PresetPlan auto_plan(const std::string& platform) {
+PresetPlan auto_plan(const std::string& platform,
+                     const std::string& input_format) {
   PresetPlan plan;
   plan.known = true;
   plan.preset = "auto";
+  const std::string format = upper_ascii(input_format);
+  if (format == "CUE" || format == "GDI" || format == "CCD") {
+    plan.target_format = "CHD";
+    plan.media = "cd";
+    plan.explanation =
+        "CD image container: CHD in CD mode (keeps the disc set together).";
+    return plan;
+  }
   if (platform_has(platform, {"ps2", "playstation 2"})) {
     plan.target_format = "CHD";
     plan.media = "dvd";
@@ -112,11 +121,11 @@ const EmulatorPreset* find_emulator_preset(const std::string& id) {
 
 PresetPlan plan_emulator_preset(const std::string& id,
                                 const std::string& platform,
-                                const std::string& /*input_format*/,
+                                const std::string& input_format,
                                 int /*disc_count*/) {
   const std::string wanted = lower_ascii(trim(id));
   if (wanted.empty() || wanted == "auto") {
-    PresetPlan plan = auto_plan(platform);
+    PresetPlan plan = auto_plan(platform, input_format);
     plan.explanation = "Automatic: " + plan.explanation;
     return plan;
   }
@@ -128,7 +137,7 @@ PresetPlan plan_emulator_preset(const std::string& id,
     return plan;
   }
   if (preset->per_console) {
-    PresetPlan plan = auto_plan(platform);
+    PresetPlan plan = auto_plan(platform, input_format);
     plan.preset = preset->id;
     plan.frontend = preset->frontend;
     plan.auto_m3u = plan.auto_m3u || preset->auto_m3u;

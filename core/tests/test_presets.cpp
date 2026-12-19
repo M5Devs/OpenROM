@@ -62,3 +62,14 @@ TEST_CASE("unknown preset is rejected") {
   const auto plan = plan_emulator_preset("nope", "PS2", "ISO", 1);
   CHECK_FALSE(plan.known);
 }
+
+TEST_CASE("auto plan keeps CD containers together as CHD") {
+  const auto cue = plan_emulator_preset("auto", "Unknown", "CUE", 1);
+  CHECK(cue.known);
+  CHECK(cue.target_format == "CHD");
+  CHECK(cue.media == "cd");
+  CHECK_FALSE(cue.copy_original);
+  const auto gdi = plan_emulator_preset("emudeck", "Unknown", "GDI", 1);
+  CHECK(gdi.target_format == "CHD");
+  CHECK(gdi.media == "cd");
+}
