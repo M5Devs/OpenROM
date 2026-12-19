@@ -119,6 +119,17 @@ class SkinManager {
       return SkinResult.fail('Skin archive is too large (limit 64 MB).');
     }
 
+    final bool hasZipMagic = bytes.length >= 4 &&
+        bytes[0] == 0x50 &&
+        bytes[1] == 0x4B &&
+        ((bytes[2] == 0x03 && bytes[3] == 0x04) ||
+            (bytes[2] == 0x05 && bytes[3] == 0x06));
+    if (!hasZipMagic) {
+      return SkinResult.fail(
+        'Not a valid .orskin (ZIP) archive: missing ZIP signature.',
+      );
+    }
+
     final Archive archive;
     try {
       archive = ZipDecoder().decodeBytes(bytes);
@@ -382,9 +393,6 @@ class SkinManager {
     try {
       // Deterministic: entries already sorted + a fixed modification timestamp.
       final encoded = ZipEncoder().encode(archive, modified: _epoch);
-      if (encoded == null) {
-        return const SkinResult.fail('Failed to encode the .orskin archive.');
-      }
       outputPath.parent.createSync(recursive: true);
       outputPath.writeAsBytesSync(encoded);
       return SkinResult.ok(outputPath);

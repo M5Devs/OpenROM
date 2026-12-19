@@ -352,7 +352,7 @@ void main() {
       }));
       archive.addFile(ArchiveFile('theme.json', json.length, json));
       final out = File(p.join(tmp.path, 'v1.orskin'))
-        ..writeAsBytesSync(ZipEncoder().encode(archive)!);
+        ..writeAsBytesSync(ZipEncoder().encode(archive));
 
       final imported = await manager.importSkin(out);
       expect(imported.isOk, isTrue, reason: imported.error);
@@ -375,7 +375,7 @@ void main() {
         ArchiveFile('../../escaped.txt', payload.length, payload),
       );
       final out = File(p.join(tmp.path, 'evil.orskin'))
-        ..writeAsBytesSync(ZipEncoder().encode(archive)!);
+        ..writeAsBytesSync(ZipEncoder().encode(archive));
 
       final result = await manager.importSkin(out);
       expect(result.isOk, isFalse);
@@ -407,7 +407,7 @@ void main() {
       final data = utf8.encode('hello');
       archive.addFile(ArchiveFile('README.md', data.length, data));
       final out = File(p.join(tmp.path, 'no.orskin'))
-        ..writeAsBytesSync(ZipEncoder().encode(archive)!);
+        ..writeAsBytesSync(ZipEncoder().encode(archive));
 
       final result = await manager.importSkin(out);
       expect(result.isOk, isFalse);
@@ -427,7 +427,7 @@ void main() {
       final data = utf8.encode('{ not json');
       archive.addFile(ArchiveFile('theme.json', data.length, data));
       final out = File(p.join(tmp.path, 'bad.orskin'))
-        ..writeAsBytesSync(ZipEncoder().encode(archive)!);
+        ..writeAsBytesSync(ZipEncoder().encode(archive));
 
       final result = await manager.importSkin(out);
       expect(result.isOk, isFalse);

@@ -45,7 +45,7 @@ Future<String> _buildBps(
 Future<File> _writeZip(Directory dir, String name, Uint8List rom) async {
   final archive = Archive()..addFile(ArchiveFile('game.bin', rom.length, rom));
   final file = File(p.join(dir.path, name));
-  await file.writeAsBytes(ZipEncoder().encode(archive)!);
+  await file.writeAsBytes(ZipEncoder().encode(archive));
   return file;
 }
 
