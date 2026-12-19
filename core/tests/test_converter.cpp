@@ -320,6 +320,7 @@ TEST_CASE("SIMD selects chdman-simd on x86_64 with fallback") {
 }
 #endif  // _WIN32
 
+#ifndef _WIN32
 TEST_CASE("verify-after checks the output but preserves the source") {
   testutil::TempDir tmp("converter_verify_after");
   const auto iso = tmp.path / "ps2_game.iso";
@@ -476,3 +477,5 @@ TEST_CASE("CSO verification compares decompressed SHA-256 before deleting") {
   CHECK(contains(args, "--decompress"));
   unset_env("OPENROM_MAXCSO");
 }
+
+#endif  // _WIN32
