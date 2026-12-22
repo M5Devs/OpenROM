@@ -1,3 +1,9 @@
 files:
   - source: /gui/lib/l10n/app_en.arb
     translation: /gui/lib/l10n/app_%locale%.arb
+    languages_mapping:
+      locale:
+        es-ES: es
+        pt-BR: pt
+        zh-CN: zh
+        zh-TW: zh_TW

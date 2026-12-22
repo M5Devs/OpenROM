@@ -1277,6 +1277,36 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get patcherAutoDetected => '自动检测';
+
+  @override
+  String get patcherSspWarning => 'SSP 补丁会直接修改 BIN 文件。应用前请先备份！';
+
+  @override
+  String get patcherOriginalRom => '原始 ROM（来源）';
+
+  @override
+  String get patcherModifiedRom => '修改后的 ROM（目标）';
+
+  @override
+  String get patcherOutputPatchFile => '输出补丁文件';
+
+  @override
+  String get patcherCreateButton => '创建补丁';
+
+  @override
+  String get patcherBuildTab => '创建补丁';
+
+  @override
+  String get patcherBuildSuccess => '补丁创建成功！';
+
+  @override
+  String get patcherSelectOutputFile => '选择输出文件';
+
+  @override
+  String get patcherSelectPatchOutputFile => '选择补丁输出文件';
+
+  @override
   String get presetTitle => '模拟器预设';
 
   @override
@@ -1293,67 +1323,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get presetPcsx2Desc =>
-      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+      'PS2 光盘映像 -> DVD 模式的 CHD。每款游戏一个文件，在 PCSX2 中浏览更快速。';
 
   @override
   String get presetDuckstation => 'DuckStation (PS1)';
 
   @override
   String get presetDuckstationDesc =>
-      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+      'PS1 光盘映像 -> CD 模式的 CHD。多碟游戏会生成 M3U 播放列表。';
 
   @override
   String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
 
   @override
   String get presetPpssppDesc =>
-      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+      'PSP ISO -> 2048 字节块大小的 CSO，适用于 PPSSPP 和 PS Vita Adrenaline。';
 
   @override
   String get presetDolphin => 'Dolphin (GameCube / Wii)';
 
   @override
   String get presetDolphinDesc =>
-      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+      'GameCube 和 Wii 映像 -> RVZ（zstd:5）。比 ISO 更小且加载快速。';
 
   @override
   String get presetEmudeck => 'EmuDeck';
 
   @override
-  String get presetEmudeckDesc =>
-      'Best format per console, copied into EmuDeck/ES-DE folders.';
+  String get presetEmudeckDesc => '按主机选择最佳格式，复制到 EmuDeck/ES-DE 文件夹。';
 
   @override
   String get presetRetrodeck => 'RetroDECK';
 
   @override
-  String get presetRetrodeckDesc =>
-      'Best format per console, copied into RetroDECK folders.';
+  String get presetRetrodeckDesc => '按主机选择最佳格式，复制到 RetroDECK 文件夹。';
 
   @override
   String get presetBatocera => 'Batocera';
 
   @override
-  String get presetBatoceraDesc =>
-      'Best format per console, copied into Batocera folders.';
+  String get presetBatoceraDesc => '按主机选择最佳格式，复制到 Batocera 文件夹。';
 
   @override
   String get deleteSourceAfterConversion => '转换后删除源文件';
 
   @override
-  String get settingsDeleteSourceSub =>
-      'Only after a successful integrity check.';
+  String get settingsDeleteSourceSub => '仅在完整性检查成功后。';
 
   @override
-  String get settingsDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+  String get settingsDeleteSourceWarning => '警告：来源文件将被永久删除。请保留备份。';
 
   @override
   String get syncTitle => '掌机同步';
 
   @override
-  String get syncIntro =>
-      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+  String get syncIntro => '只将缺少的游戏转换并复制到 SD 卡或掌机。目标位置已有的文件会跳过。';
 
   @override
   String get syncSourceFolder => '源文件夹';
@@ -1368,7 +1392,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncPreset => '预设';
 
   @override
-  String get syncFrontendNone => 'Flat (no console folders)';
+  String get syncFrontendNone => '扁平（不创建主机子文件夹）';
 
   @override
   String get syncFrontendEsde => 'ES-DE';
@@ -1380,25 +1404,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncRaPreferred => '优先 RetroAchievements 版本';
 
   @override
-  String get syncRaPreferredSub =>
-      'When duplicate titles exist, keep the edition RA recognises.';
+  String get syncRaPreferredSub => '标题重复时，保留 RetroAchievements 识别的版本。';
 
   @override
   String get syncVerifyAfter => '转换后校验';
 
   @override
-  String get syncVerifyAfterSub =>
-      'Checks CHD/nintool output and CSO data before finishing.';
+  String get syncVerifyAfterSub => '完成前检查 CHD/nintool 输出和 CSO 数据。';
 
   @override
   String get syncDeleteSource => '同步后删除源文件';
 
   @override
-  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+  String get syncDeleteSourceSub => '仅在完整性检查成功后。';
 
   @override
-  String get syncDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+  String get syncDeleteSourceWarning => '警告：来源文件将被永久删除。请保留备份。';
 
   @override
   String get syncEstimate => '估算';
@@ -1407,19 +1428,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncStart => '开始同步';
 
   @override
-  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+  String get syncChooseFolders => '请选择来源文件夹和目标文件夹。';
 
   @override
   String get syncPlanTitle => '同步计划';
 
   @override
   String syncPlanScanned(String count) {
-    return 'Files scanned: $count';
+    return '已扫描文件：$count';
   }
 
   @override
   String syncPlanRequired(String required, String free) {
-    return 'Required: $required - Free: $free';
+    return '需要：$required - 可用：$free';
   }
 
   @override
@@ -1428,21 +1449,20 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String syncPlanResult(
       String converted, String copied, String skipped, String failed) {
-    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+    return '已转换：$converted - 已复制：$copied - 已跳过：$skipped - 失败：$failed';
   }
 
   @override
-  String get syncLastPlan => 'Last estimate';
+  String get syncLastPlan => '上次估算';
 
   @override
-  String get syncDeleteConfirmTitle => 'Delete source files?';
+  String get syncDeleteConfirmTitle => '删除来源文件？';
 
   @override
-  String get syncDeleteConfirmBody =>
-      'Source files are deleted only after each output passes verification. This cannot be undone.';
+  String get syncDeleteConfirmBody => '只有在每份输出通过验证后，才会删除来源文件。此操作无法撤销。';
 
   @override
-  String get syncDeleteConfirmAction => 'Delete sources';
+  String get syncDeleteConfirmAction => '删除来源';
 
   @override
   String get cancel => '取消';
@@ -2724,6 +2744,36 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String get patcherAutoDetected => '自動偵測';
+
+  @override
+  String get patcherSspWarning => 'SSP 補丁會直接修改 BIN 檔案。套用前請先備份！';
+
+  @override
+  String get patcherOriginalRom => '原始 ROM（來源）';
+
+  @override
+  String get patcherModifiedRom => '修改後的 ROM（目標）';
+
+  @override
+  String get patcherOutputPatchFile => '輸出補丁檔案';
+
+  @override
+  String get patcherCreateButton => '建立補丁';
+
+  @override
+  String get patcherBuildTab => '建立補丁';
+
+  @override
+  String get patcherBuildSuccess => '補丁建立成功！';
+
+  @override
+  String get patcherSelectOutputFile => '選擇輸出檔案';
+
+  @override
+  String get patcherSelectPatchOutputFile => '選擇補丁輸出檔案';
+
+  @override
   String get presetTitle => '模擬器預設';
 
   @override
@@ -2740,67 +2790,61 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get presetPcsx2Desc =>
-      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+      'PS2 光碟映像 -> DVD 模式的 CHD。每款遊戲一個檔案，在 PCSX2 中瀏覽更快速。';
 
   @override
   String get presetDuckstation => 'DuckStation (PS1)';
 
   @override
   String get presetDuckstationDesc =>
-      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+      'PS1 光碟映像 -> CD 模式的 CHD。多片遊戲會產生 M3U 播放清單。';
 
   @override
   String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
 
   @override
   String get presetPpssppDesc =>
-      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+      'PSP ISO -> 2048 位元組區塊的 CSO，適用於 PPSSPP 與 PS Vita Adrenaline。';
 
   @override
   String get presetDolphin => 'Dolphin (GameCube / Wii)';
 
   @override
   String get presetDolphinDesc =>
-      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+      'GameCube 與 Wii 映像 -> RVZ（zstd:5）。比 ISO 更小且載入快速。';
 
   @override
   String get presetEmudeck => 'EmuDeck';
 
   @override
-  String get presetEmudeckDesc =>
-      'Best format per console, copied into EmuDeck/ES-DE folders.';
+  String get presetEmudeckDesc => '依主機選擇最佳格式，複製到 EmuDeck/ES-DE 資料夾。';
 
   @override
   String get presetRetrodeck => 'RetroDECK';
 
   @override
-  String get presetRetrodeckDesc =>
-      'Best format per console, copied into RetroDECK folders.';
+  String get presetRetrodeckDesc => '依主機選擇最佳格式，複製到 RetroDECK 資料夾。';
 
   @override
   String get presetBatocera => 'Batocera';
 
   @override
-  String get presetBatoceraDesc =>
-      'Best format per console, copied into Batocera folders.';
+  String get presetBatoceraDesc => '依主機選擇最佳格式，複製到 Batocera 資料夾。';
 
   @override
   String get deleteSourceAfterConversion => '轉換後刪除來源檔案';
 
   @override
-  String get settingsDeleteSourceSub =>
-      'Only after a successful integrity check.';
+  String get settingsDeleteSourceSub => '僅在完整性檢查成功後。';
 
   @override
-  String get settingsDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+  String get settingsDeleteSourceWarning => '警告：來源檔案將被永久刪除。請保留備份。';
 
   @override
   String get syncTitle => '掌機同步';
 
   @override
-  String get syncIntro =>
-      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+  String get syncIntro => '只將缺少的遊戲轉換並複製到 SD 卡或掌機。目標位置已有的檔案會略過。';
 
   @override
   String get syncSourceFolder => '來源資料夾';
@@ -2815,7 +2859,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get syncPreset => '預設';
 
   @override
-  String get syncFrontendNone => 'Flat (no console folders)';
+  String get syncFrontendNone => '扁平（不建立主機子資料夾）';
 
   @override
   String get syncFrontendEsde => 'ES-DE';
@@ -2827,25 +2871,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get syncRaPreferred => '優先 RetroAchievements 版本';
 
   @override
-  String get syncRaPreferredSub =>
-      'When duplicate titles exist, keep the edition RA recognises.';
+  String get syncRaPreferredSub => '標題重複時，保留 RetroAchievements 辨識的版本。';
 
   @override
   String get syncVerifyAfter => '轉換後驗證';
 
   @override
-  String get syncVerifyAfterSub =>
-      'Checks CHD/nintool output and CSO data before finishing.';
+  String get syncVerifyAfterSub => '完成前檢查 CHD/nintool 輸出與 CSO 資料。';
 
   @override
   String get syncDeleteSource => '同步後刪除來源檔案';
 
   @override
-  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+  String get syncDeleteSourceSub => '僅在完整性檢查成功後。';
 
   @override
-  String get syncDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+  String get syncDeleteSourceWarning => '警告：來源檔案將被永久刪除。請保留備份。';
 
   @override
   String get syncEstimate => '估算';
@@ -2854,19 +2895,19 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get syncStart => '開始同步';
 
   @override
-  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+  String get syncChooseFolders => '請選擇來源資料夾與目標資料夾。';
 
   @override
   String get syncPlanTitle => '同步計畫';
 
   @override
   String syncPlanScanned(String count) {
-    return 'Files scanned: $count';
+    return '已掃描檔案：$count';
   }
 
   @override
   String syncPlanRequired(String required, String free) {
-    return 'Required: $required - Free: $free';
+    return '需要：$required - 可用：$free';
   }
 
   @override
@@ -2875,21 +2916,20 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String syncPlanResult(
       String converted, String copied, String skipped, String failed) {
-    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+    return '已轉換：$converted - 已複製：$copied - 已略過：$skipped - 失敗：$failed';
   }
 
   @override
-  String get syncLastPlan => 'Last estimate';
+  String get syncLastPlan => '上次估算';
 
   @override
-  String get syncDeleteConfirmTitle => 'Delete source files?';
+  String get syncDeleteConfirmTitle => '刪除來源檔案？';
 
   @override
-  String get syncDeleteConfirmBody =>
-      'Source files are deleted only after each output passes verification. This cannot be undone.';
+  String get syncDeleteConfirmBody => '只有在每份輸出通過驗證後，才會刪除來源檔案。此動作無法復原。';
 
   @override
-  String get syncDeleteConfirmAction => 'Delete sources';
+  String get syncDeleteConfirmAction => '刪除來源';
 
   @override
   String get cancel => '取消';

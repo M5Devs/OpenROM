@@ -87,8 +87,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -96,9 +95,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2468,6 +2465,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Built: {built} • Failed: {failed}'**
   String patcherBatchSummary(int built, int failed);
+
+  /// No description provided for @patcherAutoDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'auto-detected'**
+  String get patcherAutoDetected;
+
+  /// No description provided for @patcherSspWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'SSP patches modify the BIN file directly. Make a backup copy before patching!'**
+  String get patcherSspWarning;
+
+  /// No description provided for @patcherOriginalRom.
+  ///
+  /// In en, this message translates to:
+  /// **'Original ROM (Source)'**
+  String get patcherOriginalRom;
+
+  /// No description provided for @patcherModifiedRom.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified ROM (Target)'**
+  String get patcherModifiedRom;
+
+  /// No description provided for @patcherOutputPatchFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Output Patch File'**
+  String get patcherOutputPatchFile;
+
+  /// No description provided for @patcherCreateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Patch'**
+  String get patcherCreateButton;
+
+  /// No description provided for @patcherBuildTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Build Patch'**
+  String get patcherBuildTab;
+
+  /// No description provided for @patcherBuildSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Patch Created Successfully!'**
+  String get patcherBuildSuccess;
+
+  /// No description provided for @patcherSelectOutputFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Output File'**
+  String get patcherSelectOutputFile;
+
+  /// No description provided for @patcherSelectPatchOutputFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Patch Output File'**
+  String get patcherSelectPatchOutputFile;
 
   /// No description provided for @presetTitle.
   ///

@@ -1310,6 +1310,37 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get patcherAutoDetected => 'auto-detected';
+
+  @override
+  String get patcherSspWarning =>
+      'SSP patches modify the BIN file directly. Make a backup copy before patching!';
+
+  @override
+  String get patcherOriginalRom => 'Original ROM (Source)';
+
+  @override
+  String get patcherModifiedRom => 'Modified ROM (Target)';
+
+  @override
+  String get patcherOutputPatchFile => 'Output Patch File';
+
+  @override
+  String get patcherCreateButton => 'Create Patch';
+
+  @override
+  String get patcherBuildTab => 'Build Patch';
+
+  @override
+  String get patcherBuildSuccess => 'Patch Created Successfully!';
+
+  @override
+  String get patcherSelectOutputFile => 'Select Output File';
+
+  @override
+  String get patcherSelectPatchOutputFile => 'Select Patch Output File';
+
+  @override
   String get presetTitle => 'إعداد المحاكي';
 
   @override
