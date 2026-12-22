@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Windows installer receives a four-part numeric version for `VIProductVersion`.
 
 ### Changed
-- **Chinese localization completed for v4.5.0.** Traditional Chinese (Taiwan)
+- **Chinese localization (post-v4.5.0).** Traditional Chinese (Taiwan)
   and Simplified Chinese now cover the emulator presets, handheld sync and the
   Patcher screen, including its new tab labels, dialogs and warnings.
 
