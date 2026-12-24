@@ -1,9 +1,9 @@
 {
   "@@locale": "ru",
   "appTitle": "OpenROM",
-  "appSubtitle": "Universal ROM Conversion Suite",
-  "convertButton": "Convert",
-  "convertButtonWithCount": "Convert ({count} Files)",
+  "appSubtitle": "Универсальный набор для конвертации ROM",
+  "convertButton": "Конвертировать",
+  "convertButtonWithCount": "Конвертировать ({count} файлов)",
   "@convertButtonWithCount": {
     "placeholders": {
       "count": {
@@ -11,56 +11,56 @@
       }
     }
   },
-  "dropZoneHint": "Drag & Drop ROM files here",
-  "dropZoneSubHint": "or Click to browse",
-  "settingsTitle": "Conversion Settings",
-  "outputFormat": "Output Format",
-  "compressionLevel": "Compression Level",
-  "compressionNormal": "Normal",
-  "compressionHigh": "High",
-  "compressionMax": "Max",
-  "postProcessing": "Post-Processing",
-  "verifyAfterConversion": "Verify after conversion",
-  "outputDestination": "Output Destination",
-  "browse": "Browse",
-  "statusWaiting": "Waiting...",
-  "statusConverting": "Converting...",
-  "statusDone": "Done",
-  "statusFailed": "Failed",
-  "settingsScreen": "Settings",
-  "aboutScreen": "About",
-  "themeScreen": "Themes",
-  "errorCoreNotFound": "openrom-core is missing from the app folder.",
-  "errorUnsupportedFormat": "This file format cannot be converted with the selected output.",
-  "errorDiskSpace": "Not enough free space to complete this conversion.",
-  "errorToolFailed": "The conversion tool (chdman/maxcso) exited unexpectedly.",
-  "errorConversionFailed": "Conversion stopped before completing.",
-  "errorFileNotFound": "The input file was moved or deleted.",
-  "errorOutputDirNotFound": "The selected output folder no longer exists.",
-  "errorPermissionDenied": "OpenROM can't write to the output folder.",
-  "errorCorruptedFile": "The file appears to be corrupted or is 0 bytes.",
-  "errorUnknown": "Something went wrong. This might be a bug.",
-  "errorDetailsLabel": "Details",
+  "dropZoneHint": "Перетащите файлы ROM сюда",
+  "dropZoneSubHint": "или нажмите для выбора",
+  "settingsTitle": "Параметры конвертации",
+  "outputFormat": "Формат вывода",
+  "compressionLevel": "Уровень сжатия",
+  "compressionNormal": "Обычный",
+  "compressionHigh": "Высокий",
+  "compressionMax": "Максимальный",
+  "postProcessing": "Постобработка",
+  "verifyAfterConversion": "Проверять после конвертации",
+  "outputDestination": "Папка вывода",
+  "browse": "Обзор",
+  "statusWaiting": "Ожидание...",
+  "statusConverting": "Конвертация...",
+  "statusDone": "Готово",
+  "statusFailed": "Ошибка",
+  "settingsScreen": "Настройки",
+  "aboutScreen": "О программе",
+  "themeScreen": "Темы",
+  "errorCoreNotFound": "Файл openrom-core отсутствует в папке приложения.",
+  "errorUnsupportedFormat": "Этот формат нельзя конвертировать в выбранный формат вывода.",
+  "errorDiskSpace": "Недостаточно свободного места для завершения конвертации.",
+  "errorToolFailed": "Инструмент конвертации (chdman/maxcso) неожиданно завершился.",
+  "errorConversionFailed": "Конвертация остановилась до завершения.",
+  "errorFileNotFound": "Входной файл был перемещён или удалён.",
+  "errorOutputDirNotFound": "Выбранная папка вывода больше не существует.",
+  "errorPermissionDenied": "OpenROM не может записать в папку вывода.",
+  "errorCorruptedFile": "Файл повреждён или имеет размер 0 байт.",
+  "errorUnknown": "Что-то пошло не так. Возможно, это ошибка программы.",
+  "errorDetailsLabel": "Подробности",
   "errorSandboxPermissionTitle": "Требуется разрешение Flatpak",
-  "errorSandboxPermission": "OpenROM не может прочитать этот путь в песочнице Flatpak. Разрешите доступ к этой папке в Flatseal и повторите попытку.",
+  "errorSandboxPermission": "OpenROM не может прочитать этот путь внутри песочницы Flatpak. Предоставьте доступ к этой папке в Flatseal и повторите попытку.",
   "errorSandboxPermissionActionLabel": "Открыть Flatseal",
-  "retryButton": "Retry",
-  "closeButton": "Close",
-  "reportBugButton": "Report Bug",
-  "clearQueue": "Clear Queue",
-  "removeFile": "Remove",
-  "openOutputFolder": "Open Output Folder",
-  "patcherTitle": "ROM Patcher",
-  "patcherRomFile": "ROM File",
-  "patcherPatchFile": "Patch File",
-  "patcherOutputFile": "Output File",
-  "patcherSameFolder": "Same folder as ROM",
-  "patcherIgnoreChecksum": "Ignore checksum errors",
-  "patcherApplyButton": "Apply Patch",
-  "patcherSuccess": "Patched successfully!",
-  "patcherFormat": "Format",
-  "patcherChecksumPassed": "passed",
-  "patcherChecksumSkipped": "skipped",
+  "retryButton": "Повторить",
+  "closeButton": "Закрыть",
+  "reportBugButton": "Сообщить об ошибке",
+  "clearQueue": "Очистить очередь",
+  "removeFile": "Удалить",
+  "openOutputFolder": "Открыть папку вывода",
+  "patcherTitle": "Патчер ROM",
+  "patcherRomFile": "Файл ROM",
+  "patcherPatchFile": "Файл патча",
+  "patcherOutputFile": "Выходной файл",
+  "patcherSameFolder": "Та же папка, что и ROM",
+  "patcherIgnoreChecksum": "Игнорировать ошибки контрольной суммы",
+  "patcherApplyButton": "Применить патч",
+  "patcherSuccess": "Патч успешно применён!",
+  "patcherFormat": "Формат",
+  "patcherChecksumPassed": "пройдено",
+  "patcherChecksumSkipped": "пропущено",
   "patcherQueueTab": "Очередь патчей",
   "patcherQueueAddPatch": "Добавить патч",
   "patcherQueueEmpty": "Добавьте патчи, чтобы применить их по порядку.",
@@ -70,19 +70,26 @@
   "patcherQueueMoveUp": "Вверх",
   "patcherQueueMoveDown": "Вниз",
   "patcherQueueOverwrite": "Перезаписать исходный ROM",
-  "patcherDropHint": "Drop ROM + Patch files here",
-  "toolsTitle": "Tools",
-  "compressorTitle": "ROM Compressor",
-  "compressorAddFiles": "Add Files",
-  "compressorAddFolder": "Add Folder",
-  "compressorOutputFormat": "Output Format",
-  "compressorLevel": "Compression Level",
-  "compressorLevelFast": "Fast",
-  "compressorLevelNormal": "Normal",
-  "compressorLevelUltra": "Ultra",
-  "compressorDeleteSource": "Delete source after done",
-  "compressorSameFolder": "Same folder as source",
-  "compressorButton": "Compress ({count} Files)",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patcherDropHint": "Перетащите файлы ROM и патча сюда",
+  "toolsTitle": "Инструменты",
+  "compressorTitle": "Компрессор ROM",
+  "compressorAddFiles": "Добавить файлы",
+  "compressorAddFolder": "Добавить папку",
+  "compressorOutputFormat": "Формат вывода",
+  "compressorLevel": "Уровень сжатия",
+  "compressorLevelFast": "Быстрый",
+  "compressorLevelNormal": "Обычный",
+  "compressorLevelUltra": "Ультра",
+  "compressorDeleteSource": "Удалить исходник после завершения",
+  "compressorSameFolder": "Та же папка, что и исходник",
+  "compressorButton": "Сжать ({count} файлов)",
   "@compressorButton": {
     "placeholders": {
       "count": {
@@ -90,12 +97,12 @@
       }
     }
   },
-  "compressorSkipped": "Skipped (already compressed)",
-  "m3uTitle": "M3U Generator",
-  "m3uDropHint": "Drop disc files here",
-  "m3uOutputLabel": "Output folder",
-  "m3uButton": "Generate M3U",
-  "m3uSuccess": "Created: {filename}",
+  "compressorSkipped": "Пропущено (уже сжато)",
+  "m3uTitle": "Генератор M3U",
+  "m3uDropHint": "Перетащите файлы диска сюда",
+  "m3uOutputLabel": "Папка вывода",
+  "m3uButton": "Создать M3U",
+  "m3uSuccess": "Создано: {filename}",
   "@m3uSuccess": {
     "placeholders": {
       "filename": {
@@ -103,11 +110,11 @@
       }
     }
   },
-  "cueGeneratorTitle": "CUE Generator",
-  "cueGeneratorBinFile": "BIN File",
-  "cueGeneratorDetectedMode": "Detected mode",
-  "cueGeneratorButton": "Generate CUE",
-  "cueGeneratorSuccess": "Created: {filename}",
+  "cueGeneratorTitle": "Генератор CUE",
+  "cueGeneratorBinFile": "Файл BIN",
+  "cueGeneratorDetectedMode": "Обнаруженный режим",
+  "cueGeneratorButton": "Создать CUE",
+  "cueGeneratorSuccess": "Создано: {filename}",
   "@cueGeneratorSuccess": {
     "placeholders": {
       "filename": {
@@ -115,9 +122,9 @@
       }
     }
   },
-  "binMergerTitle": "BIN Merger",
-  "binMergerCueFile": "CUE File (multi-track)",
-  "binMergerDetected": "Detected: {count} BIN files",
+  "binMergerTitle": "Объединение BIN",
+  "binMergerCueFile": "Файл CUE (многодорожечный)",
+  "binMergerDetected": "Обнаружено: {count} файлов BIN",
   "@binMergerDetected": {
     "placeholders": {
       "count": {
@@ -125,8 +132,8 @@
       }
     }
   },
-  "binMergerButton": "Merge BINs",
-  "binMergerSuccess": "Merged: {filename}",
+  "binMergerButton": "Объединить BIN",
+  "binMergerSuccess": "Объединено: {filename}",
   "@binMergerSuccess": {
     "placeholders": {
       "filename": {
@@ -134,14 +141,14 @@
       }
     }
   },
-  "headerRemoverTitle": "Header Remover",
-  "headerRemoverSystem": "System",
-  "headerRemoverFound": "Header Found",
-  "headerRemoverNotFound": "No Header Found",
-  "headerRemoverConfidence": "Confidence",
-  "headerRemoverBackup": "Keep backup (.bak)",
-  "headerRemoverButton": "Remove Header",
-  "headerRemoverSuccess": "Clean ROM: {filename}",
+  "headerRemoverTitle": "Удаление заголовка",
+  "headerRemoverSystem": "Система",
+  "headerRemoverFound": "Заголовок найден",
+  "headerRemoverNotFound": "Заголовок не найден",
+  "headerRemoverConfidence": "Уверенность",
+  "headerRemoverBackup": "Сохранить резервную копию (.bak)",
+  "headerRemoverButton": "Удалить заголовок",
+  "headerRemoverSuccess": "Чистый ROM: {filename}",
   "@headerRemoverSuccess": {
     "placeholders": {
       "filename": {
@@ -149,72 +156,612 @@
       }
     }
   },
-  "headerRemoverNoHeader": "No copier header detected.",
+  "headerRemoverNoHeader": "Заголовок копировщика не обнаружен.",
+  "onlineFeaturesSection": "Онлайн-функции",
+  "onlineFeaturesSub": "Все функции необязательны. Без вашего согласия данные не собираются.",
+  "autoUpdateTitle": "Проверять обновления автоматически",
+  "autoUpdateSub": "Проверяет на GitHub при запуске наличие новой версии",
+  "autoUpdateCheckNow": "Проверить сейчас",
+  "autoUpdateUpToDate": "У вас последняя версия ({version})",
+  "@autoUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "autoUpdateAvailable": "Доступно обновление: v{version}",
+  "@autoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "autoUpdateDownload": "Скачать",
+  "raSection": "RetroAchievements",
+  "raEnabledTitle": "Включить проверку хеша RetroAchievements",
+  "raEnabledSub": "Проверяет поддержку ROM перед загрузкой",
+  "raUsername": "Имя пользователя",
+  "raApiKey": "Ключ API",
+  "raApiKeyHint": "Получите ключ на retroachievements.org/settings",
+  "raHashChecking": "Проверка хеша...",
+  "raHashFound": "✅ Поддерживается — {title} ({count} достижений)",
+  "@raHashFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "raHashNotFound": "⚠️ Не найдено на RetroAchievements",
+  "raSaveCredentials": "Сохранить",
+  "navPatch": "Патч",
+  "navTools": "Инструменты",
+  "navPlugins": "Плагины",
+  "mediaTypeTitle": "Неизвестный тип носителя",
+  "mediaTypeBody": "Неизвестный тип носителя: это игра на CD или DVD?\n\nФайл: {file}",
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaCd": "CD",
+  "mediaDvd": "DVD",
+  "commonCancel": "Отмена",
+  "commonOk": "ОК",
+  "commonAdd": "Добавить",
+  "commonDone": "Готово",
+  "commonApply": "Применить",
+  "commonRemove": "Удалить",
+  "commonInstall": "Установить",
+  "pluginsTabInstalled": "Установленные плагины 📦",
+  "pluginsTabStore": "Магазин плагинов 🌐🛒",
+  "pluginsTabStudio": "Создать / Студия 🛠️",
+  "pluginsDropTitle": "Перетащите архив .orplug сюда",
+  "pluginsDropSubtitle": "Устанавливайте инструменты ROM, расширения и собственные форматы",
+  "pluginsBrowse": "Выбрать файл .orplug",
+  "pluginsInstalledHeading": "Установленные плагины ({count})",
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsEmptyTitle": "Плагины пока не установлены",
+  "pluginsEmptyBody": "Перетащите пакет .orplug выше или изучите плагины сообщества в магазине.",
+  "pluginsUninstall": "Удалить",
+  "pluginsUninstallTitle": "Удалить плагин",
+  "pluginsUninstallBody": "Вы уверены, что хотите удалить \"{name}\" ({id})?",
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallFailed": "Не удалось установить",
+  "pluginsAlreadyInstalled": "{name} уже установлен",
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstalledToast": "{name} установлен",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storeTitle": "Маркетплейс плагинов",
+  "storeRefresh": "Обновить каталог",
+  "storeSubtitleLive": "Официальные плагины и плагины сообщества прямо из магазина.",
+  "storeSubtitleCached": "Показан последний кэшированный каталог. Переподключитесь для обновления.",
+  "storeBadgeLive": "Онлайн",
+  "storeBadgeOffline": "Не в сети",
+  "storeSearchHint": "Поиск плагинов, издателей, маршрутов…",
+  "storeAll": "Все",
+  "storeOfflineTitle": "ROMéo не в сети",
+  "storeEmptyTitle": "Плагины пока не опубликованы",
+  "storeNoMatchTitle": "Нет плагинов, соответствующих фильтрам",
+  "storeOfflineBody": "Магазин недоступен, а кэшированной копии нет. Проверьте подключение и обновите.",
+  "storeEmptyBody": "Загляните позже — новые плагины появляются часто.",
+  "storeNoMatchBody": "Попробуйте другой запрос или категорию.",
+  "storeVerifiedPublisher": "Проверенный издатель",
+  "storeInstalled": "Установлен",
+  "storeByPublisher": "от {name}",
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storeCoreMin": "ядро ≥ {version}",
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "deepLinkTitle": "Установить плагин по ссылке?",
+  "deepLinkBody": "Ссылка openrom:// хочет установить плагин. Проверьте её перед продолжением.",
+  "deepLinkPlugin": "Плагин",
+  "deepLinkId": "ID",
+  "deepLinkVersion": "Версия",
+  "deepLinkPublisher": "Издатель",
+  "deepLinkCategory": "Категория",
+  "deepLinkRequiresCore": "Требуется ядро",
+  "deepLinkVerified": "Перед установкой загрузка сверяется с опубликованным SHA-256.",
+  "deepLinkNotFoundTitle": "Плагин не найден",
+  "deepLinkNotFoundBody": "Плагин с ID \"{id}\" не найден в каталоге магазина.",
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "studioTitle": "Визуальная студия .orplug",
+  "studioIntro": "Создайте новый плагин или откройте существующую папку проекта.",
+  "studioNew": "Создать",
+  "studioOpen": "Открыть",
+  "studioRescan": "Пересканировать проект",
+  "studioIdentity": "Идентификация",
+  "studioPluginId": "ID плагина",
+  "studioDisplayName": "Отображаемое имя",
+  "studioVersion": "Версия (SemVer)",
+  "studioMinCore": "Минимальная версия ядра",
+  "studioCategory": "Категория",
+  "studioPublisher": "Издатель",
+  "studioPublisherId": "ID издателя",
+  "studioPublisherName": "Имя издателя",
+  "studioVerified": "Проверен",
+  "studioVerifiedTip": "Проверенные издатели получают синюю галочку в магазине",
+  "studioDescriptionRoutes": "Описание и маршруты",
+  "studioDescription": "Описание",
+  "studioRouteHint": "Добавить маршрут (например, ISO -> WUA)",
+  "studioNoRoutes": "Маршрутов пока нет.",
+  "studioBinaries": "Двоичные файлы",
+  "studioBinariesHelp": "Прикрепите один исполняемый файл на платформу. Хеши SHA-256 вычисляются автоматически при сохранении или сборке.",
+  "studioNotSet": "не задано",
+  "studioReplace": "Заменить",
+  "studioExecutionArgs": "Аргументы запуска",
+  "studioPlaceholders": "Плейсхолдеры: bin (исполняемый файл) · in (вход) · out (выход) · outdir (папка вывода) · cue (CUE-лист)",
+  "studioArgsTemplate": "Шаблон аргументов",
+  "studioBuild": "Собрать",
+  "studioSaveManifest": "Сохранить манифест",
+  "studioValidate": "Проверить",
+  "studioBuildPackage": "Собрать .orplug",
+  "studioLastBuild": "Последняя сборка: {path} · sha256 {sha}",
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "studioCopyMarketplace": "Копировать JSON для маркетплейса",
+  "studioMarketplaceCopied": "JSON для маркетплейса скопирован",
+  "studioManifestValid": "Манифест корректен",
+  "studioValidationIssues": "Проблемы проверки",
+  "studioBuiltTitle": ".orplug собран",
+  "studioArchive": "Архив",
+  "studioSize": "Размер",
+  "studioSizeBytes": "{bytes} байт",
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "studioMarketplaceEntry": "Запись для маркетплейса (вставьте в каталог магазина):",
+  "studioCopyJson": "Копировать JSON",
+  "studioNewProjectTitle": "Выберите место создания плагина",
+  "studioOpenProjectTitle": "Выберите папку проекта плагина",
+  "studioDefaultName": "Мой инструмент",
+  "themeEditorTitle": "Редактор тем",
+  "themeThemeName": "Название темы",
+  "themePickWallpaper": "Выберите обои (GIF, PNG, JPG или WebP)",
+  "themePickDropzone": "Выберите иллюстрацию зоны перетаскивания (GIF или PNG)",
+  "themePickFont": "Выберите шрифт интерфейса (TTF или OTF)",
+  "themeImportSkinBundle": "Импортировать пакет .orskin",
+  "themeExportSkinBundle": "Экспортировать пакет .orskin",
+  "themeImportShort": "Импортировать .orskin",
+  "themeExportShort": "Экспортировать .orskin",
+  "themeImportFailed": "Не удалось импортировать: {error}",
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "themeExportFailed": "Не удалось экспортировать: {error}",
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "themeImported": "Тема \"{name}\" импортирована",
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeExported": "Экспортировано в {path}",
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "themePickColor": "Выбрать цвет",
+  "themeHue": "Оттенок",
+  "themeSaturation": "Насыщенность",
+  "themeValue": "Яркость",
+  "themeColors": "Цвета",
+  "themeBackground": "Фон",
+  "themeSurface": "Поверхность",
+  "themeAccent": "Акцент",
+  "themeTextPrimary": "Основной текст",
+  "themeTextSecondary": "Вторичный текст",
+  "themeSidebarBg": "Фон боковой панели",
+  "themeCardBg": "Фон карточек",
+  "themeTerminalBg": "Фон терминала",
+  "themeTerminalText": "Текст терминала",
+  "themeGeometry": "Геометрия темы и обои",
+  "themeCornerRadius": "Радиус углов",
+  "themeWallpaperOpacity": "Непрозрачность обоев",
+  "themeWallpaperBlur": "Размытие обоев",
+  "themeChooseWallpaper": "Выбрать обои",
+  "themeChooseDropzone": "Выбрать зону перетаскивания",
+  "themeChooseFont": "Выбрать шрифт",
+  "themeSidebarTabs": "Вкладки боковой панели",
+  "themeSidebarTabsHelp": "Снимите флажок с вкладки, чтобы скрыть её из боковой панели и навигации.",
+  "themeSaveTheme": "Сохранить тему",
+  "themeLivePreview": "Предпросмотр в реальном времени",
+  "settingsLanguage": "Язык",
+  "settingsAudioCodec": "Аудиокодек CD (CHD)",
+  "settingsCodecFlac": "Без потерь (FLAC) — рекомендуется",
+  "settingsCodecVorbis": "Максимальное сжатие (Vorbis)",
+  "settingsVerifySub": "Запускает chdman verify для новых файлов CHD",
+  "settingsSameFolder": "Та же папка, что и исходный файл",
+  "settingsSelectDir": "Выбрать папку...",
+  "settingsThemeSystem": "Система",
+  "settingsThemeLight": "Светлая",
+  "settingsThemeDark": "Тёмная",
+  "settingsUpdateError": "Ошибка при проверке обновлений",
+  "settingsRaSaved": "Учётные данные RetroAchievements сохранены",
+  "settingsHasheous": "Hasheous",
+  "settingsHasheousEnable": "Включить поиск хеша Hasheous",
+  "settingsHasheousSub": "Определяет игры, отправляя SHA-1 ROM на hasheous.org. По умолчанию выключено; отправляется только хеш файла.",
+  "batchTitle": "Пакет завершён! 🎉",
+  "batchSaved": "Вы сэкономили {amount}",
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "batchSavedDetail": "(сокращение на {percent}) для {count} {count, plural, =1{игры} other{игр}}!",
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchAllProcessed": "Все {count} {count, plural, =1{файл} other{файлов}} успешно обработаны!",
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchAwesome": "Отлично!",
+  "hasheousUnknown": "Неизвестное название",
+  "hasheousMore": "+ ещё {count}",
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hasheousVerifiedIn": "Подтверждено в {source}",
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "hasheousNoMatch": "Совпадений в базах сохранности не найдено.",
+  "toolsTabCue": "Редактор CUE",
+  "toolsTabRenamer": "Переименование ROM",
+  "toolsTab1g1r": "Очистка 1G1R",
+  "toolsTabHasher": "Инструмент хеширования ROM",
+  "toolsWatchTitle": "Отслеживаемая папка",
+  "toolsArcadeTitle": "Аркады / MAME",
+  "toolsHasherIntro": "Вычисляет CRC32, MD5, SHA-1 и SHA-256 за один потоковый проход.",
+  "toolsHasherDrop": "Перетащите ROM сюда или нажмите для выбора",
+  "toolsChooseFile": "Выбрать файл",
+  "toolsComputeHashes": "Вычислить хеши",
+  "toolsResults": "Результаты",
+  "toolsCopyAll": "Копировать всё",
+  "toolsFileSize": "Размер файла",
+  "toolsIdentifying": "Определение…",
+  "toolsIdentifyGame": "Определить игру (Hasheous)",
+  "toolsHasheousHint": "Отправляет SHA-1 файла на hasheous.org. Включите в Настройки → Онлайн-функции.",
+  "toolsWatchStopped": "Отслеживание остановлено.",
+  "toolsWatchNeedFolders": "Сначала выберите папку входа и папку вывода.",
+  "toolsChooseFolder": "Выбрать папку…",
+  "toolsWatchIntro": "Автоматически конвертирует ROM при появлении в папке.",
+  "toolsInputFolder": "Папка входа",
+  "toolsOutputFolder": "Папка вывода",
+  "toolsTargetFormat": "Целевой формат",
+  "toolsDeleteSource": "Удалить исходник после конвертации",
+  "toolsStopWatching": "Остановить отслеживание",
+  "toolsStartWatching": "Начать отслеживание",
+  "toolsActive": "Активно",
+  "toolsLiveLog": "Журнал в реальном времени",
+  "toolsNoActivity": "Активности пока нет.",
+  "themeSaved": "Тема \"{name}\" сохранена!",
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsClearCompleted": "Очистить завершённые",
+  "toolsOpenCue": "Открыть .cue",
+  "toolsSave": "Сохранить",
+  "toolsSelectMameDat": "Выбрать файл MAME XML / DAT",
+  "toolsNoDatSelected": "DAT не выбран",
+  "toolsSelectArcadeRomsFolder": "Выбрать папку ROM аркад",
+  "toolsNoFolderSelected": "Папка не выбрана",
+  "toolsAuditArcadeCollection": "Проверить коллекцию аркад",
+  "toolsArcadeIntro": "Сверяет наборы ROM аркад с MAME XML / Logiqx DAT — проверяет CRC чипов, зависимости BIOS и родительских наборов, а также образы CHD.",
+  "toolsArcadeManagerTitle": "Менеджер аркад / MAME",
+  "toolsAuditingCollection": "Проверка коллекции…",
+  "toolsAuditFailed": "Проверка не удалась: {error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSelectFolder": "Выбрать папку",
+  "toolsImportDat": "Импортировать DAT",
+  "toolsRomCollectionFolder": "Папка коллекции ROM",
+  "toolsDatLibrary": "Библиотека DAT",
+  "toolsRomFolder": "Папка ROM",
+  "toolsScan": "Сканировать",
+  "toolsDryRun": "Пробный запуск",
+  "toolsDryRunPreview": "Пробный запуск / Предпросмотр",
+  "toolsNoDatsImported": "DAT ещё не импортированы. Импортируйте файл DAT No-Intro или Redump.",
+  "toolsRegionPriorityOrder": "Приоритет регионов",
+  "toolsDatImported": "DAT успешно импортирован",
+  "toolsImportFailed": "Не удалось импортировать: {error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsScanning": "Сканирование...",
+  "toolsScanFailed": "Не удалось отсканировать: {error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSimulating": "Моделирование...",
+  "toolsRenaming": "Переименование...",
+  "toolsFilesWouldBeRenamed": "{count} файлов будет переименовано (пробный запуск)",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsFilesRenamed": "{count} файлов успешно переименовано",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsRenameFailed": "Не удалось переименовать: {error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPreviewRename": "Предпросмотр переименования",
+  "toolsRename": "Переименовать",
+  "toolsResultsSummary": "Результаты: {matched} совпадений · {unmatched} без совпадений",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsMissingChdDisks": "Отсутствующие диски CHD",
+  "toolsRequiredChdImage": "требуется образ CHD",
+  "settingsPerformance": "Производительность",
+  "settingsSimdMode": "Режим SIMD (Turbo CHD)",
+  "settingsSimdModeSub": "Ускорьте создание и извлечение CHD с помощью сборки chdman с оптимизацией SIMD.",
+  "settingsSimdModeInfoTooltip": "О режиме SIMD",
+  "settingsSimdModeInfoBody": "Режим SIMD использует отдельную сборку chdman-simd на x86_64. Она добавляет конвейер с тройной буферизацией, распаковывающий следующие блоки CHD во время хеширования текущего, хеширование AVX2 и SHA-NI с диспетчеризацией во время выполнения, inflate zlib-ng и настройку FLAC/LZMA. Создание и извлечение CHD обычно до ~3x быстрее, а выходной .chd остаётся побайтово идентичным. Процессоры без AVX2 или SHA-NI автоматически используют оптимизированные пути SSE2. На ARM64 или если chdman-simd не установлен, OpenROM автоматически переходит на стандартный chdman.",
+  "pluginRunAction": "Запустить",
+  "pluginRunning": "Выполняется...",
+  "pluginRunSuccess": "{name} успешно завершён",
+  "pluginRunFailed": "Не удалось выполнить действие плагина: {error}",
+  "pluginTrustVerified": "Проверенный издатель",
+  "pluginTrustScript": "Скриптовый плагин — выполняет код на этом устройстве",
+  "pluginTrustUnverified": "Непроверенный издатель",
+  "pluginUiTitle": "Плагин",
+  "pluginUiDescription": "Заполните поля и выполните действие.",
+  "pluginUiSelectFile": "Выбрать файл",
+  "pluginUiSelectFiles": "Выбрать файлы",
+  "pluginUiSaveFile": "Выбрать выходной файл",
+  "pluginUiSelectFolder": "Выбрать папку",
+  "pluginUiOutputDir": "Папка вывода",
+  "pluginUiChooseOption": "Выберите вариант",
+  "pluginUiRequired": "Обязательно",
+  "pluginUiRun": "Выполнить действие",
+  "pluginUiNoUi": "Этот плагин не предоставляет интерфейс.",
+  "pluginUiRequiredFields": "Сначала заполните обязательные поля.",
+  "pluginUiLog": "Вывод",
+  "pluginUiExitCode": "Код выхода: {code}",
+  "pluginUiScriptWarning": "Этот плагин выполняет скрипт вне песочницы OpenROM. Запускайте только доверенные плагины.",
+  "pluginUiUnsupported": "Неподдерживаемый элемент интерфейса: {type}",
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "patcherOutputNaming": "Имя вывода",
   "patcherNamingSuffix": "Суффикс (_patched)",
   "patcherNamingPatched": "(patched)",
   "patcherNamingPatch": "Имя файла патча",
   "patcherArchiveRom": "Архив — ROM патчится на месте",
   "patcherBatchBuild": "Пакетная сборка",
-  "patcherBatchHint": "Собрать один патч для каждой изменённой ROM",
+  "patcherBatchHint": "Создайте один патч для каждого изменённого ROM",
   "patcherBatchModified": "Изменённые ROM",
   "patcherBatchAddFiles": "Добавить файлы",
-  "patcherBatchEmpty": "Изменённые ROM ещё не добавлены.",
+  "patcherBatchEmpty": "Изменённые ROM пока не добавлены.",
   "patcherBatchOutputDir": "Папка вывода",
   "patcherBatchRun": "Собрать патчи",
   "patcherBatchResults": "Результаты пакета",
   "patcherBatchSummary": "Собрано: {built} • Ошибок: {failed}",
-  "presetTitle": "Emulator preset",
-  "presetNone": "None",
-  "presetNoneDesc": "Use the format selected in Settings.",
-  "presetAuto": "Auto (best per console)",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "presetTitle": "Пресет эмулятора",
+  "presetNone": "Нет",
+  "presetNoneDesc": "Используется формат, выбранный в настройках.",
+  "presetAuto": "Авто (лучший для каждой консоли)",
   "presetPcsx2": "PCSX2 (PS2)",
-  "presetPcsx2Desc": "PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.",
+  "presetPcsx2Desc": "Образы дисков PS2 -> CHD в режиме DVD. Один файл на игру, быстро просматривать в PCSX2.",
   "presetDuckstation": "DuckStation (PS1)",
-  "presetDuckstationDesc": "PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.",
+  "presetDuckstationDesc": "Образы дисков PS1 -> CHD в режиме CD. Многодисковые игры получают плейлист M3U.",
   "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
-  "presetPpssppDesc": "PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.",
+  "presetPpssppDesc": "ISO PSP -> CSO с блоками по 2048 байт для PPSSPP и PS Vita Adrenaline.",
   "presetDolphin": "Dolphin (GameCube / Wii)",
-  "presetDolphinDesc": "GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.",
+  "presetDolphinDesc": "Образы GameCube и Wii -> RVZ (zstd:5). Меньше ISO и быстро загружается.",
   "presetEmudeck": "EmuDeck",
-  "presetEmudeckDesc": "Best format per console, copied into EmuDeck/ES-DE folders.",
+  "presetEmudeckDesc": "Лучший формат для каждой консоли, копируется в папки EmuDeck/ES-DE.",
   "presetRetrodeck": "RetroDECK",
-  "presetRetrodeckDesc": "Best format per console, copied into RetroDECK folders.",
+  "presetRetrodeckDesc": "Лучший формат для каждой консоли, копируется в папки RetroDECK.",
   "presetBatocera": "Batocera",
-  "presetBatoceraDesc": "Best format per console, copied into Batocera folders.",
-  "deleteSourceAfterConversion": "Delete source after conversion",
-  "settingsDeleteSourceSub": "Only after a successful integrity check.",
-  "settingsDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
-  "syncTitle": "Handheld Sync",
-  "syncIntro": "Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.",
-  "syncSourceFolder": "Source folder",
-  "syncTargetFolder": "Target folder (SD card)",
-  "syncFrontend": "Folder layout",
-  "syncPreset": "Preset",
-  "syncFrontendNone": "Flat (no console folders)",
+  "presetBatoceraDesc": "Лучший формат для каждой консоли, копируется в папки Batocera.",
+  "deleteSourceAfterConversion": "Удалить исходник после конвертации",
+  "settingsDeleteSourceSub": "Только после успешной проверки целостности.",
+  "settingsDeleteSourceWarning": "Внимание: исходные файлы удаляются безвозвратно. Сохраняйте резервные копии.",
+  "syncTitle": "Синхронизация с портативной консолью",
+  "syncIntro": "Конвертируйте и копируйте только отсутствующие игры на SD-карту или портативную консоль. Существующие целевые файлы пропускаются.",
+  "syncSourceFolder": "Исходная папка",
+  "syncTargetFolder": "Целевая папка (SD-карта)",
+  "syncFrontend": "Структура папок",
+  "syncPreset": "Пресет",
+  "syncFrontendNone": "Плоская (без папок консолей)",
   "syncFrontendEsde": "ES-DE",
   "syncFrontendOnion": "OnionOS",
-  "syncRaPreferred": "Prefer RetroAchievements editions",
-  "syncRaPreferredSub": "When duplicate titles exist, keep the edition RA recognises.",
-  "syncVerifyAfter": "Verify after conversion",
-  "syncVerifyAfterSub": "Checks CHD/nintool output and CSO data before finishing.",
-  "syncDeleteSource": "Delete source after sync",
-  "syncDeleteSourceSub": "Only after a successful integrity check.",
-  "syncDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
-  "syncEstimate": "Estimate",
-  "syncStart": "Start Sync",
-  "syncChooseFolders": "Choose a source folder and a target folder.",
-  "syncPlanTitle": "Sync plan",
-  "syncPlanScanned": "Files scanned: {count}",
-  "syncPlanRequired": "Required: {required} - Free: {free}",
-  "syncNotEnoughSpace": "Not enough free space on the target.",
-  "syncPlanResult": "Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}",
-  "syncLastPlan": "Last estimate",
-  "syncDeleteConfirmTitle": "Delete source files?",
-  "syncDeleteConfirmBody": "Source files are deleted only after each output passes verification. This cannot be undone.",
-  "syncDeleteConfirmAction": "Delete sources",
-  "cancel": "Cancel",
-  "close": "Close",
+  "syncRaPreferred": "Предпочитать издания RetroAchievements",
+  "syncRaPreferredSub": "При наличии дубликатов сохраняйте издание, которое распознаёт RA.",
+  "syncVerifyAfter": "Проверять после конвертации",
+  "syncVerifyAfterSub": "Проверяет выход CHD/nintool и данные CSO перед завершением.",
+  "syncDeleteSource": "Удалить исходник после синхронизации",
+  "syncDeleteSourceSub": "Только после успешной проверки целостности.",
+  "syncDeleteSourceWarning": "Внимание: исходные файлы удаляются безвозвратно. Сохраняйте резервные копии.",
+  "syncEstimate": "Оценить",
+  "syncStart": "Начать синхронизацию",
+  "syncChooseFolders": "Выберите исходную и целевую папки.",
+  "syncPlanTitle": "План синхронизации",
+  "syncPlanScanned": "Просканировано файлов: {count}",
+  "syncPlanRequired": "Требуется: {required} - Свободно: {free}",
+  "syncNotEnoughSpace": "Недостаточно свободного места на целевом носителе.",
+  "syncPlanResult": "Конвертировано: {converted} - Скопировано: {copied} - Пропущено: {skipped} - Ошибок: {failed}",
+  "syncLastPlan": "Последняя оценка",
+  "syncDeleteConfirmTitle": "Удалить исходные файлы?",
+  "syncDeleteConfirmBody": "Исходные файлы удаляются только после того, как каждый результат пройдёт проверку. Это нельзя отменить.",
+  "syncDeleteConfirmAction": "Удалить исходники",
+  "cancel": "Отмена",
+  "close": "Закрыть",
   "@syncPlanScanned": {
     "placeholders": {
       "count": {
