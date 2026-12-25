@@ -1,5 +1,5 @@
 {
-  "@@locale": "zh",
+  "@@locale": "zh-CN",
   "appTitle": "OpenROM",
   "appSubtitle": "通用 ROM 转换套件",
   "convertButton": "转换",
@@ -15,49 +15,49 @@
   "dropZoneSubHint": "或点击浏览",
   "settingsTitle": "转换设置",
   "outputFormat": "输出格式",
-  "compressionLevel": "压缩等级",
+  "compressionLevel": "压缩级别",
   "compressionNormal": "标准",
   "compressionHigh": "高",
-  "compressionMax": "最大",
+  "compressionMax": "最高",
   "postProcessing": "后处理",
-  "verifyAfterConversion": "转换后验证",
+  "verifyAfterConversion": "转换后校验",
   "outputDestination": "输出位置",
   "browse": "浏览",
   "statusWaiting": "等待中...",
-  "statusConverting": "转换中...",
+  "statusConverting": "正在转换...",
   "statusDone": "完成",
   "statusFailed": "失败",
   "settingsScreen": "设置",
   "aboutScreen": "关于",
   "themeScreen": "主题",
-  "errorCoreNotFound": "应用程序文件夹中缺少 openrom-core。",
-  "errorUnsupportedFormat": "此文件格式无法使用所选输出进行转换。",
-  "errorDiskSpace": "可用空间不足以完成此转换。",
+  "errorCoreNotFound": "应用文件夹中缺少 openrom-core。",
+  "errorUnsupportedFormat": "无法将此格式转换为所选输出格式。",
+  "errorDiskSpace": "可用空间不足，无法完成此转换。",
   "errorToolFailed": "转换工具（chdman/maxcso）意外退出。",
   "errorConversionFailed": "转换在完成前停止。",
   "errorFileNotFound": "输入文件已被移动或删除。",
   "errorOutputDirNotFound": "所选输出文件夹已不存在。",
   "errorPermissionDenied": "OpenROM 无法写入输出文件夹。",
   "errorCorruptedFile": "文件似乎已损坏或为 0 字节。",
-  "errorUnknown": "发生错误。这可能是 Bug。",
-  "errorDetailsLabel": "详细信息",
+  "errorUnknown": "出现错误。这可能是程序缺陷。",
+  "errorDetailsLabel": "详情",
   "errorSandboxPermissionTitle": "需要 Flatpak 权限",
   "errorSandboxPermission": "OpenROM 无法在 Flatpak 沙盒中读取此路径。请在 Flatseal 中授予此文件夹的访问权限，然后重试。",
   "errorSandboxPermissionActionLabel": "打开 Flatseal",
   "retryButton": "重试",
   "closeButton": "关闭",
   "reportBugButton": "报告问题",
-  "clearQueue": "清除队列",
+  "clearQueue": "清空队列",
   "removeFile": "移除",
   "openOutputFolder": "打开输出文件夹",
-  "patcherTitle": "ROM 修补器",
+  "patcherTitle": "ROM 补丁工具",
   "patcherRomFile": "ROM 文件",
   "patcherPatchFile": "补丁文件",
   "patcherOutputFile": "输出文件",
-  "patcherSameFolder": "与 ROM 相同文件夹",
+  "patcherSameFolder": "与 ROM 同一文件夹",
   "patcherIgnoreChecksum": "忽略校验和错误",
   "patcherApplyButton": "应用补丁",
-  "patcherSuccess": "修补成功！",
+  "patcherSuccess": "补丁应用成功！",
   "patcherFormat": "格式",
   "patcherChecksumPassed": "通过",
   "patcherChecksumSkipped": "已跳过",
@@ -83,12 +83,12 @@
   "compressorAddFiles": "添加文件",
   "compressorAddFolder": "添加文件夹",
   "compressorOutputFormat": "输出格式",
-  "compressorLevel": "压缩等级",
+  "compressorLevel": "压缩级别",
   "compressorLevelFast": "快速",
   "compressorLevelNormal": "标准",
-  "compressorLevelUltra": "极致",
+  "compressorLevelUltra": "极限",
   "compressorDeleteSource": "完成后删除源文件",
-  "compressorSameFolder": "与源文件相同文件夹",
+  "compressorSameFolder": "与源文件同一文件夹",
   "compressorButton": "压缩（{count} 个文件）",
   "@compressorButton": {
     "placeholders": {
@@ -112,7 +112,7 @@
   },
   "cueGeneratorTitle": "CUE 生成器",
   "cueGeneratorBinFile": "BIN 文件",
-  "cueGeneratorDetectedMode": "检测模式",
+  "cueGeneratorDetectedMode": "检测到的模式",
   "cueGeneratorButton": "生成 CUE",
   "cueGeneratorSuccess": "已创建：{filename}",
   "@cueGeneratorSuccess": {
@@ -123,8 +123,8 @@
     }
   },
   "binMergerTitle": "BIN 合并器",
-  "binMergerCueFile": "CUE 文件（多轨道）",
-  "binMergerDetected": "检测到：{count} 个 BIN 文件",
+  "binMergerCueFile": "CUE 文件（多轨）",
+  "binMergerDetected": "已检测到：{count} 个 BIN 文件",
   "@binMergerDetected": {
     "placeholders": {
       "count": {
@@ -141,13 +141,13 @@
       }
     }
   },
-  "headerRemoverTitle": "文件头移除器",
+  "headerRemoverTitle": "头部移除器",
   "headerRemoverSystem": "系统",
-  "headerRemoverFound": "找到文件头",
-  "headerRemoverNotFound": "未找到文件头",
+  "headerRemoverFound": "检测到头部",
+  "headerRemoverNotFound": "未检测到头部",
   "headerRemoverConfidence": "置信度",
   "headerRemoverBackup": "保留备份（.bak）",
-  "headerRemoverButton": "移除文件头",
+  "headerRemoverButton": "移除头部",
   "headerRemoverSuccess": "干净的 ROM：{filename}",
   "@headerRemoverSuccess": {
     "placeholders": {
@@ -156,11 +156,11 @@
       }
     }
   },
-  "headerRemoverNoHeader": "未检测到文件头。",
+  "headerRemoverNoHeader": "未检测到复制机头部。",
   "onlineFeaturesSection": "在线功能",
-  "onlineFeaturesSub": "所有功能均为可选启用。未经您的同意，不会收集任何数据。",
+  "onlineFeaturesSub": "所有功能均为可选。未经您同意不会收集任何数据。",
   "autoUpdateTitle": "自动检查更新",
-  "autoUpdateSub": "启动时在 GitHub 上检查新版本",
+  "autoUpdateSub": "启动时在 GitHub 上检查是否有新版本",
   "autoUpdateCheckNow": "立即检查",
   "autoUpdateUpToDate": "已是最新版本（{version}）",
   "@autoUpdateUpToDate": {
@@ -180,13 +180,13 @@
   },
   "autoUpdateDownload": "下载",
   "raSection": "RetroAchievements",
-  "raEnabledTitle": "启用 RetroAchievements 哈希检查",
-  "raEnabledSub": "加载前检查您的 ROM 是否受支持",
+  "raEnabledTitle": "启用 RetroAchievements 哈希校验",
+  "raEnabledSub": "加载前检查 ROM 是否受支持",
   "raUsername": "用户名",
   "raApiKey": "API 密钥",
-  "raApiKeyHint": "在 retroachievements.org/settings 获取您的密钥",
-  "raHashChecking": "正在检查哈希值...",
-  "raHashFound": "✅ 已支持 — {title}（{count} 个成就）",
+  "raApiKeyHint": "在 retroachievements.org/settings 获取密钥",
+  "raHashChecking": "正在校验哈希...",
+  "raHashFound": "✅ 支持 — {title}（{count} 个成就）",
   "@raHashFound": {
     "placeholders": {
       "title": {
@@ -197,13 +197,13 @@
       }
     }
   },
-  "raHashNotFound": "⚠️ 在 RetroAchievements 上未找到",
+  "raHashNotFound": "⚠️ RetroAchievements 上未找到",
   "raSaveCredentials": "保存",
-  "navPatch": "应用补丁",
+  "navPatch": "补丁",
   "navTools": "工具",
   "navPlugins": "插件",
-  "mediaTypeTitle": "无法识别媒体类型",
-  "mediaTypeBody": "无法识别媒体类型：这个游戏是 CD 还是 DVD？\n\n文件：{file}",
+  "mediaTypeTitle": "无法识别的介质类型",
+  "mediaTypeBody": "无法识别的介质类型：此游戏是 CD 还是 DVD？\n\n文件：{file}",
   "@mediaTypeBody": {
     "placeholders": {
       "file": {
@@ -223,7 +223,7 @@
   "pluginsTabInstalled": "已安装插件 📦",
   "pluginsTabStore": "插件商店 🌐🛒",
   "pluginsTabStudio": "创建 / 工作室 🛠️",
-  "pluginsDropTitle": "将 .orplug 压缩包拖放到这里",
+  "pluginsDropTitle": "将 .orplug 压缩包拖放到此处",
   "pluginsDropSubtitle": "安装自定义 ROM 工具、扩展和格式",
   "pluginsBrowse": "浏览 .orplug 文件",
   "pluginsInstalledHeading": "已安装插件（{count}）",
@@ -235,7 +235,7 @@
     }
   },
   "pluginsEmptyTitle": "尚未安装任何插件",
-  "pluginsEmptyBody": "将 .orplug 包拖放到上方，或到插件商店浏览社区插件。",
+  "pluginsEmptyBody": "将 .orplug 包拖放到上方，或在插件商店中浏览社区插件。",
   "pluginsUninstall": "卸载",
   "pluginsUninstallTitle": "卸载插件",
   "pluginsUninstallBody": "确定要卸载“{name}”（{id}）吗？",
@@ -250,7 +250,7 @@
     }
   },
   "pluginsInstallFailed": "安装失败",
-  "pluginsAlreadyInstalled": "{name} 已经安装过了",
+  "pluginsAlreadyInstalled": "{name} 已安装",
   "@pluginsAlreadyInstalled": {
     "placeholders": {
       "name": {
@@ -266,23 +266,23 @@
       }
     }
   },
-  "storeTitle": "插件市集",
+  "storeTitle": "插件市场",
   "storeRefresh": "刷新目录",
-  "storeSubtitleLive": "由商店实时提供的官方与社区插件。",
-  "storeSubtitleCached": "当前显示上次缓存的目录，重新连接后可更新。",
+  "storeSubtitleLive": "官方和社区插件，直接从商店获取。",
+  "storeSubtitleCached": "显示上次缓存的目录。重新连接以刷新。",
   "storeBadgeLive": "在线",
   "storeBadgeOffline": "离线",
-  "storeSearchHint": "搜索插件、发布者、转换路径…",
+  "storeSearchHint": "搜索插件、发布者、路由…",
   "storeAll": "全部",
-  "storeOfflineTitle": "ROMéo 离线了",
-  "storeEmptyTitle": "还没有任何插件上架",
+  "storeOfflineTitle": "ROMéo 处于离线状态",
+  "storeEmptyTitle": "尚未发布任何插件",
   "storeNoMatchTitle": "没有符合筛选条件的插件",
-  "storeOfflineBody": "无法连接到商店，且本地没有缓存。请检查网络连接后刷新。",
-  "storeEmptyBody": "敬请期待，新插件会陆续上架。",
-  "storeNoMatchBody": "换个关键词或分类试试。",
+  "storeOfflineBody": "无法连接商店，且没有缓存副本。请检查网络连接后刷新。",
+  "storeEmptyBody": "请稍后再来 — 新插件会不断上线。",
+  "storeNoMatchBody": "请尝试其他搜索词或分类。",
   "storeVerifiedPublisher": "已验证发布者",
   "storeInstalled": "已安装",
-  "storeByPublisher": "作者：{name}",
+  "storeByPublisher": "由 {name} 提供",
   "@storeByPublisher": {
     "placeholders": {
       "name": {
@@ -290,7 +290,7 @@
       }
     }
   },
-  "storeCoreMin": "核心 ≥ {version}",
+  "storeCoreMin": "内核 ≥ {version}",
   "@storeCoreMin": {
     "placeholders": {
       "version": {
@@ -298,17 +298,17 @@
       }
     }
   },
-  "deepLinkTitle": "要从链接安装插件吗？",
-  "deepLinkBody": "有 openrom:// 链接请求安装插件，请先确认内容再继续。",
+  "deepLinkTitle": "从链接安装插件？",
+  "deepLinkBody": "一个 openrom:// 链接想要安装插件。请先查看再继续。",
   "deepLinkPlugin": "插件",
-  "deepLinkId": "标识符",
+  "deepLinkId": "ID",
   "deepLinkVersion": "版本",
   "deepLinkPublisher": "发布者",
   "deepLinkCategory": "分类",
-  "deepLinkRequiresCore": "需要核心版本",
-  "deepLinkVerified": "安装前会使用商店公布的 SHA-256 校验下载文件。",
-  "deepLinkNotFoundTitle": "找不到插件",
-  "deepLinkNotFoundBody": "商店目录中找不到标识符为“{id}”的插件。",
+  "deepLinkRequiresCore": "需要内核",
+  "deepLinkVerified": "安装前会用公布的 SHA-256 校验下载内容。",
+  "deepLinkNotFoundTitle": "未找到插件",
+  "deepLinkNotFoundBody": "商店目录中未找到 ID 为“{id}”的插件。",
   "@deepLinkNotFoundBody": {
     "placeholders": {
       "id": {
@@ -316,36 +316,36 @@
       }
     }
   },
-  "studioTitle": "可视化 .orplug 制作工作室",
-  "studioIntro": "创建新插件，或打开现有的项目文件夹。",
+  "studioTitle": ".orplug 可视化构建工作室",
+  "studioIntro": "创建新插件或打开现有项目文件夹。",
   "studioNew": "新建",
   "studioOpen": "打开",
   "studioRescan": "重新扫描项目",
   "studioIdentity": "基本信息",
-  "studioPluginId": "插件标识符",
+  "studioPluginId": "插件 ID",
   "studioDisplayName": "显示名称",
   "studioVersion": "版本（SemVer）",
-  "studioMinCore": "最低核心版本",
+  "studioMinCore": "最低内核版本",
   "studioCategory": "分类",
   "studioPublisher": "发布者",
-  "studioPublisherId": "发布者标识符",
+  "studioPublisherId": "发布者 ID",
   "studioPublisherName": "发布者名称",
   "studioVerified": "已验证",
-  "studioVerifiedTip": "已验证的发布者会在商店显示蓝色勾选标记。",
-  "studioDescriptionRoutes": "说明与转换路径",
-  "studioDescription": "说明",
-  "studioRouteHint": "添加转换路径（例如 ISO -> WUA）",
-  "studioNoRoutes": "尚未添加任何转换路径。",
-  "studioBinaries": "可执行文件",
-  "studioBinariesHelp": "每个平台附加一个可执行文件。保存或构建时会自动计算 SHA-256。",
+  "studioVerifiedTip": "已验证发布者会在商店中获得蓝色标记",
+  "studioDescriptionRoutes": "描述与路由",
+  "studioDescription": "描述",
+  "studioRouteHint": "添加路由（例如 ISO -> WUA）",
+  "studioNoRoutes": "尚无路由。",
+  "studioBinaries": "二进制文件",
+  "studioBinariesHelp": "为每个平台附加一个可执行文件。保存或构建时会自动计算 SHA-256 哈希。",
   "studioNotSet": "未设置",
   "studioReplace": "替换",
   "studioExecutionArgs": "执行参数",
-  "studioPlaceholders": "预留字段：bin（可执行文件）、in（输入）、out（输出）、outdir（输出目录）、cue（cue 文件）",
+  "studioPlaceholders": "占位符：bin（可执行文件）· in（输入）· out（输出）· outdir（输出文件夹）· cue（CUE 表）",
   "studioArgsTemplate": "参数模板",
   "studioBuild": "构建",
   "studioSaveManifest": "保存清单",
-  "studioValidate": "校验",
+  "studioValidate": "验证",
   "studioBuildPackage": "构建 .orplug",
   "studioLastBuild": "上次构建：{path} · sha256 {sha}",
   "@studioLastBuild": {
@@ -358,10 +358,10 @@
       }
     }
   },
-  "studioCopyMarketplace": "复制市集 JSON",
-  "studioMarketplaceCopied": "已复制市集 JSON",
+  "studioCopyMarketplace": "复制市场 JSON",
+  "studioMarketplaceCopied": "已复制市场 JSON",
   "studioManifestValid": "清单有效",
-  "studioValidationIssues": "校验问题",
+  "studioValidationIssues": "验证问题",
   "studioBuiltTitle": "已构建 .orplug",
   "studioArchive": "压缩包",
   "studioSize": "大小",
@@ -373,7 +373,7 @@
       }
     }
   },
-  "studioMarketplaceEntry": "商店条目（粘贴到商店目录）：",
+  "studioMarketplaceEntry": "市场条目（粘贴到商店目录）：",
   "studioCopyJson": "复制 JSON",
   "studioNewProjectTitle": "选择插件的创建位置",
   "studioOpenProjectTitle": "选择插件项目文件夹",
@@ -383,8 +383,8 @@
   "themePickWallpaper": "选择壁纸（GIF、PNG、JPG 或 WebP）",
   "themePickDropzone": "选择拖放区插图（GIF 或 PNG）",
   "themePickFont": "选择界面字体（TTF 或 OTF）",
-  "themeImportSkinBundle": "导入 .orskin 外观包",
-  "themeExportSkinBundle": "导出 .orskin 外观包",
+  "themeImportSkinBundle": "导入 .orskin 包",
+  "themeExportSkinBundle": "导出 .orskin 包",
   "themeImportShort": "导入 .orskin",
   "themeExportShort": "导出 .orskin",
   "themeImportFailed": "导入失败：{error}",
@@ -403,7 +403,7 @@
       }
     }
   },
-  "themeImported": "已导入外观“{name}”",
+  "themeImported": "已导入皮肤“{name}”",
   "@themeImported": {
     "placeholders": {
       "name": {
@@ -411,7 +411,7 @@
       }
     }
   },
-  "themeExported": "已导出 {path}",
+  "themeExported": "已导出到 {path}",
   "@themeExported": {
     "placeholders": {
       "path": {
@@ -425,15 +425,15 @@
   "themeValue": "明度",
   "themeColors": "颜色",
   "themeBackground": "背景",
-  "themeSurface": "表面色",
+  "themeSurface": "表面",
   "themeAccent": "强调色",
-  "themeTextPrimary": "主要文字",
-  "themeTextSecondary": "次要文字",
+  "themeTextPrimary": "主要文本",
+  "themeTextSecondary": "次要文本",
   "themeSidebarBg": "侧边栏背景",
   "themeCardBg": "卡片背景",
   "themeTerminalBg": "终端背景",
-  "themeTerminalText": "终端文字",
-  "themeGeometry": "外观几何与壁纸",
+  "themeTerminalText": "终端文本",
+  "themeGeometry": "皮肤几何与壁纸",
   "themeCornerRadius": "圆角半径",
   "themeWallpaperOpacity": "壁纸不透明度",
   "themeWallpaperBlur": "壁纸模糊",
@@ -441,26 +441,26 @@
   "themeChooseDropzone": "选择拖放区",
   "themeChooseFont": "选择字体",
   "themeSidebarTabs": "侧边栏标签页",
-  "themeSidebarTabsHelp": "取消勾选即可从侧边栏和导航中隐藏。",
+  "themeSidebarTabsHelp": "取消勾选某个标签页即可将其从侧边栏和导航中隐藏。",
   "themeSaveTheme": "保存主题",
   "themeLivePreview": "实时预览",
   "settingsLanguage": "语言",
-  "settingsAudioCodec": "CD 音频编码（CHD）",
-  "settingsCodecFlac": "无损（FLAC）－推荐",
-  "settingsCodecVorbis": "最大压缩（Vorbis）",
-  "settingsVerifySub": "对新建的 CHD 文件运行 chdman verify",
-  "settingsSameFolder": "与源文件相同的文件夹",
-  "settingsSelectDir": "选择文件夹…",
-  "settingsThemeSystem": "跟随系统",
+  "settingsAudioCodec": "CD 音频编解码器（CHD）",
+  "settingsCodecFlac": "无损（FLAC）— 推荐",
+  "settingsCodecVorbis": "最高压缩（Vorbis）",
+  "settingsVerifySub": "对新创建的 CHD 文件运行 chdman verify",
+  "settingsSameFolder": "与源文件同一文件夹",
+  "settingsSelectDir": "选择文件夹...",
+  "settingsThemeSystem": "系统",
   "settingsThemeLight": "浅色",
   "settingsThemeDark": "深色",
   "settingsUpdateError": "检查更新时出错",
   "settingsRaSaved": "已保存 RetroAchievements 凭据",
   "settingsHasheous": "Hasheous",
   "settingsHasheousEnable": "启用 Hasheous 哈希查询",
-  "settingsHasheousSub": "将 ROM 的 SHA-1 发送至 hasheous.org 来识别游戏。默认关闭，仅发送文件哈希。",
-  "batchTitle": "批量处理完成！🎉",
-  "batchSaved": "你刚刚节省了 {amount}",
+  "settingsHasheousSub": "通过将 ROM 的 SHA-1 发送到 hasheous.org 来识别游戏。默认关闭；仅发送文件哈希。",
+  "batchTitle": "批量完成！🎉",
+  "batchSaved": "您节省了 {amount}",
   "@batchSaved": {
     "placeholders": {
       "amount": {
@@ -468,7 +468,7 @@
       }
     }
   },
-  "batchSavedDetail": "（缩减 {percent}）共 {count} 个游戏！",
+  "batchSavedDetail": "（减少 {percent}）共 {count} {count, plural, =1{个游戏} other{个游戏}}！",
   "@batchSavedDetail": {
     "placeholders": {
       "percent": {
@@ -479,7 +479,7 @@
       }
     }
   },
-  "batchAllProcessed": "全部 {count} 个文件处理完成！",
+  "batchAllProcessed": "已成功处理全部 {count} {count, plural, =1{个文件} other{个文件}}！",
   "@batchAllProcessed": {
     "placeholders": {
       "count": {
@@ -489,7 +489,7 @@
   },
   "batchAwesome": "太棒了！",
   "hasheousUnknown": "未知标题",
-  "hasheousMore": "另有 {count} 个来源",
+  "hasheousMore": "还有 {count} 个",
   "@hasheousMore": {
     "placeholders": {
       "count": {
@@ -497,7 +497,7 @@
       }
     }
   },
-  "hasheousVerifiedIn": "已在 {source} 验证",
+  "hasheousVerifiedIn": "已在 {source} 中验证",
   "@hasheousVerifiedIn": {
     "placeholders": {
       "source": {
@@ -505,34 +505,34 @@
       }
     }
   },
-  "hasheousNoMatch": "在保存数据库中找不到匹配项。",
+  "hasheousNoMatch": "在保存数据库中未找到匹配项。",
   "toolsTabCue": "CUE 编辑器",
-  "toolsTabRenamer": "ROM 重命名",
+  "toolsTabRenamer": "ROM 重命名器",
   "toolsTab1g1r": "1G1R 清理器",
-  "toolsTabHasher": "ROM 哈希计算",
+  "toolsTabHasher": "ROM 哈希工具",
   "toolsWatchTitle": "监视文件夹",
   "toolsArcadeTitle": "街机 / MAME",
-  "toolsHasherIntro": "单次流式计算 CRC32、MD5、SHA-1 和 SHA-256。",
-  "toolsHasherDrop": "将 ROM 拖放到这里，或点击浏览",
+  "toolsHasherIntro": "在一次流式处理中计算 CRC32、MD5、SHA-1 和 SHA-256。",
+  "toolsHasherDrop": "将 ROM 拖放到此处，或点击浏览",
   "toolsChooseFile": "选择文件",
   "toolsComputeHashes": "计算哈希",
   "toolsResults": "结果",
   "toolsCopyAll": "全部复制",
   "toolsFileSize": "文件大小",
-  "toolsIdentifying": "识别中…",
+  "toolsIdentifying": "正在识别…",
   "toolsIdentifyGame": "识别游戏（Hasheous）",
-  "toolsHasheousHint": "会将文件的 SHA-1 发送至 hasheous.org。请在“设置 → 在线功能”中启用。",
-  "toolsWatchStopped": "已停止监视。",
-  "toolsWatchNeedFolders": "请先选择输入和输出文件夹。",
+  "toolsHasheousHint": "将文件的 SHA-1 发送到 hasheous.org。请在 设置 → 在线功能 中启用。",
+  "toolsWatchStopped": "监视已停止。",
+  "toolsWatchNeedFolders": "请先选择输入文件夹和输出文件夹。",
   "toolsChooseFolder": "选择文件夹…",
-  "toolsWatchIntro": "自动转换进入文件夹的 ROM。",
+  "toolsWatchIntro": "ROM 进入文件夹后自动转换。",
   "toolsInputFolder": "输入文件夹",
   "toolsOutputFolder": "输出文件夹",
   "toolsTargetFormat": "目标格式",
   "toolsDeleteSource": "转换后删除源文件",
   "toolsStopWatching": "停止监视",
   "toolsStartWatching": "开始监视",
-  "toolsActive": "运行中",
+  "toolsActive": "活动",
   "toolsLiveLog": "实时日志",
   "toolsNoActivity": "尚无活动。",
   "themeSaved": "已保存主题“{name}”！",
@@ -543,18 +543,18 @@
       }
     }
   },
-  "toolsClearCompleted": "清除已完成",
+  "toolsClearCompleted": "清除已完成项",
   "toolsOpenCue": "打开 .cue",
   "toolsSave": "保存",
   "toolsSelectMameDat": "选择 MAME XML / DAT 文件",
-  "toolsNoDatSelected": "尚未选择 DAT",
+  "toolsNoDatSelected": "未选择 DAT",
   "toolsSelectArcadeRomsFolder": "选择街机 ROM 文件夹",
-  "toolsNoFolderSelected": "尚未选择文件夹",
-  "toolsAuditArcadeCollection": "审计街机收藏",
-  "toolsArcadeIntro": "根据 MAME XML / Logiqx DAT 审计街机 ROM 集，检查芯片 CRC、BIOS/父集依赖与 CHD 镜像。",
+  "toolsNoFolderSelected": "未选择文件夹",
+  "toolsAuditArcadeCollection": "审查街机收藏",
+  "toolsArcadeIntro": "对照 MAME XML / Logiqx DAT 审查街机 ROM 集 — 检查芯片 CRC、BIOS / 父项依赖关系和 CHD 映像。",
   "toolsArcadeManagerTitle": "街机 / MAME 管理器",
-  "toolsAuditingCollection": "正在审计收藏…",
-  "toolsAuditFailed": "审计失败：{error}",
+  "toolsAuditingCollection": "正在审查收藏…",
+  "toolsAuditFailed": "审查失败：{error}",
   "@toolsAuditFailed": {
     "placeholders": {
       "error": {
@@ -569,9 +569,9 @@
   "toolsRomFolder": "ROM 文件夹",
   "toolsScan": "扫描",
   "toolsDryRun": "试运行",
-  "toolsDryRunPreview": "试运行/预览",
+  "toolsDryRunPreview": "试运行 / 预览",
   "toolsNoDatsImported": "尚未导入 DAT。请导入 No-Intro 或 Redump DAT 文件。",
-  "toolsRegionPriorityOrder": "地区优先顺序",
+  "toolsRegionPriorityOrder": "区域优先级顺序",
   "toolsDatImported": "DAT 导入成功",
   "toolsImportFailed": "导入失败：{error}",
   "@toolsImportFailed": {
@@ -581,7 +581,7 @@
       }
     }
   },
-  "toolsScanning": "扫描中...",
+  "toolsScanning": "正在扫描...",
   "toolsScanFailed": "扫描失败：{error}",
   "@toolsScanFailed": {
     "placeholders": {
@@ -590,9 +590,9 @@
       }
     }
   },
-  "toolsSimulating": "模拟中...",
-  "toolsRenaming": "重命名中...",
-  "toolsFilesWouldBeRenamed": "{count} 个文件将被重命名（试运行）",
+  "toolsSimulating": "正在模拟...",
+  "toolsRenaming": "正在重命名...",
+  "toolsFilesWouldBeRenamed": "将重命名 {count} 个文件（试运行）",
   "@toolsFilesWouldBeRenamed": {
     "placeholders": {
       "count": {
@@ -618,7 +618,7 @@
   },
   "toolsPreviewRename": "预览重命名",
   "toolsRename": "重命名",
-  "toolsResultsSummary": "结果：{matched} 个匹配 · {unmatched} 个不匹配",
+  "toolsResultsSummary": "结果：{matched} 个匹配 · {unmatched} 个未匹配",
   "@toolsResultsSummary": {
     "placeholders": {
       "matched": {
@@ -629,19 +629,19 @@
       }
     }
   },
-  "toolsMissingChdDisks": "缺少 CHD 磁盘",
-  "toolsRequiredChdImage": "必需的 CHD 镜像",
+  "toolsMissingChdDisks": "缺失的 CHD 磁盘",
+  "toolsRequiredChdImage": "需要 CHD 映像",
   "settingsPerformance": "性能",
   "settingsSimdMode": "SIMD 模式（Turbo CHD）",
-  "settingsSimdModeSub": "使用针对 SIMD 优化的 chdman 构建来加速 CHD 的创建和提取。",
+  "settingsSimdModeSub": "使用 SIMD 优化的 chdman 构建加速 CHD 创建和提取。",
   "settingsSimdModeInfoTooltip": "关于 SIMD 模式",
-  "settingsSimdModeInfoBody": "SIMD 模式在 x86_64 上使用单独的 chdman-simd 构建。它增加了三缓冲流水线，在计算当前 CHD 块哈希的同时解压后续块，并包含运行时调度的 AVX2 和 SHA-NI 哈希、zlib-ng inflate 以及 FLAC/LZMA 调优。CHD 创建和提取通常可提升至约 ~3x，同时 .chd 输出保持逐字节一致。不支持 AVX2 或 SHA-NI 的 CPU 会自动使用优化的 SSE2 代码路径。在 ARM64 上，或未安装 chdman-simd 时，OpenROM 会自动回退到标准 chdman 二进制文件。",
+  "settingsSimdModeInfoBody": "SIMD 模式在 x86_64 上使用单独的 chdman-simd 构建。它增加了三缓冲管线，在对当前 CHD 块计算哈希的同时解压后续块；运行时调度的 AVX2 和 SHA-NI 哈希；zlib-ng inflate；以及 FLAC/LZMA 调优。CHD 创建和提取通常可快约 ~3x，而 .chd 输出保持逐字节一致。不支持 AVX2 或 SHA-NI 的 CPU 会自动使用优化的 SSE2 路径。在 ARM64 上，或未安装 chdman-simd 时，OpenROM 会自动回退到标准 chdman。",
   "pluginRunAction": "运行",
   "pluginRunning": "正在运行...",
   "pluginRunSuccess": "{name} 已成功完成",
   "pluginRunFailed": "插件操作失败：{error}",
   "pluginTrustVerified": "已验证发布者",
-  "pluginTrustScript": "脚本插件 — 在此设备上运行代码",
+  "pluginTrustScript": "脚本插件 — 会在此设备上运行代码",
   "pluginTrustUnverified": "未验证发布者",
   "pluginUiTitle": "插件",
   "pluginUiDescription": "填写字段并运行操作。",
@@ -653,12 +653,12 @@
   "pluginUiChooseOption": "选择一个选项",
   "pluginUiRequired": "必填",
   "pluginUiRun": "运行操作",
-  "pluginUiNoUi": "此插件不提供 UI。",
+  "pluginUiNoUi": "此插件未提供界面。",
   "pluginUiRequiredFields": "请先填写必填字段。",
   "pluginUiLog": "输出",
   "pluginUiExitCode": "退出代码：{code}",
-  "pluginUiScriptWarning": "此插件在 OpenROM 沙箱外运行脚本。请仅运行你信任的插件。",
-  "pluginUiUnsupported": "不支持的 UI 元素：{type}",
+  "pluginUiScriptWarning": "此插件会在 OpenROM 沙盒之外运行脚本。请仅运行您信任的插件。",
+  "pluginUiUnsupported": "不支持的界面元素：{type}",
   "@pluginRunSuccess": {
     "placeholders": {
       "name": {
@@ -688,19 +688,19 @@
     }
   },
   "patcherOutputNaming": "输出名称",
-  "patcherNamingSuffix": "后缀 (_patched)",
+  "patcherNamingSuffix": "后缀（_patched）",
   "patcherNamingPatched": "(patched)",
   "patcherNamingPatch": "补丁文件名",
-  "patcherArchiveRom": "压缩包 — ROM 将就地打补丁",
-  "patcherBatchBuild": "批量生成",
-  "patcherBatchHint": "为每个修改后的 ROM 生成一个补丁",
-  "patcherBatchModified": "修改后的 ROM",
+  "patcherArchiveRom": "归档 — ROM 将就地打补丁",
+  "patcherBatchBuild": "批量构建",
+  "patcherBatchHint": "为每个已修改的 ROM 构建一个补丁",
+  "patcherBatchModified": "已修改的 ROM",
   "patcherBatchAddFiles": "添加文件",
-  "patcherBatchEmpty": "尚未添加修改后的 ROM。",
+  "patcherBatchEmpty": "尚未添加已修改的 ROM。",
   "patcherBatchOutputDir": "输出文件夹",
-  "patcherBatchRun": "生成补丁",
+  "patcherBatchRun": "构建补丁",
   "patcherBatchResults": "批量结果",
-  "patcherBatchSummary": "已生成：{built} • 失败：{failed}",
+  "patcherBatchSummary": "已构建：{built} • 失败：{failed}",
   "@patcherBatchSummary": {
     "placeholders": {
       "built": {
@@ -711,55 +711,65 @@
       }
     }
   },
+  "patcherAutoDetected": "auto-detected",
+  "patcherSspWarning": "SSP patches modify the BIN file directly. Make a backup copy before patching!",
+  "patcherOriginalRom": "Original ROM (Source)",
+  "patcherModifiedRom": "Modified ROM (Target)",
+  "patcherOutputPatchFile": "Output Patch File",
+  "patcherCreateButton": "Create Patch",
+  "patcherBuildTab": "Build Patch",
+  "patcherBuildSuccess": "Patch Created Successfully!",
+  "patcherSelectOutputFile": "Select Output File",
+  "patcherSelectPatchOutputFile": "Select Patch Output File",
   "presetTitle": "模拟器预设",
   "presetNone": "无",
   "presetNoneDesc": "使用设置中选择的格式。",
-  "presetAuto": "自动（按主机选择最佳）",
+  "presetAuto": "自动（每种主机最佳）",
   "presetPcsx2": "PCSX2 (PS2)",
-  "presetPcsx2Desc": "PS2 光盘映像 -> DVD 模式的 CHD。每款游戏一个文件，在 PCSX2 中浏览更快速。",
+  "presetPcsx2Desc": "PS2 光盘映像 -> DVD 模式 CHD。每个游戏一个文件，在 PCSX2 中浏览快速。",
   "presetDuckstation": "DuckStation (PS1)",
-  "presetDuckstationDesc": "PS1 光盘映像 -> CD 模式的 CHD。多碟游戏会生成 M3U 播放列表。",
+  "presetDuckstationDesc": "PS1 光盘映像 -> CD 模式 CHD。多光盘游戏会获得 M3U 播放列表。",
   "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
-  "presetPpssppDesc": "PSP ISO -> 2048 字节块大小的 CSO，适用于 PPSSPP 和 PS Vita Adrenaline。",
+  "presetPpssppDesc": "PSP ISO -> 适用于 PPSSPP 和 PS Vita Adrenaline 的 2048 字节块 CSO。",
   "presetDolphin": "Dolphin (GameCube / Wii)",
-  "presetDolphinDesc": "GameCube 和 Wii 映像 -> RVZ（zstd:5）。比 ISO 更小且加载快速。",
+  "presetDolphinDesc": "GameCube 和 Wii 映像 -> RVZ (zstd:5)。比 ISO 更小，加载更快。",
   "presetEmudeck": "EmuDeck",
-  "presetEmudeckDesc": "按主机选择最佳格式，复制到 EmuDeck/ES-DE 文件夹。",
+  "presetEmudeckDesc": "每种主机的最佳格式，复制到 EmuDeck/ES-DE 文件夹。",
   "presetRetrodeck": "RetroDECK",
-  "presetRetrodeckDesc": "按主机选择最佳格式，复制到 RetroDECK 文件夹。",
+  "presetRetrodeckDesc": "每种主机的最佳格式，复制到 RetroDECK 文件夹。",
   "presetBatocera": "Batocera",
-  "presetBatoceraDesc": "按主机选择最佳格式，复制到 Batocera 文件夹。",
+  "presetBatoceraDesc": "每种主机的最佳格式，复制到 Batocera 文件夹。",
   "deleteSourceAfterConversion": "转换后删除源文件",
   "settingsDeleteSourceSub": "仅在完整性检查成功后。",
-  "settingsDeleteSourceWarning": "警告：来源文件将被永久删除。请保留备份。",
+  "settingsDeleteSourceWarning": "警告：源文件将被永久删除。请保留备份。",
   "syncTitle": "掌机同步",
-  "syncIntro": "只将缺少的游戏转换并复制到 SD 卡或掌机。目标位置已有的文件会跳过。",
+  "syncIntro": "仅转换并复制缺失的游戏到 SD 卡或掌机。已存在的目标文件将被跳过。",
   "syncSourceFolder": "源文件夹",
   "syncTargetFolder": "目标文件夹（SD 卡）",
   "syncFrontend": "文件夹结构",
   "syncPreset": "预设",
-  "syncFrontendNone": "扁平（不创建主机子文件夹）",
+  "syncFrontendNone": "扁平（无主机文件夹）",
   "syncFrontendEsde": "ES-DE",
   "syncFrontendOnion": "OnionOS",
   "syncRaPreferred": "优先 RetroAchievements 版本",
-  "syncRaPreferredSub": "标题重复时，保留 RetroAchievements 识别的版本。",
+  "syncRaPreferredSub": "存在重复标题时，保留 RA 能识别的版本。",
   "syncVerifyAfter": "转换后校验",
   "syncVerifyAfterSub": "完成前检查 CHD/nintool 输出和 CSO 数据。",
   "syncDeleteSource": "同步后删除源文件",
   "syncDeleteSourceSub": "仅在完整性检查成功后。",
-  "syncDeleteSourceWarning": "警告：来源文件将被永久删除。请保留备份。",
+  "syncDeleteSourceWarning": "警告：源文件将被永久删除。请保留备份。",
   "syncEstimate": "估算",
   "syncStart": "开始同步",
-  "syncChooseFolders": "请选择来源文件夹和目标文件夹。",
+  "syncChooseFolders": "请选择源文件夹和目标文件夹。",
   "syncPlanTitle": "同步计划",
   "syncPlanScanned": "已扫描文件：{count}",
   "syncPlanRequired": "需要：{required} - 可用：{free}",
-  "syncNotEnoughSpace": "目标空间不足。",
+  "syncNotEnoughSpace": "目标位置可用空间不足。",
   "syncPlanResult": "已转换：{converted} - 已复制：{copied} - 已跳过：{skipped} - 失败：{failed}",
   "syncLastPlan": "上次估算",
-  "syncDeleteConfirmTitle": "删除来源文件？",
-  "syncDeleteConfirmBody": "只有在每份输出通过验证后，才会删除来源文件。此操作无法撤销。",
-  "syncDeleteConfirmAction": "删除来源",
+  "syncDeleteConfirmTitle": "删除源文件？",
+  "syncDeleteConfirmBody": "只有每个输出都通过校验后才会删除源文件。此操作无法撤销。",
+  "syncDeleteConfirmAction": "删除源文件",
   "cancel": "取消",
   "close": "关闭",
   "@syncPlanScanned": {
@@ -794,15 +804,5 @@
         "type": "String"
       }
     }
-  },
-  "patcherAutoDetected": "自动检测",
-  "patcherSspWarning": "SSP 补丁会直接修改 BIN 文件。应用前请先备份！",
-  "patcherOriginalRom": "原始 ROM（来源）",
-  "patcherModifiedRom": "修改后的 ROM（目标）",
-  "patcherOutputPatchFile": "输出补丁文件",
-  "patcherCreateButton": "创建补丁",
-  "patcherBuildTab": "创建补丁",
-  "patcherBuildSuccess": "补丁创建成功！",
-  "patcherSelectOutputFile": "选择输出文件",
-  "patcherSelectPatchOutputFile": "选择补丁输出文件"
+  }
 }
