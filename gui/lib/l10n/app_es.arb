@@ -1,9 +1,16 @@
 {
-  "@@locale": "es",
+  "@@locale": "es-ES",
   "appTitle": "OpenROM",
   "appSubtitle": "Suite universal de conversión de ROM",
   "convertButton": "Convertir",
   "convertButtonWithCount": "Convertir ({count} archivos)",
+  "@convertButtonWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dropZoneHint": "Arrastra y suelta archivos ROM aquí",
   "dropZoneSubHint": "o haz clic para explorar",
   "settingsTitle": "Ajustes de conversión",
@@ -63,6 +70,13 @@
   "patcherQueueMoveUp": "Subir",
   "patcherQueueMoveDown": "Bajar",
   "patcherQueueOverwrite": "Sobrescribir la ROM de origen",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patcherDropHint": "Arrastra aquí los archivos ROM y de parche",
   "toolsTitle": "Herramientas",
   "compressorTitle": "Compresor de ROM",
@@ -76,22 +90,57 @@
   "compressorDeleteSource": "Eliminar el origen al terminar",
   "compressorSameFolder": "Misma carpeta que el origen",
   "compressorButton": "Comprimir ({count} archivos)",
+  "@compressorButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "compressorSkipped": "Omitido (ya comprimido)",
   "m3uTitle": "Generador de M3U",
   "m3uDropHint": "Arrastra aquí los archivos de disco",
   "m3uOutputLabel": "Carpeta de salida",
   "m3uButton": "Generar M3U",
   "m3uSuccess": "Creado: {filename}",
+  "@m3uSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "cueGeneratorTitle": "Generador de CUE",
   "cueGeneratorBinFile": "Archivo BIN",
   "cueGeneratorDetectedMode": "Modo detectado",
   "cueGeneratorButton": "Generar CUE",
   "cueGeneratorSuccess": "Creado: {filename}",
+  "@cueGeneratorSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "binMergerTitle": "Fusión de BIN",
   "binMergerCueFile": "Archivo CUE (multipista)",
   "binMergerDetected": "Detectados: {count} archivos BIN",
+  "@binMergerDetected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "binMergerButton": "Fusionar BIN",
   "binMergerSuccess": "Fusionado: {filename}",
+  "@binMergerSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "headerRemoverTitle": "Eliminador de cabecera",
   "headerRemoverSystem": "Sistema",
   "headerRemoverFound": "Cabecera encontrada",
@@ -100,6 +149,13 @@
   "headerRemoverBackup": "Guardar copia de seguridad (.bak)",
   "headerRemoverButton": "Eliminar cabecera",
   "headerRemoverSuccess": "ROM limpia: {filename}",
+  "@headerRemoverSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "headerRemoverNoHeader": "No se detectó ninguna cabecera de copiador.",
   "onlineFeaturesSection": "Funciones en línea",
   "onlineFeaturesSub": "Todas las funciones son opcionales. No se recopilan datos sin tu consentimiento.",
@@ -107,7 +163,21 @@
   "autoUpdateSub": "Comprueba en GitHub al iniciar si hay una versión más reciente",
   "autoUpdateCheckNow": "Comprobar ahora",
   "autoUpdateUpToDate": "Tienes la última versión ({version})",
+  "@autoUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "autoUpdateAvailable": "Actualización disponible: v{version}",
+  "@autoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "autoUpdateDownload": "Descargar",
   "raSection": "RetroAchievements",
   "raEnabledTitle": "Activar la comprobación de hash de RetroAchievements",
@@ -117,6 +187,16 @@
   "raApiKeyHint": "Consigue tu clave en retroachievements.org/settings",
   "raHashChecking": "Comprobando hash...",
   "raHashFound": "✅ Compatible — {title} ({count} logros)",
+  "@raHashFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "raHashNotFound": "⚠️ No encontrado en RetroAchievements",
   "raSaveCredentials": "Guardar",
   "navPatch": "Parche",
@@ -124,6 +204,13 @@
   "navPlugins": "Complementos",
   "mediaTypeTitle": "Tipo de medio no reconocido",
   "mediaTypeBody": "Tipo de medio no reconocido: ¿este juego es un CD o un DVD?\n\nArchivo: {file}",
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
   "mediaCd": "CD",
   "mediaDvd": "DVD",
   "commonCancel": "Cancelar",
@@ -140,14 +227,45 @@
   "pluginsDropSubtitle": "Instala herramientas de ROM, extensiones y formatos personalizados",
   "pluginsBrowse": "Buscar archivo .orplug",
   "pluginsInstalledHeading": "Complementos instalados ({count})",
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pluginsEmptyTitle": "Aún no hay complementos instalados",
   "pluginsEmptyBody": "Suelta un paquete .orplug arriba o explora los complementos de la comunidad en la tienda.",
   "pluginsUninstall": "Desinstalar",
   "pluginsUninstallTitle": "Desinstalar complemento",
   "pluginsUninstallBody": "¿Seguro que quieres desinstalar \"{name}\" ({id})?",
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstallFailed": "Error de instalación",
   "pluginsAlreadyInstalled": "{name} ya está instalado",
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstalledToast": "{name} instalado",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeTitle": "Mercado de complementos",
   "storeRefresh": "Actualizar catálogo",
   "storeSubtitleLive": "Complementos oficiales y de la comunidad, servidos en directo desde la tienda.",
@@ -165,7 +283,21 @@
   "storeVerifiedPublisher": "Editor verificado",
   "storeInstalled": "Instalado",
   "storeByPublisher": "por {name}",
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeCoreMin": "núcleo ≥ {version}",
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "deepLinkTitle": "¿Instalar el complemento desde el enlace?",
   "deepLinkBody": "Un enlace openrom:// quiere instalar un complemento. Revísalo antes de continuar.",
   "deepLinkPlugin": "Complemento",
@@ -177,6 +309,13 @@
   "deepLinkVerified": "La descarga se verifica con el SHA-256 publicado antes de la instalación.",
   "deepLinkNotFoundTitle": "Complemento no encontrado",
   "deepLinkNotFoundBody": "No se encontró ningún complemento con el ID \"{id}\" en el catálogo de la tienda.",
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "studioTitle": "Estudio visual del generador .orplug",
   "studioIntro": "Crea un complemento nuevo o abre una carpeta de proyecto existente.",
   "studioNew": "Nuevo",
@@ -209,6 +348,16 @@
   "studioValidate": "Validar",
   "studioBuildPackage": "Compilar .orplug",
   "studioLastBuild": "Última compilación: {path} · sha256 {sha}",
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "studioCopyMarketplace": "Copiar JSON del mercado",
   "studioMarketplaceCopied": "JSON del mercado copiado",
   "studioManifestValid": "El manifiesto es válido",
@@ -217,6 +366,13 @@
   "studioArchive": "Archivo",
   "studioSize": "Tamaño",
   "studioSizeBytes": "{bytes} bytes",
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
   "studioMarketplaceEntry": "Entrada del mercado (pégala en el catálogo de la tienda):",
   "studioCopyJson": "Copiar JSON",
   "studioNewProjectTitle": "Elige dónde crear el complemento",
@@ -232,9 +388,37 @@
   "themeImportShort": "Importar .orskin",
   "themeExportShort": "Exportar .orskin",
   "themeImportFailed": "Error de importación: {error}",
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeExportFailed": "Error de exportación: {error}",
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeImported": "Tema \"{name}\" importado",
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "themeExported": "Exportado a {path}",
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "themePickColor": "Elegir color",
   "themeHue": "Tono",
   "themeSaturation": "Saturación",
@@ -277,12 +461,50 @@
   "settingsHasheousSub": "Identifica juegos enviando el SHA-1 de la ROM a hasheous.org. Desactivado por defecto; solo se envía el hash del archivo.",
   "batchTitle": "¡Lote completado! 🎉",
   "batchSaved": "Has ahorrado {amount}",
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "batchSavedDetail": "(reducción del {percent}) en {count} {count, plural, =1{juego} other{juegos}}!",
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "batchAllProcessed": "¡Se procesaron correctamente {count} {count, plural, =1{archivo} other{archivos}}!",
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "batchAwesome": "¡Genial!",
   "hasheousUnknown": "Título desconocido",
   "hasheousMore": "+ {count} más",
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hasheousVerifiedIn": "Verificado en {source}",
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "hasheousNoMatch": "No se encontró ninguna coincidencia en las bases de datos de preservación.",
   "toolsTabCue": "Editor de CUE",
   "toolsTabRenamer": "Renombrador de ROM",
@@ -314,6 +536,13 @@
   "toolsLiveLog": "Registro en directo",
   "toolsNoActivity": "Aún no hay actividad.",
   "themeSaved": "¡Tema \"{name}\" guardado!",
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "toolsClearCompleted": "Borrar completados",
   "toolsOpenCue": "Abrir .cue",
   "toolsSave": "Guardar",
@@ -326,6 +555,13 @@
   "toolsArcadeManagerTitle": "Gestor de arcade / MAME",
   "toolsAuditingCollection": "Auditando colección…",
   "toolsAuditFailed": "Error de auditoría: {error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSelectFolder": "Seleccionar carpeta",
   "toolsImportDat": "Importar DAT",
   "toolsRomCollectionFolder": "Carpeta de la colección de ROM",
@@ -338,16 +574,61 @@
   "toolsRegionPriorityOrder": "Orden de prioridad de regiones",
   "toolsDatImported": "DAT importado correctamente",
   "toolsImportFailed": "Error de importación: {error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsScanning": "Escaneando...",
   "toolsScanFailed": "Error de escaneo: {error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSimulating": "Simulando...",
   "toolsRenaming": "Renombrando...",
   "toolsFilesWouldBeRenamed": "Se renombrarían {count} archivos (simulación)",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsFilesRenamed": "{count} archivos renombrados correctamente",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsRenameFailed": "Error al renombrar: {error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsPreviewRename": "Vista previa del renombrado",
   "toolsRename": "Renombrar",
   "toolsResultsSummary": "Resultados: {matched} coincidencias · {unmatched} sin coincidencia",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
   "toolsMissingChdDisks": "Discos CHD faltantes",
   "toolsRequiredChdImage": "imagen CHD necesaria",
   "settingsPerformance": "Rendimiento",
@@ -378,6 +659,34 @@
   "pluginUiExitCode": "Código de salida: {code}",
   "pluginUiScriptWarning": "Este complemento ejecuta un script fuera del entorno aislado de OpenROM. Ejecuta solo complementos de confianza.",
   "pluginUiUnsupported": "Elemento de interfaz no compatible: {type}",
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "patcherOutputNaming": "Nombre de salida",
   "patcherNamingSuffix": "Sufijo (_patched)",
   "patcherNamingPatched": "(patched)",
@@ -392,16 +701,26 @@
   "patcherBatchRun": "Compilar parches",
   "patcherBatchResults": "Resultados del lote",
   "patcherBatchSummary": "Compilados: {built} • Fallidos: {failed}",
-  "patcherAutoDetected": "detectado automáticamente",
-  "patcherSspWarning": "Los parches SSP modifican el archivo BIN directamente. ¡Haz una copia de seguridad antes de parchear!",
-  "patcherOriginalRom": "ROM original (origen)",
-  "patcherModifiedRom": "ROM modificada (destino)",
-  "patcherOutputPatchFile": "Archivo de parche de salida",
-  "patcherCreateButton": "Crear parche",
-  "patcherBuildTab": "Compilar parche",
-  "patcherBuildSuccess": "¡Parche creado correctamente!",
-  "patcherSelectOutputFile": "Seleccionar archivo de salida",
-  "patcherSelectPatchOutputFile": "Seleccionar archivo de parche de salida",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "patcherAutoDetected": "auto-detected",
+  "patcherSspWarning": "SSP patches modify the BIN file directly. Make a backup copy before patching!",
+  "patcherOriginalRom": "Original ROM (Source)",
+  "patcherModifiedRom": "Modified ROM (Target)",
+  "patcherOutputPatchFile": "Output Patch File",
+  "patcherCreateButton": "Create Patch",
+  "patcherBuildTab": "Build Patch",
+  "patcherBuildSuccess": "Patch Created Successfully!",
+  "patcherSelectOutputFile": "Select Output File",
+  "patcherSelectPatchOutputFile": "Select Patch Output File",
   "presetTitle": "Preajuste de emulador",
   "presetNone": "Ninguno",
   "presetNoneDesc": "Usa el formato seleccionado en Ajustes.",
@@ -483,325 +802,6 @@
       },
       "failed": {
         "type": "String"
-      }
-    }
-  },
-  "@convertButtonWithCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@patcherQueueSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@compressorButton": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@m3uSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@cueGeneratorSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@binMergerDetected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@binMergerSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@headerRemoverSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@autoUpdateUpToDate": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@autoUpdateAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@raHashFound": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@mediaTypeBody": {
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsInstalledHeading": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginsUninstallBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsAlreadyInstalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsInstalledToast": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@storeByPublisher": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@storeCoreMin": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@deepLinkNotFoundBody": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "@studioLastBuild": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      },
-      "sha": {
-        "type": "String"
-      }
-    }
-  },
-  "@studioSizeBytes": {
-    "placeholders": {
-      "bytes": {
-        "type": "int"
-      }
-    }
-  },
-  "@themeImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeImported": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeExported": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "@batchSaved": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@batchSavedDetail": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@batchAllProcessed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@hasheousMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@hasheousVerifiedIn": {
-    "placeholders": {
-      "source": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeSaved": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsAuditFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsScanFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsFilesWouldBeRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@toolsFilesRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@toolsRenameFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsResultsSummary": {
-    "placeholders": {
-      "matched": {
-        "type": "int"
-      },
-      "unmatched": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginRunSuccess": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginRunFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginUiExitCode": {
-    "placeholders": {
-      "code": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginUiUnsupported": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "@patcherBatchSummary": {
-    "placeholders": {
-      "built": {
-        "type": "int"
-      },
-      "failed": {
-        "type": "int"
       }
     }
   }

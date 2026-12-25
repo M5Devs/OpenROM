@@ -1,5 +1,5 @@
 {
-  "@@locale": "zh_TW",
+  "@@locale": "zh-TW",
   "appTitle": "OpenROM",
   "appSubtitle": "萬用 ROM 轉換工具",
   "convertButton": "轉換",
@@ -70,6 +70,13 @@
   "patcherQueueMoveUp": "上移",
   "patcherQueueMoveDown": "下移",
   "patcherQueueOverwrite": "覆寫來源 ROM",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patcherDropHint": "將 ROM 與修補檔案拖曳至此",
   "toolsTitle": "工具",
   "compressorTitle": "ROM 壓縮器",
@@ -197,6 +204,13 @@
   "navPlugins": "外掛",
   "mediaTypeTitle": "無法辨識媒體類型",
   "mediaTypeBody": "無法辨識媒體類型：這個遊戲是 CD 還是 DVD？\n\n檔案：{file}",
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
   "mediaCd": "CD",
   "mediaDvd": "DVD",
   "commonCancel": "取消",
@@ -213,14 +227,45 @@
   "pluginsDropSubtitle": "安裝自訂 ROM 工具、擴充功能與格式",
   "pluginsBrowse": "瀏覽 .orplug 檔案",
   "pluginsInstalledHeading": "已安裝外掛（{count}）",
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pluginsEmptyTitle": "尚未安裝任何外掛",
   "pluginsEmptyBody": "將 .orplug 套件拖放到上方，或到外掛商店探索社群外掛。",
   "pluginsUninstall": "解除安裝",
   "pluginsUninstallTitle": "解除安裝外掛",
   "pluginsUninstallBody": "確定要解除安裝「{name}」（{id}）嗎？",
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstallFailed": "安裝失敗",
   "pluginsAlreadyInstalled": "{name} 已經安裝過了",
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstalledToast": "已安裝 {name}",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeTitle": "外掛市集",
   "storeRefresh": "重新整理目錄",
   "storeSubtitleLive": "由商店即時提供的官方與社群外掛。",
@@ -238,7 +283,21 @@
   "storeVerifiedPublisher": "已驗證發佈者",
   "storeInstalled": "已安裝",
   "storeByPublisher": "作者：{name}",
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeCoreMin": "核心 ≥ {version}",
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "deepLinkTitle": "要從連結安裝外掛嗎？",
   "deepLinkBody": "有 openrom:// 連結要求安裝外掛，請先確認內容再繼續。",
   "deepLinkPlugin": "外掛",
@@ -250,6 +309,13 @@
   "deepLinkVerified": "安裝前會以商店公佈的 SHA-256 驗證下載檔案。",
   "deepLinkNotFoundTitle": "找不到外掛",
   "deepLinkNotFoundBody": "商店目錄中找不到識別碼為「{id}」的外掛。",
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "studioTitle": "視覺化 .orplug 製作工作室",
   "studioIntro": "建立新外掛，或開啟現有的專案資料夾。",
   "studioNew": "新增",
@@ -282,6 +348,16 @@
   "studioValidate": "驗證",
   "studioBuildPackage": "建置 .orplug",
   "studioLastBuild": "上次建置：{path} · sha256 {sha}",
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "studioCopyMarketplace": "複製市集 JSON",
   "studioMarketplaceCopied": "已複製市集 JSON",
   "studioManifestValid": "資訊清單有效",
@@ -290,6 +366,13 @@
   "studioArchive": "壓縮包",
   "studioSize": "大小",
   "studioSizeBytes": "{bytes} 位元組",
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
   "studioMarketplaceEntry": "市集項目（貼到商店目錄）：",
   "studioCopyJson": "複製 JSON",
   "studioNewProjectTitle": "選擇外掛的建立位置",
@@ -305,9 +388,37 @@
   "themeImportShort": "匯入 .orskin",
   "themeExportShort": "匯出 .orskin",
   "themeImportFailed": "匯入失敗：{error}",
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeExportFailed": "匯出失敗：{error}",
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeImported": "已匯入外觀「{name}」",
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "themeExported": "已匯出 {path}",
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "themePickColor": "選擇顏色",
   "themeHue": "色相",
   "themeSaturation": "飽和度",
@@ -350,12 +461,50 @@
   "settingsHasheousSub": "將 ROM 的 SHA-1 傳送至 hasheous.org 來辨識遊戲。預設關閉，只會傳送檔案雜湊。",
   "batchTitle": "批次處理完成！🎉",
   "batchSaved": "你剛剛節省了 {amount}",
-  "batchSavedDetail": "（縮減 {percent}）共 {count} 個遊戲！",
-  "batchAllProcessed": "全部 {count} 個檔案處理完成！",
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "batchSavedDetail": "（縮減 {percent}）共 {count} 個{count, plural, =1{遊戲} other{遊戲}}！",
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchAllProcessed": "全部 {count} 個{count, plural, =1{檔案} other{檔案}}處理完成！",
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "batchAwesome": "太棒了！",
   "hasheousUnknown": "未知標題",
   "hasheousMore": "另有 {count} 個來源",
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hasheousVerifiedIn": "已在 {source} 驗證",
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "hasheousNoMatch": "在保存資料庫中找不到相符項目。",
   "toolsTabCue": "CUE 編輯器",
   "toolsTabRenamer": "ROM 重新命名",
@@ -387,6 +536,13 @@
   "toolsLiveLog": "即時記錄",
   "toolsNoActivity": "尚無活動。",
   "themeSaved": "已儲存主題「{name}」！",
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "toolsClearCompleted": "清除已完成",
   "toolsOpenCue": "開啟 .cue",
   "toolsSave": "儲存",
@@ -399,6 +555,13 @@
   "toolsArcadeManagerTitle": "街機 / MAME 管理器",
   "toolsAuditingCollection": "正在稽核收藏…",
   "toolsAuditFailed": "稽核失敗：{error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSelectFolder": "選擇資料夾",
   "toolsImportDat": "匯入 DAT",
   "toolsRomCollectionFolder": "ROM 收藏資料夾",
@@ -411,16 +574,61 @@
   "toolsRegionPriorityOrder": "地區優先順序",
   "toolsDatImported": "DAT 匯入成功",
   "toolsImportFailed": "匯入失敗：{error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsScanning": "掃描中...",
   "toolsScanFailed": "掃描失敗：{error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSimulating": "模擬中...",
   "toolsRenaming": "重新命名中...",
   "toolsFilesWouldBeRenamed": "{count} 個檔案將會重新命名（試執行）",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsFilesRenamed": "已成功重新命名 {count} 個檔案",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsRenameFailed": "重新命名失敗：{error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsPreviewRename": "預覽重新命名",
   "toolsRename": "重新命名",
   "toolsResultsSummary": "結果：{matched} 個相符 · {unmatched} 個不相符",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
   "toolsMissingChdDisks": "缺少 CHD 磁碟",
   "toolsRequiredChdImage": "必要的 CHD 映像檔",
   "settingsPerformance": "效能",
@@ -451,6 +659,34 @@
   "pluginUiExitCode": "結束代碼：{code}",
   "pluginUiScriptWarning": "此外掛在 OpenROM 沙箱外執行指令碼。請僅執行你信任的外掛。",
   "pluginUiUnsupported": "不支援的 UI 元素：{type}",
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "patcherOutputNaming": "輸出名稱",
   "patcherNamingSuffix": "後綴 (_patched)",
   "patcherNamingPatched": "(patched)",
@@ -465,6 +701,26 @@
   "patcherBatchRun": "產生補丁",
   "patcherBatchResults": "批次結果",
   "patcherBatchSummary": "已產生：{built} • 失敗：{failed}",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "patcherAutoDetected": "自動偵測",
+  "patcherSspWarning": "SSP 補丁會直接修改 BIN 檔案。套用前請先備份！",
+  "patcherOriginalRom": "原始 ROM（來源）",
+  "patcherModifiedRom": "修改後的 ROM（目標）",
+  "patcherOutputPatchFile": "輸出補丁檔案",
+  "patcherCreateButton": "建立補丁",
+  "patcherBuildTab": "建立補丁",
+  "patcherBuildSuccess": "補丁建立成功！",
+  "patcherSelectOutputFile": "選擇輸出檔案",
+  "patcherSelectPatchOutputFile": "選擇補丁輸出檔案",
   "presetTitle": "模擬器預設",
   "presetNone": "無",
   "presetNoneDesc": "使用設定中選擇的格式。",
@@ -546,262 +802,6 @@
       },
       "failed": {
         "type": "String"
-      }
-    }
-  },
-  "patcherAutoDetected": "自動偵測",
-  "patcherSspWarning": "SSP 補丁會直接修改 BIN 檔案。套用前請先備份！",
-  "patcherOriginalRom": "原始 ROM（來源）",
-  "patcherModifiedRom": "修改後的 ROM（目標）",
-  "patcherOutputPatchFile": "輸出補丁檔案",
-  "patcherCreateButton": "建立補丁",
-  "patcherBuildTab": "建立補丁",
-  "patcherBuildSuccess": "補丁建立成功！",
-  "patcherSelectOutputFile": "選擇輸出檔案",
-  "patcherSelectPatchOutputFile": "選擇補丁輸出檔案",
-  "@patcherQueueSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@mediaTypeBody": {
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsInstalledHeading": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginsUninstallBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsAlreadyInstalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsInstalledToast": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@storeByPublisher": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@storeCoreMin": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@deepLinkNotFoundBody": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "@studioLastBuild": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      },
-      "sha": {
-        "type": "String"
-      }
-    }
-  },
-  "@studioSizeBytes": {
-    "placeholders": {
-      "bytes": {
-        "type": "int"
-      }
-    }
-  },
-  "@themeImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeImported": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeExported": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "@batchSaved": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@batchSavedDetail": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@batchAllProcessed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@hasheousMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@hasheousVerifiedIn": {
-    "placeholders": {
-      "source": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeSaved": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsAuditFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsScanFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsFilesWouldBeRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@toolsFilesRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@toolsRenameFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsResultsSummary": {
-    "placeholders": {
-      "matched": {
-        "type": "int"
-      },
-      "unmatched": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginRunSuccess": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginRunFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginUiExitCode": {
-    "placeholders": {
-      "code": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginUiUnsupported": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "@patcherBatchSummary": {
-    "placeholders": {
-      "built": {
-        "type": "int"
-      },
-      "failed": {
-        "type": "int"
       }
     }
   }

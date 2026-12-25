@@ -1,5 +1,5 @@
 {
-  "@@locale": "zh",
+  "@@locale": "zh-CN",
   "appTitle": "OpenROM",
   "appSubtitle": "通用 ROM 转换套件",
   "convertButton": "转换",
@@ -468,7 +468,7 @@
       }
     }
   },
-  "batchSavedDetail": "（缩减 {percent}）共 {count} 个游戏！",
+  "batchSavedDetail": "（缩减 {percent}）共 {count} 个{count, plural, =1{游戏} other{游戏}}！",
   "@batchSavedDetail": {
     "placeholders": {
       "percent": {
@@ -479,7 +479,7 @@
       }
     }
   },
-  "batchAllProcessed": "全部 {count} 个文件处理完成！",
+  "batchAllProcessed": "全部 {count} 个{count, plural, =1{文件} other{文件}}处理完成！",
   "@batchAllProcessed": {
     "placeholders": {
       "count": {
@@ -711,6 +711,16 @@
       }
     }
   },
+  "patcherAutoDetected": "自动检测",
+  "patcherSspWarning": "SSP 补丁会直接修改 BIN 文件。应用前请先备份！",
+  "patcherOriginalRom": "原始 ROM（来源）",
+  "patcherModifiedRom": "修改后的 ROM（目标）",
+  "patcherOutputPatchFile": "输出补丁文件",
+  "patcherCreateButton": "创建补丁",
+  "patcherBuildTab": "创建补丁",
+  "patcherBuildSuccess": "补丁创建成功！",
+  "patcherSelectOutputFile": "选择输出文件",
+  "patcherSelectPatchOutputFile": "选择补丁输出文件",
   "presetTitle": "模拟器预设",
   "presetNone": "无",
   "presetNoneDesc": "使用设置中选择的格式。",
@@ -794,15 +804,5 @@
         "type": "String"
       }
     }
-  },
-  "patcherAutoDetected": "自动检测",
-  "patcherSspWarning": "SSP 补丁会直接修改 BIN 文件。应用前请先备份！",
-  "patcherOriginalRom": "原始 ROM（来源）",
-  "patcherModifiedRom": "修改后的 ROM（目标）",
-  "patcherOutputPatchFile": "输出补丁文件",
-  "patcherCreateButton": "创建补丁",
-  "patcherBuildTab": "创建补丁",
-  "patcherBuildSuccess": "补丁创建成功！",
-  "patcherSelectOutputFile": "选择输出文件",
-  "patcherSelectPatchOutputFile": "选择补丁输出文件"
+  }
 }
