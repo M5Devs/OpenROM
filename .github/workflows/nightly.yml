@@ -50,6 +50,9 @@ jobs:
   build-windows:
     needs: version
     runs-on: windows-2022
+    permissions:
+      contents: read
+      actions: read
     env:
       RELEASE_VERSION: ${{ needs.version.outputs.version }}
       OPENROM_BINS_REF: main
@@ -119,7 +122,7 @@ jobs:
           OPENROM_CORE_LIB: ${{ github.workspace }}\core\build\Release\openrom.dll
         run: flutter build windows --release
 
-      - name: Prepare release files
+      - name: Stage Windows release files
         run: |
           $releaseDir = "gui/build/windows/x64/runner/Release"
 
@@ -134,7 +137,75 @@ jobs:
           Set-Content -Path "$releaseDir/README.txt" -Value $readme
 
           New-Item -ItemType Directory -Path dist\release -Force
-          Copy-Item -Recurse "$releaseDir/*" dist\release/
+
+      # Single PE artifacts must skip upload-artifact's ZIP wrapper so the
+      # SignPath connector receives the executable itself. With archive:false,
+      # GitHub uses each file name as the artifact name, so these three PE
+      # files must keep distinct names.
+      - name: Upload unsigned GUI for test signing
+        id: upload-unsigned-gui
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM-GUI-nightly-unsigned
+          path: gui/build/windows/x64/runner/Release/OpenROM-GUI.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Test-sign OpenROM-GUI.exe
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+          project-slug: "OpenROM"
+          signing-policy-slug: "test-signing"
+          github-artifact-id: ${{ steps.upload-unsigned-gui.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: signed/gui
+          skip-decompress: true
+
+      - name: Replace GUI with test-signed binary
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem "signed/gui" -File | Select-Object -First 1
+          if (-not $signed) { throw "SignPath did not return a test-signed OpenROM-GUI.exe" }
+          Copy-Item -Force $signed.FullName "gui/build/windows/x64/runner/Release/OpenROM-GUI.exe"
+
+      - name: Upload unsigned CLI for test signing
+        id: upload-unsigned-cli
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM-CLI-nightly-unsigned
+          path: gui/build/windows/x64/runner/Release/openrom.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Test-sign openrom.exe
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+          project-slug: "OpenROM"
+          signing-policy-slug: "test-signing"
+          github-artifact-id: ${{ steps.upload-unsigned-cli.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: signed/cli
+          skip-decompress: true
+
+      - name: Replace CLI with test-signed binary
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem "signed/cli" -File | Select-Object -First 1
+          if (-not $signed) { throw "SignPath did not return a test-signed openrom.exe" }
+          Copy-Item -Force $signed.FullName "gui/build/windows/x64/runner/Release/openrom.exe"
+
+      - name: Stage test-signed release files
+        run: |
+          $releaseDir = "gui/build/windows/x64/runner/Release"
+          Copy-Item -Recurse -Force "$releaseDir/*" dist\release/
 
           Write-Host "dist\release contents:"
           Get-ChildItem dist\release\ | Select-Object Name
@@ -179,6 +250,37 @@ jobs:
           $version = "$env:RELEASE_VERSION"
           makensis /DAPP_VERSION=$version /DAPP_VERSION_NUMERIC=${{ needs.version.outputs.numeric }} openrom.nsi
 
+      - name: Upload unsigned installer for test signing
+        id: upload-unsigned-installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM-Installer-nightly-unsigned
+          path: OpenROM-v${{ needs.version.outputs.version }}-Setup.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Test-sign installer
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
+          project-slug: "OpenROM"
+          signing-policy-slug: "test-signing"
+          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: signed/installer
+          skip-decompress: true
+
+      - name: Replace installer with test-signed build
+        shell: pwsh
+        run: |
+          $installer = "OpenROM-v${{ needs.version.outputs.version }}-Setup.exe"
+          $signed = Get-ChildItem "signed/installer" -File | Select-Object -First 1
+          if (-not $signed) { throw "SignPath did not return a test-signed installer" }
+          Copy-Item -Force $signed.FullName $installer
+
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v7
         with:
@@ -190,6 +292,7 @@ jobs:
         with:
           name: OpenROM_Windows_Installer
           path: OpenROM-v${{ needs.version.outputs.version }}-Setup.exe
+          if-no-files-found: error
 
   # ── Linux — Flutter AppImage + C++ CLI ─────────────────
   build-linux:
