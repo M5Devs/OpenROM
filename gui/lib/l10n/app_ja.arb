@@ -4,6 +4,13 @@
   "appSubtitle": "ROM変換スイート",
   "convertButton": "変換",
   "convertButtonWithCount": "変換 ({count} ファイル)",
+  "@convertButtonWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dropZoneHint": "ROMファイルをここにドラッグ＆ドロップ",
   "dropZoneSubHint": "またはクリックして参照",
   "settingsTitle": "変換設定",
@@ -63,6 +70,13 @@
   "patcherQueueMoveUp": "上へ移動",
   "patcherQueueMoveDown": "下へ移動",
   "patcherQueueOverwrite": "元の ROM を上書き",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patcherDropHint": "ROM とパッチのファイルをここにドロップ",
   "toolsTitle": "ツール",
   "compressorTitle": "ROM コンプレッサー",
@@ -76,22 +90,57 @@
   "compressorDeleteSource": "完了後に元ファイルを削除",
   "compressorSameFolder": "元ファイルと同じフォルダ",
   "compressorButton": "圧縮 ({count} ファイル)",
+  "@compressorButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "compressorSkipped": "スキップ（圧縮済み）",
   "m3uTitle": "M3U ジェネレーター",
   "m3uDropHint": "ディスクファイルをここにドロップ",
   "m3uOutputLabel": "出力フォルダ",
   "m3uButton": "M3U を生成",
   "m3uSuccess": "作成: {filename}",
+  "@m3uSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "cueGeneratorTitle": "CUE ジェネレーター",
   "cueGeneratorBinFile": "BIN ファイル",
   "cueGeneratorDetectedMode": "検出モード",
   "cueGeneratorButton": "CUE を生成",
   "cueGeneratorSuccess": "作成: {filename}",
+  "@cueGeneratorSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "binMergerTitle": "BIN 結合",
   "binMergerCueFile": "CUE ファイル（マルチトラック）",
   "binMergerDetected": "検出: {count} 個の BIN ファイル",
+  "@binMergerDetected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "binMergerButton": "BIN を結合",
   "binMergerSuccess": "結合: {filename}",
+  "@binMergerSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "headerRemoverTitle": "ヘッダー除去",
   "headerRemoverSystem": "システム",
   "headerRemoverFound": "ヘッダーを検出",
@@ -100,6 +149,13 @@
   "headerRemoverBackup": "バックアップを保持 (.bak)",
   "headerRemoverButton": "ヘッダーを除去",
   "headerRemoverSuccess": "クリーンな ROM: {filename}",
+  "@headerRemoverSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
   "headerRemoverNoHeader": "コピアヘッダーは検出されませんでした。",
   "onlineFeaturesSection": "オンライン機能",
   "onlineFeaturesSub": "すべての機能は任意です。同意なしにデータは収集されません。",
@@ -107,7 +163,21 @@
   "autoUpdateSub": "起動時に GitHub で新しいバージョンを確認します",
   "autoUpdateCheckNow": "今すぐ確認",
   "autoUpdateUpToDate": "最新です ({version})",
+  "@autoUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "autoUpdateAvailable": "更新があります: v{version}",
+  "@autoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "autoUpdateDownload": "ダウンロード",
   "raSection": "RetroAchievements",
   "raEnabledTitle": "RetroAchievements のハッシュチェックを有効にする",
@@ -117,6 +187,16 @@
   "raApiKeyHint": "キーは retroachievements.org/settings で取得できます",
   "raHashChecking": "ハッシュを確認中...",
   "raHashFound": "✅ 対応 — {title}（{count} 個の実績）",
+  "@raHashFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "raHashNotFound": "⚠️ RetroAchievements で見つかりません",
   "raSaveCredentials": "保存",
   "navPatch": "パッチ",
@@ -124,6 +204,13 @@
   "navPlugins": "プラグイン",
   "mediaTypeTitle": "不明なメディア種別",
   "mediaTypeBody": "不明なメディア種別: このゲームは CD ですか、DVD ですか？\n\nファイル: {file}",
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
   "mediaCd": "CD",
   "mediaDvd": "DVD",
   "commonCancel": "キャンセル",
@@ -140,14 +227,45 @@
   "pluginsDropSubtitle": "ROM ツール、拡張機能、独自形式をインストール",
   "pluginsBrowse": ".orplug ファイルを参照",
   "pluginsInstalledHeading": "インストール済みプラグイン ({count})",
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pluginsEmptyTitle": "プラグインはまだありません",
   "pluginsEmptyBody": "上に .orplug パッケージをドロップするか、ストアでコミュニティプラグインを探してください。",
   "pluginsUninstall": "アンインストール",
   "pluginsUninstallTitle": "プラグインをアンインストール",
   "pluginsUninstallBody": "「{name}」({id}) をアンインストールしますか？",
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstallFailed": "インストールに失敗しました",
   "pluginsAlreadyInstalled": "{name} はすでにインストールされています",
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstalledToast": "{name} をインストールしました",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeTitle": "プラグインマーケットプレイス",
   "storeRefresh": "カタログを更新",
   "storeSubtitleLive": "公式およびコミュニティのプラグインをストアから直接配信します。",
@@ -165,7 +283,21 @@
   "storeVerifiedPublisher": "認証済み発行者",
   "storeInstalled": "インストール済み",
   "storeByPublisher": "{name} 作",
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeCoreMin": "コア ≥ {version}",
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "deepLinkTitle": "リンクからプラグインをインストールしますか？",
   "deepLinkBody": "openrom:// リンクがプラグインをインストールしようとしています。続行する前に確認してください。",
   "deepLinkPlugin": "プラグイン",
@@ -177,6 +309,13 @@
   "deepLinkVerified": "インストール前に、公開された SHA-256 とダウンロードを照合します。",
   "deepLinkNotFoundTitle": "プラグインが見つかりません",
   "deepLinkNotFoundBody": "ID「{id}」のプラグインはストアのカタログにありません。",
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "studioTitle": ".orplug ビルダースタジオ",
   "studioIntro": "新しいプラグインを開始するか、既存のプロジェクトフォルダを開きます。",
   "studioNew": "新規",
@@ -209,6 +348,16 @@
   "studioValidate": "検証",
   "studioBuildPackage": ".orplug をビルド",
   "studioLastBuild": "最終ビルド: {path} · sha256 {sha}",
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "studioCopyMarketplace": "マーケットプレイス JSON をコピー",
   "studioMarketplaceCopied": "マーケットプレイス JSON をコピーしました",
   "studioManifestValid": "マニフェストは有効です",
@@ -217,6 +366,13 @@
   "studioArchive": "アーカイブ",
   "studioSize": "サイズ",
   "studioSizeBytes": "{bytes} バイト",
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
   "studioMarketplaceEntry": "マーケットプレイス項目（ストアのカタログに貼り付け）:",
   "studioCopyJson": "JSON をコピー",
   "studioNewProjectTitle": "プラグインの作成場所を選択",
@@ -232,9 +388,37 @@
   "themeImportShort": ".orskin をインポート",
   "themeExportShort": ".orskin をエクスポート",
   "themeImportFailed": "インポートに失敗しました: {error}",
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeExportFailed": "エクスポートに失敗しました: {error}",
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeImported": "スキン「{name}」をインポートしました",
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "themeExported": "{path} にエクスポートしました",
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "themePickColor": "色を選択",
   "themeHue": "色相",
   "themeSaturation": "彩度",
@@ -277,12 +461,50 @@
   "settingsHasheousSub": "ROM の SHA-1 を hasheous.org に送信してゲームを識別します。既定では無効で、送信されるのはファイルのハッシュのみです。",
   "batchTitle": "バッチ完了！🎉",
   "batchSaved": "{amount} 節約しました",
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "batchSavedDetail": "({percent} 削減) {count} {count, plural, =1{ゲーム} other{ゲーム}}!",
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "batchAllProcessed": "{count} {count, plural, =1{ファイル} other{ファイル}} を正常に処理しました！",
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "batchAwesome": "すごい！",
   "hasheousUnknown": "不明なタイトル",
   "hasheousMore": "他 {count} 件",
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hasheousVerifiedIn": "{source} で確認済み",
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "hasheousNoMatch": "保存データベースに一致するものがありません。",
   "toolsTabCue": "CUE エディター",
   "toolsTabRenamer": "ROM リネーム",
@@ -314,6 +536,13 @@
   "toolsLiveLog": "ライブログ",
   "toolsNoActivity": "まだアクティビティはありません。",
   "themeSaved": "テーマ「{name}」を保存しました！",
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "toolsClearCompleted": "完了した項目をクリア",
   "toolsOpenCue": ".cue を開く",
   "toolsSave": "保存",
@@ -326,6 +555,13 @@
   "toolsArcadeManagerTitle": "アーケード / MAME マネージャー",
   "toolsAuditingCollection": "コレクションを監査中…",
   "toolsAuditFailed": "監査に失敗しました: {error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSelectFolder": "フォルダを選択",
   "toolsImportDat": "DAT をインポート",
   "toolsRomCollectionFolder": "ROM コレクションフォルダ",
@@ -338,16 +574,61 @@
   "toolsRegionPriorityOrder": "リージョン優先順位",
   "toolsDatImported": "DAT をインポートしました",
   "toolsImportFailed": "インポートに失敗しました: {error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsScanning": "スキャン中...",
   "toolsScanFailed": "スキャンに失敗しました: {error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSimulating": "シミュレーション中...",
   "toolsRenaming": "名前を変更中...",
   "toolsFilesWouldBeRenamed": "{count} 個のファイルが名前変更されます（ドライラン）",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsFilesRenamed": "{count} 個のファイルの名前を変更しました",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsRenameFailed": "名前変更に失敗しました: {error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsPreviewRename": "名前変更をプレビュー",
   "toolsRename": "名前を変更",
   "toolsResultsSummary": "結果: {matched} 件一致 · {unmatched} 件不一致",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
   "toolsMissingChdDisks": "不足している CHD ディスク",
   "toolsRequiredChdImage": "必要な CHD イメージ",
   "settingsPerformance": "パフォーマンス",
@@ -378,6 +659,34 @@
   "pluginUiExitCode": "終了コード: {code}",
   "pluginUiScriptWarning": "このプラグインは OpenROM のサンドボックス外でスクリプトを実行します。信頼できるプラグインのみ実行してください。",
   "pluginUiUnsupported": "未対応の UI 要素: {type}",
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "patcherOutputNaming": "出力名",
   "patcherNamingSuffix": "接尾辞 (_patched)",
   "patcherNamingPatched": "(patched)",
@@ -392,16 +701,26 @@
   "patcherBatchRun": "パッチをビルド",
   "patcherBatchResults": "バッチ結果",
   "patcherBatchSummary": "成功: {built} • 失敗: {failed}",
-  "patcherAutoDetected": "自動検出",
-  "patcherSspWarning": "SSPパッチはBINファイルを直接変更します。適用前にバックアップを作成してください！",
-  "patcherOriginalRom": "元のROM（ソース）",
-  "patcherModifiedRom": "変更後のROM（ターゲット）",
-  "patcherOutputPatchFile": "出力パッチファイル",
-  "patcherCreateButton": "パッチを作成",
-  "patcherBuildTab": "パッチをビルド",
-  "patcherBuildSuccess": "パッチの作成に成功しました！",
-  "patcherSelectOutputFile": "出力ファイルを選択",
-  "patcherSelectPatchOutputFile": "パッチ出力ファイルを選択",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "patcherAutoDetected": "auto-detected",
+  "patcherSspWarning": "SSP patches modify the BIN file directly. Make a backup copy before patching!",
+  "patcherOriginalRom": "Original ROM (Source)",
+  "patcherModifiedRom": "Modified ROM (Target)",
+  "patcherOutputPatchFile": "Output Patch File",
+  "patcherCreateButton": "Create Patch",
+  "patcherBuildTab": "Build Patch",
+  "patcherBuildSuccess": "Patch Created Successfully!",
+  "patcherSelectOutputFile": "Select Output File",
+  "patcherSelectPatchOutputFile": "Select Patch Output File",
   "presetTitle": "エミュレータプリセット",
   "presetNone": "なし",
   "presetNoneDesc": "設定で選択した形式を使用します。",
@@ -483,325 +802,6 @@
       },
       "failed": {
         "type": "String"
-      }
-    }
-  },
-  "@convertButtonWithCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@patcherQueueSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@compressorButton": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@m3uSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@cueGeneratorSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@binMergerDetected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@binMergerSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@headerRemoverSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
-  "@autoUpdateUpToDate": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@autoUpdateAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@raHashFound": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@mediaTypeBody": {
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsInstalledHeading": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginsUninstallBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsAlreadyInstalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginsInstalledToast": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@storeByPublisher": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@storeCoreMin": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@deepLinkNotFoundBody": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "@studioLastBuild": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      },
-      "sha": {
-        "type": "String"
-      }
-    }
-  },
-  "@studioSizeBytes": {
-    "placeholders": {
-      "bytes": {
-        "type": "int"
-      }
-    }
-  },
-  "@themeImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeImported": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeExported": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "@batchSaved": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@batchSavedDetail": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@batchAllProcessed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@hasheousMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@hasheousVerifiedIn": {
-    "placeholders": {
-      "source": {
-        "type": "String"
-      }
-    }
-  },
-  "@themeSaved": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsAuditFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsScanFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsFilesWouldBeRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@toolsFilesRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@toolsRenameFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@toolsResultsSummary": {
-    "placeholders": {
-      "matched": {
-        "type": "int"
-      },
-      "unmatched": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginRunSuccess": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginRunFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginUiExitCode": {
-    "placeholders": {
-      "code": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginUiUnsupported": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
-  "@patcherBatchSummary": {
-    "placeholders": {
-      "built": {
-        "type": "int"
-      },
-      "failed": {
-        "type": "int"
       }
     }
   }
