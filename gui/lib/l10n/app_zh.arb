@@ -1,5 +1,5 @@
 {
-  "@@locale": "zh-CN",
+  "@@locale": "zh",
   "appTitle": "OpenROM",
   "appSubtitle": "通用 ROM 转换套件",
   "convertButton": "转换",
