@@ -70,6 +70,13 @@
   "patcherQueueMoveUp": "上移",
   "patcherQueueMoveDown": "下移",
   "patcherQueueOverwrite": "覆盖源 ROM",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patcherDropHint": "将 ROM 和补丁文件拖放到此处",
   "toolsTitle": "工具",
   "compressorTitle": "ROM 压缩器",
@@ -197,6 +204,13 @@
   "navPlugins": "插件",
   "mediaTypeTitle": "无法识别媒体类型",
   "mediaTypeBody": "无法识别媒体类型：这个游戏是 CD 还是 DVD？\n\n文件：{file}",
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
   "mediaCd": "CD",
   "mediaDvd": "DVD",
   "commonCancel": "取消",
@@ -213,14 +227,45 @@
   "pluginsDropSubtitle": "安装自定义 ROM 工具、扩展和格式",
   "pluginsBrowse": "浏览 .orplug 文件",
   "pluginsInstalledHeading": "已安装插件（{count}）",
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pluginsEmptyTitle": "尚未安装任何插件",
   "pluginsEmptyBody": "将 .orplug 包拖放到上方，或到插件商店浏览社区插件。",
   "pluginsUninstall": "卸载",
   "pluginsUninstallTitle": "卸载插件",
   "pluginsUninstallBody": "确定要卸载“{name}”（{id}）吗？",
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstallFailed": "安装失败",
   "pluginsAlreadyInstalled": "{name} 已经安装过了",
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pluginsInstalledToast": "已安装 {name}",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeTitle": "插件市集",
   "storeRefresh": "刷新目录",
   "storeSubtitleLive": "由商店实时提供的官方与社区插件。",
@@ -238,7 +283,21 @@
   "storeVerifiedPublisher": "已验证发布者",
   "storeInstalled": "已安装",
   "storeByPublisher": "作者：{name}",
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "storeCoreMin": "核心 ≥ {version}",
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "deepLinkTitle": "要从链接安装插件吗？",
   "deepLinkBody": "有 openrom:// 链接请求安装插件，请先确认内容再继续。",
   "deepLinkPlugin": "插件",
@@ -250,6 +309,13 @@
   "deepLinkVerified": "安装前会使用商店公布的 SHA-256 校验下载文件。",
   "deepLinkNotFoundTitle": "找不到插件",
   "deepLinkNotFoundBody": "商店目录中找不到标识符为“{id}”的插件。",
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "studioTitle": "可视化 .orplug 制作工作室",
   "studioIntro": "创建新插件，或打开现有的项目文件夹。",
   "studioNew": "新建",
@@ -282,6 +348,16 @@
   "studioValidate": "校验",
   "studioBuildPackage": "构建 .orplug",
   "studioLastBuild": "上次构建：{path} · sha256 {sha}",
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
   "studioCopyMarketplace": "复制市集 JSON",
   "studioMarketplaceCopied": "已复制市集 JSON",
   "studioManifestValid": "清单有效",
@@ -290,6 +366,13 @@
   "studioArchive": "压缩包",
   "studioSize": "大小",
   "studioSizeBytes": "{bytes} 字节",
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
   "studioMarketplaceEntry": "商店条目（粘贴到商店目录）：",
   "studioCopyJson": "复制 JSON",
   "studioNewProjectTitle": "选择插件的创建位置",
@@ -305,9 +388,37 @@
   "themeImportShort": "导入 .orskin",
   "themeExportShort": "导出 .orskin",
   "themeImportFailed": "导入失败：{error}",
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeExportFailed": "导出失败：{error}",
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "themeImported": "已导入外观“{name}”",
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "themeExported": "已导出 {path}",
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "themePickColor": "选择颜色",
   "themeHue": "色相",
   "themeSaturation": "饱和度",
@@ -350,12 +461,50 @@
   "settingsHasheousSub": "将 ROM 的 SHA-1 发送至 hasheous.org 来识别游戏。默认关闭，仅发送文件哈希。",
   "batchTitle": "批量处理完成！🎉",
   "batchSaved": "你刚刚节省了 {amount}",
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "batchSavedDetail": "（缩减 {percent}）共 {count} 个游戏！",
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "batchAllProcessed": "全部 {count} 个文件处理完成！",
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "batchAwesome": "太棒了！",
   "hasheousUnknown": "未知标题",
   "hasheousMore": "另有 {count} 个来源",
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "hasheousVerifiedIn": "已在 {source} 验证",
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
   "hasheousNoMatch": "在保存数据库中找不到匹配项。",
   "toolsTabCue": "CUE 编辑器",
   "toolsTabRenamer": "ROM 重命名",
@@ -387,6 +536,13 @@
   "toolsLiveLog": "实时日志",
   "toolsNoActivity": "尚无活动。",
   "themeSaved": "已保存主题“{name}”！",
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "toolsClearCompleted": "清除已完成",
   "toolsOpenCue": "打开 .cue",
   "toolsSave": "保存",
@@ -399,6 +555,13 @@
   "toolsArcadeManagerTitle": "街机 / MAME 管理器",
   "toolsAuditingCollection": "正在审计收藏…",
   "toolsAuditFailed": "审计失败：{error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSelectFolder": "选择文件夹",
   "toolsImportDat": "导入 DAT",
   "toolsRomCollectionFolder": "ROM 收藏文件夹",
@@ -411,16 +574,61 @@
   "toolsRegionPriorityOrder": "地区优先顺序",
   "toolsDatImported": "DAT 导入成功",
   "toolsImportFailed": "导入失败：{error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsScanning": "扫描中...",
   "toolsScanFailed": "扫描失败：{error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsSimulating": "模拟中...",
   "toolsRenaming": "重命名中...",
   "toolsFilesWouldBeRenamed": "{count} 个文件将被重命名（试运行）",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsFilesRenamed": "已成功重命名 {count} 个文件",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toolsRenameFailed": "重命名失败：{error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "toolsPreviewRename": "预览重命名",
   "toolsRename": "重命名",
   "toolsResultsSummary": "结果：{matched} 个匹配 · {unmatched} 个不匹配",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
   "toolsMissingChdDisks": "缺少 CHD 磁盘",
   "toolsRequiredChdImage": "必需的 CHD 镜像",
   "settingsPerformance": "性能",
@@ -451,6 +659,34 @@
   "pluginUiExitCode": "退出代码：{code}",
   "pluginUiScriptWarning": "此插件在 OpenROM 沙箱外运行脚本。请仅运行你信任的插件。",
   "pluginUiUnsupported": "不支持的 UI 元素：{type}",
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "patcherOutputNaming": "输出名称",
   "patcherNamingSuffix": "后缀 (_patched)",
   "patcherNamingPatched": "(patched)",
@@ -465,16 +701,16 @@
   "patcherBatchRun": "生成补丁",
   "patcherBatchResults": "批量结果",
   "patcherBatchSummary": "已生成：{built} • 失败：{failed}",
-  "patcherAutoDetected": "自动检测",
-  "patcherSspWarning": "SSP 补丁会直接修改 BIN 文件。应用前请先备份！",
-  "patcherOriginalRom": "原始 ROM（来源）",
-  "patcherModifiedRom": "修改后的 ROM（目标）",
-  "patcherOutputPatchFile": "输出补丁文件",
-  "patcherCreateButton": "创建补丁",
-  "patcherBuildTab": "创建补丁",
-  "patcherBuildSuccess": "补丁创建成功！",
-  "patcherSelectOutputFile": "选择输出文件",
-  "patcherSelectPatchOutputFile": "选择补丁输出文件",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "presetTitle": "模拟器预设",
   "presetNone": "无",
   "presetNoneDesc": "使用设置中选择的格式。",
@@ -558,5 +794,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "patcherAutoDetected": "自动检测",
+  "patcherSspWarning": "SSP 补丁会直接修改 BIN 文件。应用前请先备份！",
+  "patcherOriginalRom": "原始 ROM（来源）",
+  "patcherModifiedRom": "修改后的 ROM（目标）",
+  "patcherOutputPatchFile": "输出补丁文件",
+  "patcherCreateButton": "创建补丁",
+  "patcherBuildTab": "创建补丁",
+  "patcherBuildSuccess": "补丁创建成功！",
+  "patcherSelectOutputFile": "选择输出文件",
+  "patcherSelectPatchOutputFile": "选择补丁输出文件"
 }

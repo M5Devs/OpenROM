@@ -54,11 +54,11 @@ winget install M5Dev.OpenROM
 
 Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++ CLI** (`openrom`).
 
-🌐 **Website:** [openroms.github.io](https://openroms.github.io/) — the project home page with install commands, feature tour and downloads.
+🌐 **Website:** [openrom.dpdns.org](https://openrom.dpdns.org/) — the project home page with install commands, feature tour and downloads.
 
-📖 **Guides & Docs:** [openroms.github.io/Docs](https://openroms.github.io/Docs/) — installation, format conversion, patching, CLI reference, Steam Deck and FAQs.
+📖 **Guides & Docs:** [docs.openrom.dpdns.org](https://docs.openrom.dpdns.org/) — installation, format conversion, patching, CLI reference, Steam Deck and FAQs.
 
-🛒 **Marketplace:** [openrom-store.pages.dev](https://openrom-store.pages.dev/) — community `.orplug` plugins and `.orskin` themes.
+🛒 **Marketplace:** [store.openrom.dpdns.org](https://store.openrom.dpdns.org/) — community `.orplug` plugins and `.orskin` themes.
 
 ---
 
@@ -91,7 +91,7 @@ Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++
 > `.dcp` patch build/apply now live in the **Dreamcast Toolkit (`dctool`)**
 > `.orplug` Store plugin. Built-in `GDI → CHD` conversion remains unchanged.
 > See [OpenROMs/dctool](https://github.com/OpenROMs/dctool) and the
-> [Store listing](https://openrom-store.pages.dev/plugins/dctool).
+> [Store listing](https://store.openrom.dpdns.org/plugins/dctool).
 
 ### 🗜️ Compression & Extraction
 - **ZIP support** — Compress ROMs or entire folders with fast / normal / ultra presets. Needs nothing installed.

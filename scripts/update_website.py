@@ -2,8 +2,8 @@
 """Generate the openrom.sourceforge.io redirect page.
 
 The SourceForge web space is now only a forwarding address: the project site
-lives at https://openroms.github.io/ and the marketplace at
-https://openrom-store.pages.dev/. SourceForge keeps hosting the release
+lives at https://openrom.dpdns.org/ and the marketplace at
+https://store.openrom.dpdns.org/. SourceForge keeps hosting the release
 binaries and plugins, which this script never touches.
 
 The same page is written to the repository root (uploaded by
@@ -12,10 +12,10 @@ deploy_website_sf.yml) and to docs/ (published by the GitHub Pages workflow).
 
 from pathlib import Path
 
-REDIRECT_TARGET = "https://openroms.github.io/"
-STORE_URL = "https://openrom-store.pages.dev/"
-DOWNLOAD_URL = "https://openrom-store.pages.dev/download"
-DOCS_URL = "https://openroms.github.io/Docs/"
+REDIRECT_TARGET = "https://openrom.dpdns.org/"
+STORE_URL = "https://store.openrom.dpdns.org/"
+DOWNLOAD_URL = "https://store.openrom.dpdns.org/download"
+DOCS_URL = "https://docs.openrom.dpdns.org/"
 
 OUTPUTS = (Path("index.html"), Path("docs/index.html"))
 
@@ -24,13 +24,13 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenROM has moved to openroms.github.io</title>
-<meta name="description" content="The OpenROM website has moved to https://openroms.github.io/">
+<title>OpenROM has moved to openrom.dpdns.org</title>
+<meta name="description" content="The OpenROM website has moved to https://openrom.dpdns.org/">
 <meta name="robots" content="noindex, follow">
-<meta http-equiv="refresh" content="0; url=https://openroms.github.io/">
-<link rel="canonical" href="https://openroms.github.io/">
+<meta http-equiv="refresh" content="0; url=https://openrom.dpdns.org/">
+<link rel="canonical" href="https://openrom.dpdns.org/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0f'/%3E%3Cpath d='M32 10.5 50.5 21v20.5L32 52 13.5 41.5V21Z' fill='none' stroke='%23e94560' stroke-width='3.2'/%3E%3Ccircle cx='32' cy='31.5' r='8' fill='none' stroke='%239b59ff' stroke-width='3.2'/%3E%3C/svg%3E">
-<script>location.replace("https://openroms.github.io/");</script>
+<script>location.replace("https://openrom.dpdns.org/");</script>
 <style>
   :root {
     color-scheme: dark;
@@ -121,25 +121,25 @@ PAGE = """<!DOCTYPE html>
   </svg>
 
   <h1>OpenROM has a new home</h1>
-  <p><span class="spinner" aria-hidden="true"></span>Redirecting to <strong>openroms.github.io</strong>&hellip;</p>
+  <p><span class="spinner" aria-hidden="true"></span>Redirecting to <strong>openrom.dpdns.org</strong>&hellip;</p>
 
-  <a class="cta" href="https://openroms.github.io/">Continue to the website</a>
+  <a class="cta" href="https://openrom.dpdns.org/">Continue to the website</a>
 
   <p class="links">
-    <a href="https://openrom-store.pages.dev/download">Download</a> &middot;
-    <a href="https://openrom-store.pages.dev/">Marketplace</a> &middot;
-    <a href="https://openroms.github.io/Docs/">Documentation</a> &middot;
+    <a href="https://store.openrom.dpdns.org/download">Download</a> &middot;
+    <a href="https://store.openrom.dpdns.org/">Marketplace</a> &middot;
+    <a href="https://docs.openrom.dpdns.org/">Documentation</a> &middot;
     <a href="https://github.com/M5Devs/OpenROM">GitHub</a>
   </p>
 
   <p class="note">
     If the redirect does not start, follow the link above. SourceForge still hosts the release
     binaries and plugins, and every download is also available from the
-    <a href="https://openrom-store.pages.dev/download">marketplace download page</a>.
+    <a href="https://store.openrom.dpdns.org/download">marketplace download page</a>.
   </p>
 
   <noscript>
-    <p class="note">JavaScript is disabled, so use the <a href="https://openroms.github.io/">direct link</a>.</p>
+    <p class="note">JavaScript is disabled, so use the <a href="https://openrom.dpdns.org/">direct link</a>.</p>
   </noscript>
 </main>
 </body>

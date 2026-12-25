@@ -67,6 +67,27 @@ TEST_CASE("read_dat_header identifies No-Intro source", "[renamer]") {
   REQUIRE(header.game_count == 1);
 }
 
+TEST_CASE("read_dat_header handles tags across read chunks", "[renamer]") {
+  TempDir dir("openrom_renamer_header_chunks");
+  const auto dat = dir.path / "chunked.dat";
+  std::string xml =
+      "<?xml version=\"1.0\"?>\n<datafile>\n<header>\n"
+      "<name>Chunked DAT</name>\n"
+      "<description>";
+  xml.append(66000, ' ');
+  xml += "</description>\n</header>\n"
+         "<game name=\"Chunk Boundary (USA)\">"
+         "<rom name=\"chunk.lnx\" size=\"1\" crc=\"00000000\"/>"
+         "</game>\n</datafile>\n";
+  write_text(dat, xml);
+
+  openrom::DatHeaderInfo header;
+  std::string error;
+  REQUIRE(openrom::read_dat_header(openrom::to_utf8(dat), header, error));
+  REQUIRE(header.name == "Chunked DAT");
+  REQUIRE(header.game_count == 1);
+}
+
 TEST_CASE("scan_folder matches CRC and suggests canonical filename",
           "[renamer]") {
   TempDir dir("openrom_renamer_scan");

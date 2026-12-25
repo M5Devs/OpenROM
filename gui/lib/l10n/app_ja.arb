@@ -1,19 +1,19 @@
 {
   "@@locale": "ja",
   "appTitle": "OpenROM",
-  "appSubtitle": "ユニバーサルROM変換スイート",
+  "appSubtitle": "ROM変換スイート",
   "convertButton": "変換",
-  "convertButtonWithCount": "変換 ({count}個のファイル)",
-  "dropZoneHint": "ここにROMファイルをドラッグ＆ドロップ",
+  "convertButtonWithCount": "変換 ({count} ファイル)",
+  "dropZoneHint": "ROMファイルをここにドラッグ＆ドロップ",
   "dropZoneSubHint": "またはクリックして参照",
   "settingsTitle": "変換設定",
   "outputFormat": "出力形式",
   "compressionLevel": "圧縮レベル",
   "compressionNormal": "標準",
-  "compressionHigh": "高圧縮",
+  "compressionHigh": "高",
   "compressionMax": "最大",
   "postProcessing": "後処理",
-  "verifyAfterConversion": "変換後に検証する",
+  "verifyAfterConversion": "変換後に検証",
   "outputDestination": "出力先",
   "browse": "参照",
   "statusWaiting": "待機中...",
@@ -21,21 +21,21 @@
   "statusDone": "完了",
   "statusFailed": "失敗",
   "settingsScreen": "設定",
-  "aboutScreen": "情報",
+  "aboutScreen": "このアプリについて",
   "themeScreen": "テーマ",
-  "errorCoreNotFound": "openrom-core が見つかりません。完全なZIPファイルを再ダウンロードしてください。",
-  "errorUnsupportedFormat": "このファイル形式はサポートされていません。",
-  "errorDiskSpace": "変換に必要なディスク容量が不足しています。",
-  "errorToolFailed": "変換ツール (chdman/maxcso) が予期せず終了しました。",
-  "errorConversionFailed": "変換に失敗しました。ROMファイルが破損している可能性があります。",
+  "errorCoreNotFound": "openrom-core がアプリフォルダにありません。",
+  "errorUnsupportedFormat": "この形式は選択した出力形式に変換できません。",
+  "errorDiskSpace": "この変換を完了するための空き容量が不足しています。",
+  "errorToolFailed": "変換ツール（chdman/maxcso）が予期せず終了しました。",
+  "errorConversionFailed": "変換は完了前に停止しました。",
   "errorFileNotFound": "入力ファイルが移動または削除されました。",
-  "errorOutputDirNotFound": "選択された出力フォルダが存在しません。",
-  "errorPermissionDenied": "出力フォルダへの書き込み権限がありません。",
-  "errorCorruptedFile": "ファイルが破損しているか0バイトです。",
-  "errorUnknown": "予期しないエラーが発生しました。",
+  "errorOutputDirNotFound": "選択した出力フォルダは存在しません。",
+  "errorPermissionDenied": "OpenROM は出力フォルダに書き込めません。",
+  "errorCorruptedFile": "ファイルが破損しているか、0 バイトです。",
+  "errorUnknown": "問題が発生しました。バグの可能性があります。",
   "errorDetailsLabel": "詳細",
   "errorSandboxPermissionTitle": "Flatpak の権限が必要です",
-  "errorSandboxPermission": "OpenROM は Flatpak サンドボックス内でこのパスを読み取れません。Flatseal でこのフォルダーへのアクセスを許可してから、もう一度お試しください。",
+  "errorSandboxPermission": "OpenROM は Flatpak サンドボックス内でこのパスを読み取れません。Flatseal でこのフォルダへのアクセスを許可してから再試行してください。",
   "errorSandboxPermissionActionLabel": "Flatseal を開く",
   "retryButton": "再試行",
   "closeButton": "閉じる",
@@ -43,87 +43,87 @@
   "clearQueue": "キューをクリア",
   "removeFile": "削除",
   "openOutputFolder": "出力フォルダを開く",
-  "patcherTitle": "ROMパッチャー",
-  "patcherRomFile": "ROMファイル",
+  "patcherTitle": "ROM パッチャー",
+  "patcherRomFile": "ROM ファイル",
   "patcherPatchFile": "パッチファイル",
   "patcherOutputFile": "出力ファイル",
-  "patcherSameFolder": "ROMと同じフォルダ",
+  "patcherSameFolder": "ROM と同じフォルダ",
   "patcherIgnoreChecksum": "チェックサムエラーを無視",
   "patcherApplyButton": "パッチを適用",
-  "patcherSuccess": "パッチの適用に成功しました！",
-  "patcherFormat": "フォーマット",
+  "patcherSuccess": "パッチを適用しました！",
+  "patcherFormat": "形式",
   "patcherChecksumPassed": "合格",
   "patcherChecksumSkipped": "スキップ",
   "patcherQueueTab": "パッチキュー",
   "patcherQueueAddPatch": "パッチを追加",
-  "patcherQueueEmpty": "パッチを追加して順番に適用します。",
+  "patcherQueueEmpty": "パッチを追加すると順番に適用されます。",
   "patcherQueueApplyButton": "キューを適用",
-  "patcherQueueSuccess": "{count} 件のパッチを適用しました",
+  "patcherQueueSuccess": "{count} 個のパッチを適用しました",
   "patcherQueueRemove": "削除",
-  "patcherQueueMoveUp": "上へ",
-  "patcherQueueMoveDown": "下へ",
+  "patcherQueueMoveUp": "上へ移動",
+  "patcherQueueMoveDown": "下へ移動",
   "patcherQueueOverwrite": "元の ROM を上書き",
-  "patcherDropHint": "ここにROMとパッチファイルをドロップ",
+  "patcherDropHint": "ROM とパッチのファイルをここにドロップ",
   "toolsTitle": "ツール",
-  "compressorTitle": "ROM 圧縮ツール",
+  "compressorTitle": "ROM コンプレッサー",
   "compressorAddFiles": "ファイルを追加",
   "compressorAddFolder": "フォルダを追加",
-  "compressorOutputFormat": "出力フォーマット",
+  "compressorOutputFormat": "出力形式",
   "compressorLevel": "圧縮レベル",
   "compressorLevelFast": "高速",
   "compressorLevelNormal": "標準",
-  "compressorLevelUltra": "最高",
+  "compressorLevelUltra": "最大",
   "compressorDeleteSource": "完了後に元ファイルを削除",
   "compressorSameFolder": "元ファイルと同じフォルダ",
-  "compressorButton": "圧縮 ({count} 個のファイル)",
-  "compressorSkipped": "スキップ (圧縮済み)",
-  "m3uTitle": "M3U プレイリスト生成",
+  "compressorButton": "圧縮 ({count} ファイル)",
+  "compressorSkipped": "スキップ（圧縮済み）",
+  "m3uTitle": "M3U ジェネレーター",
   "m3uDropHint": "ディスクファイルをここにドロップ",
   "m3uOutputLabel": "出力フォルダ",
   "m3uButton": "M3U を生成",
-  "m3uSuccess": "作成完了: {filename}",
-  "cueGeneratorTitle": "CUE 生成",
+  "m3uSuccess": "作成: {filename}",
+  "cueGeneratorTitle": "CUE ジェネレーター",
   "cueGeneratorBinFile": "BIN ファイル",
-  "cueGeneratorDetectedMode": "検出されたモード",
+  "cueGeneratorDetectedMode": "検出モード",
   "cueGeneratorButton": "CUE を生成",
-  "cueGeneratorSuccess": "作成完了: {filename}",
+  "cueGeneratorSuccess": "作成: {filename}",
   "binMergerTitle": "BIN 結合",
-  "binMergerCueFile": "CUE ファイル (マルチトラック)",
+  "binMergerCueFile": "CUE ファイル（マルチトラック）",
   "binMergerDetected": "検出: {count} 個の BIN ファイル",
   "binMergerButton": "BIN を結合",
-  "binMergerSuccess": "結合完了: {filename}",
-  "headerRemoverTitle": "ヘッダー削除",
+  "binMergerSuccess": "結合: {filename}",
+  "headerRemoverTitle": "ヘッダー除去",
   "headerRemoverSystem": "システム",
-  "headerRemoverFound": "ヘッダー検出",
+  "headerRemoverFound": "ヘッダーを検出",
   "headerRemoverNotFound": "ヘッダーなし",
   "headerRemoverConfidence": "信頼度",
   "headerRemoverBackup": "バックアップを保持 (.bak)",
-  "headerRemoverButton": "ヘッダーを削除",
-  "headerRemoverSuccess": "クリーン ROM: {filename}",
+  "headerRemoverButton": "ヘッダーを除去",
+  "headerRemoverSuccess": "クリーンな ROM: {filename}",
   "headerRemoverNoHeader": "コピアヘッダーは検出されませんでした。",
   "onlineFeaturesSection": "オンライン機能",
-  "onlineFeaturesSub": "すべての機能はオプトインです。同意なしにデータが収集されることはありません。",
-  "autoUpdateTitle": "自動的に更新を確認する",
-  "autoUpdateSub": "起動時にGitHubで新しいバージョンを確認します",
+  "onlineFeaturesSub": "すべての機能は任意です。同意なしにデータは収集されません。",
+  "autoUpdateTitle": "更新を自動的に確認",
+  "autoUpdateSub": "起動時に GitHub で新しいバージョンを確認します",
   "autoUpdateCheckNow": "今すぐ確認",
-  "autoUpdateUpToDate": "最新バージョンです ({version})",
-  "autoUpdateAvailable": "利用可能なアップデート: v{version}",
+  "autoUpdateUpToDate": "最新です ({version})",
+  "autoUpdateAvailable": "更新があります: v{version}",
   "autoUpdateDownload": "ダウンロード",
   "raSection": "RetroAchievements",
-  "raEnabledTitle": "RetroAchievements ハッシュチェックを有効化",
-  "raEnabledSub": "読み込む前にROMがサポートされているか確認します",
+  "raEnabledTitle": "RetroAchievements のハッシュチェックを有効にする",
+  "raEnabledSub": "読み込む前に ROM が対応しているか確認します",
   "raUsername": "ユーザー名",
-  "raApiKey": "APIキー",
-  "raApiKeyHint": "retroachievements.org/settings でキーを取得",
-  "raHashChecking": "ハッシュをチェック中...",
-  "raHashFound": "✅ サポート済み — {title} ({count} 実績)",
+  "raApiKey": "API キー",
+  "raApiKeyHint": "キーは retroachievements.org/settings で取得できます",
+  "raHashChecking": "ハッシュを確認中...",
+  "raHashFound": "✅ 対応 — {title}（{count} 個の実績）",
   "raHashNotFound": "⚠️ RetroAchievements で見つかりません",
   "raSaveCredentials": "保存",
   "navPatch": "パッチ",
   "navTools": "ツール",
   "navPlugins": "プラグイン",
-  "mediaTypeTitle": "認識できないメディア種別",
-  "mediaTypeBody": "認識できないメディア種別です。このゲームは CD ですか、DVD ですか？\n\nファイル: {file}",
+  "mediaTypeTitle": "不明なメディア種別",
+  "mediaTypeBody": "不明なメディア種別: このゲームは CD ですか、DVD ですか？\n\nファイル: {file}",
   "mediaCd": "CD",
   "mediaDvd": "DVD",
   "commonCancel": "キャンセル",
@@ -136,33 +136,33 @@
   "pluginsTabInstalled": "インストール済みプラグイン 📦",
   "pluginsTabStore": "プラグインストア 🌐🛒",
   "pluginsTabStudio": "作成 / スタジオ 🛠️",
-  "pluginsDropTitle": "ここに .orplug アーカイブをドラッグ＆ドロップ",
-  "pluginsDropSubtitle": "カスタム ROM ツール、拡張機能、フォーマットをインストール",
+  "pluginsDropTitle": ".orplug アーカイブをここにドロップ",
+  "pluginsDropSubtitle": "ROM ツール、拡張機能、独自形式をインストール",
   "pluginsBrowse": ".orplug ファイルを参照",
   "pluginsInstalledHeading": "インストール済みプラグイン ({count})",
-  "pluginsEmptyTitle": "プラグインはまだインストールされていません",
+  "pluginsEmptyTitle": "プラグインはまだありません",
   "pluginsEmptyBody": "上に .orplug パッケージをドロップするか、ストアでコミュニティプラグインを探してください。",
   "pluginsUninstall": "アンインストール",
   "pluginsUninstallTitle": "プラグインをアンインストール",
-  "pluginsUninstallBody": "「{name}」({id}) をアンインストールしてもよろしいですか？",
+  "pluginsUninstallBody": "「{name}」({id}) をアンインストールしますか？",
   "pluginsInstallFailed": "インストールに失敗しました",
   "pluginsAlreadyInstalled": "{name} はすでにインストールされています",
   "pluginsInstalledToast": "{name} をインストールしました",
   "storeTitle": "プラグインマーケットプレイス",
   "storeRefresh": "カタログを更新",
-  "storeSubtitleLive": "公式およびコミュニティのプラグインをストアからライブ配信しています。",
+  "storeSubtitleLive": "公式およびコミュニティのプラグインをストアから直接配信します。",
   "storeSubtitleCached": "最後にキャッシュされたカタログを表示しています。再接続して更新してください。",
   "storeBadgeLive": "ライブ",
   "storeBadgeOffline": "オフライン",
-  "storeSearchHint": "プラグイン、発行元、ルートを検索…",
+  "storeSearchHint": "プラグイン、発行者、ルートを検索…",
   "storeAll": "すべて",
   "storeOfflineTitle": "ROMéo はオフラインです",
-  "storeEmptyTitle": "公開されているプラグインはまだありません",
+  "storeEmptyTitle": "公開されたプラグインはまだありません",
   "storeNoMatchTitle": "フィルターに一致するプラグインはありません",
   "storeOfflineBody": "ストアに接続できず、キャッシュもありません。接続を確認して更新してください。",
-  "storeEmptyBody": "新しいプラグインは頻繁に追加されます。またお越しください。",
+  "storeEmptyBody": "新しいプラグインは頻繁に追加されます。またご確認ください。",
   "storeNoMatchBody": "別の検索語またはカテゴリをお試しください。",
-  "storeVerifiedPublisher": "認証済み発行元",
+  "storeVerifiedPublisher": "認証済み発行者",
   "storeInstalled": "インストール済み",
   "storeByPublisher": "{name} 作",
   "storeCoreMin": "コア ≥ {version}",
@@ -171,38 +171,38 @@
   "deepLinkPlugin": "プラグイン",
   "deepLinkId": "ID",
   "deepLinkVersion": "バージョン",
-  "deepLinkPublisher": "発行元",
+  "deepLinkPublisher": "発行者",
   "deepLinkCategory": "カテゴリ",
   "deepLinkRequiresCore": "必要なコア",
-  "deepLinkVerified": "インストール前に、ダウンロードが公開された SHA-256 と照合されます。",
+  "deepLinkVerified": "インストール前に、公開された SHA-256 とダウンロードを照合します。",
   "deepLinkNotFoundTitle": "プラグインが見つかりません",
-  "deepLinkNotFoundBody": "ID「{id}」のプラグインはストアカタログに見つかりませんでした。",
-  "studioTitle": "ビジュアル .orplug ビルダースタジオ",
-  "studioIntro": "新しいプラグインを開始するか、既存のプロジェクトフォルダーを開きます。",
+  "deepLinkNotFoundBody": "ID「{id}」のプラグインはストアのカタログにありません。",
+  "studioTitle": ".orplug ビルダースタジオ",
+  "studioIntro": "新しいプラグインを開始するか、既存のプロジェクトフォルダを開きます。",
   "studioNew": "新規",
   "studioOpen": "開く",
   "studioRescan": "プロジェクトを再スキャン",
-  "studioIdentity": "識別情報",
+  "studioIdentity": "基本情報",
   "studioPluginId": "プラグイン ID",
   "studioDisplayName": "表示名",
   "studioVersion": "バージョン (SemVer)",
   "studioMinCore": "最小コアバージョン",
   "studioCategory": "カテゴリ",
-  "studioPublisher": "発行元",
-  "studioPublisherId": "発行元 ID",
-  "studioPublisherName": "発行元名",
+  "studioPublisher": "発行者",
+  "studioPublisherId": "発行者 ID",
+  "studioPublisherName": "発行者名",
   "studioVerified": "認証済み",
-  "studioVerifiedTip": "認証済み発行元はストアで青いチェックが付きます",
+  "studioVerifiedTip": "認証済み発行者はストアで青いチェックが付きます",
   "studioDescriptionRoutes": "説明とルート",
   "studioDescription": "説明",
-  "studioRouteHint": "ルートを追加 (例: ISO -> WUA)",
+  "studioRouteHint": "ルートを追加（例: ISO -> WUA）",
   "studioNoRoutes": "ルートはまだありません。",
   "studioBinaries": "バイナリ",
-  "studioBinariesHelp": "プラットフォームごとに実行ファイルを1つ添付してください。保存またはビルド時に SHA-256 ハッシュが自動計算されます。",
+  "studioBinariesHelp": "プラットフォームごとに実行ファイルを 1 つ添付します。SHA-256 ハッシュは保存時またはビルド時に自動計算されます。",
   "studioNotSet": "未設定",
-  "studioReplace": "置換",
+  "studioReplace": "置き換え",
   "studioExecutionArgs": "実行引数",
-  "studioPlaceholders": "プレースホルダー: bin (実行ファイル) · in (入力) · out (出力) · outdir (出力ディレクトリ) · cue (CUE シート)",
+  "studioPlaceholders": "プレースホルダー: bin（実行ファイル）· in（入力）· out（出力）· outdir（出力フォルダ）· cue（CUE シート）",
   "studioArgsTemplate": "引数テンプレート",
   "studioBuild": "ビルド",
   "studioSaveManifest": "マニフェストを保存",
@@ -217,16 +217,16 @@
   "studioArchive": "アーカイブ",
   "studioSize": "サイズ",
   "studioSizeBytes": "{bytes} バイト",
-  "studioMarketplaceEntry": "マーケットプレイス項目 (ストアカタログに貼り付け):",
+  "studioMarketplaceEntry": "マーケットプレイス項目（ストアのカタログに貼り付け）:",
   "studioCopyJson": "JSON をコピー",
-  "studioNewProjectTitle": "プラグインを作成する場所を選択",
-  "studioOpenProjectTitle": "プラグインプロジェクトのフォルダーを選択",
+  "studioNewProjectTitle": "プラグインの作成場所を選択",
+  "studioOpenProjectTitle": "プラグインのプロジェクトフォルダを選択",
   "studioDefaultName": "マイツール",
   "themeEditorTitle": "テーマエディター",
   "themeThemeName": "テーマ名",
-  "themePickWallpaper": "壁紙を選択 (GIF、PNG、JPG、WebP)",
-  "themePickDropzone": "ドロップゾーンの画像を選択 (GIF または PNG)",
-  "themePickFont": "UI フォントを選択 (TTF または OTF)",
+  "themePickWallpaper": "壁紙を選択（GIF、PNG、JPG、WebP）",
+  "themePickDropzone": "ドロップゾーンの画像を選択（GIF、PNG）",
+  "themePickFont": "UI フォントを選択（TTF、OTF）",
   "themeImportSkinBundle": ".orskin バンドルをインポート",
   "themeExportSkinBundle": ".orskin バンドルをエクスポート",
   "themeImportShort": ".orskin をインポート",
@@ -262,36 +262,36 @@
   "themeLivePreview": "ライブプレビュー",
   "settingsLanguage": "言語",
   "settingsAudioCodec": "CD オーディオコーデック (CHD)",
-  "settingsCodecFlac": "ロスレス (FLAC) - 推奨",
+  "settingsCodecFlac": "可逆 (FLAC) - 推奨",
   "settingsCodecVorbis": "最大圧縮 (Vorbis)",
   "settingsVerifySub": "新しく作成した CHD ファイルで chdman verify を実行します",
-  "settingsSameFolder": "ソースファイルと同じフォルダー",
-  "settingsSelectDir": "ディレクトリを選択...",
+  "settingsSameFolder": "元ファイルと同じフォルダ",
+  "settingsSelectDir": "フォルダを選択...",
   "settingsThemeSystem": "システム",
   "settingsThemeLight": "ライト",
   "settingsThemeDark": "ダーク",
-  "settingsUpdateError": "アップデートの確認中にエラーが発生しました",
+  "settingsUpdateError": "更新の確認中にエラーが発生しました",
   "settingsRaSaved": "RetroAchievements の認証情報を保存しました",
   "settingsHasheous": "Hasheous",
-  "settingsHasheousEnable": "Hasheous ハッシュ検索を有効にする",
-  "settingsHasheousSub": "ROM の SHA-1 を hasheous.org に送信してゲームを識別します。デフォルトではオフで、送信されるのはファイルのハッシュのみです。",
-  "batchTitle": "バッチ完了！ 🎉",
+  "settingsHasheousEnable": "Hasheous のハッシュ検索を有効にする",
+  "settingsHasheousSub": "ROM の SHA-1 を hasheous.org に送信してゲームを識別します。既定では無効で、送信されるのはファイルのハッシュのみです。",
+  "batchTitle": "バッチ完了！🎉",
   "batchSaved": "{amount} 節約しました",
   "batchSavedDetail": "({percent} 削減) {count} {count, plural, =1{ゲーム} other{ゲーム}}!",
-  "batchAllProcessed": "{count} {count, plural, =1{ファイル} other{ファイル}} すべて正常に処理されました！",
-  "batchAwesome": "素晴らしい！",
+  "batchAllProcessed": "{count} {count, plural, =1{ファイル} other{ファイル}} を正常に処理しました！",
+  "batchAwesome": "すごい！",
   "hasheousUnknown": "不明なタイトル",
   "hasheousMore": "他 {count} 件",
   "hasheousVerifiedIn": "{source} で確認済み",
-  "hasheousNoMatch": "保存データベースに一致するものは見つかりませんでした。",
+  "hasheousNoMatch": "保存データベースに一致するものがありません。",
   "toolsTabCue": "CUE エディター",
-  "toolsTabRenamer": "ROM リネーマー",
+  "toolsTabRenamer": "ROM リネーム",
   "toolsTab1g1r": "1G1R クリーナー",
-  "toolsTabHasher": "ROM ハッシャー",
-  "toolsWatchTitle": "フォルダー監視",
+  "toolsTabHasher": "ROM ハッシュツール",
+  "toolsWatchTitle": "フォルダ監視",
   "toolsArcadeTitle": "アーケード / MAME",
-  "toolsHasherIntro": "CRC32、MD5、SHA-1、SHA-256 を1回のストリーミングパスで計算します。",
-  "toolsHasherDrop": "ここに ROM をドラッグ＆ドロップするか、クリックして参照",
+  "toolsHasherIntro": "CRC32、MD5、SHA-1、SHA-256 を 1 回のストリーム処理で計算します。",
+  "toolsHasherDrop": "ROM をここにドラッグするか、クリックして参照",
   "toolsChooseFile": "ファイルを選択",
   "toolsComputeHashes": "ハッシュを計算",
   "toolsResults": "結果",
@@ -299,81 +299,81 @@
   "toolsFileSize": "ファイルサイズ",
   "toolsIdentifying": "識別中…",
   "toolsIdentifyGame": "ゲームを識別 (Hasheous)",
-  "toolsHasheousHint": "ファイルの SHA-1 を hasheous.org に送信します。設定 → オンライン機能で有効にしてください。",
+  "toolsHasheousHint": "ファイルの SHA-1 を hasheous.org に送信します。設定 → オンライン機能 で有効にしてください。",
   "toolsWatchStopped": "監視を停止しました。",
-  "toolsWatchNeedFolders": "先に入力フォルダーと出力フォルダーの両方を選択してください。",
-  "toolsChooseFolder": "フォルダーを選択…",
-  "toolsWatchIntro": "フォルダーに到着した ROM を自動的に変換します。",
-  "toolsInputFolder": "入力フォルダー",
-  "toolsOutputFolder": "出力フォルダー",
-  "toolsTargetFormat": "変換先フォーマット",
-  "toolsDeleteSource": "変換後にソースを削除",
+  "toolsWatchNeedFolders": "先に入力フォルダと出力フォルダを選択してください。",
+  "toolsChooseFolder": "フォルダを選択…",
+  "toolsWatchIntro": "フォルダに追加された ROM を自動的に変換します。",
+  "toolsInputFolder": "入力フォルダ",
+  "toolsOutputFolder": "出力フォルダ",
+  "toolsTargetFormat": "対象形式",
+  "toolsDeleteSource": "変換後に元ファイルを削除",
   "toolsStopWatching": "監視を停止",
   "toolsStartWatching": "監視を開始",
-  "toolsActive": "アクティブ",
+  "toolsActive": "有効",
   "toolsLiveLog": "ライブログ",
   "toolsNoActivity": "まだアクティビティはありません。",
   "themeSaved": "テーマ「{name}」を保存しました！",
-  "toolsClearCompleted": "完了済みをクリア",
+  "toolsClearCompleted": "完了した項目をクリア",
   "toolsOpenCue": ".cue を開く",
   "toolsSave": "保存",
   "toolsSelectMameDat": "MAME XML / DAT ファイルを選択",
   "toolsNoDatSelected": "DAT が選択されていません",
-  "toolsSelectArcadeRomsFolder": "アーケード ROM フォルダーを選択",
-  "toolsNoFolderSelected": "フォルダーが選択されていません",
+  "toolsSelectArcadeRomsFolder": "アーケード ROM フォルダを選択",
+  "toolsNoFolderSelected": "フォルダが選択されていません",
   "toolsAuditArcadeCollection": "アーケードコレクションを監査",
-  "toolsArcadeIntro": "MAME XML / Logiqx DAT に対してアーケード ROM セットを監査します。チップ CRC、BIOS / 親セットの依存関係、CHD イメージを確認します。",
+  "toolsArcadeIntro": "アーケード ROM セットを MAME XML / Logiqx DAT と照合します — チップの CRC、BIOS / 親の依存関係、CHD イメージを確認します。",
   "toolsArcadeManagerTitle": "アーケード / MAME マネージャー",
   "toolsAuditingCollection": "コレクションを監査中…",
   "toolsAuditFailed": "監査に失敗しました: {error}",
-  "toolsSelectFolder": "フォルダーを選択",
+  "toolsSelectFolder": "フォルダを選択",
   "toolsImportDat": "DAT をインポート",
-  "toolsRomCollectionFolder": "ROM コレクションフォルダー",
+  "toolsRomCollectionFolder": "ROM コレクションフォルダ",
   "toolsDatLibrary": "DAT ライブラリ",
-  "toolsRomFolder": "ROM フォルダー",
+  "toolsRomFolder": "ROM フォルダ",
   "toolsScan": "スキャン",
   "toolsDryRun": "ドライラン",
   "toolsDryRunPreview": "ドライラン / プレビュー",
-  "toolsNoDatsImported": "DAT はまだインポートされていません。No-Intro または Redump の DAT ファイルをインポートしてください。",
+  "toolsNoDatsImported": "DAT がまだインポートされていません。No-Intro または Redump の DAT ファイルをインポートしてください。",
   "toolsRegionPriorityOrder": "リージョン優先順位",
-  "toolsDatImported": "DAT を正常にインポートしました",
+  "toolsDatImported": "DAT をインポートしました",
   "toolsImportFailed": "インポートに失敗しました: {error}",
   "toolsScanning": "スキャン中...",
   "toolsScanFailed": "スキャンに失敗しました: {error}",
   "toolsSimulating": "シミュレーション中...",
-  "toolsRenaming": "名前変更中...",
-  "toolsFilesWouldBeRenamed": "{count} ファイルが名前変更されます (ドライラン)",
-  "toolsFilesRenamed": "{count} ファイルを正常に名前変更しました",
+  "toolsRenaming": "名前を変更中...",
+  "toolsFilesWouldBeRenamed": "{count} 個のファイルが名前変更されます（ドライラン）",
+  "toolsFilesRenamed": "{count} 個のファイルの名前を変更しました",
   "toolsRenameFailed": "名前変更に失敗しました: {error}",
   "toolsPreviewRename": "名前変更をプレビュー",
-  "toolsRename": "名前変更",
+  "toolsRename": "名前を変更",
   "toolsResultsSummary": "結果: {matched} 件一致 · {unmatched} 件不一致",
   "toolsMissingChdDisks": "不足している CHD ディスク",
-  "toolsRequiredChdImage": "必須の CHD イメージ",
+  "toolsRequiredChdImage": "必要な CHD イメージ",
   "settingsPerformance": "パフォーマンス",
-  "settingsSimdMode": "SIMDモード（Turbo CHD）",
-  "settingsSimdModeSub": "SIMD最適化されたchdmanビルドでCHDの作成と抽出を高速化します。",
-  "settingsSimdModeInfoTooltip": "SIMDモードについて",
-  "settingsSimdModeInfoBody": "SIMDモードはx86_64上で別個のchdman-simdビルドを使用します。次のCHDハンクを展開しながら現在のハンクをハッシュ化するトリプルバッファパイプライン、実行時ディスパッチのAVX2およびSHA-NIハッシュ、zlib-ng inflate、FLAC/LZMAの調整を追加します。CHDの作成と抽出は通常約~3x高速になり、.chd出力はバイト単位で同一のままです。AVX2やSHA-NIを搭載しないCPUは最適化されたSSE2コードパスを自動的に使用します。ARM64では、またはchdman-simdがインストールされていない場合、OpenROMは自動的に標準のchdmanバイナリにフォールバックします。",
+  "settingsSimdMode": "SIMD モード (Turbo CHD)",
+  "settingsSimdModeSub": "SIMD 最適化された chdman ビルドで CHD の作成と抽出を高速化します。",
+  "settingsSimdModeInfoTooltip": "SIMD モードについて",
+  "settingsSimdModeInfoBody": "SIMD モードは x86_64 で別の chdman-simd ビルドを使用します。次の CHD ブロックを展開しながら現在のブロックをハッシュするトリプルバッファパイプライン、実行時ディスパッチの AVX2 と SHA-NI ハッシュ、zlib-ng の inflate、FLAC/LZMA のチューニングを追加します。CHD の作成と抽出は通常最大 ~3x 高速になり、.chd 出力はバイト単位で同一のままです。AVX2 や SHA-NI がない CPU は自動的に最適化された SSE2 パスを使用します。ARM64 の場合、または chdman-simd がインストールされていない場合、OpenROM は自動的に標準の chdman にフォールバックします。",
   "pluginRunAction": "実行",
   "pluginRunning": "実行中...",
   "pluginRunSuccess": "{name} が正常に完了しました",
-  "pluginRunFailed": "プラグインの操作に失敗しました: {error}",
-  "pluginTrustVerified": "確認済みの発行者",
+  "pluginRunFailed": "プラグインのアクションに失敗しました: {error}",
+  "pluginTrustVerified": "認証済み発行者",
   "pluginTrustScript": "スクリプトプラグイン — このデバイスでコードを実行します",
-  "pluginTrustUnverified": "未確認の発行者",
+  "pluginTrustUnverified": "未認証の発行者",
   "pluginUiTitle": "プラグイン",
-  "pluginUiDescription": "フィールドを入力して操作を実行してください。",
+  "pluginUiDescription": "フィールドを入力してアクションを実行します。",
   "pluginUiSelectFile": "ファイルを選択",
   "pluginUiSelectFiles": "ファイルを選択",
   "pluginUiSaveFile": "出力ファイルを選択",
-  "pluginUiSelectFolder": "フォルダーを選択",
-  "pluginUiOutputDir": "出力フォルダー",
+  "pluginUiSelectFolder": "フォルダを選択",
+  "pluginUiOutputDir": "出力フォルダ",
   "pluginUiChooseOption": "オプションを選択",
   "pluginUiRequired": "必須",
-  "pluginUiRun": "操作を実行",
-  "pluginUiNoUi": "このプラグインには UI がありません。",
-  "pluginUiRequiredFields": "必須フィールドを入力してください。",
+  "pluginUiRun": "アクションを実行",
+  "pluginUiNoUi": "このプラグインは UI を提供しません。",
+  "pluginUiRequiredFields": "先に必須フィールドを入力してください。",
   "pluginUiLog": "出力",
   "pluginUiExitCode": "終了コード: {code}",
   "pluginUiScriptWarning": "このプラグインは OpenROM のサンドボックス外でスクリプトを実行します。信頼できるプラグインのみ実行してください。",
@@ -381,17 +381,17 @@
   "patcherOutputNaming": "出力名",
   "patcherNamingSuffix": "接尾辞 (_patched)",
   "patcherNamingPatched": "(patched)",
-  "patcherNamingPatch": "パッチファイル名",
+  "patcherNamingPatch": "パッチのファイル名",
   "patcherArchiveRom": "アーカイブ — ROM はその場でパッチされます",
-  "patcherBatchBuild": "バッチ作成",
-  "patcherBatchHint": "変更済み ROM ごとに 1 つのパッチを作成",
-  "patcherBatchModified": "変更済み ROM",
+  "patcherBatchBuild": "バッチビルド",
+  "patcherBatchHint": "変更した ROM ごとに 1 つのパッチを作成",
+  "patcherBatchModified": "変更された ROM",
   "patcherBatchAddFiles": "ファイルを追加",
-  "patcherBatchEmpty": "変更済み ROM はまだ追加されていません。",
-  "patcherBatchOutputDir": "出力フォルダー",
-  "patcherBatchRun": "パッチを作成",
+  "patcherBatchEmpty": "変更された ROM はまだ追加されていません。",
+  "patcherBatchOutputDir": "出力フォルダ",
+  "patcherBatchRun": "パッチをビルド",
   "patcherBatchResults": "バッチ結果",
-  "patcherBatchSummary": "作成: {built} • 失敗: {failed}",
+  "patcherBatchSummary": "成功: {built} • 失敗: {failed}",
   "patcherAutoDetected": "auto-detected",
   "patcherSspWarning": "SSP patches modify the BIN file directly. Make a backup copy before patching!",
   "patcherOriginalRom": "Original ROM (Source)",
@@ -407,50 +407,50 @@
   "presetNoneDesc": "設定で選択した形式を使用します。",
   "presetAuto": "自動（コンソールごとに最適）",
   "presetPcsx2": "PCSX2 (PS2)",
-  "presetPcsx2Desc": "PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.",
+  "presetPcsx2Desc": "PS2 ディスクイメージ -> DVD モードの CHD。ゲームごとに 1 ファイルで、PCSX2 で素早く閲覧できます。",
   "presetDuckstation": "DuckStation (PS1)",
-  "presetDuckstationDesc": "PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.",
+  "presetDuckstationDesc": "PS1 ディスクイメージ -> CD モードの CHD。マルチディスクゲームには M3U プレイリストが付きます。",
   "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
-  "presetPpssppDesc": "PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.",
+  "presetPpssppDesc": "PSP ISO -> PPSSPP と PS Vita Adrenaline 用の 2048 バイトブロックの CSO。",
   "presetDolphin": "Dolphin (GameCube / Wii)",
-  "presetDolphinDesc": "GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.",
+  "presetDolphinDesc": "GameCube と Wii のイメージ -> RVZ (zstd:5)。ISO より小さく、読み込みも高速です。",
   "presetEmudeck": "EmuDeck",
-  "presetEmudeckDesc": "Best format per console, copied into EmuDeck/ES-DE folders.",
+  "presetEmudeckDesc": "コンソールごとの最適な形式で、EmuDeck/ES-DE フォルダにコピーします。",
   "presetRetrodeck": "RetroDECK",
-  "presetRetrodeckDesc": "Best format per console, copied into RetroDECK folders.",
+  "presetRetrodeckDesc": "コンソールごとの最適な形式で、RetroDECK フォルダにコピーします。",
   "presetBatocera": "Batocera",
-  "presetBatoceraDesc": "Best format per console, copied into Batocera folders.",
+  "presetBatoceraDesc": "コンソールごとの最適な形式で、Batocera フォルダにコピーします。",
   "deleteSourceAfterConversion": "変換後に元ファイルを削除",
-  "settingsDeleteSourceSub": "Only after a successful integrity check.",
-  "settingsDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
-  "syncTitle": "携帯機シンク",
-  "syncIntro": "Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.",
-  "syncSourceFolder": "ソースフォルダ",
-  "syncTargetFolder": "ターゲットフォルダ（SDカード）",
+  "settingsDeleteSourceSub": "整合性チェックに成功した場合のみ。",
+  "settingsDeleteSourceWarning": "警告: 元ファイルは完全に削除されます。バックアップを保持してください。",
+  "syncTitle": "携帯機への同期",
+  "syncIntro": "不足しているゲームだけを変換して SD カードや携帯機にコピーします。既存の対象ファイルはスキップされます。",
+  "syncSourceFolder": "元フォルダ",
+  "syncTargetFolder": "対象フォルダ（SD カード）",
   "syncFrontend": "フォルダ構成",
   "syncPreset": "プリセット",
-  "syncFrontendNone": "Flat (no console folders)",
+  "syncFrontendNone": "フラット（コンソール別フォルダなし）",
   "syncFrontendEsde": "ES-DE",
   "syncFrontendOnion": "OnionOS",
-  "syncRaPreferred": "RetroAchievements対応版を優先",
-  "syncRaPreferredSub": "When duplicate titles exist, keep the edition RA recognises.",
+  "syncRaPreferred": "RetroAchievements 版を優先",
+  "syncRaPreferredSub": "重複したタイトルがある場合は、RA が認識する版を保持します。",
   "syncVerifyAfter": "変換後に検証",
-  "syncVerifyAfterSub": "Checks CHD/nintool output and CSO data before finishing.",
-  "syncDeleteSource": "シンク後に元ファイルを削除",
-  "syncDeleteSourceSub": "Only after a successful integrity check.",
-  "syncDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
+  "syncVerifyAfterSub": "完了前に CHD/nintool の出力と CSO データを確認します。",
+  "syncDeleteSource": "同期後に元ファイルを削除",
+  "syncDeleteSourceSub": "整合性チェックに成功した場合のみ。",
+  "syncDeleteSourceWarning": "警告: 元ファイルは完全に削除されます。バックアップを保持してください。",
   "syncEstimate": "見積もり",
-  "syncStart": "シンク開始",
-  "syncChooseFolders": "Choose a source folder and a target folder.",
-  "syncPlanTitle": "シンク計画",
-  "syncPlanScanned": "Files scanned: {count}",
-  "syncPlanRequired": "Required: {required} - Free: {free}",
-  "syncNotEnoughSpace": "ターゲットの空き容量が不足しています。",
-  "syncPlanResult": "Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}",
-  "syncLastPlan": "Last estimate",
-  "syncDeleteConfirmTitle": "Delete source files?",
-  "syncDeleteConfirmBody": "Source files are deleted only after each output passes verification. This cannot be undone.",
-  "syncDeleteConfirmAction": "Delete sources",
+  "syncStart": "同期を開始",
+  "syncChooseFolders": "元フォルダと対象フォルダを選択してください。",
+  "syncPlanTitle": "同期プラン",
+  "syncPlanScanned": "スキャンしたファイル: {count}",
+  "syncPlanRequired": "必要: {required} - 空き: {free}",
+  "syncNotEnoughSpace": "対象の空き容量が不足しています。",
+  "syncPlanResult": "変換: {converted} - コピー: {copied} - スキップ: {skipped} - 失敗: {failed}",
+  "syncLastPlan": "前回の見積もり",
+  "syncDeleteConfirmTitle": "元ファイルを削除しますか？",
+  "syncDeleteConfirmBody": "元ファイルは各出力が検証に合格した後にのみ削除されます。この操作は元に戻せません。",
+  "syncDeleteConfirmAction": "元ファイルを削除",
   "cancel": "キャンセル",
   "close": "閉じる",
   "@syncPlanScanned": {
@@ -483,6 +483,325 @@
       },
       "failed": {
         "type": "String"
+      }
+    }
+  },
+  "@convertButtonWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@compressorButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@m3uSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@cueGeneratorSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@binMergerDetected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@binMergerSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@headerRemoverSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@raHashFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
       }
     }
   }

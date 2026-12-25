@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://m5devs.github.io/OpenROM/sitemap.xml
+Sitemap: https://openrom.dpdns.org/sitemap-index.xml

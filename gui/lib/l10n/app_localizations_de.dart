@@ -12,109 +12,111 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'OpenROM';
 
   @override
-  String get appSubtitle => 'Universal ROM Conversion Suite';
+  String get appSubtitle => 'Universelle ROM-Konvertierungssuite';
 
   @override
-  String get convertButton => 'Convert';
+  String get convertButton => 'Konvertieren';
 
   @override
   String convertButtonWithCount(int count) {
-    return 'Convert ($count Files)';
+    return 'Konvertieren ($count Dateien)';
   }
 
   @override
-  String get dropZoneHint => 'Drag & Drop ROM files here';
+  String get dropZoneHint => 'ROM-Dateien hierher ziehen';
 
   @override
-  String get dropZoneSubHint => 'or Click to browse';
+  String get dropZoneSubHint => 'oder zum Durchsuchen klicken';
 
   @override
-  String get settingsTitle => 'Conversion Settings';
+  String get settingsTitle => 'Konvertierungseinstellungen';
 
   @override
-  String get outputFormat => 'Output Format';
+  String get outputFormat => 'Ausgabeformat';
 
   @override
-  String get compressionLevel => 'Compression Level';
+  String get compressionLevel => 'Komprimierungsstufe';
 
   @override
   String get compressionNormal => 'Normal';
 
   @override
-  String get compressionHigh => 'High';
+  String get compressionHigh => 'Hoch';
 
   @override
-  String get compressionMax => 'Max';
+  String get compressionMax => 'Maximal';
 
   @override
-  String get postProcessing => 'Post-Processing';
+  String get postProcessing => 'Nachbearbeitung';
 
   @override
-  String get verifyAfterConversion => 'Verify after conversion';
+  String get verifyAfterConversion => 'Nach der Konvertierung prüfen';
 
   @override
-  String get outputDestination => 'Output Destination';
+  String get outputDestination => 'Ausgabeziel';
 
   @override
-  String get browse => 'Browse';
+  String get browse => 'Durchsuchen';
 
   @override
-  String get statusWaiting => 'Waiting...';
+  String get statusWaiting => 'Warten...';
 
   @override
-  String get statusConverting => 'Converting...';
+  String get statusConverting => 'Konvertierung läuft...';
 
   @override
-  String get statusDone => 'Done';
+  String get statusDone => 'Fertig';
 
   @override
-  String get statusFailed => 'Failed';
+  String get statusFailed => 'Fehlgeschlagen';
 
   @override
-  String get settingsScreen => 'Settings';
+  String get settingsScreen => 'Einstellungen';
 
   @override
-  String get aboutScreen => 'About';
+  String get aboutScreen => 'Info';
 
   @override
-  String get themeScreen => 'Themes';
+  String get themeScreen => 'Designs';
 
   @override
-  String get errorCoreNotFound =>
-      'openrom-core is missing from the app folder.';
+  String get errorCoreNotFound => 'openrom-core fehlt im App-Ordner.';
 
   @override
   String get errorUnsupportedFormat =>
-      'This file format cannot be converted with the selected output.';
+      'Dieses Dateiformat kann nicht in das gewählte Ausgabeformat konvertiert werden.';
 
   @override
   String get errorDiskSpace =>
-      'Not enough free space to complete this conversion.';
+      'Nicht genügend freier Speicherplatz für diese Konvertierung.';
 
   @override
   String get errorToolFailed =>
-      'The conversion tool (chdman/maxcso) exited unexpectedly.';
+      'Das Konvertierungstool (chdman/maxcso) wurde unerwartet beendet.';
 
   @override
-  String get errorConversionFailed => 'Conversion stopped before completing.';
+  String get errorConversionFailed =>
+      'Die Konvertierung wurde vor dem Abschluss abgebrochen.';
 
   @override
-  String get errorFileNotFound => 'The input file was moved or deleted.';
+  String get errorFileNotFound =>
+      'Die Eingabedatei wurde verschoben oder gelöscht.';
 
   @override
   String get errorOutputDirNotFound =>
-      'The selected output folder no longer exists.';
+      'Der gewählte Ausgabeordner existiert nicht mehr.';
 
   @override
   String get errorPermissionDenied =>
-      'OpenROM can\'t write to the output folder.';
+      'OpenROM kann nicht in den Ausgabeordner schreiben.';
 
   @override
   String get errorCorruptedFile =>
-      'The file appears to be corrupted or is 0 bytes.';
+      'Die Datei scheint beschädigt zu sein oder ist 0 Byte groß.';
 
   @override
-  String get errorUnknown => 'Something went wrong. This might be a bug.';
+  String get errorUnknown =>
+      'Etwas ist schiefgelaufen. Möglicherweise ein Fehler im Programm.';
 
   @override
   String get errorDetailsLabel => 'Details';
@@ -124,61 +126,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorSandboxPermission =>
-      'OpenROM kann diesen Pfad in der Flatpak-Sandbox nicht lesen. Erlauben Sie den Zugriff auf diesen Ordner in Flatseal und versuchen Sie es erneut.';
+      'OpenROM kann diesen Pfad in der Flatpak-Sandbox nicht lesen. Zugriff auf diesen Ordner in Flatseal erteilen und erneut versuchen.';
 
   @override
   String get errorSandboxPermissionActionLabel => 'Flatseal öffnen';
 
   @override
-  String get retryButton => 'Retry';
+  String get retryButton => 'Wiederholen';
 
   @override
-  String get closeButton => 'Close';
+  String get closeButton => 'Schließen';
 
   @override
-  String get reportBugButton => 'Report Bug';
+  String get reportBugButton => 'Fehler melden';
 
   @override
-  String get clearQueue => 'Clear Queue';
+  String get clearQueue => 'Warteschlange leeren';
 
   @override
-  String get removeFile => 'Remove';
+  String get removeFile => 'Entfernen';
 
   @override
-  String get openOutputFolder => 'Open Output Folder';
+  String get openOutputFolder => 'Ausgabeordner öffnen';
 
   @override
-  String get patcherTitle => 'ROM Patcher';
+  String get patcherTitle => 'ROM-Patcher';
 
   @override
-  String get patcherRomFile => 'ROM File';
+  String get patcherRomFile => 'ROM-Datei';
 
   @override
-  String get patcherPatchFile => 'Patch File';
+  String get patcherPatchFile => 'Patch-Datei';
 
   @override
-  String get patcherOutputFile => 'Output File';
+  String get patcherOutputFile => 'Ausgabedatei';
 
   @override
-  String get patcherSameFolder => 'Same folder as ROM';
+  String get patcherSameFolder => 'Gleicher Ordner wie ROM';
 
   @override
-  String get patcherIgnoreChecksum => 'Ignore checksum errors';
+  String get patcherIgnoreChecksum => 'Prüfsummenfehler ignorieren';
 
   @override
-  String get patcherApplyButton => 'Apply Patch';
+  String get patcherApplyButton => 'Patch anwenden';
 
   @override
-  String get patcherSuccess => 'Patched successfully!';
+  String get patcherSuccess => 'Erfolgreich gepatcht!';
 
   @override
   String get patcherFormat => 'Format';
 
   @override
-  String get patcherChecksumPassed => 'passed';
+  String get patcherChecksumPassed => 'bestanden';
 
   @override
-  String get patcherChecksumSkipped => 'skipped';
+  String get patcherChecksumSkipped => 'übersprungen';
 
   @override
   String get patcherQueueTab => 'Patch-Warteschlange';
@@ -188,7 +190,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get patcherQueueEmpty =>
-      'Füge Patches hinzu, um sie der Reihe nach anzuwenden.';
+      'Patches hinzufügen, um sie der Reihe nach anzuwenden.';
 
   @override
   String get patcherQueueApplyButton => 'Warteschlange anwenden';
@@ -208,31 +210,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get patcherQueueMoveDown => 'Nach unten';
 
   @override
-  String get patcherQueueOverwrite => 'Quell-ROM überschreiben';
+  String get patcherQueueOverwrite => 'Ursprüngliche ROM überschreiben';
 
   @override
-  String get patcherDropHint => 'Drop ROM + Patch files here';
+  String get patcherDropHint => 'ROM- und Patch-Dateien hierher ziehen';
 
   @override
-  String get toolsTitle => 'Tools';
+  String get toolsTitle => 'Werkzeuge';
 
   @override
-  String get compressorTitle => 'ROM Compressor';
+  String get compressorTitle => 'ROM-Kompressor';
 
   @override
-  String get compressorAddFiles => 'Add Files';
+  String get compressorAddFiles => 'Dateien hinzufügen';
 
   @override
-  String get compressorAddFolder => 'Add Folder';
+  String get compressorAddFolder => 'Ordner hinzufügen';
 
   @override
-  String get compressorOutputFormat => 'Output Format';
+  String get compressorOutputFormat => 'Ausgabeformat';
 
   @override
-  String get compressorLevel => 'Compression Level';
+  String get compressorLevel => 'Komprimierungsstufe';
 
   @override
-  String get compressorLevelFast => 'Fast';
+  String get compressorLevelFast => 'Schnell';
 
   @override
   String get compressorLevelNormal => 'Normal';
@@ -241,177 +243,179 @@ class AppLocalizationsDe extends AppLocalizations {
   String get compressorLevelUltra => 'Ultra';
 
   @override
-  String get compressorDeleteSource => 'Delete source after done';
+  String get compressorDeleteSource => 'Quelle nach Abschluss löschen';
 
   @override
-  String get compressorSameFolder => 'Same folder as source';
+  String get compressorSameFolder => 'Gleicher Ordner wie Quelle';
 
   @override
   String compressorButton(int count) {
-    return 'Compress ($count Files)';
+    return 'Komprimieren ($count Dateien)';
   }
 
   @override
-  String get compressorSkipped => 'Skipped (already compressed)';
+  String get compressorSkipped => 'Übersprungen (bereits komprimiert)';
 
   @override
-  String get m3uTitle => 'M3U Generator';
+  String get m3uTitle => 'M3U-Generator';
 
   @override
-  String get m3uDropHint => 'Drop disc files here';
+  String get m3uDropHint => 'Disc-Dateien hierher ziehen';
 
   @override
-  String get m3uOutputLabel => 'Output folder';
+  String get m3uOutputLabel => 'Ausgabeordner';
 
   @override
-  String get m3uButton => 'Generate M3U';
+  String get m3uButton => 'M3U erzeugen';
 
   @override
   String m3uSuccess(String filename) {
-    return 'Created: $filename';
+    return 'Erstellt: $filename';
   }
 
   @override
-  String get cueGeneratorTitle => 'CUE Generator';
+  String get cueGeneratorTitle => 'CUE-Generator';
 
   @override
-  String get cueGeneratorBinFile => 'BIN File';
+  String get cueGeneratorBinFile => 'BIN-Datei';
 
   @override
-  String get cueGeneratorDetectedMode => 'Detected mode';
+  String get cueGeneratorDetectedMode => 'Erkannter Modus';
 
   @override
-  String get cueGeneratorButton => 'Generate CUE';
+  String get cueGeneratorButton => 'CUE erzeugen';
 
   @override
   String cueGeneratorSuccess(String filename) {
-    return 'Created: $filename';
+    return 'Erstellt: $filename';
   }
 
   @override
-  String get binMergerTitle => 'BIN Merger';
+  String get binMergerTitle => 'BIN-Zusammenführung';
 
   @override
-  String get binMergerCueFile => 'CUE File (multi-track)';
+  String get binMergerCueFile => 'CUE-Datei (mehrspurig)';
 
   @override
   String binMergerDetected(int count) {
-    return 'Detected: $count BIN files';
+    return 'Erkannt: $count BIN-Dateien';
   }
 
   @override
-  String get binMergerButton => 'Merge BINs';
+  String get binMergerButton => 'BINs zusammenführen';
 
   @override
   String binMergerSuccess(String filename) {
-    return 'Merged: $filename';
+    return 'Zusammengeführt: $filename';
   }
 
   @override
-  String get headerRemoverTitle => 'Header Remover';
+  String get headerRemoverTitle => 'Header-Entferner';
 
   @override
   String get headerRemoverSystem => 'System';
 
   @override
-  String get headerRemoverFound => 'Header Found';
+  String get headerRemoverFound => 'Header gefunden';
 
   @override
-  String get headerRemoverNotFound => 'No Header Found';
+  String get headerRemoverNotFound => 'Kein Header gefunden';
 
   @override
-  String get headerRemoverConfidence => 'Confidence';
+  String get headerRemoverConfidence => 'Konfidenz';
 
   @override
-  String get headerRemoverBackup => 'Keep backup (.bak)';
+  String get headerRemoverBackup => 'Backup behalten (.bak)';
 
   @override
-  String get headerRemoverButton => 'Remove Header';
+  String get headerRemoverButton => 'Header entfernen';
 
   @override
   String headerRemoverSuccess(String filename) {
-    return 'Clean ROM: $filename';
+    return 'Saubere ROM: $filename';
   }
 
   @override
-  String get headerRemoverNoHeader => 'No copier header detected.';
+  String get headerRemoverNoHeader => 'Kein Copier-Header erkannt.';
 
   @override
-  String get onlineFeaturesSection => 'Online Features';
+  String get onlineFeaturesSection => 'Online-Funktionen';
 
   @override
   String get onlineFeaturesSub =>
-      'All features are opt-in. No data is collected without your consent.';
+      'Alle Funktionen sind optional. Ohne Zustimmung werden keine Daten erfasst.';
 
   @override
-  String get autoUpdateTitle => 'Check for updates automatically';
+  String get autoUpdateTitle => 'Updates automatisch prüfen';
 
   @override
-  String get autoUpdateSub => 'Checks GitHub on startup for a newer version';
+  String get autoUpdateSub =>
+      'Prüft beim Start auf GitHub auf eine neuere Version';
 
   @override
-  String get autoUpdateCheckNow => 'Check now';
+  String get autoUpdateCheckNow => 'Jetzt prüfen';
 
   @override
   String autoUpdateUpToDate(String version) {
-    return 'You\'re up to date ($version)';
+    return 'Auf dem neuesten Stand ($version)';
   }
 
   @override
   String autoUpdateAvailable(String version) {
-    return 'Update available: v$version';
+    return 'Update verfügbar: v$version';
   }
 
   @override
-  String get autoUpdateDownload => 'Download';
+  String get autoUpdateDownload => 'Herunterladen';
 
   @override
   String get raSection => 'RetroAchievements';
 
   @override
-  String get raEnabledTitle => 'Enable RetroAchievements hash check';
+  String get raEnabledTitle => 'RetroAchievements-Hash-Prüfung aktivieren';
 
   @override
-  String get raEnabledSub => 'Checks if your ROM is supported before loading';
+  String get raEnabledSub => 'Prüft vor dem Laden, ob die ROM unterstützt wird';
 
   @override
-  String get raUsername => 'Username';
+  String get raUsername => 'Benutzername';
 
   @override
-  String get raApiKey => 'API Key';
+  String get raApiKey => 'API-Schlüssel';
 
   @override
-  String get raApiKeyHint => 'Get your key at retroachievements.org/settings';
+  String get raApiKeyHint =>
+      'Schlüssel unter retroachievements.org/settings abrufen';
 
   @override
-  String get raHashChecking => 'Checking hash...';
+  String get raHashChecking => 'Hash wird geprüft...';
 
   @override
   String raHashFound(String title, int count) {
-    return '✅ Supported — $title ($count achievements)';
+    return '✅ Unterstützt — $title ($count Erfolge)';
   }
 
   @override
-  String get raHashNotFound => '⚠️ Not found on RetroAchievements';
+  String get raHashNotFound => '⚠️ Nicht bei RetroAchievements gefunden';
 
   @override
-  String get raSaveCredentials => 'Save';
+  String get raSaveCredentials => 'Speichern';
 
   @override
   String get navPatch => 'Patch';
 
   @override
-  String get navTools => 'Tools';
+  String get navTools => 'Werkzeuge';
 
   @override
   String get navPlugins => 'Plugins';
 
   @override
-  String get mediaTypeTitle => 'Unrecognized Media Type';
+  String get mediaTypeTitle => 'Unbekannter Medientyp';
 
   @override
   String mediaTypeBody(String file) {
-    return 'Unrecognized Media Type: Is this game a CD or DVD?\n\nFile: $file';
+    return 'Unbekannter Medientyp: Ist dieses Spiel eine CD oder DVD?\n\nDatei: $file';
   }
 
   @override
@@ -421,94 +425,94 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mediaDvd => 'DVD';
 
   @override
-  String get commonCancel => 'Cancel';
+  String get commonCancel => 'Abbrechen';
 
   @override
   String get commonOk => 'OK';
 
   @override
-  String get commonAdd => 'Add';
+  String get commonAdd => 'Hinzufügen';
 
   @override
-  String get commonDone => 'Done';
+  String get commonDone => 'Fertig';
 
   @override
-  String get commonApply => 'Apply';
+  String get commonApply => 'Anwenden';
 
   @override
-  String get commonRemove => 'Remove';
+  String get commonRemove => 'Entfernen';
 
   @override
-  String get commonInstall => 'Install';
+  String get commonInstall => 'Installieren';
 
   @override
-  String get pluginsTabInstalled => 'Installed Plugins 📦';
+  String get pluginsTabInstalled => 'Installierte Plugins 📦';
 
   @override
-  String get pluginsTabStore => 'Plugin Store 🌐🛒';
+  String get pluginsTabStore => 'Plugin-Store 🌐🛒';
 
   @override
-  String get pluginsTabStudio => 'Create / Studio 🛠️';
+  String get pluginsTabStudio => 'Erstellen / Studio 🛠️';
 
   @override
-  String get pluginsDropTitle => 'Drag & Drop .orplug Archive Here';
+  String get pluginsDropTitle => '.orplug-Archiv hierher ziehen';
 
   @override
   String get pluginsDropSubtitle =>
-      'Install custom ROM tools, extensions, and formats';
+      'Eigene ROM-Tools, Erweiterungen und Formate installieren';
 
   @override
-  String get pluginsBrowse => 'Browse .orplug File';
+  String get pluginsBrowse => '.orplug-Datei auswählen';
 
   @override
   String pluginsInstalledHeading(int count) {
-    return 'Installed Plugins ($count)';
+    return 'Installierte Plugins ($count)';
   }
 
   @override
-  String get pluginsEmptyTitle => 'No Plugins Installed Yet';
+  String get pluginsEmptyTitle => 'Noch keine Plugins installiert';
 
   @override
   String get pluginsEmptyBody =>
-      'Drop an .orplug package above or explore community plugins in the Plugin Store.';
+      '.orplug-Paket oben ablegen oder Community-Plugins im Store entdecken.';
 
   @override
-  String get pluginsUninstall => 'Uninstall';
+  String get pluginsUninstall => 'Deinstallieren';
 
   @override
-  String get pluginsUninstallTitle => 'Uninstall Plugin';
+  String get pluginsUninstallTitle => 'Plugin deinstallieren';
 
   @override
   String pluginsUninstallBody(String name, String id) {
-    return 'Are you sure you want to uninstall \"$name\" ($id)?';
+    return '\"$name\" ($id) wirklich deinstallieren?';
   }
 
   @override
-  String get pluginsInstallFailed => 'Install failed';
+  String get pluginsInstallFailed => 'Installation fehlgeschlagen';
 
   @override
   String pluginsAlreadyInstalled(String name) {
-    return '$name is already installed';
+    return '$name ist bereits installiert';
   }
 
   @override
   String pluginsInstalledToast(String name) {
-    return '$name installed';
+    return '$name installiert';
   }
 
   @override
-  String get storeTitle => 'Plugin Marketplace';
+  String get storeTitle => 'Plugin-Marktplatz';
 
   @override
-  String get storeRefresh => 'Refresh catalogue';
+  String get storeRefresh => 'Katalog aktualisieren';
 
   @override
   String get storeSubtitleLive =>
-      'Official and community plugins, served live from the store.';
+      'Offizielle und Community-Plugins, live aus dem Store.';
 
   @override
   String get storeSubtitleCached =>
-      'Showing the last cached catalogue. Reconnect to refresh.';
+      'Letzter zwischengespeicherter Katalog. Zum Aktualisieren neu verbinden.';
 
   @override
   String get storeBadgeLive => 'Live';
@@ -517,52 +521,54 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storeBadgeOffline => 'Offline';
 
   @override
-  String get storeSearchHint => 'Search plugins, publishers, routes…';
+  String get storeSearchHint => 'Plugins, Herausgeber, Routen suchen…';
 
   @override
-  String get storeAll => 'All';
+  String get storeAll => 'Alle';
 
   @override
-  String get storeOfflineTitle => 'ROMéo is offline';
+  String get storeOfflineTitle => 'ROMéo ist offline';
 
   @override
-  String get storeEmptyTitle => 'No plugins published yet';
+  String get storeEmptyTitle => 'Noch keine Plugins veröffentlicht';
 
   @override
-  String get storeNoMatchTitle => 'No plugins match your filters';
+  String get storeNoMatchTitle => 'Keine Plugins passen zu den Filtern';
 
   @override
   String get storeOfflineBody =>
-      'The store could not be reached and no cached copy exists. Check your connection and refresh.';
+      'Der Store ist nicht erreichbar und es gibt keine Kopie im Cache. Verbindung prüfen und aktualisieren.';
 
   @override
-  String get storeEmptyBody => 'Check back soon — new plugins land often.';
+  String get storeEmptyBody =>
+      'Schau bald wieder vorbei — neue Plugins erscheinen regelmäßig.';
 
   @override
-  String get storeNoMatchBody => 'Try a different search term or category.';
+  String get storeNoMatchBody =>
+      'Anderen Suchbegriff oder eine andere Kategorie versuchen.';
 
   @override
-  String get storeVerifiedPublisher => 'Verified publisher';
+  String get storeVerifiedPublisher => 'Verifizierter Herausgeber';
 
   @override
-  String get storeInstalled => 'Installed';
+  String get storeInstalled => 'Installiert';
 
   @override
   String storeByPublisher(String name) {
-    return 'by $name';
+    return 'von $name';
   }
 
   @override
   String storeCoreMin(String version) {
-    return 'core ≥ $version';
+    return 'Core ≥ $version';
   }
 
   @override
-  String get deepLinkTitle => 'Install plugin from link?';
+  String get deepLinkTitle => 'Plugin aus Link installieren?';
 
   @override
   String get deepLinkBody =>
-      'An openrom:// link wants to install a plugin. Review it before continuing.';
+      'Ein openrom://-Link möchte ein Plugin installieren. Vor dem Fortfahren prüfen.';
 
   @override
   String get deepLinkPlugin => 'Plugin';
@@ -574,346 +580,347 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deepLinkVersion => 'Version';
 
   @override
-  String get deepLinkPublisher => 'Publisher';
+  String get deepLinkPublisher => 'Herausgeber';
 
   @override
-  String get deepLinkCategory => 'Category';
+  String get deepLinkCategory => 'Kategorie';
 
   @override
-  String get deepLinkRequiresCore => 'Requires core';
+  String get deepLinkRequiresCore => 'Benötigt Core';
 
   @override
   String get deepLinkVerified =>
-      'The download is verified against the published SHA-256 before installation.';
+      'Der Download wird vor der Installation gegen das veröffentlichte SHA-256 geprüft.';
 
   @override
-  String get deepLinkNotFoundTitle => 'Plugin not found';
+  String get deepLinkNotFoundTitle => 'Plugin nicht gefunden';
 
   @override
   String deepLinkNotFoundBody(String id) {
-    return 'No plugin with the id \"$id\" was found in the store catalogue.';
+    return 'Im Store-Katalog wurde kein Plugin mit der ID \"$id\" gefunden.';
   }
 
   @override
-  String get studioTitle => 'Visual .orplug Builder Studio';
+  String get studioTitle => 'Visuelles .orplug-Builder-Studio';
 
   @override
   String get studioIntro =>
-      'Start a new plugin or open an existing project folder.';
+      'Neues Plugin starten oder einen vorhandenen Projektordner öffnen.';
 
   @override
-  String get studioNew => 'New';
+  String get studioNew => 'Neu';
 
   @override
-  String get studioOpen => 'Open';
+  String get studioOpen => 'Öffnen';
 
   @override
-  String get studioRescan => 'Rescan project';
+  String get studioRescan => 'Projekt neu einlesen';
 
   @override
-  String get studioIdentity => 'Identity';
+  String get studioIdentity => 'Identität';
 
   @override
-  String get studioPluginId => 'Plugin ID';
+  String get studioPluginId => 'Plugin-ID';
 
   @override
-  String get studioDisplayName => 'Display Name';
+  String get studioDisplayName => 'Anzeigename';
 
   @override
   String get studioVersion => 'Version (SemVer)';
 
   @override
-  String get studioMinCore => 'Min Core Version';
+  String get studioMinCore => 'Minimale Core-Version';
 
   @override
-  String get studioCategory => 'Category';
+  String get studioCategory => 'Kategorie';
 
   @override
-  String get studioPublisher => 'Publisher';
+  String get studioPublisher => 'Herausgeber';
 
   @override
-  String get studioPublisherId => 'Publisher ID';
+  String get studioPublisherId => 'Herausgeber-ID';
 
   @override
-  String get studioPublisherName => 'Publisher Name';
+  String get studioPublisherName => 'Name des Herausgebers';
 
   @override
-  String get studioVerified => 'Verified';
+  String get studioVerified => 'Verifiziert';
 
   @override
   String get studioVerifiedTip =>
-      'Verified publishers get the blue check in the store';
+      'Verifizierte Herausgeber erhalten das blaue Häkchen im Store';
 
   @override
-  String get studioDescriptionRoutes => 'Description & Routes';
+  String get studioDescriptionRoutes => 'Beschreibung & Routen';
 
   @override
-  String get studioDescription => 'Description';
+  String get studioDescription => 'Beschreibung';
 
   @override
-  String get studioRouteHint => 'Add route (e.g. ISO -> WUA)';
+  String get studioRouteHint => 'Route hinzufügen (z. B. ISO -> WUA)';
 
   @override
-  String get studioNoRoutes => 'No routes yet.';
+  String get studioNoRoutes => 'Noch keine Routen.';
 
   @override
-  String get studioBinaries => 'Binaries';
+  String get studioBinaries => 'Binärdateien';
 
   @override
   String get studioBinariesHelp =>
-      'Attach one executable per platform. SHA-256 hashes are computed automatically when you save or build.';
+      'Eine ausführbare Datei pro Plattform anhängen. SHA-256-Hashes werden beim Speichern oder Erstellen automatisch berechnet.';
 
   @override
-  String get studioNotSet => 'not set';
+  String get studioNotSet => 'nicht gesetzt';
 
   @override
-  String get studioReplace => 'Replace';
+  String get studioReplace => 'Ersetzen';
 
   @override
-  String get studioExecutionArgs => 'Execution Arguments';
+  String get studioExecutionArgs => 'Ausführungsargumente';
 
   @override
   String get studioPlaceholders =>
-      'Placeholders: bin (executable) · in (input) · out (output) · outdir (output dir) · cue (cue sheet)';
+      'Platzhalter: bin (Programm) · in (Eingabe) · out (Ausgabe) · outdir (Ausgabeordner) · cue (CUE-Datei)';
 
   @override
-  String get studioArgsTemplate => 'Argument template';
+  String get studioArgsTemplate => 'Argumentvorlage';
 
   @override
-  String get studioBuild => 'Build';
+  String get studioBuild => 'Erstellen';
 
   @override
-  String get studioSaveManifest => 'Save Manifest';
+  String get studioSaveManifest => 'Manifest speichern';
 
   @override
-  String get studioValidate => 'Validate';
+  String get studioValidate => 'Prüfen';
 
   @override
-  String get studioBuildPackage => 'Build .orplug';
+  String get studioBuildPackage => '.orplug erstellen';
 
   @override
   String studioLastBuild(String path, String sha) {
-    return 'Last build: $path · sha256 $sha';
+    return 'Letzter Build: $path · sha256 $sha';
   }
 
   @override
-  String get studioCopyMarketplace => 'Copy marketplace JSON';
+  String get studioCopyMarketplace => 'Marketplace-JSON kopieren';
 
   @override
-  String get studioMarketplaceCopied => 'Marketplace JSON copied';
+  String get studioMarketplaceCopied => 'Marketplace-JSON kopiert';
 
   @override
-  String get studioManifestValid => 'Manifest is valid';
+  String get studioManifestValid => 'Manifest ist gültig';
 
   @override
-  String get studioValidationIssues => 'Validation issues';
+  String get studioValidationIssues => 'Prüfprobleme';
 
   @override
-  String get studioBuiltTitle => 'Built .orplug';
+  String get studioBuiltTitle => '.orplug erstellt';
 
   @override
-  String get studioArchive => 'Archive';
+  String get studioArchive => 'Archiv';
 
   @override
-  String get studioSize => 'Size';
+  String get studioSize => 'Größe';
 
   @override
   String studioSizeBytes(int bytes) {
-    return '$bytes bytes';
+    return '$bytes Byte';
   }
 
   @override
   String get studioMarketplaceEntry =>
-      'Marketplace entry (paste into the store catalogue):';
+      'Marketplace-Eintrag (in den Store-Katalog einfügen):';
 
   @override
-  String get studioCopyJson => 'Copy JSON';
+  String get studioCopyJson => 'JSON kopieren';
 
   @override
-  String get studioNewProjectTitle => 'Select where to create the plugin';
+  String get studioNewProjectTitle => 'Speicherort für das Plugin wählen';
 
   @override
-  String get studioOpenProjectTitle => 'Select a plugin project folder';
+  String get studioOpenProjectTitle => 'Plugin-Projektordner wählen';
 
   @override
-  String get studioDefaultName => 'My Tool';
+  String get studioDefaultName => 'Mein Tool';
 
   @override
-  String get themeEditorTitle => 'Theme Editor';
+  String get themeEditorTitle => 'Design-Editor';
 
   @override
-  String get themeThemeName => 'Theme Name';
+  String get themeThemeName => 'Designname';
 
   @override
-  String get themePickWallpaper => 'Choose a wallpaper (GIF, PNG, JPG or WebP)';
+  String get themePickWallpaper =>
+      'Hintergrundbild wählen (GIF, PNG, JPG oder WebP)';
 
   @override
-  String get themePickDropzone => 'Choose a dropzone illustration (GIF or PNG)';
+  String get themePickDropzone => 'Dropzone-Grafik wählen (GIF oder PNG)';
 
   @override
-  String get themePickFont => 'Choose a UI font (TTF or OTF)';
+  String get themePickFont => 'UI-Schriftart wählen (TTF oder OTF)';
 
   @override
-  String get themeImportSkinBundle => 'Import an .orskin bundle';
+  String get themeImportSkinBundle => '.orskin-Paket importieren';
 
   @override
-  String get themeExportSkinBundle => 'Export .orskin bundle';
+  String get themeExportSkinBundle => '.orskin-Paket exportieren';
 
   @override
-  String get themeImportShort => 'Import .orskin';
+  String get themeImportShort => '.orskin importieren';
 
   @override
-  String get themeExportShort => 'Export .orskin';
+  String get themeExportShort => '.orskin exportieren';
 
   @override
   String themeImportFailed(String error) {
-    return 'Import failed: $error';
+    return 'Import fehlgeschlagen: $error';
   }
 
   @override
   String themeExportFailed(String error) {
-    return 'Export failed: $error';
+    return 'Export fehlgeschlagen: $error';
   }
 
   @override
   String themeImported(String name) {
-    return 'Imported skin \"$name\"';
+    return 'Skin \"$name\" importiert';
   }
 
   @override
   String themeExported(String path) {
-    return 'Exported $path';
+    return 'Exportiert nach $path';
   }
 
   @override
-  String get themePickColor => 'Pick Color';
+  String get themePickColor => 'Farbe wählen';
 
   @override
-  String get themeHue => 'Hue';
+  String get themeHue => 'Farbton';
 
   @override
-  String get themeSaturation => 'Saturation';
+  String get themeSaturation => 'Sättigung';
 
   @override
-  String get themeValue => 'Value';
+  String get themeValue => 'Helligkeit';
 
   @override
-  String get themeColors => 'Colors';
+  String get themeColors => 'Farben';
 
   @override
-  String get themeBackground => 'Background';
+  String get themeBackground => 'Hintergrund';
 
   @override
-  String get themeSurface => 'Surface';
+  String get themeSurface => 'Oberfläche';
 
   @override
-  String get themeAccent => 'Accent';
+  String get themeAccent => 'Akzentfarbe';
 
   @override
-  String get themeTextPrimary => 'Text Primary';
+  String get themeTextPrimary => 'Primärtext';
 
   @override
-  String get themeTextSecondary => 'Text Secondary';
+  String get themeTextSecondary => 'Sekundärtext';
 
   @override
-  String get themeSidebarBg => 'Sidebar Background';
+  String get themeSidebarBg => 'Seitenleisten-Hintergrund';
 
   @override
-  String get themeCardBg => 'Card Background';
+  String get themeCardBg => 'Kartenhintergrund';
 
   @override
-  String get themeTerminalBg => 'Terminal Background';
+  String get themeTerminalBg => 'Terminal-Hintergrund';
 
   @override
-  String get themeTerminalText => 'Terminal Text';
+  String get themeTerminalText => 'Terminaltext';
 
   @override
-  String get themeGeometry => 'Skin Geometry & Wallpaper';
+  String get themeGeometry => 'Skin-Geometrie & Hintergrundbild';
 
   @override
-  String get themeCornerRadius => 'Corner Radius';
+  String get themeCornerRadius => 'Eckenradius';
 
   @override
-  String get themeWallpaperOpacity => 'Wallpaper Opacity';
+  String get themeWallpaperOpacity => 'Deckkraft des Hintergrundbilds';
 
   @override
-  String get themeWallpaperBlur => 'Wallpaper Blur';
+  String get themeWallpaperBlur => 'Weichzeichnen des Hintergrundbilds';
 
   @override
-  String get themeChooseWallpaper => 'Choose Wallpaper';
+  String get themeChooseWallpaper => 'Hintergrundbild wählen';
 
   @override
-  String get themeChooseDropzone => 'Choose Dropzone';
+  String get themeChooseDropzone => 'Dropzone wählen';
 
   @override
-  String get themeChooseFont => 'Choose Font';
+  String get themeChooseFont => 'Schriftart wählen';
 
   @override
-  String get themeSidebarTabs => 'Sidebar Tabs';
+  String get themeSidebarTabs => 'Seitenleisten-Tabs';
 
   @override
   String get themeSidebarTabsHelp =>
-      'Uncheck a tab to hide it from the sidebar and navigation.';
+      'Ein Tab abwählen, um es aus Seitenleiste und Navigation auszublenden.';
 
   @override
-  String get themeSaveTheme => 'Save Theme';
+  String get themeSaveTheme => 'Design speichern';
 
   @override
-  String get themeLivePreview => 'Live Preview';
+  String get themeLivePreview => 'Live-Vorschau';
 
   @override
-  String get settingsLanguage => 'Language';
+  String get settingsLanguage => 'Sprache';
 
   @override
-  String get settingsAudioCodec => 'CD Audio Codec (CHD)';
+  String get settingsAudioCodec => 'CD-Audiocodec (CHD)';
 
   @override
-  String get settingsCodecFlac => 'Lossless (FLAC) - Recommended';
+  String get settingsCodecFlac => 'Verlustfrei (FLAC) – empfohlen';
 
   @override
-  String get settingsCodecVorbis => 'Max Compression (Vorbis)';
+  String get settingsCodecVorbis => 'Maximale Komprimierung (Vorbis)';
 
   @override
   String get settingsVerifySub =>
-      'Runs chdman verify on newly created CHD files';
+      'Führt chdman verify für neu erstellte CHD-Dateien aus';
 
   @override
-  String get settingsSameFolder => 'Same folder as source file';
+  String get settingsSameFolder => 'Gleicher Ordner wie die Quelldatei';
 
   @override
-  String get settingsSelectDir => 'Select directory...';
+  String get settingsSelectDir => 'Verzeichnis wählen...';
 
   @override
   String get settingsThemeSystem => 'System';
 
   @override
-  String get settingsThemeLight => 'Light';
+  String get settingsThemeLight => 'Hell';
 
   @override
-  String get settingsThemeDark => 'Dark';
+  String get settingsThemeDark => 'Dunkel';
 
   @override
-  String get settingsUpdateError => 'Error checking for updates';
+  String get settingsUpdateError => 'Fehler beim Prüfen auf Updates';
 
   @override
-  String get settingsRaSaved => 'RetroAchievements credentials saved';
+  String get settingsRaSaved => 'RetroAchievements-Zugangsdaten gespeichert';
 
   @override
   String get settingsHasheous => 'Hasheous';
 
   @override
-  String get settingsHasheousEnable => 'Enable Hasheous hash lookup';
+  String get settingsHasheousEnable => 'Hasheous-Hash-Suche aktivieren';
 
   @override
   String get settingsHasheousSub =>
-      'Identifies games by transmitting the ROM SHA-1 to hasheous.org. Off by default; only your file hash is sent.';
+      'Identifiziert Spiele, indem der ROM-SHA-1 an hasheous.org übertragen wird. Standardmäßig aus; es wird nur der Datei-Hash gesendet.';
 
   @override
-  String get batchTitle => 'Batch Complete! 🎉';
+  String get batchTitle => 'Stapel abgeschlossen! 🎉';
 
   @override
   String batchSaved(String amount) {
-    return 'You just saved $amount';
+    return 'Insgesamt gespart: $amount';
   }
 
   @override
@@ -921,10 +928,10 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'games',
-      one: 'game',
+      other: 'Spielen',
+      one: 'Spiel',
     );
-    return '($percent reduction) across $count $_temp0!';
+    return '($percent Reduktion) bei $count $_temp0!';
   }
 
   @override
@@ -932,348 +939,353 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'files',
-      one: 'file',
+      other: 'Dateien',
+      one: 'Datei',
     );
-    return 'All $count $_temp0 processed successfully!';
+    return 'Alle $count $_temp0 erfolgreich verarbeitet!';
   }
 
   @override
-  String get batchAwesome => 'Awesome!';
+  String get batchAwesome => 'Super!';
 
   @override
-  String get hasheousUnknown => 'Unknown title';
+  String get hasheousUnknown => 'Unbekannter Titel';
 
   @override
   String hasheousMore(int count) {
-    return '+ $count more';
+    return '+ $count weitere';
   }
 
   @override
   String hasheousVerifiedIn(String source) {
-    return 'Verified in $source';
+    return 'Verifiziert in $source';
   }
 
   @override
-  String get hasheousNoMatch => 'No match found in preservation databases.';
+  String get hasheousNoMatch =>
+      'Kein Treffer in den Erhaltungsdatenbanken gefunden.';
 
   @override
-  String get toolsTabCue => 'CUE Editor';
+  String get toolsTabCue => 'CUE-Editor';
 
   @override
-  String get toolsTabRenamer => 'ROM Renamer';
+  String get toolsTabRenamer => 'ROM-Umbenenner';
 
   @override
-  String get toolsTab1g1r => '1G1R Cleaner';
+  String get toolsTab1g1r => '1G1R-Bereinigung';
 
   @override
-  String get toolsTabHasher => 'ROM Hasher';
+  String get toolsTabHasher => 'ROM-Hash-Tool';
 
   @override
-  String get toolsWatchTitle => 'Watch Folder';
+  String get toolsWatchTitle => 'Ordner überwachen';
 
   @override
   String get toolsArcadeTitle => 'Arcade / MAME';
 
   @override
   String get toolsHasherIntro =>
-      'Compute CRC32, MD5, SHA-1 and SHA-256 in a single streaming pass.';
+      'CRC32, MD5, SHA-1 und SHA-256 in einem einzigen Durchlauf berechnen.';
 
   @override
-  String get toolsHasherDrop => 'Drag & drop a ROM here, or click to browse';
+  String get toolsHasherDrop =>
+      'ROM hierher ziehen oder zum Durchsuchen klicken';
 
   @override
-  String get toolsChooseFile => 'Choose File';
+  String get toolsChooseFile => 'Datei wählen';
 
   @override
-  String get toolsComputeHashes => 'Compute Hashes';
+  String get toolsComputeHashes => 'Hashes berechnen';
 
   @override
-  String get toolsResults => 'Results';
+  String get toolsResults => 'Ergebnisse';
 
   @override
-  String get toolsCopyAll => 'Copy All';
+  String get toolsCopyAll => 'Alles kopieren';
 
   @override
-  String get toolsFileSize => 'File Size';
+  String get toolsFileSize => 'Dateigröße';
 
   @override
-  String get toolsIdentifying => 'Identifying…';
+  String get toolsIdentifying => 'Wird erkannt…';
 
   @override
-  String get toolsIdentifyGame => 'Identify Game (Hasheous)';
+  String get toolsIdentifyGame => 'Spiel erkennen (Hasheous)';
 
   @override
   String get toolsHasheousHint =>
-      'Sends the file SHA-1 to hasheous.org. Enable in Settings → Online Features.';
+      'Sendet den SHA-1 der Datei an hasheous.org. In Einstellungen → Online-Funktionen aktivieren.';
 
   @override
-  String get toolsWatchStopped => 'Watch stopped.';
+  String get toolsWatchStopped => 'Überwachung gestoppt.';
 
   @override
   String get toolsWatchNeedFolders =>
-      'Select both an input and an output folder first.';
+      'Zuerst einen Eingabe- und einen Ausgabeordner wählen.';
 
   @override
-  String get toolsChooseFolder => 'Choose folder…';
+  String get toolsChooseFolder => 'Ordner wählen…';
 
   @override
   String get toolsWatchIntro =>
-      'Automatically convert ROMs as they land in a folder.';
+      'ROMs automatisch konvertieren, sobald sie in einem Ordner eintreffen.';
 
   @override
-  String get toolsInputFolder => 'Input Folder';
+  String get toolsInputFolder => 'Eingabeordner';
 
   @override
-  String get toolsOutputFolder => 'Output Folder';
+  String get toolsOutputFolder => 'Ausgabeordner';
 
   @override
-  String get toolsTargetFormat => 'Target Format';
+  String get toolsTargetFormat => 'Zielformat';
 
   @override
-  String get toolsDeleteSource => 'Delete source after conversion';
+  String get toolsDeleteSource => 'Quelle nach der Konvertierung löschen';
 
   @override
-  String get toolsStopWatching => 'Stop Watching';
+  String get toolsStopWatching => 'Überwachung stoppen';
 
   @override
-  String get toolsStartWatching => 'Start Watching';
+  String get toolsStartWatching => 'Überwachung starten';
 
   @override
-  String get toolsActive => 'Active';
+  String get toolsActive => 'Aktiv';
 
   @override
-  String get toolsLiveLog => 'Live Log';
+  String get toolsLiveLog => 'Live-Protokoll';
 
   @override
-  String get toolsNoActivity => 'No activity yet.';
+  String get toolsNoActivity => 'Noch keine Aktivität.';
 
   @override
   String themeSaved(String name) {
-    return 'Theme \"$name\" saved!';
+    return 'Design \"$name\" gespeichert!';
   }
 
   @override
-  String get toolsClearCompleted => 'Clear completed';
+  String get toolsClearCompleted => 'Abgeschlossene löschen';
 
   @override
-  String get toolsOpenCue => 'Open .cue';
+  String get toolsOpenCue => '.cue öffnen';
 
   @override
-  String get toolsSave => 'Save';
+  String get toolsSave => 'Speichern';
 
   @override
-  String get toolsSelectMameDat => 'Select MAME XML / DAT file';
+  String get toolsSelectMameDat => 'MAME-XML-/DAT-Datei wählen';
 
   @override
-  String get toolsNoDatSelected => 'No DAT selected';
+  String get toolsNoDatSelected => 'Kein DAT gewählt';
 
   @override
-  String get toolsSelectArcadeRomsFolder => 'Select Arcade ROMs Folder';
+  String get toolsSelectArcadeRomsFolder => 'Arcade-ROM-Ordner wählen';
 
   @override
-  String get toolsNoFolderSelected => 'No folder selected';
+  String get toolsNoFolderSelected => 'Kein Ordner gewählt';
 
   @override
-  String get toolsAuditArcadeCollection => 'Audit Arcade Collection';
+  String get toolsAuditArcadeCollection => 'Arcade-Sammlung prüfen';
 
   @override
   String get toolsArcadeIntro =>
-      'Audit arcade ROM sets against a MAME XML / Logiqx DAT — checks chip CRCs, BIOS / parent dependencies and CHD images.';
+      'Prüft Arcade-ROM-Sets gegen MAME XML / Logiqx DAT — prüft Chip-CRCs, BIOS-/Parent-Abhängigkeiten und CHD-Images.';
 
   @override
-  String get toolsArcadeManagerTitle => 'Arcade / MAME Manager';
+  String get toolsArcadeManagerTitle => 'Arcade-/MAME-Manager';
 
   @override
-  String get toolsAuditingCollection => 'Auditing collection…';
+  String get toolsAuditingCollection => 'Sammlung wird geprüft…';
 
   @override
   String toolsAuditFailed(String error) {
-    return 'Audit failed: $error';
+    return 'Prüfung fehlgeschlagen: $error';
   }
 
   @override
-  String get toolsSelectFolder => 'Select Folder';
+  String get toolsSelectFolder => 'Ordner wählen';
 
   @override
-  String get toolsImportDat => 'Import DAT';
+  String get toolsImportDat => 'DAT importieren';
 
   @override
-  String get toolsRomCollectionFolder => 'ROM Collection Folder';
+  String get toolsRomCollectionFolder => 'ROM-Sammlungsordner';
 
   @override
-  String get toolsDatLibrary => 'DAT Library';
+  String get toolsDatLibrary => 'DAT-Bibliothek';
 
   @override
-  String get toolsRomFolder => 'ROM Folder';
+  String get toolsRomFolder => 'ROM-Ordner';
 
   @override
-  String get toolsScan => 'Scan';
+  String get toolsScan => 'Scannen';
 
   @override
-  String get toolsDryRun => 'Dry run';
+  String get toolsDryRun => 'Testlauf';
 
   @override
-  String get toolsDryRunPreview => 'Dry Run / Preview';
+  String get toolsDryRunPreview => 'Testlauf / Vorschau';
 
   @override
   String get toolsNoDatsImported =>
-      'No DATs imported yet. Import a No-Intro or Redump DAT file.';
+      'Noch keine DATs importiert. Eine No-Intro- oder Redump-DAT importieren.';
 
   @override
-  String get toolsRegionPriorityOrder => 'Region Priority Order';
+  String get toolsRegionPriorityOrder => 'Regionspriorität';
 
   @override
-  String get toolsDatImported => 'DAT imported successfully';
+  String get toolsDatImported => 'DAT erfolgreich importiert';
 
   @override
   String toolsImportFailed(String error) {
-    return 'Import failed: $error';
+    return 'Import fehlgeschlagen: $error';
   }
 
   @override
-  String get toolsScanning => 'Scanning...';
+  String get toolsScanning => 'Scannen...';
 
   @override
   String toolsScanFailed(String error) {
-    return 'Scan failed: $error';
+    return 'Scan fehlgeschlagen: $error';
   }
 
   @override
-  String get toolsSimulating => 'Simulating...';
+  String get toolsSimulating => 'Wird simuliert...';
 
   @override
-  String get toolsRenaming => 'Renaming...';
+  String get toolsRenaming => 'Wird umbenannt...';
 
   @override
   String toolsFilesWouldBeRenamed(int count) {
-    return '$count files would be renamed (dry run)';
+    return '$count Dateien würden umbenannt (Testlauf)';
   }
 
   @override
   String toolsFilesRenamed(int count) {
-    return '$count files renamed successfully';
+    return '$count Dateien erfolgreich umbenannt';
   }
 
   @override
   String toolsRenameFailed(String error) {
-    return 'Rename failed: $error';
+    return 'Umbenennen fehlgeschlagen: $error';
   }
 
   @override
-  String get toolsPreviewRename => 'Preview Rename';
+  String get toolsPreviewRename => 'Umbenennen in der Vorschau';
 
   @override
-  String get toolsRename => 'Rename';
+  String get toolsRename => 'Umbenennen';
 
   @override
   String toolsResultsSummary(int matched, int unmatched) {
-    return 'Results: $matched matched · $unmatched unmatched';
+    return 'Ergebnisse: $matched zugeordnet · $unmatched nicht zugeordnet';
   }
 
   @override
-  String get toolsMissingChdDisks => 'Missing CHD Disks';
+  String get toolsMissingChdDisks => 'Fehlende CHD-Datenträger';
 
   @override
-  String get toolsRequiredChdImage => 'required CHD image';
+  String get toolsRequiredChdImage => 'erforderliches CHD-Image';
 
   @override
-  String get settingsPerformance => 'Performance';
+  String get settingsPerformance => 'Leistung';
 
   @override
-  String get settingsSimdMode => 'SIMD Mode (Turbo CHD)';
+  String get settingsSimdMode => 'SIMD-Modus (Turbo-CHD)';
 
   @override
   String get settingsSimdModeSub =>
-      'Accelerate CHD creation and extraction with a SIMD-optimized chdman build.';
+      'CHD-Erstellung und -Extraktion mit einem SIMD-optimierten chdman-Build beschleunigen.';
 
   @override
-  String get settingsSimdModeInfoTooltip => 'About SIMD Mode';
+  String get settingsSimdModeInfoTooltip => 'Über den SIMD-Modus';
 
   @override
   String get settingsSimdModeInfoBody =>
-      'SIMD Mode uses a separate chdman-simd build on x86_64. It adds a triple-buffer pipeline that decompresses upcoming CHD hunks while hashing the current one, runtime-dispatched AVX2 and SHA-NI hashing, zlib-ng inflate, and FLAC/LZMA tuning. CHD creation and extraction are typically up to ~3x faster, while the .chd output stays byte-identical. CPUs without AVX2 or SHA-NI automatically use optimized SSE2 code paths. On ARM64, or when chdman-simd is not installed, OpenROM automatically falls back to the standard chdman binary.';
+      'Der SIMD-Modus verwendet einen separaten chdman-simd-Build auf x86_64. Er fügt eine Triple-Buffer-Pipeline hinzu, die kommende CHD-Blöcke entpackt, während der aktuelle gehasht wird, zur Laufzeit verteiltes AVX2- und SHA-NI-Hashing, zlib-ng-Inflate sowie FLAC/LZMA-Tuning. Die CHD-Erstellung und -Extraktion sind in der Regel bis zu ~3x schneller, während die .chd-Ausgabe byte-identisch bleibt. CPUs ohne AVX2 oder SHA-NI verwenden automatisch optimierte SSE2-Pfade. Auf ARM64 oder wenn chdman-simd nicht installiert ist, fällt OpenROM automatisch auf das Standard-chdman zurück.';
 
   @override
-  String get pluginRunAction => 'Run';
+  String get pluginRunAction => 'Ausführen';
 
   @override
-  String get pluginRunning => 'Running...';
+  String get pluginRunning => 'Läuft...';
 
   @override
   String pluginRunSuccess(String name) {
-    return '$name completed successfully';
+    return '$name erfolgreich abgeschlossen';
   }
 
   @override
   String pluginRunFailed(String error) {
-    return 'Plugin action failed: $error';
+    return 'Plugin-Aktion fehlgeschlagen: $error';
   }
 
   @override
-  String get pluginTrustVerified => 'Verified publisher';
+  String get pluginTrustVerified => 'Verifizierter Herausgeber';
 
   @override
-  String get pluginTrustScript => 'Script plugin — runs code on this device';
+  String get pluginTrustScript =>
+      'Skript-Plugin — führt Code auf diesem Gerät aus';
 
   @override
-  String get pluginTrustUnverified => 'Unverified publisher';
+  String get pluginTrustUnverified => 'Nicht verifizierter Herausgeber';
 
   @override
   String get pluginUiTitle => 'Plugin';
 
   @override
-  String get pluginUiDescription => 'Fill in the fields and run an action.';
+  String get pluginUiDescription =>
+      'Felder ausfüllen und eine Aktion ausführen.';
 
   @override
-  String get pluginUiSelectFile => 'Select File';
+  String get pluginUiSelectFile => 'Datei wählen';
 
   @override
-  String get pluginUiSelectFiles => 'Select Files';
+  String get pluginUiSelectFiles => 'Dateien wählen';
 
   @override
-  String get pluginUiSaveFile => 'Choose Output File';
+  String get pluginUiSaveFile => 'Ausgabedatei wählen';
 
   @override
-  String get pluginUiSelectFolder => 'Select Folder';
+  String get pluginUiSelectFolder => 'Ordner wählen';
 
   @override
-  String get pluginUiOutputDir => 'Output Folder';
+  String get pluginUiOutputDir => 'Ausgabeordner';
 
   @override
-  String get pluginUiChooseOption => 'Choose an option';
+  String get pluginUiChooseOption => 'Option wählen';
 
   @override
-  String get pluginUiRequired => 'Required';
+  String get pluginUiRequired => 'Erforderlich';
 
   @override
-  String get pluginUiRun => 'Run Action';
+  String get pluginUiRun => 'Aktion ausführen';
 
   @override
-  String get pluginUiNoUi => 'This plugin does not provide a UI.';
+  String get pluginUiNoUi => 'Dieses Plugin bietet keine Benutzeroberfläche.';
 
   @override
-  String get pluginUiRequiredFields => 'Fill in the required fields first.';
+  String get pluginUiRequiredFields =>
+      'Zuerst die erforderlichen Felder ausfüllen.';
 
   @override
-  String get pluginUiLog => 'Output';
+  String get pluginUiLog => 'Ausgabe';
 
   @override
   String pluginUiExitCode(int code) {
-    return 'Exit code: $code';
+    return 'Exit-Code: $code';
   }
 
   @override
   String get pluginUiScriptWarning =>
-      'This plugin runs a script outside the OpenROM sandbox. Only run plugins you trust.';
+      'Dieses Plugin führt ein Skript außerhalb der OpenROM-Sandbox aus. Nur vertrauenswürdige Plugins ausführen.';
 
   @override
   String pluginUiUnsupported(String type) {
-    return 'Unsupported UI element: $type';
+    return 'Nicht unterstütztes UI-Element: $type';
   }
 
   @override
-  String get patcherOutputNaming => 'Ausgabename';
+  String get patcherOutputNaming => 'Ausgabenname';
 
   @override
   String get patcherNamingSuffix => 'Suffix (_patched)';
@@ -1285,13 +1297,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get patcherNamingPatch => 'Patch-Dateiname';
 
   @override
-  String get patcherArchiveRom => 'Archiv — die ROM wird direkt gepatcht';
+  String get patcherArchiveRom => 'Archivieren — die ROM wird direkt gepatcht';
 
   @override
-  String get patcherBatchBuild => 'Stapel-Erstellung';
+  String get patcherBatchBuild => 'Stapel erstellen';
 
   @override
-  String get patcherBatchHint => 'Ein Patch pro geänderter ROM erstellen';
+  String get patcherBatchHint => 'Einen Patch pro geänderter ROM erstellen';
 
   @override
   String get patcherBatchModified => 'Geänderte ROMs';
@@ -1348,7 +1360,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get patcherSelectPatchOutputFile => 'Select Patch Output File';
 
   @override
-  String get presetTitle => 'Emulator-Voreinstellung';
+  String get presetTitle => 'Emulator-Preset';
 
   @override
   String get presetNone => 'Keine';
@@ -1358,74 +1370,75 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das in den Einstellungen gewählte Format verwenden.';
 
   @override
-  String get presetAuto => 'Auto (bestes pro Konsole)';
+  String get presetAuto => 'Automatisch (bestes pro Konsole)';
 
   @override
   String get presetPcsx2 => 'PCSX2 (PS2)';
 
   @override
   String get presetPcsx2Desc =>
-      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+      'PS2-Disc-Images -> CHD im DVD-Modus. Eine Datei pro Spiel, schnell in PCSX2 zu durchsuchen.';
 
   @override
   String get presetDuckstation => 'DuckStation (PS1)';
 
   @override
   String get presetDuckstationDesc =>
-      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+      'PS1-Disc-Images -> CHD im CD-Modus. Multi-Disc-Spiele erhalten eine M3U-Playlist.';
 
   @override
   String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
 
   @override
   String get presetPpssppDesc =>
-      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+      'PSP-ISOs -> CSO mit 2048-Byte-Blöcken für PPSSPP und PS Vita Adrenaline.';
 
   @override
   String get presetDolphin => 'Dolphin (GameCube / Wii)';
 
   @override
   String get presetDolphinDesc =>
-      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+      'GameCube- und Wii-Images -> RVZ (zstd:5). Kleiner als ISO bei schnellem Laden.';
 
   @override
   String get presetEmudeck => 'EmuDeck';
 
   @override
   String get presetEmudeckDesc =>
-      'Best format per console, copied into EmuDeck/ES-DE folders.';
+      'Bestes Format pro Konsole, in EmuDeck/ES-DE-Ordner kopiert.';
 
   @override
   String get presetRetrodeck => 'RetroDECK';
 
   @override
   String get presetRetrodeckDesc =>
-      'Best format per console, copied into RetroDECK folders.';
+      'Bestes Format pro Konsole, in RetroDECK-Ordner kopiert.';
 
   @override
   String get presetBatocera => 'Batocera';
 
   @override
   String get presetBatoceraDesc =>
-      'Best format per console, copied into Batocera folders.';
+      'Bestes Format pro Konsole, in Batocera-Ordner kopiert.';
 
   @override
-  String get deleteSourceAfterConversion => 'Quelle nach Konvertierung löschen';
+  String get deleteSourceAfterConversion =>
+      'Quelle nach der Konvertierung löschen';
 
   @override
   String get settingsDeleteSourceSub =>
-      'Only after a successful integrity check.';
+      'Nur nach erfolgreicher Integritätsprüfung.';
 
   @override
   String get settingsDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+      'Warnung: Quelldateien werden dauerhaft gelöscht. Backups behalten.';
 
   @override
-  String get syncTitle => 'Handheld-Sync';
+  String get syncTitle => 'Handheld-Synchronisierung';
 
   @override
   String get syncIntro =>
-      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+      'Nur die fehlenden Spiele konvertieren und auf eine SD-Karte oder ein Handheld kopieren. Vorhandene Zieldateien werden übersprungen.';
 
   @override
   String get syncSourceFolder => 'Quellordner';
@@ -1437,10 +1450,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncFrontend => 'Ordnerstruktur';
 
   @override
-  String get syncPreset => 'Voreinstellung';
+  String get syncPreset => 'Preset';
 
   @override
-  String get syncFrontendNone => 'Flat (no console folders)';
+  String get syncFrontendNone => 'Flach (keine Konsolenordner)';
 
   @override
   String get syncFrontendEsde => 'ES-DE';
@@ -1453,68 +1466,70 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncRaPreferredSub =>
-      'When duplicate titles exist, keep the edition RA recognises.';
+      'Bei doppelten Titeln die Edition behalten, die RA erkennt.';
 
   @override
-  String get syncVerifyAfter => 'Nach Konvertierung prüfen';
+  String get syncVerifyAfter => 'Nach der Konvertierung prüfen';
 
   @override
   String get syncVerifyAfterSub =>
-      'Checks CHD/nintool output and CSO data before finishing.';
+      'Prüft CHD-/nintool-Ausgabe und CSO-Daten vor dem Abschluss.';
 
   @override
-  String get syncDeleteSource => 'Quelle nach Sync löschen';
+  String get syncDeleteSource => 'Quelle nach der Synchronisierung löschen';
 
   @override
-  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+  String get syncDeleteSourceSub =>
+      'Nur nach erfolgreicher Integritätsprüfung.';
 
   @override
   String get syncDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+      'Warnung: Quelldateien werden dauerhaft gelöscht. Backups behalten.';
 
   @override
   String get syncEstimate => 'Schätzen';
 
   @override
-  String get syncStart => 'Sync starten';
+  String get syncStart => 'Synchronisierung starten';
 
   @override
-  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+  String get syncChooseFolders => 'Einen Quell- und einen Zielordner wählen.';
 
   @override
-  String get syncPlanTitle => 'Sync-Plan';
+  String get syncPlanTitle => 'Synchronisierungsplan';
 
   @override
   String syncPlanScanned(String count) {
-    return 'Files scanned: $count';
+    return 'Gescannte Dateien: $count';
   }
 
   @override
   String syncPlanRequired(String required, String free) {
-    return 'Required: $required - Free: $free';
+    return 'Benötigt: $required - Frei: $free';
   }
 
   @override
-  String get syncNotEnoughSpace => 'Nicht genug freier Speicher am Ziel.';
+  String get syncNotEnoughSpace =>
+      'Nicht genügend freier Speicherplatz am Ziel.';
 
   @override
   String syncPlanResult(
       String converted, String copied, String skipped, String failed) {
-    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+    return 'Konvertiert: $converted - Kopiert: $copied - Übersprungen: $skipped - Fehlgeschlagen: $failed';
   }
 
   @override
-  String get syncLastPlan => 'Last estimate';
+  String get syncLastPlan => 'Letzte Schätzung';
 
   @override
-  String get syncDeleteConfirmTitle => 'Delete source files?';
+  String get syncDeleteConfirmTitle => 'Quelldateien löschen?';
 
   @override
   String get syncDeleteConfirmBody =>
-      'Source files are deleted only after each output passes verification. This cannot be undone.';
+      'Quelldateien werden erst gelöscht, wenn jede Ausgabe die Prüfung besteht. Das kann nicht rückgängig gemacht werden.';
 
   @override
-  String get syncDeleteConfirmAction => 'Delete sources';
+  String get syncDeleteConfirmAction => 'Quellen löschen';
 
   @override
   String get cancel => 'Abbrechen';

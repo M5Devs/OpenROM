@@ -1,8 +1,10 @@
 #include "xml.h"
 
+#include <algorithm>
 #include <cctype>
 #include <fstream>
 #include <string>
+#include <sstream>
 
 #include "common.h"
 
@@ -123,21 +125,22 @@ bool scan_file(const std::string& path, const StartHandler& on_start,
   };
 
   auto ensure_tag_end = [&](size_t start) -> size_t {
-    bool single = false;
-    bool quote = false;
+    bool double_quoted = false;
+    bool single_quoted = false;
+    size_t cursor = start;
     while (true) {
-      for (size_t i = start; i < buffer.size(); ++i) {
-        const char c = buffer[i];
-        if (quote) {
-          if (c == '\'') quote = false;
-        } else if (single) {
-          if (c == '"') single = false;
+      while (cursor < buffer.size()) {
+        const char c = buffer[cursor++];
+        if (single_quoted) {
+          if (c == '\'') single_quoted = false;
+        } else if (double_quoted) {
+          if (c == '"') double_quoted = false;
         } else if (c == '\'') {
-          quote = true;
+          single_quoted = true;
         } else if (c == '"') {
-          single = true;
+          double_quoted = true;
         } else if (c == '>') {
-          return i;
+          return cursor - 1;
         }
       }
       if (!read_more()) return std::string::npos;
@@ -209,7 +212,12 @@ bool scan_file(const std::string& path, const StartHandler& on_start,
 
     const size_t gt = ensure_tag_end(pos + 1);
     if (gt == std::string::npos) {
-      error = "Unterminated XML tag in " + path;
+      std::ostringstream detail;
+      detail << "Unterminated XML tag in " << path << " at byte " << pos;
+      if (pos < buffer.size()) {
+        detail << ": " << buffer.substr(pos, std::min<size_t>(120, buffer.size() - pos));
+      }
+      error = detail.str();
       return false;
     }
     const std::string tag = buffer.substr(pos + 1, gt - pos - 1);

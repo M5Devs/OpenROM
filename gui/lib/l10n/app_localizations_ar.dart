@@ -12,7 +12,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'OpenROM';
 
   @override
-  String get appSubtitle => 'حزمة تحويل ROM الشاملة';
+  String get appSubtitle => 'مجموعة أدوات شاملة لتحويل ROM';
 
   @override
   String get convertButton => 'تحويل';
@@ -23,10 +23,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dropZoneHint => 'اسحب وافلت ملفات ROM هنا';
+  String get dropZoneHint => 'اسحب ملفات ROM وأفلتها هنا';
 
   @override
-  String get dropZoneSubHint => 'أو اضغط للتصفح';
+  String get dropZoneSubHint => 'أو انقر للتصفح';
 
   @override
   String get settingsTitle => 'إعدادات التحويل';
@@ -41,13 +41,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get compressionNormal => 'عادي';
 
   @override
-  String get compressionHigh => 'عالي';
+  String get compressionHigh => 'مرتفع';
 
   @override
-  String get compressionMax => 'أقصى ضغط';
+  String get compressionMax => 'أقصى';
 
   @override
-  String get postProcessing => 'معالجة بعد التحويل';
+  String get postProcessing => 'المعالجة اللاحقة';
 
   @override
   String get verifyAfterConversion => 'التحقق بعد التحويل';
@@ -62,7 +62,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusWaiting => 'في الانتظار...';
 
   @override
-  String get statusConverting => 'جاري التحويل...';
+  String get statusConverting => 'جارٍ التحويل...';
 
   @override
   String get statusDone => 'تم';
@@ -74,53 +74,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsScreen => 'الإعدادات';
 
   @override
-  String get aboutScreen => 'عن التطبيق';
+  String get aboutScreen => 'حول';
 
   @override
-  String get themeScreen => 'المظاهر';
+  String get themeScreen => 'السمات';
 
   @override
-  String get errorCoreNotFound =>
-      'لم يتم العثور على openrom-core. يرجى إعادة تنزيل الملف المضغوط الكامل.';
+  String get errorCoreNotFound => 'ملف openrom-core غير موجود في مجلد التطبيق.';
 
   @override
-  String get errorUnsupportedFormat => 'صيغة الملف هذه غير مدعومة.';
+  String get errorUnsupportedFormat =>
+      'لا يمكن تحويل هذه الصيغة إلى صيغة الإخراج المحددة.';
 
   @override
-  String get errorDiskSpace => 'لا توجد مساحة كافية على القرص لهذا التحويل.';
+  String get errorDiskSpace => 'لا توجد مساحة حرة كافية لإتمام هذا التحويل.';
 
   @override
   String get errorToolFailed =>
-      'تعطلت أداة التحويل (chdman/maxcso) بشكل غير متوقع.';
+      'توقفت أداة التحويل (chdman/maxcso) بشكل غير متوقع.';
 
   @override
-  String get errorConversionFailed => 'فشل التحويل. قد يكون ملف ROM تالفًا.';
+  String get errorConversionFailed => 'توقف التحويل قبل اكتماله.';
 
   @override
-  String get errorFileNotFound => 'الملف المدخل تم نقله أو حذفه.';
+  String get errorFileNotFound => 'تم نقل الملف المصدر أو حذفه.';
 
   @override
-  String get errorOutputDirNotFound => 'مجلد الإخراج المحدد لم يعد موجوداً.';
+  String get errorOutputDirNotFound => 'مجلد الإخراج المحدد لم يعد موجودًا.';
 
   @override
   String get errorPermissionDenied =>
-      'لا يملك OpenROM أذونات الكتابة في مجلد الإخراج.';
+      'لا يمكن لـ OpenROM الكتابة في مجلد الإخراج.';
 
   @override
-  String get errorCorruptedFile => 'يبدو أن الملف تالف أو بحجم 0 بايت.';
+  String get errorCorruptedFile => 'يبدو أن الملف تالف أو حجمه 0 بايت.';
 
   @override
-  String get errorUnknown => 'حدث خطأ غير متوقع.';
+  String get errorUnknown => 'حدث خطأ ما. قد يكون هذا خللًا برمجيًا.';
 
   @override
   String get errorDetailsLabel => 'التفاصيل';
 
   @override
-  String get errorSandboxPermissionTitle => 'إذن Flatpak مطلوب';
+  String get errorSandboxPermissionTitle => 'مطلوب إذن Flatpak';
 
   @override
   String get errorSandboxPermission =>
-      'لا يستطيع OpenROM قراءة هذا المسار داخل بيئة Flatpak المعزولة. امنح الوصول إلى هذا المجلد في Flatseal ثم حاول مرة أخرى.';
+      'لا يمكن لـ OpenROM قراءة هذا المسار داخل بيئة Flatpak المعزولة. امنح الوصول إلى هذا المجلد في Flatseal ثم حاول مجددًا.';
 
   @override
   String get errorSandboxPermissionActionLabel => 'فتح Flatseal';
@@ -132,7 +132,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get closeButton => 'إغلاق';
 
   @override
-  String get reportBugButton => 'الإبلاغ عن خطأ';
+  String get reportBugButton => 'الإبلاغ عن خلل';
 
   @override
   String get clearQueue => 'مسح قائمة الانتظار';
@@ -144,69 +144,69 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openOutputFolder => 'فتح مجلد الإخراج';
 
   @override
-  String get patcherTitle => 'مطبق التصحيحات';
+  String get patcherTitle => 'أداة تطبيق باتش ROM';
 
   @override
-  String get patcherRomFile => 'ملف الـ ROM';
+  String get patcherRomFile => 'ملف ROM';
 
   @override
-  String get patcherPatchFile => 'ملف التصحيح';
+  String get patcherPatchFile => 'ملف الباتش';
 
   @override
   String get patcherOutputFile => 'ملف الإخراج';
 
   @override
-  String get patcherSameFolder => 'نفس مجلد الـ ROM';
+  String get patcherSameFolder => 'المجلد نفسه الذي يحتوي ROM';
 
   @override
-  String get patcherIgnoreChecksum => 'تجاهل أخطاء المجموع الخانتين (Checksum)';
+  String get patcherIgnoreChecksum => 'تجاهل أخطاء المجموع الاختباري';
 
   @override
-  String get patcherApplyButton => 'تطبيق التصحيح';
+  String get patcherApplyButton => 'تطبيق الباتش';
 
   @override
-  String get patcherSuccess => 'تم تطبيق التصحيح بنجاح!';
+  String get patcherSuccess => 'تم تطبيق الباتش بنجاح!';
 
   @override
   String get patcherFormat => 'الصيغة';
 
   @override
-  String get patcherChecksumPassed => 'تم الاجتياز';
+  String get patcherChecksumPassed => 'ناجح';
 
   @override
   String get patcherChecksumSkipped => 'تم التخطي';
 
   @override
-  String get patcherQueueTab => 'قائمة التصحيحات';
+  String get patcherQueueTab => 'قائمة الباتشات';
 
   @override
-  String get patcherQueueAddPatch => 'إضافة تصحيح';
+  String get patcherQueueAddPatch => 'إضافة باتش';
 
   @override
-  String get patcherQueueEmpty => 'أضف التصحيحات لتطبيقها بالترتيب.';
+  String get patcherQueueEmpty => 'أضف باتشات لتطبيقها بالترتيب.';
 
   @override
   String get patcherQueueApplyButton => 'تطبيق القائمة';
 
   @override
   String patcherQueueSuccess(int count) {
-    return 'تم تطبيق $count من التصحيحات';
+    return 'تم تطبيق $count باتشات';
   }
 
   @override
   String get patcherQueueRemove => 'إزالة';
 
   @override
-  String get patcherQueueMoveUp => 'أعلى';
+  String get patcherQueueMoveUp => 'نقل لأعلى';
 
   @override
-  String get patcherQueueMoveDown => 'أسفل';
+  String get patcherQueueMoveDown => 'نقل لأسفل';
 
   @override
-  String get patcherQueueOverwrite => 'الكتابة فوق ROM المصدر';
+  String get patcherQueueOverwrite => 'الكتابة فوق ROM الأصلي';
 
   @override
-  String get patcherDropHint => 'اسحب وأسقط ملفات الـ ROM والتصحيح هنا';
+  String get patcherDropHint => 'أفلت ملفات ROM والباتش هنا';
 
   @override
   String get toolsTitle => 'الأدوات';
@@ -221,7 +221,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get compressorAddFolder => 'إضافة مجلد';
 
   @override
-  String get compressorOutputFormat => 'تنسيق الإخراج';
+  String get compressorOutputFormat => 'صيغة الإخراج';
 
   @override
   String get compressorLevel => 'مستوى الضغط';
@@ -236,10 +236,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get compressorLevelUltra => 'فائق';
 
   @override
-  String get compressorDeleteSource => 'حذف المصدر بعد الانتهاء';
+  String get compressorDeleteSource => 'حذف الملف المصدر بعد الانتهاء';
 
   @override
-  String get compressorSameFolder => 'نفس مجلد المصدر';
+  String get compressorSameFolder => 'المجلد نفسه الذي يحتوي المصدر';
 
   @override
   String compressorButton(int count) {
@@ -247,13 +247,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get compressorSkipped => 'تم التخطي (مضغوط بالفعل)';
+  String get compressorSkipped => 'تم التخطي (مضغوط مسبقًا)';
 
   @override
-  String get m3uTitle => 'مولد قائمة M3U';
+  String get m3uTitle => 'منشئ M3U';
 
   @override
-  String get m3uDropHint => 'أفلت ملفات الأقراص هنا';
+  String get m3uDropHint => 'أفلت ملفات القرص هنا';
 
   @override
   String get m3uOutputLabel => 'مجلد الإخراج';
@@ -267,13 +267,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get cueGeneratorTitle => 'مولد CUE';
+  String get cueGeneratorTitle => 'منشئ CUE';
 
   @override
   String get cueGeneratorBinFile => 'ملف BIN';
 
   @override
-  String get cueGeneratorDetectedMode => 'النمط المكتشف';
+  String get cueGeneratorDetectedMode => 'الوضع المكتشف';
 
   @override
   String get cueGeneratorButton => 'إنشاء CUE';
@@ -284,7 +284,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get binMergerTitle => 'دمج BIN';
+  String get binMergerTitle => 'دمج ملفات BIN';
 
   @override
   String get binMergerCueFile => 'ملف CUE (متعدد المسارات)';
@@ -303,7 +303,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get headerRemoverTitle => 'مزيل الترويسة';
+  String get headerRemoverTitle => 'إزالة الترويسة';
 
   @override
   String get headerRemoverSystem => 'النظام';
@@ -315,7 +315,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get headerRemoverNotFound => 'لم يتم العثور على ترويسة';
 
   @override
-  String get headerRemoverConfidence => 'مستوى الثقة';
+  String get headerRemoverConfidence => 'درجة الثقة';
 
   @override
   String get headerRemoverBackup => 'الاحتفاظ بنسخة احتياطية (.bak)';
@@ -329,24 +329,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get headerRemoverNoHeader => 'لم يتم اكتشاف ترويسة ناسخة.';
+  String get headerRemoverNoHeader => 'لم يتم اكتشاف ترويسة ناسخ.';
 
   @override
-  String get onlineFeaturesSection => 'الميزات الإلكترونية';
+  String get onlineFeaturesSection => 'الميزات عبر الإنترنت';
 
   @override
   String get onlineFeaturesSub =>
-      'جميع الميزات اختيارية. لا يتم جمع أي بيانات بدون موافقتك.';
+      'جميع الميزات اختيارية. لا تُجمع أي بيانات دون موافقتك.';
 
   @override
-  String get autoUpdateTitle => 'التحقق من التحديثات تلقائياً';
+  String get autoUpdateTitle => 'التحقق من التحديثات تلقائيًا';
 
   @override
   String get autoUpdateSub =>
-      'يتحقق من GitHub عند بدء التشغيل للكشف عن إصدار أحدث';
+      'يتحقق من GitHub عند بدء التشغيل بحثًا عن إصدار أحدث';
 
   @override
-  String get autoUpdateCheckNow => 'تحقق الآن';
+  String get autoUpdateCheckNow => 'التحقق الآن';
 
   @override
   String autoUpdateUpToDate(String version) {
@@ -365,10 +365,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get raSection => 'RetroAchievements';
 
   @override
-  String get raEnabledTitle => 'تفعيل فحص hash لـ RetroAchievements';
+  String get raEnabledTitle => 'تفعيل التحقق من تجزئة RetroAchievements';
 
   @override
-  String get raEnabledSub => 'يتحقق من دعم ROM قبل تحميله';
+  String get raEnabledSub => 'يتحقق من دعم ROM قبل التحميل';
 
   @override
   String get raUsername => 'اسم المستخدم';
@@ -381,21 +381,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'احصل على مفتاحك من retroachievements.org/settings';
 
   @override
-  String get raHashChecking => 'جارٍ فحص الـ hash...';
+  String get raHashChecking => 'جارٍ التحقق من التجزئة...';
 
   @override
   String raHashFound(String title, int count) {
-    return '✅ مدعوم — $title ($count إنجاز)';
+    return '✅ مدعوم — $title ($count إنجازات)';
   }
 
   @override
-  String get raHashNotFound => '⚠️ غير موجود على RetroAchievements';
+  String get raHashNotFound => '⚠️ غير موجود في RetroAchievements';
 
   @override
   String get raSaveCredentials => 'حفظ';
 
   @override
-  String get navPatch => 'تصحيح';
+  String get navPatch => 'باتش';
 
   @override
   String get navTools => 'الأدوات';
@@ -404,11 +404,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navPlugins => 'الإضافات';
 
   @override
-  String get mediaTypeTitle => 'نوع وسيط غير معروف';
+  String get mediaTypeTitle => 'نوع وسائط غير معروف';
 
   @override
   String mediaTypeBody(String file) {
-    return 'نوع وسيط غير معروف: هل هذه اللعبة قرص CD أم DVD؟\n\nالملف: $file';
+    return 'نوع الوسائط غير معروف: هل هذه اللعبة قرص CD أم DVD؟\n\nالملف: $file';
   }
 
   @override
@@ -439,7 +439,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonInstall => 'تثبيت';
 
   @override
-  String get pluginsTabInstalled => 'الإضافات المثبّتة 📦';
+  String get pluginsTabInstalled => 'الإضافات المثبتة 📦';
 
   @override
   String get pluginsTabStore => 'متجر الإضافات 🌐🛒';
@@ -448,35 +448,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pluginsTabStudio => 'إنشاء / الاستوديو 🛠️';
 
   @override
-  String get pluginsDropTitle => 'اسحب وأفلت أرشيف .orplug هنا';
+  String get pluginsDropTitle => 'أفلت أرشيف ‎.orplug هنا';
 
   @override
-  String get pluginsDropSubtitle => 'ثبّت أدوات ROM وإضافات وتنسيقات مخصصة';
+  String get pluginsDropSubtitle => 'ثبّت أدوات ROM وامتدادات وصيغ مخصصة';
 
   @override
-  String get pluginsBrowse => 'استعراض ملف .orplug';
+  String get pluginsBrowse => 'تصفح ملف ‎.orplug';
 
   @override
   String pluginsInstalledHeading(int count) {
-    return 'الإضافات المثبّتة ($count)';
+    return 'الإضافات المثبتة ($count)';
   }
 
   @override
-  String get pluginsEmptyTitle => 'لم يتم تثبيت أي إضافات بعد';
+  String get pluginsEmptyTitle => 'لا توجد إضافات مثبتة بعد';
 
   @override
   String get pluginsEmptyBody =>
-      'أفلت حزمة .orplug أعلاه أو استكشف إضافات المجتمع في المتجر.';
+      'أفلت حزمة ‎.orplug أعلاه أو استكشف إضافات المجتمع في المتجر.';
 
   @override
-  String get pluginsUninstall => 'إلغاء التثبيت';
+  String get pluginsUninstall => 'إزالة التثبيت';
 
   @override
-  String get pluginsUninstallTitle => 'إلغاء تثبيت الإضافة';
+  String get pluginsUninstallTitle => 'إزالة تثبيت الإضافة';
 
   @override
   String pluginsUninstallBody(String name, String id) {
-    return 'هل أنت متأكد من إلغاء تثبيت \"$name\" ($id)؟';
+    return 'هل أنت متأكد من إزالة تثبيت \"$name\" ($id)؟';
   }
 
   @override
@@ -484,7 +484,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pluginsAlreadyInstalled(String name) {
-    return '$name مثبّتة بالفعل';
+    return '$name مثبتة بالفعل';
   }
 
   @override
@@ -500,17 +500,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storeSubtitleLive =>
-      'إضافات رسمية ومجتمعية تُقدَّم مباشرةً من المتجر.';
+      'إضافات رسمية ومن المجتمع، تُقدَّم مباشرة من المتجر.';
 
   @override
   String get storeSubtitleCached =>
-      'يُعرض آخر كتالوج مخزّن مؤقتًا. أعد الاتصال للتحديث.';
+      'يتم عرض آخر كتالوج مخزن مؤقتًا. أعد الاتصال للتحديث.';
 
   @override
   String get storeBadgeLive => 'مباشر';
 
   @override
-  String get storeBadgeOffline => 'غير متصل';
+  String get storeBadgeOffline => 'دون اتصال';
 
   @override
   String get storeSearchHint => 'ابحث عن إضافات أو ناشرين أو مسارات…';
@@ -529,19 +529,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storeOfflineBody =>
-      'تعذّر الوصول إلى المتجر ولا توجد نسخة مخزّنة. تحقق من اتصالك وحدّث.';
+      'تعذّر الوصول إلى المتجر ولا توجد نسخة مخزنة. تحقق من اتصالك ثم حدّث.';
 
   @override
-  String get storeEmptyBody => 'عد قريبًا — تُضاف إضافات جديدة باستمرار.';
+  String get storeEmptyBody =>
+      'تحقق مرة أخرى قريبًا — تُضاف إضافات جديدة باستمرار.';
 
   @override
-  String get storeNoMatchBody => 'جرّب مصطلح بحث أو فئة مختلفة.';
+  String get storeNoMatchBody => 'جرّب كلمة بحث أو فئة أخرى.';
 
   @override
   String get storeVerifiedPublisher => 'ناشر موثّق';
 
   @override
-  String get storeInstalled => 'مثبّتة';
+  String get storeInstalled => 'مثبتة';
 
   @override
   String storeByPublisher(String name) {
@@ -554,11 +555,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get deepLinkTitle => 'تثبيت الإضافة من الرابط؟';
+  String get deepLinkTitle => 'تثبيت إضافة من رابط؟';
 
   @override
   String get deepLinkBody =>
-      'يريد رابط openrom:// تثبيت إضافة. راجعه قبل المتابعة.';
+      'يريد رابط ‎openrom:// تثبيت إضافة. راجعه قبل المتابعة.';
 
   @override
   String get deepLinkPlugin => 'الإضافة';
@@ -591,7 +592,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get studioTitle => 'استوديو إنشاء .orplug المرئي';
+  String get studioTitle => 'استوديو إنشاء ‎.orplug المرئي';
 
   @override
   String get studioIntro => 'ابدأ إضافة جديدة أو افتح مجلد مشروع موجود.';
@@ -646,13 +647,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studioDescription => 'الوصف';
 
   @override
-  String get studioRouteHint => 'إضافة مسار (مثال: ISO -> WUA)';
+  String get studioRouteHint => 'أضف مسارًا (مثال: ISO -> WUA)';
 
   @override
   String get studioNoRoutes => 'لا توجد مسارات بعد.';
 
   @override
-  String get studioBinaries => 'الملفات الثنائية';
+  String get studioBinaries => 'الملفات التنفيذية';
 
   @override
   String get studioBinariesHelp =>
@@ -669,7 +670,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studioPlaceholders =>
-      'العناصر النائبة: bin (الملف التنفيذي) · in (الإدخال) · out (الإخراج) · outdir (مجلد الإخراج) · cue (ورقة CUE)';
+      'العناصر النائبة: bin (الملف التنفيذي) · in (الإدخال) · out (الإخراج) · outdir (مجلد الإخراج) · cue (ملف CUE)';
 
   @override
   String get studioArgsTemplate => 'قالب الوسائط';
@@ -684,7 +685,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studioValidate => 'تحقق';
 
   @override
-  String get studioBuildPackage => 'بناء .orplug';
+  String get studioBuildPackage => 'بناء ‎.orplug';
 
   @override
   String studioLastBuild(String path, String sha) {
@@ -692,10 +693,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get studioCopyMarketplace => 'نسخ JSON السوق';
+  String get studioCopyMarketplace => 'نسخ JSON الخاص بالمتجر';
 
   @override
-  String get studioMarketplaceCopied => 'تم نسخ JSON السوق';
+  String get studioMarketplaceCopied => 'تم نسخ JSON الخاص بالمتجر';
 
   @override
   String get studioManifestValid => 'البيان صالح';
@@ -704,7 +705,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studioValidationIssues => 'مشكلات التحقق';
 
   @override
-  String get studioBuiltTitle => 'تم بناء .orplug';
+  String get studioBuiltTitle => 'تم بناء ‎.orplug';
 
   @override
   String get studioArchive => 'الأرشيف';
@@ -718,7 +719,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get studioMarketplaceEntry => 'مدخل السوق (الصقه في كتالوج المتجر):';
+  String get studioMarketplaceEntry => 'إدخال المتجر (الصقه في كتالوج المتجر):';
 
   @override
   String get studioCopyJson => 'نسخ JSON';
@@ -745,19 +746,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themePickDropzone => 'اختر رسمًا لمنطقة الإفلات (GIF أو PNG)';
 
   @override
-  String get themePickFont => 'اختر خط الواجهة (TTF أو OTF)';
+  String get themePickFont => 'اختر خطًا للواجهة (TTF أو OTF)';
 
   @override
-  String get themeImportSkinBundle => 'استيراد حزمة .orskin';
+  String get themeImportSkinBundle => 'استيراد حزمة ‎.orskin';
 
   @override
-  String get themeExportSkinBundle => 'تصدير حزمة .orskin';
+  String get themeExportSkinBundle => 'تصدير حزمة ‎.orskin';
 
   @override
-  String get themeImportShort => 'استيراد .orskin';
+  String get themeImportShort => 'استيراد ‎.orskin';
 
   @override
-  String get themeExportShort => 'تصدير .orskin';
+  String get themeExportShort => 'تصدير ‎.orskin';
 
   @override
   String themeImportFailed(String error) {
@@ -771,7 +772,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String themeImported(String name) {
-    return 'تم استيراد المظهر \"$name\"';
+    return 'تم استيراد السمة \"$name\"';
   }
 
   @override
@@ -780,16 +781,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get themePickColor => 'اختيار اللون';
+  String get themePickColor => 'اختر لونًا';
 
   @override
   String get themeHue => 'تدرّج اللون';
 
   @override
-  String get themeSaturation => 'التشبّع';
+  String get themeSaturation => 'التشبع';
 
   @override
-  String get themeValue => 'القيمة';
+  String get themeValue => 'السطوع';
 
   @override
   String get themeColors => 'الألوان';
@@ -813,7 +814,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeSidebarBg => 'خلفية الشريط الجانبي';
 
   @override
-  String get themeCardBg => 'خلفية البطاقات';
+  String get themeCardBg => 'خلفية البطاقة';
 
   @override
   String get themeTerminalBg => 'خلفية الطرفية';
@@ -822,7 +823,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeTerminalText => 'نص الطرفية';
 
   @override
-  String get themeGeometry => 'هندسة المظهر والخلفية';
+  String get themeGeometry => 'هندسة السمة والخلفية';
 
   @override
   String get themeCornerRadius => 'نصف قطر الزوايا';
@@ -872,10 +873,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يشغّل chdman verify على ملفات CHD المنشأة حديثًا';
 
   @override
-  String get settingsSameFolder => 'نفس مجلد الملف المصدر';
+  String get settingsSameFolder => 'المجلد نفسه الذي يحتوي الملف المصدر';
 
   @override
-  String get settingsSelectDir => 'اختيار مجلد...';
+  String get settingsSelectDir => 'اختر مجلدًا...';
 
   @override
   String get settingsThemeSystem => 'النظام';
@@ -887,7 +888,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsThemeDark => 'داكن';
 
   @override
-  String get settingsUpdateError => 'خطأ أثناء التحقق من التحديثات';
+  String get settingsUpdateError => 'خطأ في التحقق من التحديثات';
 
   @override
   String get settingsRaSaved => 'تم حفظ بيانات اعتماد RetroAchievements';
@@ -896,11 +897,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsHasheous => 'Hasheous';
 
   @override
-  String get settingsHasheousEnable => 'تفعيل البحث عن التجزئة في Hasheous';
+  String get settingsHasheousEnable => 'تفعيل البحث عن التجزئة عبر Hasheous';
 
   @override
   String get settingsHasheousSub =>
-      'يتعرّف على الألعاب بإرسال SHA-1 للعبة ROM إلى hasheous.org. معطّل افتراضيًا؛ يُرسل تجزئة الملف فقط.';
+      'يتعرّف على الألعاب بإرسال SHA-1 الخاص بـ ROM إلى hasheous.org. معطّل افتراضيًا؛ يُرسل تجزئة ملفك فقط.';
 
   @override
   String get batchTitle => 'اكتملت الدفعة! 🎉';
@@ -918,7 +919,7 @@ class AppLocalizationsAr extends AppLocalizations {
       other: 'ألعاب',
       one: 'لعبة',
     );
-    return '(تخفيض بنسبة $percent) عبر $count $_temp0!';
+    return '(تقليل بنسبة $percent) عبر $count $_temp0!';
   }
 
   @override
@@ -945,7 +946,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String hasheousVerifiedIn(String source) {
-    return 'تم التحقق في $source';
+    return 'موثّق في $source';
   }
 
   @override
@@ -956,26 +957,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolsTabCue => 'محرر CUE';
 
   @override
-  String get toolsTabRenamer => 'معيد تسمية ROM';
+  String get toolsTabRenamer => 'إعادة تسمية ROM';
 
   @override
   String get toolsTab1g1r => 'منظّف 1G1R';
 
   @override
-  String get toolsTabHasher => 'حاسب تجزئة ROM';
+  String get toolsTabHasher => 'أداة تجزئة ROM';
 
   @override
   String get toolsWatchTitle => 'مراقبة المجلد';
 
   @override
-  String get toolsArcadeTitle => 'الأركيد / MAME';
+  String get toolsArcadeTitle => 'Arcade / MAME';
 
   @override
   String get toolsHasherIntro =>
-      'احسب CRC32 وMD5 وSHA-1 وSHA-256 في تمريرة بث واحدة.';
+      'احسب CRC32 وMD5 وSHA-1 وSHA-256 في تمريرة واحدة متدفقة.';
 
   @override
-  String get toolsHasherDrop => 'اسحب لعبة ROM هنا أو انقر للاستعراض';
+  String get toolsHasherDrop => 'اسحب ROM وأفلته هنا، أو انقر للتصفح';
 
   @override
   String get toolsChooseFile => 'اختيار ملف';
@@ -993,26 +994,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolsFileSize => 'حجم الملف';
 
   @override
-  String get toolsIdentifying => 'جارٍ التعرّف…';
+  String get toolsIdentifying => 'جارٍ التعريف…';
 
   @override
-  String get toolsIdentifyGame => 'التعرّف على اللعبة (Hasheous)';
+  String get toolsIdentifyGame => 'تعريف اللعبة (Hasheous)';
 
   @override
   String get toolsHasheousHint =>
-      'يرسل SHA-1 للملف إلى hasheous.org. فعّله في الإعدادات → الميزات عبر الإنترنت.';
+      'يرسل SHA-1 الخاص بالملف إلى hasheous.org. فعّله من الإعدادات ← الميزات عبر الإنترنت.';
 
   @override
   String get toolsWatchStopped => 'تم إيقاف المراقبة.';
 
   @override
-  String get toolsWatchNeedFolders => 'اختر مجلد الإدخال ومجلد الإخراج أولاً.';
+  String get toolsWatchNeedFolders => 'اختر مجلد إدخال ومجلد إخراج أولًا.';
 
   @override
-  String get toolsChooseFolder => 'اختيار مجلد…';
+  String get toolsChooseFolder => 'اختر مجلدًا…';
 
   @override
-  String get toolsWatchIntro => 'حوّل ألعاب ROM تلقائيًا عند وصولها إلى مجلد.';
+  String get toolsWatchIntro =>
+      'حوّل ملفات ROM تلقائيًا عند وصولها إلى المجلد.';
 
   @override
   String get toolsInputFolder => 'مجلد الإدخال';
@@ -1021,7 +1023,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolsOutputFolder => 'مجلد الإخراج';
 
   @override
-  String get toolsTargetFormat => 'التنسيق الهدف';
+  String get toolsTargetFormat => 'الصيغة الهدف';
 
   @override
   String get toolsDeleteSource => 'حذف المصدر بعد التحويل';
@@ -1036,7 +1038,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolsActive => 'نشط';
 
   @override
-  String get toolsLiveLog => 'سجل مباشر';
+  String get toolsLiveLog => 'السجل المباشر';
 
   @override
   String get toolsNoActivity => 'لا يوجد نشاط بعد.';
@@ -1050,19 +1052,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolsClearCompleted => 'مسح المكتمل';
 
   @override
-  String get toolsOpenCue => 'فتح .cue';
+  String get toolsOpenCue => 'فتح ‎.cue';
 
   @override
   String get toolsSave => 'حفظ';
 
   @override
-  String get toolsSelectMameDat => 'اختيار ملف MAME XML / DAT';
+  String get toolsSelectMameDat => 'اختر ملف MAME XML / DAT';
 
   @override
   String get toolsNoDatSelected => 'لم يتم اختيار DAT';
 
   @override
-  String get toolsSelectArcadeRomsFolder => 'اختيار مجلد ROMs الأركيد';
+  String get toolsSelectArcadeRomsFolder => 'اختر مجلد ROM لألعاب الأركيد';
 
   @override
   String get toolsNoFolderSelected => 'لم يتم اختيار مجلد';
@@ -1072,7 +1074,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get toolsArcadeIntro =>
-      'يدقق مجموعات ROMs الأركيد مقابل MAME XML / Logiqx DAT: يفحص CRC للشرائح وتبعيات BIOS / المجموعة الأصلية وصور CHD.';
+      'دقّق مجموعات ROM للأركيد مقابل MAME XML / Logiqx DAT — يفحص CRC للشرائح وBIOS والتبعيات الأصلية وصور CHD.';
 
   @override
   String get toolsArcadeManagerTitle => 'مدير الأركيد / MAME';
@@ -1092,13 +1094,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get toolsImportDat => 'استيراد DAT';
 
   @override
-  String get toolsRomCollectionFolder => 'مجلد مجموعة ROMs';
+  String get toolsRomCollectionFolder => 'مجلد مجموعة ROM';
 
   @override
   String get toolsDatLibrary => 'مكتبة DAT';
 
   @override
-  String get toolsRomFolder => 'مجلد ROMs';
+  String get toolsRomFolder => 'مجلد ROM';
 
   @override
   String get toolsScan => 'فحص';
@@ -1114,7 +1116,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يتم استيراد أي DAT بعد. استورد ملف DAT من No-Intro أو Redump.';
 
   @override
-  String get toolsRegionPriorityOrder => 'ترتيب أولوية المناطق';
+  String get toolsRegionPriorityOrder => 'ترتيب أولوية المنطقة';
 
   @override
   String get toolsDatImported => 'تم استيراد DAT بنجاح';
@@ -1140,7 +1142,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String toolsFilesWouldBeRenamed(int count) {
-    return 'ستتم إعادة تسمية $count ملفات (تشغيل تجريبي)';
+    return 'ستُعاد تسمية $count ملفات (تشغيل تجريبي)';
   }
 
   @override
@@ -1150,7 +1152,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String toolsRenameFailed(String error) {
-    return 'فشل إعادة التسمية: $error';
+    return 'فشلت إعادة التسمية: $error';
   }
 
   @override
@@ -1161,31 +1163,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String toolsResultsSummary(int matched, int unmatched) {
-    return 'النتائج: $matched متطابق · $unmatched غير متطابق';
+    return 'النتائج: $matched مطابق · $unmatched غير مطابق';
   }
 
   @override
   String get toolsMissingChdDisks => 'أقراص CHD المفقودة';
 
   @override
-  String get toolsRequiredChdImage => 'صورة CHD المطلوبة';
+  String get toolsRequiredChdImage => 'صورة CHD مطلوبة';
 
   @override
   String get settingsPerformance => 'الأداء';
 
   @override
-  String get settingsSimdMode => 'وضع SIMD (CHD فائق السرعة)';
+  String get settingsSimdMode => 'وضع SIMD (Turbo CHD)';
 
   @override
   String get settingsSimdModeSub =>
-      'تسريع إنشاء واستخراج CHD باستخدام نسخة chdman المحسّنة بـ SIMD.';
+      'سرّع إنشاء CHD واستخراجه باستخدام إصدار chdman المحسّن بـ SIMD.';
 
   @override
   String get settingsSimdModeInfoTooltip => 'حول وضع SIMD';
 
   @override
   String get settingsSimdModeInfoBody =>
-      'يستخدم وضع SIMD نسخة chdman-simd منفصلة على x86_64. يضيف خط أنابيب ثلاثي التخزين المؤقت يقوم بفك ضغط كتل CHD التالية أثناء حساب تجزئة الكتلة الحالية، وتجزئة AVX2 وSHA-NI يتم توزيعها وقت التشغيل، وفك ضغط zlib-ng، وتحسين FLAC/LZMA. عادةً ما يصبح إنشاء CHD واستخراجه أسرع بنحو ~3x، بينما يبقى ملف .chd الناتج متطابقًا بايتًا ببايت. تستخدم وحدات المعالجة المركزية التي لا تدعم AVX2 أو SHA-NI مسارات SSE2 المحسّنة تلقائيًا. على ARM64، أو عندما لا يكون chdman-simd مثبتًا، يعود OpenROM تلقائيًا إلى برنامج chdman القياسي.';
+      'يستخدم وضع SIMD إصدار chdman-simd منفصلًا على x86_64. يضيف خط أنابيب ثلاثي المخازن المؤقتة يفك ضغط أجزاء CHD القادمة أثناء تجزئة الجزء الحالي، وتجزئة AVX2 وSHA-NI تُوزَّع وقت التشغيل، وفك ضغط zlib-ng، وضبط FLAC/LZMA. عادةً ما يكون إنشاء CHD واستخراجه أسرع بما يصل إلى ~3x، بينما يبقى ملف ‎.chd الناتج متطابقًا بايتًا ببايت. تستخدم وحدات المعالجة المركزية التي لا تدعم AVX2 أو SHA-NI مسارات SSE2 المحسّنة تلقائيًا. على ARM64، أو عند عدم تثبيت chdman-simd، يعود OpenROM تلقائيًا إلى chdman القياسي.';
 
   @override
   String get pluginRunAction => 'تشغيل';
@@ -1195,7 +1197,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pluginRunSuccess(String name) {
-    return 'اكتمل $name بنجاح';
+    return 'اكتملت $name بنجاح';
   }
 
   @override
@@ -1207,16 +1209,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pluginTrustVerified => 'ناشر موثّق';
 
   @override
-  String get pluginTrustScript => 'إضافة برمجية — تشغّل تعليمات على جهازك';
+  String get pluginTrustScript =>
+      'إضافة نصية — تشغّل تعليمات برمجية على هذا الجهاز';
 
   @override
   String get pluginTrustUnverified => 'ناشر غير موثّق';
 
   @override
-  String get pluginUiTitle => 'إضافة';
+  String get pluginUiTitle => 'الإضافة';
 
   @override
-  String get pluginUiDescription => 'املأ الحقول ثم شغّل إجراءً.';
+  String get pluginUiDescription => 'املأ الحقول وشغّل إجراءً.';
 
   @override
   String get pluginUiSelectFile => 'اختيار ملف';
@@ -1243,7 +1246,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pluginUiRun => 'تشغيل الإجراء';
 
   @override
-  String get pluginUiNoUi => 'لا توفر هذه الإضافة واجهة.';
+  String get pluginUiNoUi => 'لا توفر هذه الإضافة واجهة مستخدم.';
 
   @override
   String get pluginUiRequiredFields => 'املأ الحقول المطلوبة أولًا.';
@@ -1258,7 +1261,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pluginUiScriptWarning =>
-      'تشغّل هذه الإضافة برنامجًا خارج حماية OpenROM. شغّل فقط الإضافات التي تثق بها.';
+      'تشغّل هذه الإضافة نصًا برمجيًا خارج بيئة OpenROM المعزولة. شغّل الإضافات التي تثق بها فقط.';
 
   @override
   String pluginUiUnsupported(String type) {
@@ -1275,38 +1278,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patcherNamingPatched => '(patched)';
 
   @override
-  String get patcherNamingPatch => 'اسم ملف الرقعة';
+  String get patcherNamingPatch => 'اسم ملف الباتش';
 
   @override
-  String get patcherArchiveRom => 'أرشيف — يتم ترقيع ROM في مكانه';
+  String get patcherArchiveRom => 'أرشفة — يُطبَّق الباتش على ROM في مكانه';
 
   @override
-  String get patcherBatchBuild => 'إنشاء دفعي';
+  String get patcherBatchBuild => 'بناء دفعة';
 
   @override
-  String get patcherBatchHint => 'إنشاء رقعة واحدة لكل ROM معدّل';
+  String get patcherBatchHint => 'أنشئ باتشًا واحدًا لكل ROM معدّل';
 
   @override
-  String get patcherBatchModified => 'ROM معدّلة';
+  String get patcherBatchModified => 'ملفات ROM المعدّلة';
 
   @override
   String get patcherBatchAddFiles => 'إضافة ملفات';
 
   @override
-  String get patcherBatchEmpty => 'لم تتم إضافة أي ROM معدّلة بعد.';
+  String get patcherBatchEmpty => 'لم تُضف أي ملفات ROM معدّلة بعد.';
 
   @override
   String get patcherBatchOutputDir => 'مجلد الإخراج';
 
   @override
-  String get patcherBatchRun => 'إنشاء الرقعات';
+  String get patcherBatchRun => 'بناء الباتشات';
 
   @override
   String get patcherBatchResults => 'نتائج الدفعة';
 
   @override
   String patcherBatchSummary(int built, int failed) {
-    return 'تم الإنشاء: $built • فشل: $failed';
+    return 'تم البناء: $built • فشل: $failed';
   }
 
   @override
@@ -1341,98 +1344,97 @@ class AppLocalizationsAr extends AppLocalizations {
   String get patcherSelectPatchOutputFile => 'Select Patch Output File';
 
   @override
-  String get presetTitle => 'إعداد المحاكي';
+  String get presetTitle => 'إعداد مسبق للمحاكي';
 
   @override
-  String get presetNone => 'بلا';
+  String get presetNone => 'لا شيء';
 
   @override
   String get presetNoneDesc => 'استخدم الصيغة المحددة في الإعدادات.';
 
   @override
-  String get presetAuto => 'تلقائي (الأفضل لكل جهاز)';
+  String get presetAuto => 'تلقائي (الأفضل لكل منصة)';
 
   @override
   String get presetPcsx2 => 'PCSX2 (PS2)';
 
   @override
   String get presetPcsx2Desc =>
-      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+      'صور أقراص PS2 -> CHD بوضع DVD. ملف واحد لكل لعبة، سريع التصفح في PCSX2.';
 
   @override
   String get presetDuckstation => 'DuckStation (PS1)';
 
   @override
   String get presetDuckstationDesc =>
-      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+      'صور أقراص PS1 -> CHD بوضع CD. تحصل الألعاب متعددة الأقراص على قائمة تشغيل M3U.';
 
   @override
   String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
 
   @override
   String get presetPpssppDesc =>
-      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+      'ملفات ISO للـ PSP -> CSO بكتل 2048 بايت لـ PPSSPP وPS Vita Adrenaline.';
 
   @override
   String get presetDolphin => 'Dolphin (GameCube / Wii)';
 
   @override
   String get presetDolphinDesc =>
-      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+      'صور GameCube وWii -> RVZ (zstd:5). أصغر من ISO مع تحميل سريع.';
 
   @override
   String get presetEmudeck => 'EmuDeck';
 
   @override
   String get presetEmudeckDesc =>
-      'Best format per console, copied into EmuDeck/ES-DE folders.';
+      'أفضل صيغة لكل منصة، تُنسخ إلى مجلدات EmuDeck/ES-DE.';
 
   @override
   String get presetRetrodeck => 'RetroDECK';
 
   @override
   String get presetRetrodeckDesc =>
-      'Best format per console, copied into RetroDECK folders.';
+      'أفضل صيغة لكل منصة، تُنسخ إلى مجلدات RetroDECK.';
 
   @override
   String get presetBatocera => 'Batocera';
 
   @override
   String get presetBatoceraDesc =>
-      'Best format per console, copied into Batocera folders.';
+      'أفضل صيغة لكل منصة، تُنسخ إلى مجلدات Batocera.';
 
   @override
   String get deleteSourceAfterConversion => 'حذف المصدر بعد التحويل';
 
   @override
-  String get settingsDeleteSourceSub =>
-      'Only after a successful integrity check.';
+  String get settingsDeleteSourceSub => 'فقط بعد نجاح فحص السلامة.';
 
   @override
   String get settingsDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+      'تحذير: تُحذف الملفات المصدر نهائيًا. احتفظ بنسخ احتياطية.';
 
   @override
   String get syncTitle => 'مزامنة الأجهزة المحمولة';
 
   @override
   String get syncIntro =>
-      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+      'حوّل وانقل الألعاب الناقصة فقط إلى بطاقة SD أو جهاز محمول. يتم تخطي الملفات الهدف الموجودة.';
 
   @override
   String get syncSourceFolder => 'مجلد المصدر';
 
   @override
-  String get syncTargetFolder => 'مجلد الهدف (بطاقة SD)';
+  String get syncTargetFolder => 'المجلد الهدف (بطاقة SD)';
 
   @override
   String get syncFrontend => 'تخطيط المجلدات';
 
   @override
-  String get syncPreset => 'إعداد';
+  String get syncPreset => 'إعداد مسبق';
 
   @override
-  String get syncFrontendNone => 'Flat (no console folders)';
+  String get syncFrontendNone => 'مسطح (بدون مجلدات منصات)';
 
   @override
   String get syncFrontendEsde => 'ES-DE';
@@ -1445,24 +1447,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get syncRaPreferredSub =>
-      'When duplicate titles exist, keep the edition RA recognises.';
+      'عند وجود عناوين مكررة، أبقِ الإصدار الذي يتعرف عليه RA.';
 
   @override
   String get syncVerifyAfter => 'التحقق بعد التحويل';
 
   @override
   String get syncVerifyAfterSub =>
-      'Checks CHD/nintool output and CSO data before finishing.';
+      'يفحص مخرجات CHD/nintool وبيانات CSO قبل الإنهاء.';
 
   @override
   String get syncDeleteSource => 'حذف المصدر بعد المزامنة';
 
   @override
-  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+  String get syncDeleteSourceSub => 'فقط بعد نجاح فحص السلامة.';
 
   @override
   String get syncDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+      'تحذير: تُحذف الملفات المصدر نهائيًا. احتفظ بنسخ احتياطية.';
 
   @override
   String get syncEstimate => 'تقدير';
@@ -1471,19 +1473,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncStart => 'بدء المزامنة';
 
   @override
-  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+  String get syncChooseFolders => 'اختر مجلد مصدر ومجلد هدف.';
 
   @override
   String get syncPlanTitle => 'خطة المزامنة';
 
   @override
   String syncPlanScanned(String count) {
-    return 'Files scanned: $count';
+    return 'الملفات المفحوصة: $count';
   }
 
   @override
   String syncPlanRequired(String required, String free) {
-    return 'Required: $required - Free: $free';
+    return 'المطلوب: $required - المتاح: $free';
   }
 
   @override
@@ -1492,21 +1494,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String syncPlanResult(
       String converted, String copied, String skipped, String failed) {
-    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+    return 'تم التحويل: $converted - تم النسخ: $copied - تم التخطي: $skipped - فشل: $failed';
   }
 
   @override
-  String get syncLastPlan => 'Last estimate';
+  String get syncLastPlan => 'آخر تقدير';
 
   @override
-  String get syncDeleteConfirmTitle => 'Delete source files?';
+  String get syncDeleteConfirmTitle => 'حذف الملفات المصدر؟';
 
   @override
   String get syncDeleteConfirmBody =>
-      'Source files are deleted only after each output passes verification. This cannot be undone.';
+      'تُحذف الملفات المصدر فقط بعد اجتياز كل مخرج للتحقق. لا يمكن التراجع عن هذا.';
 
   @override
-  String get syncDeleteConfirmAction => 'Delete sources';
+  String get syncDeleteConfirmAction => 'حذف المصادر';
 
   @override
   String get cancel => 'إلغاء';
