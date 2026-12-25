@@ -1,9 +1,9 @@
 {
   "@@locale": "it",
   "appTitle": "OpenROM",
-  "appSubtitle": "Universal ROM Conversion Suite",
-  "convertButton": "Convert",
-  "convertButtonWithCount": "Convert ({count} Files)",
+  "appSubtitle": "Suite universale di conversione ROM",
+  "convertButton": "Converti",
+  "convertButtonWithCount": "Converti ({count} file)",
   "@convertButtonWithCount": {
     "placeholders": {
       "count": {
@@ -11,78 +11,85 @@
       }
     }
   },
-  "dropZoneHint": "Drag & Drop ROM files here",
-  "dropZoneSubHint": "or Click to browse",
-  "settingsTitle": "Conversion Settings",
-  "outputFormat": "Output Format",
-  "compressionLevel": "Compression Level",
-  "compressionNormal": "Normal",
-  "compressionHigh": "High",
-  "compressionMax": "Max",
-  "postProcessing": "Post-Processing",
-  "verifyAfterConversion": "Verify after conversion",
-  "outputDestination": "Output Destination",
-  "browse": "Browse",
-  "statusWaiting": "Waiting...",
-  "statusConverting": "Converting...",
-  "statusDone": "Done",
-  "statusFailed": "Failed",
-  "settingsScreen": "Settings",
-  "aboutScreen": "About",
-  "themeScreen": "Themes",
-  "errorCoreNotFound": "openrom-core is missing from the app folder.",
-  "errorUnsupportedFormat": "This file format cannot be converted with the selected output.",
-  "errorDiskSpace": "Not enough free space to complete this conversion.",
-  "errorToolFailed": "The conversion tool (chdman/maxcso) exited unexpectedly.",
-  "errorConversionFailed": "Conversion stopped before completing.",
-  "errorFileNotFound": "The input file was moved or deleted.",
-  "errorOutputDirNotFound": "The selected output folder no longer exists.",
-  "errorPermissionDenied": "OpenROM can't write to the output folder.",
-  "errorCorruptedFile": "The file appears to be corrupted or is 0 bytes.",
-  "errorUnknown": "Something went wrong. This might be a bug.",
-  "errorDetailsLabel": "Details",
+  "dropZoneHint": "Trascina qui i file ROM",
+  "dropZoneSubHint": "oppure fai clic per sfogliare",
+  "settingsTitle": "Impostazioni di conversione",
+  "outputFormat": "Formato di output",
+  "compressionLevel": "Livello di compressione",
+  "compressionNormal": "Normale",
+  "compressionHigh": "Alto",
+  "compressionMax": "Massimo",
+  "postProcessing": "Post-elaborazione",
+  "verifyAfterConversion": "Verifica dopo la conversione",
+  "outputDestination": "Destinazione di output",
+  "browse": "Sfoglia",
+  "statusWaiting": "In attesa...",
+  "statusConverting": "Conversione in corso...",
+  "statusDone": "Fatto",
+  "statusFailed": "Non riuscito",
+  "settingsScreen": "Impostazioni",
+  "aboutScreen": "Informazioni",
+  "themeScreen": "Temi",
+  "errorCoreNotFound": "openrom-core manca dalla cartella dell'app.",
+  "errorUnsupportedFormat": "Questo formato non può essere convertito nel formato di output selezionato.",
+  "errorDiskSpace": "Spazio libero insufficiente per completare questa conversione.",
+  "errorToolFailed": "Lo strumento di conversione (chdman/maxcso) è terminato in modo imprevisto.",
+  "errorConversionFailed": "La conversione si è interrotta prima di completarsi.",
+  "errorFileNotFound": "Il file di input è stato spostato o eliminato.",
+  "errorOutputDirNotFound": "La cartella di output selezionata non esiste più.",
+  "errorPermissionDenied": "OpenROM non può scrivere nella cartella di output.",
+  "errorCorruptedFile": "Il file sembra danneggiato o è di 0 byte.",
+  "errorUnknown": "Si è verificato un errore. Potrebbe essere un bug.",
+  "errorDetailsLabel": "Dettagli",
   "errorSandboxPermissionTitle": "Autorizzazione Flatpak necessaria",
-  "errorSandboxPermission": "OpenROM non può leggere questo percorso nella sandbox Flatpak. Concedi l'accesso a questa cartella in Flatseal, quindi riprova.",
+  "errorSandboxPermission": "OpenROM non può leggere questo percorso nella sandbox Flatpak. Concedi l'accesso a questa cartella in Flatseal e riprova.",
   "errorSandboxPermissionActionLabel": "Apri Flatseal",
-  "retryButton": "Retry",
-  "closeButton": "Close",
-  "reportBugButton": "Report Bug",
-  "clearQueue": "Clear Queue",
-  "removeFile": "Remove",
-  "openOutputFolder": "Open Output Folder",
-  "patcherTitle": "ROM Patcher",
-  "patcherRomFile": "ROM File",
-  "patcherPatchFile": "Patch File",
-  "patcherOutputFile": "Output File",
-  "patcherSameFolder": "Same folder as ROM",
-  "patcherIgnoreChecksum": "Ignore checksum errors",
-  "patcherApplyButton": "Apply Patch",
-  "patcherSuccess": "Patched successfully!",
-  "patcherFormat": "Format",
-  "patcherChecksumPassed": "passed",
-  "patcherChecksumSkipped": "skipped",
-  "patcherQueueTab": "Coda di patch",
+  "retryButton": "Riprova",
+  "closeButton": "Chiudi",
+  "reportBugButton": "Segnala un bug",
+  "clearQueue": "Svuota coda",
+  "removeFile": "Rimuovi",
+  "openOutputFolder": "Apri cartella di output",
+  "patcherTitle": "Patcher ROM",
+  "patcherRomFile": "File ROM",
+  "patcherPatchFile": "File patch",
+  "patcherOutputFile": "File di output",
+  "patcherSameFolder": "Stessa cartella della ROM",
+  "patcherIgnoreChecksum": "Ignora errori di checksum",
+  "patcherApplyButton": "Applica patch",
+  "patcherSuccess": "Patch applicata con successo!",
+  "patcherFormat": "Formato",
+  "patcherChecksumPassed": "superato",
+  "patcherChecksumSkipped": "saltato",
+  "patcherQueueTab": "Coda patch",
   "patcherQueueAddPatch": "Aggiungi patch",
-  "patcherQueueEmpty": "Aggiungi patch per applicarli in ordine.",
+  "patcherQueueEmpty": "Aggiungi patch per applicarle in ordine.",
   "patcherQueueApplyButton": "Applica coda",
-  "patcherQueueSuccess": "Applicati {count} patch",
+  "patcherQueueSuccess": "{count} patch applicate",
   "patcherQueueRemove": "Rimuovi",
   "patcherQueueMoveUp": "Sposta su",
   "patcherQueueMoveDown": "Sposta giù",
   "patcherQueueOverwrite": "Sovrascrivi la ROM di origine",
-  "patcherDropHint": "Drop ROM + Patch files here",
-  "toolsTitle": "Tools",
-  "compressorTitle": "ROM Compressor",
-  "compressorAddFiles": "Add Files",
-  "compressorAddFolder": "Add Folder",
-  "compressorOutputFormat": "Output Format",
-  "compressorLevel": "Compression Level",
-  "compressorLevelFast": "Fast",
-  "compressorLevelNormal": "Normal",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patcherDropHint": "Trascina qui i file ROM e patch",
+  "toolsTitle": "Strumenti",
+  "compressorTitle": "Compressore ROM",
+  "compressorAddFiles": "Aggiungi file",
+  "compressorAddFolder": "Aggiungi cartella",
+  "compressorOutputFormat": "Formato di output",
+  "compressorLevel": "Livello di compressione",
+  "compressorLevelFast": "Veloce",
+  "compressorLevelNormal": "Normale",
   "compressorLevelUltra": "Ultra",
-  "compressorDeleteSource": "Delete source after done",
-  "compressorSameFolder": "Same folder as source",
-  "compressorButton": "Compress ({count} Files)",
+  "compressorDeleteSource": "Elimina l'origine al termine",
+  "compressorSameFolder": "Stessa cartella dell'origine",
+  "compressorButton": "Comprimi ({count} file)",
   "@compressorButton": {
     "placeholders": {
       "count": {
@@ -90,12 +97,12 @@
       }
     }
   },
-  "compressorSkipped": "Skipped (already compressed)",
-  "m3uTitle": "M3U Generator",
-  "m3uDropHint": "Drop disc files here",
-  "m3uOutputLabel": "Output folder",
-  "m3uButton": "Generate M3U",
-  "m3uSuccess": "Created: {filename}",
+  "compressorSkipped": "Saltato (già compresso)",
+  "m3uTitle": "Generatore M3U",
+  "m3uDropHint": "Trascina qui i file del disco",
+  "m3uOutputLabel": "Cartella di output",
+  "m3uButton": "Genera M3U",
+  "m3uSuccess": "Creato: {filename}",
   "@m3uSuccess": {
     "placeholders": {
       "filename": {
@@ -103,11 +110,11 @@
       }
     }
   },
-  "cueGeneratorTitle": "CUE Generator",
-  "cueGeneratorBinFile": "BIN File",
-  "cueGeneratorDetectedMode": "Detected mode",
-  "cueGeneratorButton": "Generate CUE",
-  "cueGeneratorSuccess": "Created: {filename}",
+  "cueGeneratorTitle": "Generatore CUE",
+  "cueGeneratorBinFile": "File BIN",
+  "cueGeneratorDetectedMode": "Modalità rilevata",
+  "cueGeneratorButton": "Genera CUE",
+  "cueGeneratorSuccess": "Creato: {filename}",
   "@cueGeneratorSuccess": {
     "placeholders": {
       "filename": {
@@ -115,9 +122,9 @@
       }
     }
   },
-  "binMergerTitle": "BIN Merger",
-  "binMergerCueFile": "CUE File (multi-track)",
-  "binMergerDetected": "Detected: {count} BIN files",
+  "binMergerTitle": "Unione BIN",
+  "binMergerCueFile": "File CUE (multitraccia)",
+  "binMergerDetected": "Rilevati: {count} file BIN",
   "@binMergerDetected": {
     "placeholders": {
       "count": {
@@ -125,8 +132,8 @@
       }
     }
   },
-  "binMergerButton": "Merge BINs",
-  "binMergerSuccess": "Merged: {filename}",
+  "binMergerButton": "Unisci BIN",
+  "binMergerSuccess": "Unito: {filename}",
   "@binMergerSuccess": {
     "placeholders": {
       "filename": {
@@ -134,14 +141,14 @@
       }
     }
   },
-  "headerRemoverTitle": "Header Remover",
-  "headerRemoverSystem": "System",
-  "headerRemoverFound": "Header Found",
-  "headerRemoverNotFound": "No Header Found",
-  "headerRemoverConfidence": "Confidence",
-  "headerRemoverBackup": "Keep backup (.bak)",
-  "headerRemoverButton": "Remove Header",
-  "headerRemoverSuccess": "Clean ROM: {filename}",
+  "headerRemoverTitle": "Rimozione intestazione",
+  "headerRemoverSystem": "Sistema",
+  "headerRemoverFound": "Intestazione trovata",
+  "headerRemoverNotFound": "Nessuna intestazione trovata",
+  "headerRemoverConfidence": "Affidabilità",
+  "headerRemoverBackup": "Conserva backup (.bak)",
+  "headerRemoverButton": "Rimuovi intestazione",
+  "headerRemoverSuccess": "ROM pulita: {filename}",
   "@headerRemoverSuccess": {
     "placeholders": {
       "filename": {
@@ -149,72 +156,612 @@
       }
     }
   },
-  "headerRemoverNoHeader": "No copier header detected.",
-  "patcherOutputNaming": "Nome output",
+  "headerRemoverNoHeader": "Nessuna intestazione di copier rilevata.",
+  "onlineFeaturesSection": "Funzioni online",
+  "onlineFeaturesSub": "Tutte le funzioni sono facoltative. Nessun dato viene raccolto senza il tuo consenso.",
+  "autoUpdateTitle": "Controlla automaticamente gli aggiornamenti",
+  "autoUpdateSub": "Controlla su GitHub all'avvio se esiste una versione più recente",
+  "autoUpdateCheckNow": "Controlla ora",
+  "autoUpdateUpToDate": "Sei aggiornato ({version})",
+  "@autoUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "autoUpdateAvailable": "Aggiornamento disponibile: v{version}",
+  "@autoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "autoUpdateDownload": "Scarica",
+  "raSection": "RetroAchievements",
+  "raEnabledTitle": "Attiva il controllo hash di RetroAchievements",
+  "raEnabledSub": "Verifica se la ROM è supportata prima del caricamento",
+  "raUsername": "Nome utente",
+  "raApiKey": "Chiave API",
+  "raApiKeyHint": "Ottieni la chiave su retroachievements.org/settings",
+  "raHashChecking": "Controllo hash...",
+  "raHashFound": "✅ Supportato — {title} ({count} obiettivi)",
+  "@raHashFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "raHashNotFound": "⚠️ Non trovato su RetroAchievements",
+  "raSaveCredentials": "Salva",
+  "navPatch": "Patch",
+  "navTools": "Strumenti",
+  "navPlugins": "Plugin",
+  "mediaTypeTitle": "Tipo di supporto non riconosciuto",
+  "mediaTypeBody": "Tipo di supporto non riconosciuto: questo gioco è un CD o un DVD?\n\nFile: {file}",
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaCd": "CD",
+  "mediaDvd": "DVD",
+  "commonCancel": "Annulla",
+  "commonOk": "OK",
+  "commonAdd": "Aggiungi",
+  "commonDone": "Fatto",
+  "commonApply": "Applica",
+  "commonRemove": "Rimuovi",
+  "commonInstall": "Installa",
+  "pluginsTabInstalled": "Plugin installati 📦",
+  "pluginsTabStore": "Negozio di plugin 🌐🛒",
+  "pluginsTabStudio": "Crea / Studio 🛠️",
+  "pluginsDropTitle": "Trascina qui l'archivio .orplug",
+  "pluginsDropSubtitle": "Installa strumenti ROM, estensioni e formati personalizzati",
+  "pluginsBrowse": "Sfoglia file .orplug",
+  "pluginsInstalledHeading": "Plugin installati ({count})",
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsEmptyTitle": "Nessun plugin installato",
+  "pluginsEmptyBody": "Trascina un pacchetto .orplug qui sopra o esplora i plugin della community nel negozio.",
+  "pluginsUninstall": "Disinstalla",
+  "pluginsUninstallTitle": "Disinstalla plugin",
+  "pluginsUninstallBody": "Vuoi davvero disinstallare \"{name}\" ({id})?",
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallFailed": "Installazione non riuscita",
+  "pluginsAlreadyInstalled": "{name} è già installato",
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstalledToast": "{name} installato",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storeTitle": "Marketplace dei plugin",
+  "storeRefresh": "Aggiorna catalogo",
+  "storeSubtitleLive": "Plugin ufficiali e della community, serviti in tempo reale dal negozio.",
+  "storeSubtitleCached": "Ultimo catalogo memorizzato nella cache. Riconnettiti per aggiornare.",
+  "storeBadgeLive": "In linea",
+  "storeBadgeOffline": "Offline",
+  "storeSearchHint": "Cerca plugin, editori, route…",
+  "storeAll": "Tutti",
+  "storeOfflineTitle": "ROMéo è offline",
+  "storeEmptyTitle": "Nessun plugin pubblicato",
+  "storeNoMatchTitle": "Nessun plugin corrisponde ai filtri",
+  "storeOfflineBody": "Impossibile raggiungere il negozio e nessuna copia è in cache. Controlla la connessione e aggiorna.",
+  "storeEmptyBody": "Torna presto: nuovi plugin arrivano spesso.",
+  "storeNoMatchBody": "Prova un altro termine di ricerca o una categoria.",
+  "storeVerifiedPublisher": "Editore verificato",
+  "storeInstalled": "Installato",
+  "storeByPublisher": "di {name}",
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storeCoreMin": "core ≥ {version}",
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "deepLinkTitle": "Installare il plugin dal link?",
+  "deepLinkBody": "Un link openrom:// vuole installare un plugin. Controllalo prima di continuare.",
+  "deepLinkPlugin": "Plugin",
+  "deepLinkId": "ID",
+  "deepLinkVersion": "Versione",
+  "deepLinkPublisher": "Editore",
+  "deepLinkCategory": "Categoria",
+  "deepLinkRequiresCore": "Richiede core",
+  "deepLinkVerified": "Il download viene verificato con lo SHA-256 pubblicato prima dell'installazione.",
+  "deepLinkNotFoundTitle": "Plugin non trovato",
+  "deepLinkNotFoundBody": "Nessun plugin con l'ID \"{id}\" trovato nel catalogo del negozio.",
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "studioTitle": "Studio visuale per .orplug",
+  "studioIntro": "Crea un nuovo plugin o apri una cartella di progetto esistente.",
+  "studioNew": "Nuovo",
+  "studioOpen": "Apri",
+  "studioRescan": "Riscansiona progetto",
+  "studioIdentity": "Identità",
+  "studioPluginId": "ID plugin",
+  "studioDisplayName": "Nome visualizzato",
+  "studioVersion": "Versione (SemVer)",
+  "studioMinCore": "Versione minima del core",
+  "studioCategory": "Categoria",
+  "studioPublisher": "Editore",
+  "studioPublisherId": "ID editore",
+  "studioPublisherName": "Nome editore",
+  "studioVerified": "Verificato",
+  "studioVerifiedTip": "Gli editori verificati ottengono la spunta blu nel negozio",
+  "studioDescriptionRoutes": "Descrizione e route",
+  "studioDescription": "Descrizione",
+  "studioRouteHint": "Aggiungi route (es. ISO -> WUA)",
+  "studioNoRoutes": "Nessuna route.",
+  "studioBinaries": "Binari",
+  "studioBinariesHelp": "Allega un eseguibile per piattaforma. Gli hash SHA-256 vengono calcolati automaticamente al salvataggio o alla build.",
+  "studioNotSet": "non impostato",
+  "studioReplace": "Sostituisci",
+  "studioExecutionArgs": "Argomenti di esecuzione",
+  "studioPlaceholders": "Segnaposto: bin (eseguibile) · in (input) · out (output) · outdir (cartella di output) · cue (foglio CUE)",
+  "studioArgsTemplate": "Modello di argomenti",
+  "studioBuild": "Compila",
+  "studioSaveManifest": "Salva manifest",
+  "studioValidate": "Valida",
+  "studioBuildPackage": "Compila .orplug",
+  "studioLastBuild": "Ultima build: {path} · sha256 {sha}",
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "studioCopyMarketplace": "Copia JSON del marketplace",
+  "studioMarketplaceCopied": "JSON del marketplace copiato",
+  "studioManifestValid": "Il manifest è valido",
+  "studioValidationIssues": "Problemi di validazione",
+  "studioBuiltTitle": ".orplug compilato",
+  "studioArchive": "Archivio",
+  "studioSize": "Dimensione",
+  "studioSizeBytes": "{bytes} byte",
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "studioMarketplaceEntry": "Voce del marketplace (incollala nel catalogo del negozio):",
+  "studioCopyJson": "Copia JSON",
+  "studioNewProjectTitle": "Scegli dove creare il plugin",
+  "studioOpenProjectTitle": "Scegli una cartella di progetto del plugin",
+  "studioDefaultName": "Il mio strumento",
+  "themeEditorTitle": "Editor dei temi",
+  "themeThemeName": "Nome del tema",
+  "themePickWallpaper": "Scegli uno sfondo (GIF, PNG, JPG o WebP)",
+  "themePickDropzone": "Scegli un'illustrazione per l'area di rilascio (GIF o PNG)",
+  "themePickFont": "Scegli un font per l'interfaccia (TTF o OTF)",
+  "themeImportSkinBundle": "Importa pacchetto .orskin",
+  "themeExportSkinBundle": "Esporta pacchetto .orskin",
+  "themeImportShort": "Importa .orskin",
+  "themeExportShort": "Esporta .orskin",
+  "themeImportFailed": "Importazione non riuscita: {error}",
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "themeExportFailed": "Esportazione non riuscita: {error}",
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "themeImported": "Tema \"{name}\" importato",
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeExported": "Esportato in {path}",
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "themePickColor": "Scegli colore",
+  "themeHue": "Tonalità",
+  "themeSaturation": "Saturazione",
+  "themeValue": "Luminosità",
+  "themeColors": "Colori",
+  "themeBackground": "Sfondo",
+  "themeSurface": "Superficie",
+  "themeAccent": "Accento",
+  "themeTextPrimary": "Testo primario",
+  "themeTextSecondary": "Testo secondario",
+  "themeSidebarBg": "Sfondo barra laterale",
+  "themeCardBg": "Sfondo schede",
+  "themeTerminalBg": "Sfondo terminale",
+  "themeTerminalText": "Testo terminale",
+  "themeGeometry": "Geometria del tema e sfondo",
+  "themeCornerRadius": "Raggio degli angoli",
+  "themeWallpaperOpacity": "Opacità sfondo",
+  "themeWallpaperBlur": "Sfocatura sfondo",
+  "themeChooseWallpaper": "Scegli sfondo",
+  "themeChooseDropzone": "Scegli area di rilascio",
+  "themeChooseFont": "Scegli font",
+  "themeSidebarTabs": "Schede della barra laterale",
+  "themeSidebarTabsHelp": "Deseleziona una scheda per nasconderla dalla barra laterale e dalla navigazione.",
+  "themeSaveTheme": "Salva tema",
+  "themeLivePreview": "Anteprima live",
+  "settingsLanguage": "Lingua",
+  "settingsAudioCodec": "Codec audio CD (CHD)",
+  "settingsCodecFlac": "Senza perdita (FLAC) - consigliato",
+  "settingsCodecVorbis": "Compressione massima (Vorbis)",
+  "settingsVerifySub": "Esegue chdman verify sui file CHD appena creati",
+  "settingsSameFolder": "Stessa cartella del file di origine",
+  "settingsSelectDir": "Seleziona cartella...",
+  "settingsThemeSystem": "Sistema",
+  "settingsThemeLight": "Chiaro",
+  "settingsThemeDark": "Scuro",
+  "settingsUpdateError": "Errore durante il controllo degli aggiornamenti",
+  "settingsRaSaved": "Credenziali RetroAchievements salvate",
+  "settingsHasheous": "Hasheous",
+  "settingsHasheousEnable": "Attiva la ricerca hash Hasheous",
+  "settingsHasheousSub": "Identifica i giochi inviando lo SHA-1 della ROM a hasheous.org. Disattivato per impostazione predefinita; viene inviato solo l'hash del file.",
+  "batchTitle": "Lotto completato! 🎉",
+  "batchSaved": "Hai risparmiato {amount}",
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "batchSavedDetail": "(riduzione del {percent}) su {count} {count, plural, =1{gioco} other{giochi}}!",
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchAllProcessed": "{count} {count, plural, =1{file} other{file}} elaborati con successo!",
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchAwesome": "Fantastico!",
+  "hasheousUnknown": "Titolo sconosciuto",
+  "hasheousMore": "+ altri {count}",
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hasheousVerifiedIn": "Verificato in {source}",
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "hasheousNoMatch": "Nessuna corrispondenza nei database di preservazione.",
+  "toolsTabCue": "Editor CUE",
+  "toolsTabRenamer": "Rinomina ROM",
+  "toolsTab1g1r": "Pulizia 1G1R",
+  "toolsTabHasher": "Strumento hash ROM",
+  "toolsWatchTitle": "Cartella monitorata",
+  "toolsArcadeTitle": "Arcade / MAME",
+  "toolsHasherIntro": "Calcola CRC32, MD5, SHA-1 e SHA-256 in un'unica passata continua.",
+  "toolsHasherDrop": "Trascina una ROM qui o fai clic per sfogliare",
+  "toolsChooseFile": "Scegli file",
+  "toolsComputeHashes": "Calcola hash",
+  "toolsResults": "Risultati",
+  "toolsCopyAll": "Copia tutto",
+  "toolsFileSize": "Dimensione file",
+  "toolsIdentifying": "Identificazione…",
+  "toolsIdentifyGame": "Identifica gioco (Hasheous)",
+  "toolsHasheousHint": "Invia lo SHA-1 del file a hasheous.org. Attivalo in Impostazioni → Funzioni online.",
+  "toolsWatchStopped": "Monitoraggio interrotto.",
+  "toolsWatchNeedFolders": "Seleziona prima una cartella di input e una di output.",
+  "toolsChooseFolder": "Scegli cartella…",
+  "toolsWatchIntro": "Converti automaticamente le ROM quando arrivano in una cartella.",
+  "toolsInputFolder": "Cartella di input",
+  "toolsOutputFolder": "Cartella di output",
+  "toolsTargetFormat": "Formato di destinazione",
+  "toolsDeleteSource": "Elimina l'origine dopo la conversione",
+  "toolsStopWatching": "Interrompi monitoraggio",
+  "toolsStartWatching": "Avvia monitoraggio",
+  "toolsActive": "Attivo",
+  "toolsLiveLog": "Log live",
+  "toolsNoActivity": "Nessuna attività.",
+  "themeSaved": "Tema \"{name}\" salvato!",
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsClearCompleted": "Cancella completati",
+  "toolsOpenCue": "Apri .cue",
+  "toolsSave": "Salva",
+  "toolsSelectMameDat": "Seleziona file MAME XML / DAT",
+  "toolsNoDatSelected": "Nessun DAT selezionato",
+  "toolsSelectArcadeRomsFolder": "Seleziona cartella ROM arcade",
+  "toolsNoFolderSelected": "Nessuna cartella selezionata",
+  "toolsAuditArcadeCollection": "Controlla raccolta arcade",
+  "toolsArcadeIntro": "Confronta i set ROM arcade con un MAME XML / Logiqx DAT: verifica i CRC dei chip, le dipendenze BIOS/parent e le immagini CHD.",
+  "toolsArcadeManagerTitle": "Gestore arcade / MAME",
+  "toolsAuditingCollection": "Controllo raccolta…",
+  "toolsAuditFailed": "Controllo non riuscito: {error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSelectFolder": "Seleziona cartella",
+  "toolsImportDat": "Importa DAT",
+  "toolsRomCollectionFolder": "Cartella raccolta ROM",
+  "toolsDatLibrary": "Libreria DAT",
+  "toolsRomFolder": "Cartella ROM",
+  "toolsScan": "Scansiona",
+  "toolsDryRun": "Simulazione",
+  "toolsDryRunPreview": "Simulazione / Anteprima",
+  "toolsNoDatsImported": "Nessun DAT importato. Importa un file DAT No-Intro o Redump.",
+  "toolsRegionPriorityOrder": "Ordine di priorità delle regioni",
+  "toolsDatImported": "DAT importato con successo",
+  "toolsImportFailed": "Importazione non riuscita: {error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsScanning": "Scansione...",
+  "toolsScanFailed": "Scansione non riuscita: {error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSimulating": "Simulazione...",
+  "toolsRenaming": "Rinomina in corso...",
+  "toolsFilesWouldBeRenamed": "{count} file verrebbero rinominati (simulazione)",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsFilesRenamed": "{count} file rinominati con successo",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsRenameFailed": "Rinomina non riuscita: {error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPreviewRename": "Anteprima rinomina",
+  "toolsRename": "Rinomina",
+  "toolsResultsSummary": "Risultati: {matched} abbinati · {unmatched} non abbinati",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsMissingChdDisks": "Dischi CHD mancanti",
+  "toolsRequiredChdImage": "immagine CHD richiesta",
+  "settingsPerformance": "Prestazioni",
+  "settingsSimdMode": "Modalità SIMD (Turbo CHD)",
+  "settingsSimdModeSub": "Accelera creazione ed estrazione CHD con una build di chdman ottimizzata SIMD.",
+  "settingsSimdModeInfoTooltip": "Informazioni sulla modalità SIMD",
+  "settingsSimdModeInfoBody": "La modalità SIMD usa una build chdman-simd separata su x86_64. Aggiunge una pipeline a triplo buffer che decomprime i blocchi CHD successivi mentre calcola l'hash di quello corrente, hashing AVX2 e SHA-NI distribuito a runtime, inflate zlib-ng e ottimizzazione FLAC/LZMA. La creazione e l'estrazione CHD sono in genere fino a ~3x più veloci, mentre l'output .chd resta identico byte per byte. Le CPU senza AVX2 o SHA-NI usano automaticamente percorsi SSE2 ottimizzati. Su ARM64, o se chdman-simd non è installato, OpenROM torna automaticamente al chdman standard.",
+  "pluginRunAction": "Esegui",
+  "pluginRunning": "Esecuzione...",
+  "pluginRunSuccess": "{name} completato con successo",
+  "pluginRunFailed": "Azione del plugin non riuscita: {error}",
+  "pluginTrustVerified": "Editore verificato",
+  "pluginTrustScript": "Plugin di script: esegue codice su questo dispositivo",
+  "pluginTrustUnverified": "Editore non verificato",
+  "pluginUiTitle": "Plugin",
+  "pluginUiDescription": "Compila i campi ed esegui un'azione.",
+  "pluginUiSelectFile": "Scegli file",
+  "pluginUiSelectFiles": "Scegli file",
+  "pluginUiSaveFile": "Scegli file di output",
+  "pluginUiSelectFolder": "Scegli cartella",
+  "pluginUiOutputDir": "Cartella di output",
+  "pluginUiChooseOption": "Scegli un'opzione",
+  "pluginUiRequired": "Obbligatorio",
+  "pluginUiRun": "Esegui azione",
+  "pluginUiNoUi": "Questo plugin non fornisce un'interfaccia.",
+  "pluginUiRequiredFields": "Compila prima i campi obbligatori.",
+  "pluginUiLog": "Output",
+  "pluginUiExitCode": "Codice di uscita: {code}",
+  "pluginUiScriptWarning": "Questo plugin esegue uno script fuori dalla sandbox di OpenROM. Esegui solo plugin affidabili.",
+  "pluginUiUnsupported": "Elemento UI non supportato: {type}",
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "patcherOutputNaming": "Nome di output",
   "patcherNamingSuffix": "Suffisso (_patched)",
   "patcherNamingPatched": "(patched)",
   "patcherNamingPatch": "Nome file patch",
-  "patcherArchiveRom": "Archivio — la ROM viene patchata sul posto",
-  "patcherBatchBuild": "Creazione in batch",
+  "patcherArchiveRom": "Archivia: la ROM viene modificata sul posto",
+  "patcherBatchBuild": "Build a lotti",
   "patcherBatchHint": "Crea una patch per ogni ROM modificata",
   "patcherBatchModified": "ROM modificate",
   "patcherBatchAddFiles": "Aggiungi file",
   "patcherBatchEmpty": "Nessuna ROM modificata aggiunta.",
   "patcherBatchOutputDir": "Cartella di output",
-  "patcherBatchRun": "Crea patch",
-  "patcherBatchResults": "Risultati batch",
-  "patcherBatchSummary": "Creati: {built} • Non riusciti: {failed}",
-  "presetTitle": "Emulator preset",
-  "presetNone": "None",
-  "presetNoneDesc": "Use the format selected in Settings.",
-  "presetAuto": "Auto (best per console)",
+  "patcherBatchRun": "Compila patch",
+  "patcherBatchResults": "Risultati del lotto",
+  "patcherBatchSummary": "Compilate: {built} • Non riuscite: {failed}",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "presetTitle": "Preset emulatore",
+  "presetNone": "Nessuno",
+  "presetNoneDesc": "Usa il formato selezionato nelle impostazioni.",
+  "presetAuto": "Automatico (il migliore per console)",
   "presetPcsx2": "PCSX2 (PS2)",
-  "presetPcsx2Desc": "PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.",
+  "presetPcsx2Desc": "Immagini disco PS2 -> CHD in modalità DVD. Un file per gioco, veloce da sfogliare in PCSX2.",
   "presetDuckstation": "DuckStation (PS1)",
-  "presetDuckstationDesc": "PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.",
+  "presetDuckstationDesc": "Immagini disco PS1 -> CHD in modalità CD. I giochi multi-disco ricevono una playlist M3U.",
   "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
-  "presetPpssppDesc": "PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.",
+  "presetPpssppDesc": "ISO PSP -> CSO con blocchi da 2048 byte per PPSSPP e PS Vita Adrenaline.",
   "presetDolphin": "Dolphin (GameCube / Wii)",
-  "presetDolphinDesc": "GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.",
+  "presetDolphinDesc": "Immagini GameCube e Wii -> RVZ (zstd:5). Più piccole dell'ISO e dal caricamento rapido.",
   "presetEmudeck": "EmuDeck",
-  "presetEmudeckDesc": "Best format per console, copied into EmuDeck/ES-DE folders.",
+  "presetEmudeckDesc": "Formato migliore per console, copiato nelle cartelle EmuDeck/ES-DE.",
   "presetRetrodeck": "RetroDECK",
-  "presetRetrodeckDesc": "Best format per console, copied into RetroDECK folders.",
+  "presetRetrodeckDesc": "Formato migliore per console, copiato nelle cartelle RetroDECK.",
   "presetBatocera": "Batocera",
-  "presetBatoceraDesc": "Best format per console, copied into Batocera folders.",
-  "deleteSourceAfterConversion": "Delete source after conversion",
-  "settingsDeleteSourceSub": "Only after a successful integrity check.",
-  "settingsDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
-  "syncTitle": "Handheld Sync",
-  "syncIntro": "Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.",
-  "syncSourceFolder": "Source folder",
-  "syncTargetFolder": "Target folder (SD card)",
-  "syncFrontend": "Folder layout",
+  "presetBatoceraDesc": "Formato migliore per console, copiato nelle cartelle Batocera.",
+  "deleteSourceAfterConversion": "Elimina l'origine dopo la conversione",
+  "settingsDeleteSourceSub": "Solo dopo un controllo di integrità riuscito.",
+  "settingsDeleteSourceWarning": "Attenzione: i file di origine vengono eliminati definitivamente. Conserva dei backup.",
+  "syncTitle": "Sincronizzazione console portatile",
+  "syncIntro": "Converti e copia solo i giochi mancanti su una scheda SD o console portatile. I file di destinazione esistenti vengono saltati.",
+  "syncSourceFolder": "Cartella di origine",
+  "syncTargetFolder": "Cartella di destinazione (scheda SD)",
+  "syncFrontend": "Struttura delle cartelle",
   "syncPreset": "Preset",
-  "syncFrontendNone": "Flat (no console folders)",
+  "syncFrontendNone": "Piatta (senza cartelle per console)",
   "syncFrontendEsde": "ES-DE",
   "syncFrontendOnion": "OnionOS",
-  "syncRaPreferred": "Prefer RetroAchievements editions",
-  "syncRaPreferredSub": "When duplicate titles exist, keep the edition RA recognises.",
-  "syncVerifyAfter": "Verify after conversion",
-  "syncVerifyAfterSub": "Checks CHD/nintool output and CSO data before finishing.",
-  "syncDeleteSource": "Delete source after sync",
-  "syncDeleteSourceSub": "Only after a successful integrity check.",
-  "syncDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
-  "syncEstimate": "Estimate",
-  "syncStart": "Start Sync",
-  "syncChooseFolders": "Choose a source folder and a target folder.",
-  "syncPlanTitle": "Sync plan",
-  "syncPlanScanned": "Files scanned: {count}",
-  "syncPlanRequired": "Required: {required} - Free: {free}",
-  "syncNotEnoughSpace": "Not enough free space on the target.",
-  "syncPlanResult": "Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}",
-  "syncLastPlan": "Last estimate",
-  "syncDeleteConfirmTitle": "Delete source files?",
-  "syncDeleteConfirmBody": "Source files are deleted only after each output passes verification. This cannot be undone.",
-  "syncDeleteConfirmAction": "Delete sources",
-  "cancel": "Cancel",
-  "close": "Close",
+  "syncRaPreferred": "Preferisci edizioni RetroAchievements",
+  "syncRaPreferredSub": "In caso di titoli duplicati, conserva l'edizione riconosciuta da RA.",
+  "syncVerifyAfter": "Verifica dopo la conversione",
+  "syncVerifyAfterSub": "Controlla l'output CHD/nintool e i dati CSO prima di terminare.",
+  "syncDeleteSource": "Elimina l'origine dopo la sincronizzazione",
+  "syncDeleteSourceSub": "Solo dopo un controllo di integrità riuscito.",
+  "syncDeleteSourceWarning": "Attenzione: i file di origine vengono eliminati definitivamente. Conserva dei backup.",
+  "syncEstimate": "Stima",
+  "syncStart": "Avvia sincronizzazione",
+  "syncChooseFolders": "Scegli una cartella di origine e una di destinazione.",
+  "syncPlanTitle": "Piano di sincronizzazione",
+  "syncPlanScanned": "File analizzati: {count}",
+  "syncPlanRequired": "Necessario: {required} - Libero: {free}",
+  "syncNotEnoughSpace": "Spazio libero insufficiente sulla destinazione.",
+  "syncPlanResult": "Convertiti: {converted} - Copiati: {copied} - Saltati: {skipped} - Non riusciti: {failed}",
+  "syncLastPlan": "Ultima stima",
+  "syncDeleteConfirmTitle": "Eliminare i file di origine?",
+  "syncDeleteConfirmBody": "I file di origine vengono eliminati solo dopo che ogni output supera la verifica. L'operazione è irreversibile.",
+  "syncDeleteConfirmAction": "Elimina origini",
+  "cancel": "Annulla",
+  "close": "Chiudi",
   "@syncPlanScanned": {
     "placeholders": {
       "count": {

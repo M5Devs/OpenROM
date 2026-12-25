@@ -1,9 +1,9 @@
 {
   "@@locale": "tr",
   "appTitle": "OpenROM",
-  "appSubtitle": "Universal ROM Conversion Suite",
-  "convertButton": "Convert",
-  "convertButtonWithCount": "Convert ({count} Files)",
+  "appSubtitle": "Evrensel ROM Dönüştürme Paketi",
+  "convertButton": "Dönüştür",
+  "convertButtonWithCount": "Dönüştür ({count} dosya)",
   "@convertButtonWithCount": {
     "placeholders": {
       "count": {
@@ -11,78 +11,85 @@
       }
     }
   },
-  "dropZoneHint": "Drag & Drop ROM files here",
-  "dropZoneSubHint": "or Click to browse",
-  "settingsTitle": "Conversion Settings",
-  "outputFormat": "Output Format",
-  "compressionLevel": "Compression Level",
+  "dropZoneHint": "ROM dosyalarını buraya sürükleyip bırakın",
+  "dropZoneSubHint": "veya göz atmak için tıklayın",
+  "settingsTitle": "Dönüştürme Ayarları",
+  "outputFormat": "Çıktı Biçimi",
+  "compressionLevel": "Sıkıştırma Düzeyi",
   "compressionNormal": "Normal",
-  "compressionHigh": "High",
-  "compressionMax": "Max",
-  "postProcessing": "Post-Processing",
-  "verifyAfterConversion": "Verify after conversion",
-  "outputDestination": "Output Destination",
-  "browse": "Browse",
-  "statusWaiting": "Waiting...",
-  "statusConverting": "Converting...",
-  "statusDone": "Done",
-  "statusFailed": "Failed",
-  "settingsScreen": "Settings",
-  "aboutScreen": "About",
-  "themeScreen": "Themes",
-  "errorCoreNotFound": "openrom-core is missing from the app folder.",
-  "errorUnsupportedFormat": "This file format cannot be converted with the selected output.",
-  "errorDiskSpace": "Not enough free space to complete this conversion.",
-  "errorToolFailed": "The conversion tool (chdman/maxcso) exited unexpectedly.",
-  "errorConversionFailed": "Conversion stopped before completing.",
-  "errorFileNotFound": "The input file was moved or deleted.",
-  "errorOutputDirNotFound": "The selected output folder no longer exists.",
-  "errorPermissionDenied": "OpenROM can't write to the output folder.",
-  "errorCorruptedFile": "The file appears to be corrupted or is 0 bytes.",
-  "errorUnknown": "Something went wrong. This might be a bug.",
-  "errorDetailsLabel": "Details",
+  "compressionHigh": "Yüksek",
+  "compressionMax": "En Yüksek",
+  "postProcessing": "Son İşlem",
+  "verifyAfterConversion": "Dönüştürmeden sonra doğrula",
+  "outputDestination": "Çıktı Konumu",
+  "browse": "Göz At",
+  "statusWaiting": "Bekliyor...",
+  "statusConverting": "Dönüştürülüyor...",
+  "statusDone": "Tamam",
+  "statusFailed": "Başarısız",
+  "settingsScreen": "Ayarlar",
+  "aboutScreen": "Hakkında",
+  "themeScreen": "Temalar",
+  "errorCoreNotFound": "openrom-core uygulama klasöründe yok.",
+  "errorUnsupportedFormat": "Bu biçim seçilen çıktı biçimine dönüştürülemez.",
+  "errorDiskSpace": "Bu dönüştürmeyi tamamlamak için yeterli boş alan yok.",
+  "errorToolFailed": "Dönüştürme aracı (chdman/maxcso) beklenmedik şekilde kapandı.",
+  "errorConversionFailed": "Dönüştürme tamamlanmadan durdu.",
+  "errorFileNotFound": "Girdi dosyası taşındı veya silindi.",
+  "errorOutputDirNotFound": "Seçilen çıktı klasörü artık mevcut değil.",
+  "errorPermissionDenied": "OpenROM çıktı klasörüne yazamıyor.",
+  "errorCorruptedFile": "Dosya bozuk görünüyor veya 0 bayt.",
+  "errorUnknown": "Bir şeyler ters gitti. Bu bir hata olabilir.",
+  "errorDetailsLabel": "Ayrıntılar",
   "errorSandboxPermissionTitle": "Flatpak izni gerekli",
   "errorSandboxPermission": "OpenROM bu yolu Flatpak korumalı alanında okuyamıyor. Flatseal'de bu klasöre erişim verin ve tekrar deneyin.",
   "errorSandboxPermissionActionLabel": "Flatseal'i aç",
-  "retryButton": "Retry",
-  "closeButton": "Close",
-  "reportBugButton": "Report Bug",
-  "clearQueue": "Clear Queue",
-  "removeFile": "Remove",
-  "openOutputFolder": "Open Output Folder",
-  "patcherTitle": "ROM Patcher",
-  "patcherRomFile": "ROM File",
-  "patcherPatchFile": "Patch File",
-  "patcherOutputFile": "Output File",
-  "patcherSameFolder": "Same folder as ROM",
-  "patcherIgnoreChecksum": "Ignore checksum errors",
-  "patcherApplyButton": "Apply Patch",
-  "patcherSuccess": "Patched successfully!",
-  "patcherFormat": "Format",
-  "patcherChecksumPassed": "passed",
-  "patcherChecksumSkipped": "skipped",
+  "retryButton": "Yeniden dene",
+  "closeButton": "Kapat",
+  "reportBugButton": "Hata bildir",
+  "clearQueue": "Kuyruğu temizle",
+  "removeFile": "Kaldır",
+  "openOutputFolder": "Çıktı klasörünü aç",
+  "patcherTitle": "ROM Yamalayıcı",
+  "patcherRomFile": "ROM Dosyası",
+  "patcherPatchFile": "Yama Dosyası",
+  "patcherOutputFile": "Çıktı Dosyası",
+  "patcherSameFolder": "ROM ile aynı klasör",
+  "patcherIgnoreChecksum": "Sağlama toplamı hatalarını yoksay",
+  "patcherApplyButton": "Yamayı uygula",
+  "patcherSuccess": "Yama başarıyla uygulandı!",
+  "patcherFormat": "Biçim",
+  "patcherChecksumPassed": "geçti",
+  "patcherChecksumSkipped": "atlandı",
   "patcherQueueTab": "Yama Kuyruğu",
-  "patcherQueueAddPatch": "Yama Ekle",
+  "patcherQueueAddPatch": "Yama ekle",
   "patcherQueueEmpty": "Yamaları sırayla uygulamak için ekleyin.",
-  "patcherQueueApplyButton": "Kuyruğu Uygula",
+  "patcherQueueApplyButton": "Kuyruğu uygula",
   "patcherQueueSuccess": "{count} yama uygulandı",
   "patcherQueueRemove": "Kaldır",
   "patcherQueueMoveUp": "Yukarı taşı",
   "patcherQueueMoveDown": "Aşağı taşı",
   "patcherQueueOverwrite": "Kaynak ROM'un üzerine yaz",
-  "patcherDropHint": "Drop ROM + Patch files here",
-  "toolsTitle": "Tools",
-  "compressorTitle": "ROM Compressor",
-  "compressorAddFiles": "Add Files",
-  "compressorAddFolder": "Add Folder",
-  "compressorOutputFormat": "Output Format",
-  "compressorLevel": "Compression Level",
-  "compressorLevelFast": "Fast",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "patcherDropHint": "ROM ve yama dosyalarını buraya bırakın",
+  "toolsTitle": "Araçlar",
+  "compressorTitle": "ROM Sıkıştırıcı",
+  "compressorAddFiles": "Dosya Ekle",
+  "compressorAddFolder": "Klasör Ekle",
+  "compressorOutputFormat": "Çıktı Biçimi",
+  "compressorLevel": "Sıkıştırma Düzeyi",
+  "compressorLevelFast": "Hızlı",
   "compressorLevelNormal": "Normal",
   "compressorLevelUltra": "Ultra",
-  "compressorDeleteSource": "Delete source after done",
-  "compressorSameFolder": "Same folder as source",
-  "compressorButton": "Compress ({count} Files)",
+  "compressorDeleteSource": "Bitince kaynağı sil",
+  "compressorSameFolder": "Kaynakla aynı klasör",
+  "compressorButton": "Sıkıştır ({count} dosya)",
   "@compressorButton": {
     "placeholders": {
       "count": {
@@ -90,12 +97,12 @@
       }
     }
   },
-  "compressorSkipped": "Skipped (already compressed)",
-  "m3uTitle": "M3U Generator",
-  "m3uDropHint": "Drop disc files here",
-  "m3uOutputLabel": "Output folder",
-  "m3uButton": "Generate M3U",
-  "m3uSuccess": "Created: {filename}",
+  "compressorSkipped": "Atlandı (zaten sıkıştırılmış)",
+  "m3uTitle": "M3U Oluşturucu",
+  "m3uDropHint": "Disk dosyalarını buraya bırakın",
+  "m3uOutputLabel": "Çıktı klasörü",
+  "m3uButton": "M3U Oluştur",
+  "m3uSuccess": "Oluşturuldu: {filename}",
   "@m3uSuccess": {
     "placeholders": {
       "filename": {
@@ -103,11 +110,11 @@
       }
     }
   },
-  "cueGeneratorTitle": "CUE Generator",
-  "cueGeneratorBinFile": "BIN File",
-  "cueGeneratorDetectedMode": "Detected mode",
-  "cueGeneratorButton": "Generate CUE",
-  "cueGeneratorSuccess": "Created: {filename}",
+  "cueGeneratorTitle": "CUE Oluşturucu",
+  "cueGeneratorBinFile": "BIN Dosyası",
+  "cueGeneratorDetectedMode": "Algılanan mod",
+  "cueGeneratorButton": "CUE Oluştur",
+  "cueGeneratorSuccess": "Oluşturuldu: {filename}",
   "@cueGeneratorSuccess": {
     "placeholders": {
       "filename": {
@@ -115,9 +122,9 @@
       }
     }
   },
-  "binMergerTitle": "BIN Merger",
-  "binMergerCueFile": "CUE File (multi-track)",
-  "binMergerDetected": "Detected: {count} BIN files",
+  "binMergerTitle": "BIN Birleştirici",
+  "binMergerCueFile": "CUE Dosyası (çok parçalı)",
+  "binMergerDetected": "Algılandı: {count} BIN dosyası",
   "@binMergerDetected": {
     "placeholders": {
       "count": {
@@ -125,8 +132,8 @@
       }
     }
   },
-  "binMergerButton": "Merge BINs",
-  "binMergerSuccess": "Merged: {filename}",
+  "binMergerButton": "BIN'leri birleştir",
+  "binMergerSuccess": "Birleştirildi: {filename}",
   "@binMergerSuccess": {
     "placeholders": {
       "filename": {
@@ -134,14 +141,14 @@
       }
     }
   },
-  "headerRemoverTitle": "Header Remover",
-  "headerRemoverSystem": "System",
-  "headerRemoverFound": "Header Found",
-  "headerRemoverNotFound": "No Header Found",
-  "headerRemoverConfidence": "Confidence",
-  "headerRemoverBackup": "Keep backup (.bak)",
-  "headerRemoverButton": "Remove Header",
-  "headerRemoverSuccess": "Clean ROM: {filename}",
+  "headerRemoverTitle": "Üst Bilgi Kaldırıcı",
+  "headerRemoverSystem": "Sistem",
+  "headerRemoverFound": "Üst bilgi bulundu",
+  "headerRemoverNotFound": "Üst bilgi bulunamadı",
+  "headerRemoverConfidence": "Güven",
+  "headerRemoverBackup": "Yedek tut (.bak)",
+  "headerRemoverButton": "Üst bilgiyi kaldır",
+  "headerRemoverSuccess": "Temiz ROM: {filename}",
   "@headerRemoverSuccess": {
     "placeholders": {
       "filename": {
@@ -149,72 +156,612 @@
       }
     }
   },
-  "headerRemoverNoHeader": "No copier header detected.",
+  "headerRemoverNoHeader": "Kopyalayıcı üst bilgisi algılanmadı.",
+  "onlineFeaturesSection": "Çevrimiçi Özellikler",
+  "onlineFeaturesSub": "Tüm özellikler isteğe bağlıdır. Onayınız olmadan hiçbir veri toplanmaz.",
+  "autoUpdateTitle": "Güncellemeleri otomatik denetle",
+  "autoUpdateSub": "Başlangıçta GitHub'da daha yeni bir sürüm olup olmadığını denetler",
+  "autoUpdateCheckNow": "Şimdi denetle",
+  "autoUpdateUpToDate": "Güncelsiniz ({version})",
+  "@autoUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "autoUpdateAvailable": "Güncelleme mevcut: v{version}",
+  "@autoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "autoUpdateDownload": "İndir",
+  "raSection": "RetroAchievements",
+  "raEnabledTitle": "RetroAchievements hash denetimini etkinleştir",
+  "raEnabledSub": "Yüklemeden önce ROM'un desteklenip desteklenmediğini denetler",
+  "raUsername": "Kullanıcı adı",
+  "raApiKey": "API anahtarı",
+  "raApiKeyHint": "Anahtarınızı retroachievements.org/settings adresinden alın",
+  "raHashChecking": "Hash denetleniyor...",
+  "raHashFound": "✅ Destekleniyor — {title} ({count} başarım)",
+  "@raHashFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "raHashNotFound": "⚠️ RetroAchievements'ta bulunamadı",
+  "raSaveCredentials": "Kaydet",
+  "navPatch": "Yama",
+  "navTools": "Araçlar",
+  "navPlugins": "Eklentiler",
+  "mediaTypeTitle": "Tanınmayan Ortam Türü",
+  "mediaTypeBody": "Tanınmayan ortam türü: Bu oyun CD mi yoksa DVD mi?\n\nDosya: {file}",
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaCd": "CD",
+  "mediaDvd": "DVD",
+  "commonCancel": "İptal",
+  "commonOk": "Tamam",
+  "commonAdd": "Ekle",
+  "commonDone": "Tamam",
+  "commonApply": "Uygula",
+  "commonRemove": "Kaldır",
+  "commonInstall": "Yükle",
+  "pluginsTabInstalled": "Yüklü Eklentiler 📦",
+  "pluginsTabStore": "Eklenti Mağazası 🌐🛒",
+  "pluginsTabStudio": "Oluştur / Stüdyo 🛠️",
+  "pluginsDropTitle": ".orplug arşivini buraya bırakın",
+  "pluginsDropSubtitle": "Özel ROM araçları, uzantılar ve biçimler yükleyin",
+  "pluginsBrowse": ".orplug dosyasına göz at",
+  "pluginsInstalledHeading": "Yüklü Eklentiler ({count})",
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsEmptyTitle": "Henüz eklenti yüklenmedi",
+  "pluginsEmptyBody": "Yukarıya bir .orplug paketi bırakın veya mağazadaki topluluk eklentilerine göz atın.",
+  "pluginsUninstall": "Kaldır",
+  "pluginsUninstallTitle": "Eklentiyi kaldır",
+  "pluginsUninstallBody": "\"{name}\" ({id}) eklentisini kaldırmak istediğinizden emin misiniz?",
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallFailed": "Yükleme başarısız",
+  "pluginsAlreadyInstalled": "{name} zaten yüklü",
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstalledToast": "{name} yüklendi",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storeTitle": "Eklenti Pazaryeri",
+  "storeRefresh": "Kataloğu yenile",
+  "storeSubtitleLive": "Resmî ve topluluk eklentileri, doğrudan mağazadan sunulur.",
+  "storeSubtitleCached": "Son önbelleğe alınmış katalog gösteriliyor. Yenilemek için yeniden bağlanın.",
+  "storeBadgeLive": "Canlı",
+  "storeBadgeOffline": "Çevrimdışı",
+  "storeSearchHint": "Eklenti, yayıncı, rota ara…",
+  "storeAll": "Tümü",
+  "storeOfflineTitle": "ROMéo çevrimdışı",
+  "storeEmptyTitle": "Henüz eklenti yayınlanmadı",
+  "storeNoMatchTitle": "Filtrelerle eşleşen eklenti yok",
+  "storeOfflineBody": "Mağazaya ulaşılamadı ve önbellek kopyası yok. Bağlantınızı denetleyip yenileyin.",
+  "storeEmptyBody": "Yakında tekrar bakın — sık sık yeni eklentiler geliyor.",
+  "storeNoMatchBody": "Farklı bir arama terimi veya kategori deneyin.",
+  "storeVerifiedPublisher": "Doğrulanmış yayıncı",
+  "storeInstalled": "Yüklü",
+  "storeByPublisher": "{name} tarafından",
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storeCoreMin": "çekirdek ≥ {version}",
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "deepLinkTitle": "Eklenti bağlantıdan yüklensin mi?",
+  "deepLinkBody": "Bir openrom:// bağlantısı eklenti yüklemek istiyor. Devam etmeden önce inceleyin.",
+  "deepLinkPlugin": "Eklenti",
+  "deepLinkId": "Kimlik",
+  "deepLinkVersion": "Sürüm",
+  "deepLinkPublisher": "Yayıncı",
+  "deepLinkCategory": "Kategori",
+  "deepLinkRequiresCore": "Gerekli çekirdek",
+  "deepLinkVerified": "İndirme, yüklemeden önce yayınlanan SHA-256 ile doğrulanır.",
+  "deepLinkNotFoundTitle": "Eklenti bulunamadı",
+  "deepLinkNotFoundBody": "Mağaza kataloğunda \"{id}\" kimlikli eklenti bulunamadı.",
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "studioTitle": "Görsel .orplug Oluşturucu Stüdyosu",
+  "studioIntro": "Yeni bir eklenti başlatın veya var olan bir proje klasörünü açın.",
+  "studioNew": "Yeni",
+  "studioOpen": "Aç",
+  "studioRescan": "Projeyi yeniden tara",
+  "studioIdentity": "Kimlik Bilgileri",
+  "studioPluginId": "Eklenti Kimliği",
+  "studioDisplayName": "Görünen Ad",
+  "studioVersion": "Sürüm (SemVer)",
+  "studioMinCore": "En Düşük Çekirdek Sürümü",
+  "studioCategory": "Kategori",
+  "studioPublisher": "Yayıncı",
+  "studioPublisherId": "Yayıncı Kimliği",
+  "studioPublisherName": "Yayıncı Adı",
+  "studioVerified": "Doğrulanmış",
+  "studioVerifiedTip": "Doğrulanmış yayıncılar mağazada mavi onay alır",
+  "studioDescriptionRoutes": "Açıklama ve Rotalar",
+  "studioDescription": "Açıklama",
+  "studioRouteHint": "Rota ekle (ör. ISO -> WUA)",
+  "studioNoRoutes": "Henüz rota yok.",
+  "studioBinaries": "İkili Dosyalar",
+  "studioBinariesHelp": "Platform başına bir çalıştırılabilir dosya ekleyin. SHA-256 hash'leri kaydederken veya derlerken otomatik hesaplanır.",
+  "studioNotSet": "ayarlanmadı",
+  "studioReplace": "Değiştir",
+  "studioExecutionArgs": "Çalıştırma Bağımsız Değişkenleri",
+  "studioPlaceholders": "Yer tutucular: bin (çalıştırılabilir) · in (girdi) · out (çıktı) · outdir (çıktı klasörü) · cue (CUE sayfası)",
+  "studioArgsTemplate": "Bağımsız değişken şablonu",
+  "studioBuild": "Derle",
+  "studioSaveManifest": "Bildirimi kaydet",
+  "studioValidate": "Doğrula",
+  "studioBuildPackage": ".orplug derle",
+  "studioLastBuild": "Son derleme: {path} · sha256 {sha}",
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "studioCopyMarketplace": "Pazaryeri JSON'unu kopyala",
+  "studioMarketplaceCopied": "Pazaryeri JSON'u kopyalandı",
+  "studioManifestValid": "Bildirim geçerli",
+  "studioValidationIssues": "Doğrulama sorunları",
+  "studioBuiltTitle": ".orplug derlendi",
+  "studioArchive": "Arşiv",
+  "studioSize": "Boyut",
+  "studioSizeBytes": "{bytes} bayt",
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "studioMarketplaceEntry": "Pazaryeri girdisi (mağaza kataloğuna yapıştırın):",
+  "studioCopyJson": "JSON'u kopyala",
+  "studioNewProjectTitle": "Eklentinin oluşturulacağı yeri seçin",
+  "studioOpenProjectTitle": "Eklenti proje klasörünü seçin",
+  "studioDefaultName": "Aracım",
+  "themeEditorTitle": "Tema Düzenleyici",
+  "themeThemeName": "Tema Adı",
+  "themePickWallpaper": "Duvar kağıdı seçin (GIF, PNG, JPG veya WebP)",
+  "themePickDropzone": "Bırakma alanı görseli seçin (GIF veya PNG)",
+  "themePickFont": "Arayüz yazı tipi seçin (TTF veya OTF)",
+  "themeImportSkinBundle": ".orskin paketini içe aktar",
+  "themeExportSkinBundle": ".orskin paketini dışa aktar",
+  "themeImportShort": ".orskin içe aktar",
+  "themeExportShort": ".orskin dışa aktar",
+  "themeImportFailed": "İçe aktarma başarısız: {error}",
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "themeExportFailed": "Dışa aktarma başarısız: {error}",
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "themeImported": "\"{name}\" teması içe aktarıldı",
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeExported": "{path} konumuna dışa aktarıldı",
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "themePickColor": "Renk seç",
+  "themeHue": "Ton",
+  "themeSaturation": "Doygunluk",
+  "themeValue": "Parlaklık",
+  "themeColors": "Renkler",
+  "themeBackground": "Arka plan",
+  "themeSurface": "Yüzey",
+  "themeAccent": "Vurgu",
+  "themeTextPrimary": "Birincil metin",
+  "themeTextSecondary": "İkincil metin",
+  "themeSidebarBg": "Kenar çubuğu arka planı",
+  "themeCardBg": "Kart arka planı",
+  "themeTerminalBg": "Terminal arka planı",
+  "themeTerminalText": "Terminal metni",
+  "themeGeometry": "Tema geometrisi ve duvar kağıdı",
+  "themeCornerRadius": "Köşe yarıçapı",
+  "themeWallpaperOpacity": "Duvar kağıdı opaklığı",
+  "themeWallpaperBlur": "Duvar kağıdı bulanıklığı",
+  "themeChooseWallpaper": "Duvar kağıdı seç",
+  "themeChooseDropzone": "Bırakma alanını seç",
+  "themeChooseFont": "Yazı tipi seç",
+  "themeSidebarTabs": "Kenar çubuğu sekmeleri",
+  "themeSidebarTabsHelp": "Bir sekmeyi kenar çubuğundan ve gezinmeden gizlemek için işaretini kaldırın.",
+  "themeSaveTheme": "Temayı kaydet",
+  "themeLivePreview": "Canlı önizleme",
+  "settingsLanguage": "Dil",
+  "settingsAudioCodec": "CD ses codec'i (CHD)",
+  "settingsCodecFlac": "Kayıpsız (FLAC) - önerilir",
+  "settingsCodecVorbis": "En yüksek sıkıştırma (Vorbis)",
+  "settingsVerifySub": "Yeni oluşturulan CHD dosyalarında chdman verify çalıştırır",
+  "settingsSameFolder": "Kaynak dosyayla aynı klasör",
+  "settingsSelectDir": "Klasör seç...",
+  "settingsThemeSystem": "Sistem",
+  "settingsThemeLight": "Açık",
+  "settingsThemeDark": "Koyu",
+  "settingsUpdateError": "Güncellemeler denetlenirken hata",
+  "settingsRaSaved": "RetroAchievements kimlik bilgileri kaydedildi",
+  "settingsHasheous": "Hasheous",
+  "settingsHasheousEnable": "Hasheous hash aramasını etkinleştir",
+  "settingsHasheousSub": "ROM'un SHA-1'ini hasheous.org'a göndererek oyunları tanımlar. Varsayılan olarak kapalıdır; yalnızca dosya hash'i gönderilir.",
+  "batchTitle": "Toplu işlem tamamlandı! 🎉",
+  "batchSaved": "{amount} tasarruf ettiniz",
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "batchSavedDetail": "({percent} azalma) {count} {count, plural, =1{oyun} other{oyun}}!",
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchAllProcessed": "{count} {count, plural, =1{dosya} other{dosya}} başarıyla işlendi!",
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "batchAwesome": "Harika!",
+  "hasheousUnknown": "Bilinmeyen başlık",
+  "hasheousMore": "+ {count} tane daha",
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hasheousVerifiedIn": "{source} içinde doğrulandı",
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "hasheousNoMatch": "Koruma veritabanlarında eşleşme bulunamadı.",
+  "toolsTabCue": "CUE Düzenleyici",
+  "toolsTabRenamer": "ROM Yeniden Adlandırıcı",
+  "toolsTab1g1r": "1G1R Temizleyici",
+  "toolsTabHasher": "ROM Hash Aracı",
+  "toolsWatchTitle": "Klasör İzleme",
+  "toolsArcadeTitle": "Arcade / MAME",
+  "toolsHasherIntro": "CRC32, MD5, SHA-1 ve SHA-256'yı tek bir akış geçişinde hesaplar.",
+  "toolsHasherDrop": "Bir ROM'u buraya sürükleyin veya göz atmak için tıklayın",
+  "toolsChooseFile": "Dosya Seç",
+  "toolsComputeHashes": "Hash'leri hesapla",
+  "toolsResults": "Sonuçlar",
+  "toolsCopyAll": "Tümünü kopyala",
+  "toolsFileSize": "Dosya Boyutu",
+  "toolsIdentifying": "Tanımlanıyor…",
+  "toolsIdentifyGame": "Oyunu tanımla (Hasheous)",
+  "toolsHasheousHint": "Dosyanın SHA-1'ini hasheous.org'a gönderir. Ayarlar → Çevrimiçi Özellikler'den etkinleştirin.",
+  "toolsWatchStopped": "İzleme durduruldu.",
+  "toolsWatchNeedFolders": "Önce bir girdi ve bir çıktı klasörü seçin.",
+  "toolsChooseFolder": "Klasör seç…",
+  "toolsWatchIntro": "ROM'ları klasöre geldiklerinde otomatik olarak dönüştürün.",
+  "toolsInputFolder": "Girdi Klasörü",
+  "toolsOutputFolder": "Çıktı Klasörü",
+  "toolsTargetFormat": "Hedef Biçim",
+  "toolsDeleteSource": "Dönüştürmeden sonra kaynağı sil",
+  "toolsStopWatching": "İzlemeyi durdur",
+  "toolsStartWatching": "İzlemeyi başlat",
+  "toolsActive": "Etkin",
+  "toolsLiveLog": "Canlı Günlük",
+  "toolsNoActivity": "Henüz etkinlik yok.",
+  "themeSaved": "\"{name}\" teması kaydedildi!",
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsClearCompleted": "Tamamlananları temizle",
+  "toolsOpenCue": ".cue aç",
+  "toolsSave": "Kaydet",
+  "toolsSelectMameDat": "MAME XML / DAT dosyası seç",
+  "toolsNoDatSelected": "DAT seçilmedi",
+  "toolsSelectArcadeRomsFolder": "Arcade ROM klasörünü seç",
+  "toolsNoFolderSelected": "Klasör seçilmedi",
+  "toolsAuditArcadeCollection": "Arcade koleksiyonunu denetle",
+  "toolsArcadeIntro": "Arcade ROM setlerini MAME XML / Logiqx DAT ile karşılaştırır — çip CRC'lerini, BIOS / üst bağımlılıklarını ve CHD görüntülerini denetler.",
+  "toolsArcadeManagerTitle": "Arcade / MAME Yöneticisi",
+  "toolsAuditingCollection": "Koleksiyon denetleniyor…",
+  "toolsAuditFailed": "Denetim başarısız: {error}",
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSelectFolder": "Klasör Seç",
+  "toolsImportDat": "DAT içe aktar",
+  "toolsRomCollectionFolder": "ROM Koleksiyonu Klasörü",
+  "toolsDatLibrary": "DAT Kitaplığı",
+  "toolsRomFolder": "ROM Klasörü",
+  "toolsScan": "Tara",
+  "toolsDryRun": "Deneme çalıştırması",
+  "toolsDryRunPreview": "Deneme Çalıştırması / Önizleme",
+  "toolsNoDatsImported": "Henüz DAT içe aktarılmadı. No-Intro veya Redump DAT dosyası içe aktarın.",
+  "toolsRegionPriorityOrder": "Bölge Önceliği Sırası",
+  "toolsDatImported": "DAT başarıyla içe aktarıldı",
+  "toolsImportFailed": "İçe aktarma başarısız: {error}",
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsScanning": "Taranıyor...",
+  "toolsScanFailed": "Tarama başarısız: {error}",
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsSimulating": "Benzetim yapılıyor...",
+  "toolsRenaming": "Yeniden adlandırılıyor...",
+  "toolsFilesWouldBeRenamed": "{count} dosya yeniden adlandırılacak (deneme çalıştırması)",
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsFilesRenamed": "{count} dosya başarıyla yeniden adlandırıldı",
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsRenameFailed": "Yeniden adlandırma başarısız: {error}",
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toolsPreviewRename": "Yeniden adlandırmayı önizle",
+  "toolsRename": "Yeniden adlandır",
+  "toolsResultsSummary": "Sonuçlar: {matched} eşleşti · {unmatched} eşleşmedi",
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
+  "toolsMissingChdDisks": "Eksik CHD Diskleri",
+  "toolsRequiredChdImage": "gerekli CHD görüntüsü",
+  "settingsPerformance": "Performans",
+  "settingsSimdMode": "SIMD Modu (Turbo CHD)",
+  "settingsSimdModeSub": "SIMD ile optimize edilmiş chdman derlemesiyle CHD oluşturma ve çıkarmayı hızlandırın.",
+  "settingsSimdModeInfoTooltip": "SIMD Modu Hakkında",
+  "settingsSimdModeInfoBody": "SIMD Modu, x86_64 üzerinde ayrı bir chdman-simd derlemesi kullanır. Geçerli blok hash'lenirken sonraki CHD bloklarını açan üçlü tampon ardışık düzeni, çalışma zamanında dağıtılan AVX2 ve SHA-NI hash'leme, zlib-ng inflate ve FLAC/LZMA ayarı ekler. CHD oluşturma ve çıkarma genellikle ~3x'e kadar daha hızlıdır, .chd çıktısı ise bayt bayt aynı kalır. AVX2 veya SHA-NI olmayan CPU'lar otomatik olarak optimize edilmiş SSE2 yollarını kullanır. ARM64'te veya chdman-simd yüklü değilse OpenROM otomatik olarak standart chdman'a döner.",
+  "pluginRunAction": "Çalıştır",
+  "pluginRunning": "Çalışıyor...",
+  "pluginRunSuccess": "{name} başarıyla tamamlandı",
+  "pluginRunFailed": "Eklenti eylemi başarısız: {error}",
+  "pluginTrustVerified": "Doğrulanmış yayıncı",
+  "pluginTrustScript": "Betik eklentisi — bu cihazda kod çalıştırır",
+  "pluginTrustUnverified": "Doğrulanmamış yayıncı",
+  "pluginUiTitle": "Eklenti",
+  "pluginUiDescription": "Alanları doldurun ve bir eylem çalıştırın.",
+  "pluginUiSelectFile": "Dosya Seç",
+  "pluginUiSelectFiles": "Dosya Seç",
+  "pluginUiSaveFile": "Çıktı dosyası seç",
+  "pluginUiSelectFolder": "Klasör Seç",
+  "pluginUiOutputDir": "Çıktı Klasörü",
+  "pluginUiChooseOption": "Bir seçenek seçin",
+  "pluginUiRequired": "Zorunlu",
+  "pluginUiRun": "Eylemi çalıştır",
+  "pluginUiNoUi": "Bu eklenti arayüz sunmaz.",
+  "pluginUiRequiredFields": "Önce zorunlu alanları doldurun.",
+  "pluginUiLog": "Çıktı",
+  "pluginUiExitCode": "Çıkış kodu: {code}",
+  "pluginUiScriptWarning": "Bu eklenti OpenROM korumalı alanı dışında betik çalıştırır. Yalnızca güvendiğiniz eklentileri çalıştırın.",
+  "pluginUiUnsupported": "Desteklenmeyen arayüz öğesi: {type}",
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
   "patcherOutputNaming": "Çıktı adı",
   "patcherNamingSuffix": "Sonek (_patched)",
   "patcherNamingPatched": "(patched)",
   "patcherNamingPatch": "Yama dosyası adı",
-  "patcherArchiveRom": "Arşiv — ROM yerinde yamalanır",
-  "patcherBatchBuild": "Toplu Oluşturma",
-  "patcherBatchHint": "Her değiştirilmiş ROM için bir yama oluştur",
-  "patcherBatchModified": "Değiştirilmiş ROM'lar",
+  "patcherArchiveRom": "Arşivle — ROM yerinde yamalanır",
+  "patcherBatchBuild": "Toplu Derleme",
+  "patcherBatchHint": "Değiştirilen her ROM için bir yama oluştur",
+  "patcherBatchModified": "Değiştirilen ROM'lar",
   "patcherBatchAddFiles": "Dosya Ekle",
   "patcherBatchEmpty": "Henüz değiştirilmiş ROM eklenmedi.",
   "patcherBatchOutputDir": "Çıktı Klasörü",
-  "patcherBatchRun": "Yama Oluştur",
-  "patcherBatchResults": "Toplu Sonuçlar",
-  "patcherBatchSummary": "Oluşturulan: {built} • Başarısız: {failed}",
-  "presetTitle": "Emulator preset",
-  "presetNone": "None",
-  "presetNoneDesc": "Use the format selected in Settings.",
-  "presetAuto": "Auto (best per console)",
+  "patcherBatchRun": "Yamaları derle",
+  "patcherBatchResults": "Toplu iş sonuçları",
+  "patcherBatchSummary": "Derlendi: {built} • Başarısız: {failed}",
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "presetTitle": "Emülatör ön ayarı",
+  "presetNone": "Yok",
+  "presetNoneDesc": "Ayarlar'da seçilen biçimi kullanır.",
+  "presetAuto": "Otomatik (konsol başına en iyi)",
   "presetPcsx2": "PCSX2 (PS2)",
-  "presetPcsx2Desc": "PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.",
+  "presetPcsx2Desc": "PS2 disk görüntüleri -> DVD modunda CHD. Oyun başına bir dosya, PCSX2'de hızlı gezinme.",
   "presetDuckstation": "DuckStation (PS1)",
-  "presetDuckstationDesc": "PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.",
+  "presetDuckstationDesc": "PS1 disk görüntüleri -> CD modunda CHD. Çok diskli oyunlara M3U oynatma listesi eklenir.",
   "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
-  "presetPpssppDesc": "PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.",
+  "presetPpssppDesc": "PSP ISO'ları -> PPSSPP ve PS Vita Adrenaline için 2048 baytlık bloklarla CSO.",
   "presetDolphin": "Dolphin (GameCube / Wii)",
-  "presetDolphinDesc": "GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.",
+  "presetDolphinDesc": "GameCube ve Wii görüntüleri -> RVZ (zstd:5). ISO'dan küçük ve hızlı yükleme.",
   "presetEmudeck": "EmuDeck",
-  "presetEmudeckDesc": "Best format per console, copied into EmuDeck/ES-DE folders.",
+  "presetEmudeckDesc": "Konsol başına en iyi biçim, EmuDeck/ES-DE klasörlerine kopyalanır.",
   "presetRetrodeck": "RetroDECK",
-  "presetRetrodeckDesc": "Best format per console, copied into RetroDECK folders.",
+  "presetRetrodeckDesc": "Konsol başına en iyi biçim, RetroDECK klasörlerine kopyalanır.",
   "presetBatocera": "Batocera",
-  "presetBatoceraDesc": "Best format per console, copied into Batocera folders.",
-  "deleteSourceAfterConversion": "Delete source after conversion",
-  "settingsDeleteSourceSub": "Only after a successful integrity check.",
-  "settingsDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
-  "syncTitle": "Handheld Sync",
-  "syncIntro": "Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.",
-  "syncSourceFolder": "Source folder",
-  "syncTargetFolder": "Target folder (SD card)",
-  "syncFrontend": "Folder layout",
-  "syncPreset": "Preset",
-  "syncFrontendNone": "Flat (no console folders)",
+  "presetBatoceraDesc": "Konsol başına en iyi biçim, Batocera klasörlerine kopyalanır.",
+  "deleteSourceAfterConversion": "Dönüştürmeden sonra kaynağı sil",
+  "settingsDeleteSourceSub": "Yalnızca bütünlük denetimi başarılı olduktan sonra.",
+  "settingsDeleteSourceWarning": "Uyarı: kaynak dosyalar kalıcı olarak silinir. Yedeklerinizi saklayın.",
+  "syncTitle": "Taşınabilir Cihaz Eşitleme",
+  "syncIntro": "Yalnızca eksik oyunları bir SD karta veya taşınabilir cihaza dönüştürüp kopyalayın. Var olan hedef dosyalar atlanır.",
+  "syncSourceFolder": "Kaynak klasör",
+  "syncTargetFolder": "Hedef klasör (SD kart)",
+  "syncFrontend": "Klasör düzeni",
+  "syncPreset": "Ön ayar",
+  "syncFrontendNone": "Düz (konsol klasörü yok)",
   "syncFrontendEsde": "ES-DE",
   "syncFrontendOnion": "OnionOS",
-  "syncRaPreferred": "Prefer RetroAchievements editions",
-  "syncRaPreferredSub": "When duplicate titles exist, keep the edition RA recognises.",
-  "syncVerifyAfter": "Verify after conversion",
-  "syncVerifyAfterSub": "Checks CHD/nintool output and CSO data before finishing.",
-  "syncDeleteSource": "Delete source after sync",
-  "syncDeleteSourceSub": "Only after a successful integrity check.",
-  "syncDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
-  "syncEstimate": "Estimate",
-  "syncStart": "Start Sync",
-  "syncChooseFolders": "Choose a source folder and a target folder.",
-  "syncPlanTitle": "Sync plan",
-  "syncPlanScanned": "Files scanned: {count}",
-  "syncPlanRequired": "Required: {required} - Free: {free}",
-  "syncNotEnoughSpace": "Not enough free space on the target.",
-  "syncPlanResult": "Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}",
-  "syncLastPlan": "Last estimate",
-  "syncDeleteConfirmTitle": "Delete source files?",
-  "syncDeleteConfirmBody": "Source files are deleted only after each output passes verification. This cannot be undone.",
-  "syncDeleteConfirmAction": "Delete sources",
-  "cancel": "Cancel",
-  "close": "Close",
+  "syncRaPreferred": "RetroAchievements sürümlerini tercih et",
+  "syncRaPreferredSub": "Yinelenen başlıklarda RA'nın tanıdığı sürümü koru.",
+  "syncVerifyAfter": "Dönüştürmeden sonra doğrula",
+  "syncVerifyAfterSub": "Bitirmeden önce CHD/nintool çıktısını ve CSO verilerini denetler.",
+  "syncDeleteSource": "Eşitlemeden sonra kaynağı sil",
+  "syncDeleteSourceSub": "Yalnızca bütünlük denetimi başarılı olduktan sonra.",
+  "syncDeleteSourceWarning": "Uyarı: kaynak dosyalar kalıcı olarak silinir. Yedeklerinizi saklayın.",
+  "syncEstimate": "Tahmin et",
+  "syncStart": "Eşitlemeyi başlat",
+  "syncChooseFolders": "Bir kaynak ve bir hedef klasör seçin.",
+  "syncPlanTitle": "Eşitleme planı",
+  "syncPlanScanned": "Taranan dosyalar: {count}",
+  "syncPlanRequired": "Gerekli: {required} - Boş: {free}",
+  "syncNotEnoughSpace": "Hedefte yeterli boş alan yok.",
+  "syncPlanResult": "Dönüştürülen: {converted} - Kopyalanan: {copied} - Atlanan: {skipped} - Başarısız: {failed}",
+  "syncLastPlan": "Son tahmin",
+  "syncDeleteConfirmTitle": "Kaynak dosyalar silinsin mi?",
+  "syncDeleteConfirmBody": "Kaynak dosyalar yalnızca her çıktı doğrulamayı geçtikten sonra silinir. Bu işlem geri alınamaz.",
+  "syncDeleteConfirmAction": "Kaynakları sil",
+  "cancel": "İptal",
+  "close": "Kapat",
   "@syncPlanScanned": {
     "placeholders": {
       "count": {
