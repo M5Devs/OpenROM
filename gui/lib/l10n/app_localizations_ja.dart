@@ -1295,35 +1295,34 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get patcherAutoDetected => 'auto-detected';
+  String get patcherAutoDetected => '自動検出';
 
   @override
-  String get patcherSspWarning =>
-      'SSP patches modify the BIN file directly. Make a backup copy before patching!';
+  String get patcherSspWarning => 'SSPパッチはBINファイルを直接変更します。適用前にバックアップを作成してください！';
 
   @override
-  String get patcherOriginalRom => 'Original ROM (Source)';
+  String get patcherOriginalRom => '元のROM（ソース）';
 
   @override
-  String get patcherModifiedRom => 'Modified ROM (Target)';
+  String get patcherModifiedRom => '変更後のROM（ターゲット）';
 
   @override
-  String get patcherOutputPatchFile => 'Output Patch File';
+  String get patcherOutputPatchFile => '出力パッチファイル';
 
   @override
-  String get patcherCreateButton => 'Create Patch';
+  String get patcherCreateButton => 'パッチを作成';
 
   @override
-  String get patcherBuildTab => 'Build Patch';
+  String get patcherBuildTab => 'パッチをビルド';
 
   @override
-  String get patcherBuildSuccess => 'Patch Created Successfully!';
+  String get patcherBuildSuccess => 'パッチの作成に成功しました！';
 
   @override
-  String get patcherSelectOutputFile => 'Select Output File';
+  String get patcherSelectOutputFile => '出力ファイルを選択';
 
   @override
-  String get patcherSelectPatchOutputFile => 'Select Patch Output File';
+  String get patcherSelectPatchOutputFile => 'パッチ出力ファイルを選択';
 
   @override
   String get presetTitle => 'エミュレータプリセット';

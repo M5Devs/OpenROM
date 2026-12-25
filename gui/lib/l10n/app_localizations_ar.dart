@@ -1313,35 +1313,35 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get patcherAutoDetected => 'auto-detected';
+  String get patcherAutoDetected => 'تم الاكتشاف تلقائيًا';
 
   @override
   String get patcherSspWarning =>
-      'SSP patches modify the BIN file directly. Make a backup copy before patching!';
+      'تعدّل تصحيحات SSP ملف BIN مباشرةً. أنشئ نسخة احتياطية قبل التطبيق!';
 
   @override
-  String get patcherOriginalRom => 'Original ROM (Source)';
+  String get patcherOriginalRom => 'ROM الأصلي (المصدر)';
 
   @override
-  String get patcherModifiedRom => 'Modified ROM (Target)';
+  String get patcherModifiedRom => 'ROM المعدّل (الهدف)';
 
   @override
-  String get patcherOutputPatchFile => 'Output Patch File';
+  String get patcherOutputPatchFile => 'ملف التصحيح الناتج';
 
   @override
-  String get patcherCreateButton => 'Create Patch';
+  String get patcherCreateButton => 'إنشاء تصحيح';
 
   @override
-  String get patcherBuildTab => 'Build Patch';
+  String get patcherBuildTab => 'بناء تصحيح';
 
   @override
-  String get patcherBuildSuccess => 'Patch Created Successfully!';
+  String get patcherBuildSuccess => 'تم إنشاء التصحيح بنجاح!';
 
   @override
-  String get patcherSelectOutputFile => 'Select Output File';
+  String get patcherSelectOutputFile => 'تحديد ملف الإخراج';
 
   @override
-  String get patcherSelectPatchOutputFile => 'Select Patch Output File';
+  String get patcherSelectPatchOutputFile => 'تحديد ملف التصحيح الناتج';
 
   @override
   String get presetTitle => 'إعداد مسبق للمحاكي';

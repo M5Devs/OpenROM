@@ -1336,35 +1336,36 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get patcherAutoDetected => 'auto-detected';
+  String get patcherAutoDetected => 'détecté automatiquement';
 
   @override
   String get patcherSspWarning =>
-      'SSP patches modify the BIN file directly. Make a backup copy before patching!';
+      'Les correctifs SSP modifient directement le fichier BIN. Faites une copie de sauvegarde avant d’appliquer le correctif !';
 
   @override
-  String get patcherOriginalRom => 'Original ROM (Source)';
+  String get patcherOriginalRom => 'ROM originale (source)';
 
   @override
-  String get patcherModifiedRom => 'Modified ROM (Target)';
+  String get patcherModifiedRom => 'ROM modifiée (cible)';
 
   @override
-  String get patcherOutputPatchFile => 'Output Patch File';
+  String get patcherOutputPatchFile => 'Fichier de correctif de sortie';
 
   @override
-  String get patcherCreateButton => 'Create Patch';
+  String get patcherCreateButton => 'Créer le correctif';
 
   @override
-  String get patcherBuildTab => 'Build Patch';
+  String get patcherBuildTab => 'Compiler le correctif';
 
   @override
-  String get patcherBuildSuccess => 'Patch Created Successfully!';
+  String get patcherBuildSuccess => 'Correctif créé avec succès !';
 
   @override
-  String get patcherSelectOutputFile => 'Select Output File';
+  String get patcherSelectOutputFile => 'Sélectionner le fichier de sortie';
 
   @override
-  String get patcherSelectPatchOutputFile => 'Select Patch Output File';
+  String get patcherSelectPatchOutputFile =>
+      'Sélectionner le fichier de correctif de sortie';
 
   @override
   String get presetTitle => 'Préréglage d\'émulateur';

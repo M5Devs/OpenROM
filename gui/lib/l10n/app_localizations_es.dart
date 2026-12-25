@@ -1333,35 +1333,36 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get patcherAutoDetected => 'auto-detected';
+  String get patcherAutoDetected => 'detectado automáticamente';
 
   @override
   String get patcherSspWarning =>
-      'SSP patches modify the BIN file directly. Make a backup copy before patching!';
+      'Los parches SSP modifican el archivo BIN directamente. ¡Haz una copia de seguridad antes de parchear!';
 
   @override
-  String get patcherOriginalRom => 'Original ROM (Source)';
+  String get patcherOriginalRom => 'ROM original (origen)';
 
   @override
-  String get patcherModifiedRom => 'Modified ROM (Target)';
+  String get patcherModifiedRom => 'ROM modificada (destino)';
 
   @override
-  String get patcherOutputPatchFile => 'Output Patch File';
+  String get patcherOutputPatchFile => 'Archivo de parche de salida';
 
   @override
-  String get patcherCreateButton => 'Create Patch';
+  String get patcherCreateButton => 'Crear parche';
 
   @override
-  String get patcherBuildTab => 'Build Patch';
+  String get patcherBuildTab => 'Compilar parche';
 
   @override
-  String get patcherBuildSuccess => 'Patch Created Successfully!';
+  String get patcherBuildSuccess => '¡Parche creado correctamente!';
 
   @override
-  String get patcherSelectOutputFile => 'Select Output File';
+  String get patcherSelectOutputFile => 'Seleccionar archivo de salida';
 
   @override
-  String get patcherSelectPatchOutputFile => 'Select Patch Output File';
+  String get patcherSelectPatchOutputFile =>
+      'Seleccionar archivo de parche de salida';
 
   @override
   String get presetTitle => 'Preajuste de emulador';
