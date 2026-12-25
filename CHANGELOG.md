@@ -52,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`X.Y.(Z+1)-nightly.YYYYMMDD.RUN`) without touching `VERSION` on `main`; the
   Windows installer receives a four-part numeric version for `VIProductVersion`.
 
+### Changed
+- **Chinese localization (post-v4.5.0).** Traditional Chinese (Taiwan)
+  and Simplified Chinese now cover the emulator presets, handheld sync and the
+  Patcher screen, including its new tab labels, dialogs and warnings.
+
 ## [v4.5.0] - 2026-12-11
 
 Feature release focused on patching power tools and broader patch-format

@@ -470,50 +470,50 @@
   "presetNoneDesc": "使用設定中選擇的格式。",
   "presetAuto": "自動（依主機選擇最佳）",
   "presetPcsx2": "PCSX2 (PS2)",
-  "presetPcsx2Desc": "PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.",
+  "presetPcsx2Desc": "PS2 光碟映像 -> DVD 模式的 CHD。每款遊戲一個檔案，在 PCSX2 中瀏覽更快速。",
   "presetDuckstation": "DuckStation (PS1)",
-  "presetDuckstationDesc": "PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.",
+  "presetDuckstationDesc": "PS1 光碟映像 -> CD 模式的 CHD。多片遊戲會產生 M3U 播放清單。",
   "presetPpsspp": "PPSSPP / Adrenaline (PSP)",
-  "presetPpssppDesc": "PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.",
+  "presetPpssppDesc": "PSP ISO -> 2048 位元組區塊的 CSO，適用於 PPSSPP 與 PS Vita Adrenaline。",
   "presetDolphin": "Dolphin (GameCube / Wii)",
-  "presetDolphinDesc": "GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.",
+  "presetDolphinDesc": "GameCube 與 Wii 映像 -> RVZ（zstd:5）。比 ISO 更小且載入快速。",
   "presetEmudeck": "EmuDeck",
-  "presetEmudeckDesc": "Best format per console, copied into EmuDeck/ES-DE folders.",
+  "presetEmudeckDesc": "依主機選擇最佳格式，複製到 EmuDeck/ES-DE 資料夾。",
   "presetRetrodeck": "RetroDECK",
-  "presetRetrodeckDesc": "Best format per console, copied into RetroDECK folders.",
+  "presetRetrodeckDesc": "依主機選擇最佳格式，複製到 RetroDECK 資料夾。",
   "presetBatocera": "Batocera",
-  "presetBatoceraDesc": "Best format per console, copied into Batocera folders.",
+  "presetBatoceraDesc": "依主機選擇最佳格式，複製到 Batocera 資料夾。",
   "deleteSourceAfterConversion": "轉換後刪除來源檔案",
-  "settingsDeleteSourceSub": "Only after a successful integrity check.",
-  "settingsDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
+  "settingsDeleteSourceSub": "僅在完整性檢查成功後。",
+  "settingsDeleteSourceWarning": "警告：來源檔案將被永久刪除。請保留備份。",
   "syncTitle": "掌機同步",
-  "syncIntro": "Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.",
+  "syncIntro": "只將缺少的遊戲轉換並複製到 SD 卡或掌機。目標位置已有的檔案會略過。",
   "syncSourceFolder": "來源資料夾",
   "syncTargetFolder": "目標資料夾（SD 卡）",
   "syncFrontend": "資料夾結構",
   "syncPreset": "預設",
-  "syncFrontendNone": "Flat (no console folders)",
+  "syncFrontendNone": "扁平（不建立主機子資料夾）",
   "syncFrontendEsde": "ES-DE",
   "syncFrontendOnion": "OnionOS",
   "syncRaPreferred": "優先 RetroAchievements 版本",
-  "syncRaPreferredSub": "When duplicate titles exist, keep the edition RA recognises.",
+  "syncRaPreferredSub": "標題重複時，保留 RetroAchievements 辨識的版本。",
   "syncVerifyAfter": "轉換後驗證",
-  "syncVerifyAfterSub": "Checks CHD/nintool output and CSO data before finishing.",
+  "syncVerifyAfterSub": "完成前檢查 CHD/nintool 輸出與 CSO 資料。",
   "syncDeleteSource": "同步後刪除來源檔案",
-  "syncDeleteSourceSub": "Only after a successful integrity check.",
-  "syncDeleteSourceWarning": "Warning: source files are permanently deleted. Keep backups.",
+  "syncDeleteSourceSub": "僅在完整性檢查成功後。",
+  "syncDeleteSourceWarning": "警告：來源檔案將被永久刪除。請保留備份。",
   "syncEstimate": "估算",
   "syncStart": "開始同步",
-  "syncChooseFolders": "Choose a source folder and a target folder.",
+  "syncChooseFolders": "請選擇來源資料夾與目標資料夾。",
   "syncPlanTitle": "同步計畫",
-  "syncPlanScanned": "Files scanned: {count}",
-  "syncPlanRequired": "Required: {required} - Free: {free}",
+  "syncPlanScanned": "已掃描檔案：{count}",
+  "syncPlanRequired": "需要：{required} - 可用：{free}",
   "syncNotEnoughSpace": "目標空間不足。",
-  "syncPlanResult": "Converted: {converted} - Copied: {copied} - Skipped: {skipped} - Failed: {failed}",
-  "syncLastPlan": "Last estimate",
-  "syncDeleteConfirmTitle": "Delete source files?",
-  "syncDeleteConfirmBody": "Source files are deleted only after each output passes verification. This cannot be undone.",
-  "syncDeleteConfirmAction": "Delete sources",
+  "syncPlanResult": "已轉換：{converted} - 已複製：{copied} - 已略過：{skipped} - 失敗：{failed}",
+  "syncLastPlan": "上次估算",
+  "syncDeleteConfirmTitle": "刪除來源檔案？",
+  "syncDeleteConfirmBody": "只有在每份輸出通過驗證後，才會刪除來源檔案。此動作無法復原。",
+  "syncDeleteConfirmAction": "刪除來源",
   "cancel": "取消",
   "close": "關閉",
   "@syncPlanScanned": {
@@ -546,6 +546,262 @@
       },
       "failed": {
         "type": "String"
+      }
+    }
+  },
+  "patcherAutoDetected": "自動偵測",
+  "patcherSspWarning": "SSP 補丁會直接修改 BIN 檔案。套用前請先備份！",
+  "patcherOriginalRom": "原始 ROM（來源）",
+  "patcherModifiedRom": "修改後的 ROM（目標）",
+  "patcherOutputPatchFile": "輸出補丁檔案",
+  "patcherCreateButton": "建立補丁",
+  "patcherBuildTab": "建立補丁",
+  "patcherBuildSuccess": "補丁建立成功！",
+  "patcherSelectOutputFile": "選擇輸出檔案",
+  "patcherSelectPatchOutputFile": "選擇補丁輸出檔案",
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
       }
     }
   }

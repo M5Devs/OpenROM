@@ -12,18 +12,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTitle => 'OpenROM';
 
   @override
-  String get appSubtitle => 'ユニバーサルROM変換スイート';
+  String get appSubtitle => 'ROM変換スイート';
 
   @override
   String get convertButton => '変換';
 
   @override
   String convertButtonWithCount(int count) {
-    return '変換 ($count個のファイル)';
+    return '変換 ($count ファイル)';
   }
 
   @override
-  String get dropZoneHint => 'ここにROMファイルをドラッグ＆ドロップ';
+  String get dropZoneHint => 'ROMファイルをここにドラッグ＆ドロップ';
 
   @override
   String get dropZoneSubHint => 'またはクリックして参照';
@@ -41,7 +41,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get compressionNormal => '標準';
 
   @override
-  String get compressionHigh => '高圧縮';
+  String get compressionHigh => '高';
 
   @override
   String get compressionMax => '最大';
@@ -50,7 +50,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postProcessing => '後処理';
 
   @override
-  String get verifyAfterConversion => '変換後に検証する';
+  String get verifyAfterConversion => '変換後に検証';
 
   @override
   String get outputDestination => '出力先';
@@ -74,41 +74,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsScreen => '設定';
 
   @override
-  String get aboutScreen => '情報';
+  String get aboutScreen => 'このアプリについて';
 
   @override
   String get themeScreen => 'テーマ';
 
   @override
-  String get errorCoreNotFound =>
-      'openrom-core が見つかりません。完全なZIPファイルを再ダウンロードしてください。';
+  String get errorCoreNotFound => 'openrom-core がアプリフォルダにありません。';
 
   @override
-  String get errorUnsupportedFormat => 'このファイル形式はサポートされていません。';
+  String get errorUnsupportedFormat => 'この形式は選択した出力形式に変換できません。';
 
   @override
-  String get errorDiskSpace => '変換に必要なディスク容量が不足しています。';
+  String get errorDiskSpace => 'この変換を完了するための空き容量が不足しています。';
 
   @override
-  String get errorToolFailed => '変換ツール (chdman/maxcso) が予期せず終了しました。';
+  String get errorToolFailed => '変換ツール（chdman/maxcso）が予期せず終了しました。';
 
   @override
-  String get errorConversionFailed => '変換に失敗しました。ROMファイルが破損している可能性があります。';
+  String get errorConversionFailed => '変換は完了前に停止しました。';
 
   @override
   String get errorFileNotFound => '入力ファイルが移動または削除されました。';
 
   @override
-  String get errorOutputDirNotFound => '選択された出力フォルダが存在しません。';
+  String get errorOutputDirNotFound => '選択した出力フォルダは存在しません。';
 
   @override
-  String get errorPermissionDenied => '出力フォルダへの書き込み権限がありません。';
+  String get errorPermissionDenied => 'OpenROM は出力フォルダに書き込めません。';
 
   @override
-  String get errorCorruptedFile => 'ファイルが破損しているか0バイトです。';
+  String get errorCorruptedFile => 'ファイルが破損しているか、0 バイトです。';
 
   @override
-  String get errorUnknown => '予期しないエラーが発生しました。';
+  String get errorUnknown => '問題が発生しました。バグの可能性があります。';
 
   @override
   String get errorDetailsLabel => '詳細';
@@ -118,7 +117,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorSandboxPermission =>
-      'OpenROM は Flatpak サンドボックス内でこのパスを読み取れません。Flatseal でこのフォルダーへのアクセスを許可してから、もう一度お試しください。';
+      'OpenROM は Flatpak サンドボックス内でこのパスを読み取れません。Flatseal でこのフォルダへのアクセスを許可してから再試行してください。';
 
   @override
   String get errorSandboxPermissionActionLabel => 'Flatseal を開く';
@@ -142,10 +141,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get openOutputFolder => '出力フォルダを開く';
 
   @override
-  String get patcherTitle => 'ROMパッチャー';
+  String get patcherTitle => 'ROM パッチャー';
 
   @override
-  String get patcherRomFile => 'ROMファイル';
+  String get patcherRomFile => 'ROM ファイル';
 
   @override
   String get patcherPatchFile => 'パッチファイル';
@@ -154,7 +153,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get patcherOutputFile => '出力ファイル';
 
   @override
-  String get patcherSameFolder => 'ROMと同じフォルダ';
+  String get patcherSameFolder => 'ROM と同じフォルダ';
 
   @override
   String get patcherIgnoreChecksum => 'チェックサムエラーを無視';
@@ -163,10 +162,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get patcherApplyButton => 'パッチを適用';
 
   @override
-  String get patcherSuccess => 'パッチの適用に成功しました！';
+  String get patcherSuccess => 'パッチを適用しました！';
 
   @override
-  String get patcherFormat => 'フォーマット';
+  String get patcherFormat => '形式';
 
   @override
   String get patcherChecksumPassed => '合格';
@@ -181,36 +180,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get patcherQueueAddPatch => 'パッチを追加';
 
   @override
-  String get patcherQueueEmpty => 'パッチを追加して順番に適用します。';
+  String get patcherQueueEmpty => 'パッチを追加すると順番に適用されます。';
 
   @override
   String get patcherQueueApplyButton => 'キューを適用';
 
   @override
   String patcherQueueSuccess(int count) {
-    return '$count 件のパッチを適用しました';
+    return '$count 個のパッチを適用しました';
   }
 
   @override
   String get patcherQueueRemove => '削除';
 
   @override
-  String get patcherQueueMoveUp => '上へ';
+  String get patcherQueueMoveUp => '上へ移動';
 
   @override
-  String get patcherQueueMoveDown => '下へ';
+  String get patcherQueueMoveDown => '下へ移動';
 
   @override
   String get patcherQueueOverwrite => '元の ROM を上書き';
 
   @override
-  String get patcherDropHint => 'ここにROMとパッチファイルをドロップ';
+  String get patcherDropHint => 'ROM とパッチのファイルをここにドロップ';
 
   @override
   String get toolsTitle => 'ツール';
 
   @override
-  String get compressorTitle => 'ROM 圧縮ツール';
+  String get compressorTitle => 'ROM コンプレッサー';
 
   @override
   String get compressorAddFiles => 'ファイルを追加';
@@ -219,7 +218,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get compressorAddFolder => 'フォルダを追加';
 
   @override
-  String get compressorOutputFormat => '出力フォーマット';
+  String get compressorOutputFormat => '出力形式';
 
   @override
   String get compressorLevel => '圧縮レベル';
@@ -231,7 +230,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get compressorLevelNormal => '標準';
 
   @override
-  String get compressorLevelUltra => '最高';
+  String get compressorLevelUltra => '最大';
 
   @override
   String get compressorDeleteSource => '完了後に元ファイルを削除';
@@ -241,14 +240,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String compressorButton(int count) {
-    return '圧縮 ($count 個のファイル)';
+    return '圧縮 ($count ファイル)';
   }
 
   @override
-  String get compressorSkipped => 'スキップ (圧縮済み)';
+  String get compressorSkipped => 'スキップ（圧縮済み）';
 
   @override
-  String get m3uTitle => 'M3U プレイリスト生成';
+  String get m3uTitle => 'M3U ジェネレーター';
 
   @override
   String get m3uDropHint => 'ディスクファイルをここにドロップ';
@@ -261,31 +260,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String m3uSuccess(String filename) {
-    return '作成完了: $filename';
+    return '作成: $filename';
   }
 
   @override
-  String get cueGeneratorTitle => 'CUE 生成';
+  String get cueGeneratorTitle => 'CUE ジェネレーター';
 
   @override
   String get cueGeneratorBinFile => 'BIN ファイル';
 
   @override
-  String get cueGeneratorDetectedMode => '検出されたモード';
+  String get cueGeneratorDetectedMode => '検出モード';
 
   @override
   String get cueGeneratorButton => 'CUE を生成';
 
   @override
   String cueGeneratorSuccess(String filename) {
-    return '作成完了: $filename';
+    return '作成: $filename';
   }
 
   @override
   String get binMergerTitle => 'BIN 結合';
 
   @override
-  String get binMergerCueFile => 'CUE ファイル (マルチトラック)';
+  String get binMergerCueFile => 'CUE ファイル（マルチトラック）';
 
   @override
   String binMergerDetected(int count) {
@@ -297,17 +296,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String binMergerSuccess(String filename) {
-    return '結合完了: $filename';
+    return '結合: $filename';
   }
 
   @override
-  String get headerRemoverTitle => 'ヘッダー削除';
+  String get headerRemoverTitle => 'ヘッダー除去';
 
   @override
   String get headerRemoverSystem => 'システム';
 
   @override
-  String get headerRemoverFound => 'ヘッダー検出';
+  String get headerRemoverFound => 'ヘッダーを検出';
 
   @override
   String get headerRemoverNotFound => 'ヘッダーなし';
@@ -319,11 +318,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get headerRemoverBackup => 'バックアップを保持 (.bak)';
 
   @override
-  String get headerRemoverButton => 'ヘッダーを削除';
+  String get headerRemoverButton => 'ヘッダーを除去';
 
   @override
   String headerRemoverSuccess(String filename) {
-    return 'クリーン ROM: $filename';
+    return 'クリーンな ROM: $filename';
   }
 
   @override
@@ -333,25 +332,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onlineFeaturesSection => 'オンライン機能';
 
   @override
-  String get onlineFeaturesSub => 'すべての機能はオプトインです。同意なしにデータが収集されることはありません。';
+  String get onlineFeaturesSub => 'すべての機能は任意です。同意なしにデータは収集されません。';
 
   @override
-  String get autoUpdateTitle => '自動的に更新を確認する';
+  String get autoUpdateTitle => '更新を自動的に確認';
 
   @override
-  String get autoUpdateSub => '起動時にGitHubで新しいバージョンを確認します';
+  String get autoUpdateSub => '起動時に GitHub で新しいバージョンを確認します';
 
   @override
   String get autoUpdateCheckNow => '今すぐ確認';
 
   @override
   String autoUpdateUpToDate(String version) {
-    return '最新バージョンです ($version)';
+    return '最新です ($version)';
   }
 
   @override
   String autoUpdateAvailable(String version) {
-    return '利用可能なアップデート: v$version';
+    return '更新があります: v$version';
   }
 
   @override
@@ -361,26 +360,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raSection => 'RetroAchievements';
 
   @override
-  String get raEnabledTitle => 'RetroAchievements ハッシュチェックを有効化';
+  String get raEnabledTitle => 'RetroAchievements のハッシュチェックを有効にする';
 
   @override
-  String get raEnabledSub => '読み込む前にROMがサポートされているか確認します';
+  String get raEnabledSub => '読み込む前に ROM が対応しているか確認します';
 
   @override
   String get raUsername => 'ユーザー名';
 
   @override
-  String get raApiKey => 'APIキー';
+  String get raApiKey => 'API キー';
 
   @override
-  String get raApiKeyHint => 'retroachievements.org/settings でキーを取得';
+  String get raApiKeyHint => 'キーは retroachievements.org/settings で取得できます';
 
   @override
-  String get raHashChecking => 'ハッシュをチェック中...';
+  String get raHashChecking => 'ハッシュを確認中...';
 
   @override
   String raHashFound(String title, int count) {
-    return '✅ サポート済み — $title ($count 実績)';
+    return '✅ 対応 — $title（$count 個の実績）';
   }
 
   @override
@@ -399,11 +398,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navPlugins => 'プラグイン';
 
   @override
-  String get mediaTypeTitle => '認識できないメディア種別';
+  String get mediaTypeTitle => '不明なメディア種別';
 
   @override
   String mediaTypeBody(String file) {
-    return '認識できないメディア種別です。このゲームは CD ですか、DVD ですか？\n\nファイル: $file';
+    return '不明なメディア種別: このゲームは CD ですか、DVD ですか？\n\nファイル: $file';
   }
 
   @override
@@ -443,10 +442,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsTabStudio => '作成 / スタジオ 🛠️';
 
   @override
-  String get pluginsDropTitle => 'ここに .orplug アーカイブをドラッグ＆ドロップ';
+  String get pluginsDropTitle => '.orplug アーカイブをここにドロップ';
 
   @override
-  String get pluginsDropSubtitle => 'カスタム ROM ツール、拡張機能、フォーマットをインストール';
+  String get pluginsDropSubtitle => 'ROM ツール、拡張機能、独自形式をインストール';
 
   @override
   String get pluginsBrowse => '.orplug ファイルを参照';
@@ -457,7 +456,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pluginsEmptyTitle => 'プラグインはまだインストールされていません';
+  String get pluginsEmptyTitle => 'プラグインはまだありません';
 
   @override
   String get pluginsEmptyBody =>
@@ -471,7 +470,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String pluginsUninstallBody(String name, String id) {
-    return '「$name」($id) をアンインストールしてもよろしいですか？';
+    return '「$name」($id) をアンインストールしますか？';
   }
 
   @override
@@ -494,7 +493,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeRefresh => 'カタログを更新';
 
   @override
-  String get storeSubtitleLive => '公式およびコミュニティのプラグインをストアからライブ配信しています。';
+  String get storeSubtitleLive => '公式およびコミュニティのプラグインをストアから直接配信します。';
 
   @override
   String get storeSubtitleCached => '最後にキャッシュされたカタログを表示しています。再接続して更新してください。';
@@ -506,7 +505,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeBadgeOffline => 'オフライン';
 
   @override
-  String get storeSearchHint => 'プラグイン、発行元、ルートを検索…';
+  String get storeSearchHint => 'プラグイン、発行者、ルートを検索…';
 
   @override
   String get storeAll => 'すべて';
@@ -515,7 +514,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeOfflineTitle => 'ROMéo はオフラインです';
 
   @override
-  String get storeEmptyTitle => '公開されているプラグインはまだありません';
+  String get storeEmptyTitle => '公開されたプラグインはまだありません';
 
   @override
   String get storeNoMatchTitle => 'フィルターに一致するプラグインはありません';
@@ -524,13 +523,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeOfflineBody => 'ストアに接続できず、キャッシュもありません。接続を確認して更新してください。';
 
   @override
-  String get storeEmptyBody => '新しいプラグインは頻繁に追加されます。またお越しください。';
+  String get storeEmptyBody => '新しいプラグインは頻繁に追加されます。またご確認ください。';
 
   @override
   String get storeNoMatchBody => '別の検索語またはカテゴリをお試しください。';
 
   @override
-  String get storeVerifiedPublisher => '認証済み発行元';
+  String get storeVerifiedPublisher => '認証済み発行者';
 
   @override
   String get storeInstalled => 'インストール済み';
@@ -562,7 +561,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deepLinkVersion => 'バージョン';
 
   @override
-  String get deepLinkPublisher => '発行元';
+  String get deepLinkPublisher => '発行者';
 
   @override
   String get deepLinkCategory => 'カテゴリ';
@@ -571,21 +570,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deepLinkRequiresCore => '必要なコア';
 
   @override
-  String get deepLinkVerified => 'インストール前に、ダウンロードが公開された SHA-256 と照合されます。';
+  String get deepLinkVerified => 'インストール前に、公開された SHA-256 とダウンロードを照合します。';
 
   @override
   String get deepLinkNotFoundTitle => 'プラグインが見つかりません';
 
   @override
   String deepLinkNotFoundBody(String id) {
-    return 'ID「$id」のプラグインはストアカタログに見つかりませんでした。';
+    return 'ID「$id」のプラグインはストアのカタログにありません。';
   }
 
   @override
-  String get studioTitle => 'ビジュアル .orplug ビルダースタジオ';
+  String get studioTitle => '.orplug ビルダースタジオ';
 
   @override
-  String get studioIntro => '新しいプラグインを開始するか、既存のプロジェクトフォルダーを開きます。';
+  String get studioIntro => '新しいプラグインを開始するか、既存のプロジェクトフォルダを開きます。';
 
   @override
   String get studioNew => '新規';
@@ -597,7 +596,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get studioRescan => 'プロジェクトを再スキャン';
 
   @override
-  String get studioIdentity => '識別情報';
+  String get studioIdentity => '基本情報';
 
   @override
   String get studioPluginId => 'プラグイン ID';
@@ -615,19 +614,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get studioCategory => 'カテゴリ';
 
   @override
-  String get studioPublisher => '発行元';
+  String get studioPublisher => '発行者';
 
   @override
-  String get studioPublisherId => '発行元 ID';
+  String get studioPublisherId => '発行者 ID';
 
   @override
-  String get studioPublisherName => '発行元名';
+  String get studioPublisherName => '発行者名';
 
   @override
   String get studioVerified => '認証済み';
 
   @override
-  String get studioVerifiedTip => '認証済み発行元はストアで青いチェックが付きます';
+  String get studioVerifiedTip => '認証済み発行者はストアで青いチェックが付きます';
 
   @override
   String get studioDescriptionRoutes => '説明とルート';
@@ -636,7 +635,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get studioDescription => '説明';
 
   @override
-  String get studioRouteHint => 'ルートを追加 (例: ISO -> WUA)';
+  String get studioRouteHint => 'ルートを追加（例: ISO -> WUA）';
 
   @override
   String get studioNoRoutes => 'ルートはまだありません。';
@@ -646,20 +645,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get studioBinariesHelp =>
-      'プラットフォームごとに実行ファイルを1つ添付してください。保存またはビルド時に SHA-256 ハッシュが自動計算されます。';
+      'プラットフォームごとに実行ファイルを 1 つ添付します。SHA-256 ハッシュは保存時またはビルド時に自動計算されます。';
 
   @override
   String get studioNotSet => '未設定';
 
   @override
-  String get studioReplace => '置換';
+  String get studioReplace => '置き換え';
 
   @override
   String get studioExecutionArgs => '実行引数';
 
   @override
   String get studioPlaceholders =>
-      'プレースホルダー: bin (実行ファイル) · in (入力) · out (出力) · outdir (出力ディレクトリ) · cue (CUE シート)';
+      'プレースホルダー: bin（実行ファイル）· in（入力）· out（出力）· outdir（出力フォルダ）· cue（CUE シート）';
 
   @override
   String get studioArgsTemplate => '引数テンプレート';
@@ -708,16 +707,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get studioMarketplaceEntry => 'マーケットプレイス項目 (ストアカタログに貼り付け):';
+  String get studioMarketplaceEntry => 'マーケットプレイス項目（ストアのカタログに貼り付け）:';
 
   @override
   String get studioCopyJson => 'JSON をコピー';
 
   @override
-  String get studioNewProjectTitle => 'プラグインを作成する場所を選択';
+  String get studioNewProjectTitle => 'プラグインの作成場所を選択';
 
   @override
-  String get studioOpenProjectTitle => 'プラグインプロジェクトのフォルダーを選択';
+  String get studioOpenProjectTitle => 'プラグインのプロジェクトフォルダを選択';
 
   @override
   String get studioDefaultName => 'マイツール';
@@ -729,13 +728,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeThemeName => 'テーマ名';
 
   @override
-  String get themePickWallpaper => '壁紙を選択 (GIF、PNG、JPG、WebP)';
+  String get themePickWallpaper => '壁紙を選択（GIF、PNG、JPG、WebP）';
 
   @override
-  String get themePickDropzone => 'ドロップゾーンの画像を選択 (GIF または PNG)';
+  String get themePickDropzone => 'ドロップゾーンの画像を選択（GIF、PNG）';
 
   @override
-  String get themePickFont => 'UI フォントを選択 (TTF または OTF)';
+  String get themePickFont => 'UI フォントを選択（TTF、OTF）';
 
   @override
   String get themeImportSkinBundle => '.orskin バンドルをインポート';
@@ -851,7 +850,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAudioCodec => 'CD オーディオコーデック (CHD)';
 
   @override
-  String get settingsCodecFlac => 'ロスレス (FLAC) - 推奨';
+  String get settingsCodecFlac => '可逆 (FLAC) - 推奨';
 
   @override
   String get settingsCodecVorbis => '最大圧縮 (Vorbis)';
@@ -860,10 +859,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsVerifySub => '新しく作成した CHD ファイルで chdman verify を実行します';
 
   @override
-  String get settingsSameFolder => 'ソースファイルと同じフォルダー';
+  String get settingsSameFolder => '元ファイルと同じフォルダ';
 
   @override
-  String get settingsSelectDir => 'ディレクトリを選択...';
+  String get settingsSelectDir => 'フォルダを選択...';
 
   @override
   String get settingsThemeSystem => 'システム';
@@ -875,7 +874,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsThemeDark => 'ダーク';
 
   @override
-  String get settingsUpdateError => 'アップデートの確認中にエラーが発生しました';
+  String get settingsUpdateError => '更新の確認中にエラーが発生しました';
 
   @override
   String get settingsRaSaved => 'RetroAchievements の認証情報を保存しました';
@@ -884,14 +883,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsHasheous => 'Hasheous';
 
   @override
-  String get settingsHasheousEnable => 'Hasheous ハッシュ検索を有効にする';
+  String get settingsHasheousEnable => 'Hasheous のハッシュ検索を有効にする';
 
   @override
   String get settingsHasheousSub =>
-      'ROM の SHA-1 を hasheous.org に送信してゲームを識別します。デフォルトではオフで、送信されるのはファイルのハッシュのみです。';
+      'ROM の SHA-1 を hasheous.org に送信してゲームを識別します。既定では無効で、送信されるのはファイルのハッシュのみです。';
 
   @override
-  String get batchTitle => 'バッチ完了！ 🎉';
+  String get batchTitle => 'バッチ完了！🎉';
 
   @override
   String batchSaved(String amount) {
@@ -917,11 +916,11 @@ class AppLocalizationsJa extends AppLocalizations {
       other: 'ファイル',
       one: 'ファイル',
     );
-    return '$count $_temp0 すべて正常に処理されました！';
+    return '$count $_temp0 を正常に処理しました！';
   }
 
   @override
-  String get batchAwesome => '素晴らしい！';
+  String get batchAwesome => 'すごい！';
 
   @override
   String get hasheousUnknown => '不明なタイトル';
@@ -937,31 +936,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get hasheousNoMatch => '保存データベースに一致するものは見つかりませんでした。';
+  String get hasheousNoMatch => '保存データベースに一致するものがありません。';
 
   @override
   String get toolsTabCue => 'CUE エディター';
 
   @override
-  String get toolsTabRenamer => 'ROM リネーマー';
+  String get toolsTabRenamer => 'ROM リネーム';
 
   @override
   String get toolsTab1g1r => '1G1R クリーナー';
 
   @override
-  String get toolsTabHasher => 'ROM ハッシャー';
+  String get toolsTabHasher => 'ROM ハッシュツール';
 
   @override
-  String get toolsWatchTitle => 'フォルダー監視';
+  String get toolsWatchTitle => 'フォルダ監視';
 
   @override
   String get toolsArcadeTitle => 'アーケード / MAME';
 
   @override
-  String get toolsHasherIntro => 'CRC32、MD5、SHA-1、SHA-256 を1回のストリーミングパスで計算します。';
+  String get toolsHasherIntro => 'CRC32、MD5、SHA-1、SHA-256 を 1 回のストリーム処理で計算します。';
 
   @override
-  String get toolsHasherDrop => 'ここに ROM をドラッグ＆ドロップするか、クリックして参照';
+  String get toolsHasherDrop => 'ROM をここにドラッグするか、クリックして参照';
 
   @override
   String get toolsChooseFile => 'ファイルを選択';
@@ -986,31 +985,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get toolsHasheousHint =>
-      'ファイルの SHA-1 を hasheous.org に送信します。設定 → オンライン機能で有効にしてください。';
+      'ファイルの SHA-1 を hasheous.org に送信します。設定 → オンライン機能 で有効にしてください。';
 
   @override
   String get toolsWatchStopped => '監視を停止しました。';
 
   @override
-  String get toolsWatchNeedFolders => '先に入力フォルダーと出力フォルダーの両方を選択してください。';
+  String get toolsWatchNeedFolders => '先に入力フォルダと出力フォルダを選択してください。';
 
   @override
-  String get toolsChooseFolder => 'フォルダーを選択…';
+  String get toolsChooseFolder => 'フォルダを選択…';
 
   @override
-  String get toolsWatchIntro => 'フォルダーに到着した ROM を自動的に変換します。';
+  String get toolsWatchIntro => 'フォルダに追加された ROM を自動的に変換します。';
 
   @override
-  String get toolsInputFolder => '入力フォルダー';
+  String get toolsInputFolder => '入力フォルダ';
 
   @override
-  String get toolsOutputFolder => '出力フォルダー';
+  String get toolsOutputFolder => '出力フォルダ';
 
   @override
-  String get toolsTargetFormat => '変換先フォーマット';
+  String get toolsTargetFormat => '対象形式';
 
   @override
-  String get toolsDeleteSource => '変換後にソースを削除';
+  String get toolsDeleteSource => '変換後に元ファイルを削除';
 
   @override
   String get toolsStopWatching => '監視を停止';
@@ -1019,7 +1018,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolsStartWatching => '監視を開始';
 
   @override
-  String get toolsActive => 'アクティブ';
+  String get toolsActive => '有効';
 
   @override
   String get toolsLiveLog => 'ライブログ';
@@ -1033,7 +1032,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get toolsClearCompleted => '完了済みをクリア';
+  String get toolsClearCompleted => '完了した項目をクリア';
 
   @override
   String get toolsOpenCue => '.cue を開く';
@@ -1048,17 +1047,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolsNoDatSelected => 'DAT が選択されていません';
 
   @override
-  String get toolsSelectArcadeRomsFolder => 'アーケード ROM フォルダーを選択';
+  String get toolsSelectArcadeRomsFolder => 'アーケード ROM フォルダを選択';
 
   @override
-  String get toolsNoFolderSelected => 'フォルダーが選択されていません';
+  String get toolsNoFolderSelected => 'フォルダが選択されていません';
 
   @override
   String get toolsAuditArcadeCollection => 'アーケードコレクションを監査';
 
   @override
   String get toolsArcadeIntro =>
-      'MAME XML / Logiqx DAT に対してアーケード ROM セットを監査します。チップ CRC、BIOS / 親セットの依存関係、CHD イメージを確認します。';
+      'アーケード ROM セットを MAME XML / Logiqx DAT と照合します — チップの CRC、BIOS / 親の依存関係、CHD イメージを確認します。';
 
   @override
   String get toolsArcadeManagerTitle => 'アーケード / MAME マネージャー';
@@ -1072,19 +1071,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get toolsSelectFolder => 'フォルダーを選択';
+  String get toolsSelectFolder => 'フォルダを選択';
 
   @override
   String get toolsImportDat => 'DAT をインポート';
 
   @override
-  String get toolsRomCollectionFolder => 'ROM コレクションフォルダー';
+  String get toolsRomCollectionFolder => 'ROM コレクションフォルダ';
 
   @override
   String get toolsDatLibrary => 'DAT ライブラリ';
 
   @override
-  String get toolsRomFolder => 'ROM フォルダー';
+  String get toolsRomFolder => 'ROM フォルダ';
 
   @override
   String get toolsScan => 'スキャン';
@@ -1097,13 +1096,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get toolsNoDatsImported =>
-      'DAT はまだインポートされていません。No-Intro または Redump の DAT ファイルをインポートしてください。';
+      'DAT がまだインポートされていません。No-Intro または Redump の DAT ファイルをインポートしてください。';
 
   @override
   String get toolsRegionPriorityOrder => 'リージョン優先順位';
 
   @override
-  String get toolsDatImported => 'DAT を正常にインポートしました';
+  String get toolsDatImported => 'DAT をインポートしました';
 
   @override
   String toolsImportFailed(String error) {
@@ -1122,16 +1121,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolsSimulating => 'シミュレーション中...';
 
   @override
-  String get toolsRenaming => '名前変更中...';
+  String get toolsRenaming => '名前を変更中...';
 
   @override
   String toolsFilesWouldBeRenamed(int count) {
-    return '$count ファイルが名前変更されます (ドライラン)';
+    return '$count 個のファイルが名前変更されます（ドライラン）';
   }
 
   @override
   String toolsFilesRenamed(int count) {
-    return '$count ファイルを正常に名前変更しました';
+    return '$count 個のファイルの名前を変更しました';
   }
 
   @override
@@ -1143,7 +1142,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolsPreviewRename => '名前変更をプレビュー';
 
   @override
-  String get toolsRename => '名前変更';
+  String get toolsRename => '名前を変更';
 
   @override
   String toolsResultsSummary(int matched, int unmatched) {
@@ -1154,23 +1153,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get toolsMissingChdDisks => '不足している CHD ディスク';
 
   @override
-  String get toolsRequiredChdImage => '必須の CHD イメージ';
+  String get toolsRequiredChdImage => '必要な CHD イメージ';
 
   @override
   String get settingsPerformance => 'パフォーマンス';
 
   @override
-  String get settingsSimdMode => 'SIMDモード（Turbo CHD）';
+  String get settingsSimdMode => 'SIMD モード (Turbo CHD)';
 
   @override
-  String get settingsSimdModeSub => 'SIMD最適化されたchdmanビルドでCHDの作成と抽出を高速化します。';
+  String get settingsSimdModeSub =>
+      'SIMD 最適化された chdman ビルドで CHD の作成と抽出を高速化します。';
 
   @override
-  String get settingsSimdModeInfoTooltip => 'SIMDモードについて';
+  String get settingsSimdModeInfoTooltip => 'SIMD モードについて';
 
   @override
   String get settingsSimdModeInfoBody =>
-      'SIMDモードはx86_64上で別個のchdman-simdビルドを使用します。次のCHDハンクを展開しながら現在のハンクをハッシュ化するトリプルバッファパイプライン、実行時ディスパッチのAVX2およびSHA-NIハッシュ、zlib-ng inflate、FLAC/LZMAの調整を追加します。CHDの作成と抽出は通常約~3x高速になり、.chd出力はバイト単位で同一のままです。AVX2やSHA-NIを搭載しないCPUは最適化されたSSE2コードパスを自動的に使用します。ARM64では、またはchdman-simdがインストールされていない場合、OpenROMは自動的に標準のchdmanバイナリにフォールバックします。';
+      'SIMD モードは x86_64 で別の chdman-simd ビルドを使用します。次の CHD ブロックを展開しながら現在のブロックをハッシュするトリプルバッファパイプライン、実行時ディスパッチの AVX2 と SHA-NI ハッシュ、zlib-ng の inflate、FLAC/LZMA のチューニングを追加します。CHD の作成と抽出は通常最大 ~3x 高速になり、.chd 出力はバイト単位で同一のままです。AVX2 や SHA-NI がない CPU は自動的に最適化された SSE2 パスを使用します。ARM64 の場合、または chdman-simd がインストールされていない場合、OpenROM は自動的に標準の chdman にフォールバックします。';
 
   @override
   String get pluginRunAction => '実行';
@@ -1185,23 +1185,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String pluginRunFailed(String error) {
-    return 'プラグインの操作に失敗しました: $error';
+    return 'プラグインのアクションに失敗しました: $error';
   }
 
   @override
-  String get pluginTrustVerified => '確認済みの発行者';
+  String get pluginTrustVerified => '認証済み発行者';
 
   @override
   String get pluginTrustScript => 'スクリプトプラグイン — このデバイスでコードを実行します';
 
   @override
-  String get pluginTrustUnverified => '未確認の発行者';
+  String get pluginTrustUnverified => '未認証の発行者';
 
   @override
   String get pluginUiTitle => 'プラグイン';
 
   @override
-  String get pluginUiDescription => 'フィールドを入力して操作を実行してください。';
+  String get pluginUiDescription => 'フィールドを入力してアクションを実行します。';
 
   @override
   String get pluginUiSelectFile => 'ファイルを選択';
@@ -1213,10 +1213,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginUiSaveFile => '出力ファイルを選択';
 
   @override
-  String get pluginUiSelectFolder => 'フォルダーを選択';
+  String get pluginUiSelectFolder => 'フォルダを選択';
 
   @override
-  String get pluginUiOutputDir => '出力フォルダー';
+  String get pluginUiOutputDir => '出力フォルダ';
 
   @override
   String get pluginUiChooseOption => 'オプションを選択';
@@ -1225,13 +1225,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginUiRequired => '必須';
 
   @override
-  String get pluginUiRun => '操作を実行';
+  String get pluginUiRun => 'アクションを実行';
 
   @override
-  String get pluginUiNoUi => 'このプラグインには UI がありません。';
+  String get pluginUiNoUi => 'このプラグインは UI を提供しません。';
 
   @override
-  String get pluginUiRequiredFields => '必須フィールドを入力してください。';
+  String get pluginUiRequiredFields => '先に必須フィールドを入力してください。';
 
   @override
   String get pluginUiLog => '出力';
@@ -1260,39 +1260,70 @@ class AppLocalizationsJa extends AppLocalizations {
   String get patcherNamingPatched => '(patched)';
 
   @override
-  String get patcherNamingPatch => 'パッチファイル名';
+  String get patcherNamingPatch => 'パッチのファイル名';
 
   @override
   String get patcherArchiveRom => 'アーカイブ — ROM はその場でパッチされます';
 
   @override
-  String get patcherBatchBuild => 'バッチ作成';
+  String get patcherBatchBuild => 'バッチビルド';
 
   @override
-  String get patcherBatchHint => '変更済み ROM ごとに 1 つのパッチを作成';
+  String get patcherBatchHint => '変更した ROM ごとに 1 つのパッチを作成';
 
   @override
-  String get patcherBatchModified => '変更済み ROM';
+  String get patcherBatchModified => '変更された ROM';
 
   @override
   String get patcherBatchAddFiles => 'ファイルを追加';
 
   @override
-  String get patcherBatchEmpty => '変更済み ROM はまだ追加されていません。';
+  String get patcherBatchEmpty => '変更された ROM はまだ追加されていません。';
 
   @override
-  String get patcherBatchOutputDir => '出力フォルダー';
+  String get patcherBatchOutputDir => '出力フォルダ';
 
   @override
-  String get patcherBatchRun => 'パッチを作成';
+  String get patcherBatchRun => 'パッチをビルド';
 
   @override
   String get patcherBatchResults => 'バッチ結果';
 
   @override
   String patcherBatchSummary(int built, int failed) {
-    return '作成: $built • 失敗: $failed';
+    return '成功: $built • 失敗: $failed';
   }
+
+  @override
+  String get patcherAutoDetected => 'auto-detected';
+
+  @override
+  String get patcherSspWarning =>
+      'SSP patches modify the BIN file directly. Make a backup copy before patching!';
+
+  @override
+  String get patcherOriginalRom => 'Original ROM (Source)';
+
+  @override
+  String get patcherModifiedRom => 'Modified ROM (Target)';
+
+  @override
+  String get patcherOutputPatchFile => 'Output Patch File';
+
+  @override
+  String get patcherCreateButton => 'Create Patch';
+
+  @override
+  String get patcherBuildTab => 'Build Patch';
+
+  @override
+  String get patcherBuildSuccess => 'Patch Created Successfully!';
+
+  @override
+  String get patcherSelectOutputFile => 'Select Output File';
+
+  @override
+  String get patcherSelectPatchOutputFile => 'Select Patch Output File';
 
   @override
   String get presetTitle => 'エミュレータプリセット';
@@ -1311,73 +1342,69 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get presetPcsx2Desc =>
-      'PS2 disc images -> CHD in DVD mode. One file per game, fast to browse in PCSX2.';
+      'PS2 ディスクイメージ -> DVD モードの CHD。ゲームごとに 1 ファイルで、PCSX2 で素早く閲覧できます。';
 
   @override
   String get presetDuckstation => 'DuckStation (PS1)';
 
   @override
   String get presetDuckstationDesc =>
-      'PS1 disc images -> CHD in CD mode. Multi-disc games get an M3U playlist.';
+      'PS1 ディスクイメージ -> CD モードの CHD。マルチディスクゲームには M3U プレイリストが付きます。';
 
   @override
   String get presetPpsspp => 'PPSSPP / Adrenaline (PSP)';
 
   @override
   String get presetPpssppDesc =>
-      'PSP ISOs -> CSO with 2048-byte blocks for PPSSPP and PS Vita Adrenaline.';
+      'PSP ISO -> PPSSPP と PS Vita Adrenaline 用の 2048 バイトブロックの CSO。';
 
   @override
   String get presetDolphin => 'Dolphin (GameCube / Wii)';
 
   @override
   String get presetDolphinDesc =>
-      'GameCube and Wii images -> RVZ (zstd:5). Smaller than ISO with fast loading.';
+      'GameCube と Wii のイメージ -> RVZ (zstd:5)。ISO より小さく、読み込みも高速です。';
 
   @override
   String get presetEmudeck => 'EmuDeck';
 
   @override
-  String get presetEmudeckDesc =>
-      'Best format per console, copied into EmuDeck/ES-DE folders.';
+  String get presetEmudeckDesc => 'コンソールごとの最適な形式で、EmuDeck/ES-DE フォルダにコピーします。';
 
   @override
   String get presetRetrodeck => 'RetroDECK';
 
   @override
-  String get presetRetrodeckDesc =>
-      'Best format per console, copied into RetroDECK folders.';
+  String get presetRetrodeckDesc => 'コンソールごとの最適な形式で、RetroDECK フォルダにコピーします。';
 
   @override
   String get presetBatocera => 'Batocera';
 
   @override
-  String get presetBatoceraDesc =>
-      'Best format per console, copied into Batocera folders.';
+  String get presetBatoceraDesc => 'コンソールごとの最適な形式で、Batocera フォルダにコピーします。';
 
   @override
   String get deleteSourceAfterConversion => '変換後に元ファイルを削除';
 
   @override
-  String get settingsDeleteSourceSub =>
-      'Only after a successful integrity check.';
+  String get settingsDeleteSourceSub => '整合性チェックに成功した場合のみ。';
 
   @override
   String get settingsDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+      '警告: 元ファイルは完全に削除されます。バックアップを保持してください。';
 
   @override
-  String get syncTitle => '携帯機シンク';
+  String get syncTitle => '携帯機への同期';
 
   @override
   String get syncIntro =>
-      'Convert and copy only the missing games to an SD card or handheld. Existing target files are skipped.';
+      '不足しているゲームだけを変換して SD カードや携帯機にコピーします。既存の対象ファイルはスキップされます。';
 
   @override
-  String get syncSourceFolder => 'ソースフォルダ';
+  String get syncSourceFolder => '元フォルダ';
 
   @override
-  String get syncTargetFolder => 'ターゲットフォルダ（SDカード）';
+  String get syncTargetFolder => '対象フォルダ（SD カード）';
 
   @override
   String get syncFrontend => 'フォルダ構成';
@@ -1386,7 +1413,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncPreset => 'プリセット';
 
   @override
-  String get syncFrontendNone => 'Flat (no console folders)';
+  String get syncFrontendNone => 'フラット（コンソール別フォルダなし）';
 
   @override
   String get syncFrontendEsde => 'ES-DE';
@@ -1395,72 +1422,69 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncFrontendOnion => 'OnionOS';
 
   @override
-  String get syncRaPreferred => 'RetroAchievements対応版を優先';
+  String get syncRaPreferred => 'RetroAchievements 版を優先';
 
   @override
-  String get syncRaPreferredSub =>
-      'When duplicate titles exist, keep the edition RA recognises.';
+  String get syncRaPreferredSub => '重複したタイトルがある場合は、RA が認識する版を保持します。';
 
   @override
   String get syncVerifyAfter => '変換後に検証';
 
   @override
-  String get syncVerifyAfterSub =>
-      'Checks CHD/nintool output and CSO data before finishing.';
+  String get syncVerifyAfterSub => '完了前に CHD/nintool の出力と CSO データを確認します。';
 
   @override
-  String get syncDeleteSource => 'シンク後に元ファイルを削除';
+  String get syncDeleteSource => '同期後に元ファイルを削除';
 
   @override
-  String get syncDeleteSourceSub => 'Only after a successful integrity check.';
+  String get syncDeleteSourceSub => '整合性チェックに成功した場合のみ。';
 
   @override
-  String get syncDeleteSourceWarning =>
-      'Warning: source files are permanently deleted. Keep backups.';
+  String get syncDeleteSourceWarning => '警告: 元ファイルは完全に削除されます。バックアップを保持してください。';
 
   @override
   String get syncEstimate => '見積もり';
 
   @override
-  String get syncStart => 'シンク開始';
+  String get syncStart => '同期を開始';
 
   @override
-  String get syncChooseFolders => 'Choose a source folder and a target folder.';
+  String get syncChooseFolders => '元フォルダと対象フォルダを選択してください。';
 
   @override
-  String get syncPlanTitle => 'シンク計画';
+  String get syncPlanTitle => '同期プラン';
 
   @override
   String syncPlanScanned(String count) {
-    return 'Files scanned: $count';
+    return 'スキャンしたファイル: $count';
   }
 
   @override
   String syncPlanRequired(String required, String free) {
-    return 'Required: $required - Free: $free';
+    return '必要: $required - 空き: $free';
   }
 
   @override
-  String get syncNotEnoughSpace => 'ターゲットの空き容量が不足しています。';
+  String get syncNotEnoughSpace => '対象の空き容量が不足しています。';
 
   @override
   String syncPlanResult(
       String converted, String copied, String skipped, String failed) {
-    return 'Converted: $converted - Copied: $copied - Skipped: $skipped - Failed: $failed';
+    return '変換: $converted - コピー: $copied - スキップ: $skipped - 失敗: $failed';
   }
 
   @override
-  String get syncLastPlan => 'Last estimate';
+  String get syncLastPlan => '前回の見積もり';
 
   @override
-  String get syncDeleteConfirmTitle => 'Delete source files?';
+  String get syncDeleteConfirmTitle => '元ファイルを削除しますか？';
 
   @override
   String get syncDeleteConfirmBody =>
-      'Source files are deleted only after each output passes verification. This cannot be undone.';
+      '元ファイルは各出力が検証に合格した後にのみ削除されます。この操作は元に戻せません。';
 
   @override
-  String get syncDeleteConfirmAction => 'Delete sources';
+  String get syncDeleteConfirmAction => '元ファイルを削除';
 
   @override
   String get cancel => 'キャンセル';

@@ -37,6 +37,7 @@ class PatcherScreen extends StatefulWidget {
 class _PatcherScreenState extends State<PatcherScreen> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = widget.theme;
 
     return DefaultTabController(
@@ -51,13 +52,23 @@ class _PatcherScreenState extends State<PatcherScreen> {
                 indicatorColor: theme.accent,
                 labelColor: theme.accent,
                 unselectedLabelColor: theme.textSecondary,
-                tabs: const [
-                  Tab(icon: Icon(Icons.healing_outlined), text: 'Apply Patch'),
-                  Tab(icon: Icon(Icons.build_outlined), text: 'Build Patch'),
-                  Tab(icon: Icon(Icons.queue_outlined), text: 'Patch Queue'),
+                tabs: [
                   Tab(
-                      icon: Icon(Icons.library_add_outlined),
-                      text: 'Batch Build'),
+                    icon: const Icon(Icons.healing_outlined),
+                    text: l10n.patcherApplyButton,
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.build_outlined),
+                    text: l10n.patcherBuildTab,
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.queue_outlined),
+                    text: l10n.patcherQueueTab,
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.library_add_outlined),
+                    text: l10n.patcherBatchBuild,
+                  ),
                 ],
               ),
             ),
@@ -174,7 +185,7 @@ class _ApplyPatchTabState extends State<_ApplyPatchTab> {
     }
 
     final outUri = await FilePicker.saveFile(
-      dialogTitle: 'Select Output File',
+      dialogTitle: AppLocalizations.of(context).patcherSelectOutputFile,
       fileName: initialName ?? 'patched_game',
       initialDirectory: initialDir,
       bytes: Uint8List(0),
@@ -376,7 +387,7 @@ class _ApplyPatchTabState extends State<_ApplyPatchTab> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'auto-detected',
+                              l10n.patcherAutoDetected,
                               style: TextStyle(
                                 color: theme.textSecondary,
                                 fontSize: 13,
@@ -405,7 +416,7 @@ class _ApplyPatchTabState extends State<_ApplyPatchTab> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'SSP patches modify the BIN file directly. Make a backup copy before patching!',
+                                  l10n.patcherSspWarning,
                                   style: TextStyle(
                                     color: Colors.orange.shade200,
                                     fontSize: 13,
@@ -822,7 +833,7 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
     }
 
     final outUri = await FilePicker.saveFile(
-      dialogTitle: 'Select Patch Output File',
+      dialogTitle: AppLocalizations.of(context).patcherSelectPatchOutputFile,
       fileName: initialName ?? 'patch',
       initialDirectory: initialDir,
       bytes: Uint8List(0),
@@ -901,7 +912,7 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
                   const Text('🛠️', style: TextStyle(fontSize: 28)),
                   const SizedBox(width: 12),
                   Text(
-                    'Build Patch',
+                    l10n.patcherBuildTab,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -914,7 +925,7 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
 
               // Original ROM Picker
               _buildFileSection(
-                label: 'Original ROM (Source)',
+                label: l10n.patcherOriginalRom,
                 path: _originalPath,
                 onBrowse: _pickOriginalFile,
                 theme: theme,
@@ -924,7 +935,7 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
 
               // Modified ROM Picker
               _buildFileSection(
-                label: 'Modified ROM (Target)',
+                label: l10n.patcherModifiedRom,
                 path: _modifiedPath,
                 onBrowse: _pickModifiedFile,
                 theme: theme,
@@ -934,7 +945,7 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
 
               // Format Dropdown
               Text(
-                'Output Format',
+                l10n.outputFormat,
                 style: TextStyle(
                   color: theme.textPrimary,
                   fontWeight: FontWeight.bold,
@@ -973,7 +984,7 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
 
               // Output Patch Picker
               _buildFileSection(
-                label: 'Output Patch File',
+                label: l10n.patcherOutputPatchFile,
                 path: _outputPath,
                 onBrowse: _pickOutputFile,
                 theme: theme,
@@ -1006,9 +1017,9 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
                             strokeWidth: 2.5,
                           ),
                         )
-                      : const Text(
-                          'Create Patch',
-                          style: TextStyle(
+                      : Text(
+                          l10n.patcherCreateButton,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1034,17 +1045,17 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.check_circle,
                             color: Colors.greenAccent,
                             size: 24,
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(
-                            'Patch Created Successfully!',
-                            style: TextStyle(
+                            l10n.patcherBuildSuccess,
+                            style: const TextStyle(
                               color: Colors.greenAccent,
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
@@ -1054,7 +1065,7 @@ class _BuildPatchTabState extends State<_BuildPatchTab> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Format: ${_report!.format}',
+                        '${l10n.patcherFormat}: ${_report!.format}',
                         style: TextStyle(
                           color: theme.textPrimary,
                           fontWeight: FontWeight.w600,
@@ -1237,7 +1248,7 @@ class _PatchQueueTabState extends State<_PatchQueueTab> {
           _romPath, _patchPaths.isEmpty ? '' : _patchPaths.last, _namingMode));
     }
     final outUri = await FilePicker.saveFile(
-      dialogTitle: 'Select Output File',
+      dialogTitle: AppLocalizations.of(context).patcherSelectOutputFile,
       fileName: initialName ?? 'patched_game',
       initialDirectory: initialDir,
       bytes: Uint8List(0),

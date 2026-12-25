@@ -4,13 +4,6 @@
   "appSubtitle": "مجموعة أدوات شاملة لتحويل ROM",
   "convertButton": "تحويل",
   "convertButtonWithCount": "تحويل ({count} ملفات)",
-  "@convertButtonWithCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dropZoneHint": "اسحب ملفات ROM وأفلتها هنا",
   "dropZoneSubHint": "أو انقر للتصفح",
   "settingsTitle": "إعدادات التحويل",
@@ -70,13 +63,6 @@
   "patcherQueueMoveUp": "نقل لأعلى",
   "patcherQueueMoveDown": "نقل لأسفل",
   "patcherQueueOverwrite": "الكتابة فوق ROM الأصلي",
-  "@patcherQueueSuccess": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "patcherDropHint": "أفلت ملفات ROM والباتش هنا",
   "toolsTitle": "الأدوات",
   "compressorTitle": "ضاغط ROM",
@@ -90,57 +76,22 @@
   "compressorDeleteSource": "حذف الملف المصدر بعد الانتهاء",
   "compressorSameFolder": "المجلد نفسه الذي يحتوي المصدر",
   "compressorButton": "ضغط ({count} ملفات)",
-  "@compressorButton": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "compressorSkipped": "تم التخطي (مضغوط مسبقًا)",
   "m3uTitle": "منشئ M3U",
   "m3uDropHint": "أفلت ملفات القرص هنا",
   "m3uOutputLabel": "مجلد الإخراج",
   "m3uButton": "إنشاء M3U",
   "m3uSuccess": "تم الإنشاء: {filename}",
-  "@m3uSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "cueGeneratorTitle": "منشئ CUE",
   "cueGeneratorBinFile": "ملف BIN",
   "cueGeneratorDetectedMode": "الوضع المكتشف",
   "cueGeneratorButton": "إنشاء CUE",
   "cueGeneratorSuccess": "تم الإنشاء: {filename}",
-  "@cueGeneratorSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "binMergerTitle": "دمج ملفات BIN",
   "binMergerCueFile": "ملف CUE (متعدد المسارات)",
   "binMergerDetected": "تم اكتشاف: {count} ملفات BIN",
-  "@binMergerDetected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "binMergerButton": "دمج ملفات BIN",
   "binMergerSuccess": "تم الدمج: {filename}",
-  "@binMergerSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "headerRemoverTitle": "إزالة الترويسة",
   "headerRemoverSystem": "النظام",
   "headerRemoverFound": "تم العثور على ترويسة",
@@ -149,13 +100,6 @@
   "headerRemoverBackup": "الاحتفاظ بنسخة احتياطية (.bak)",
   "headerRemoverButton": "إزالة الترويسة",
   "headerRemoverSuccess": "ROM نظيف: {filename}",
-  "@headerRemoverSuccess": {
-    "placeholders": {
-      "filename": {
-        "type": "String"
-      }
-    }
-  },
   "headerRemoverNoHeader": "لم يتم اكتشاف ترويسة ناسخ.",
   "onlineFeaturesSection": "الميزات عبر الإنترنت",
   "onlineFeaturesSub": "جميع الميزات اختيارية. لا تُجمع أي بيانات دون موافقتك.",
@@ -163,21 +107,7 @@
   "autoUpdateSub": "يتحقق من GitHub عند بدء التشغيل بحثًا عن إصدار أحدث",
   "autoUpdateCheckNow": "التحقق الآن",
   "autoUpdateUpToDate": "أنت تستخدم أحدث إصدار ({version})",
-  "@autoUpdateUpToDate": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "autoUpdateAvailable": "تحديث متاح: v{version}",
-  "@autoUpdateAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "autoUpdateDownload": "تنزيل",
   "raSection": "RetroAchievements",
   "raEnabledTitle": "تفعيل التحقق من تجزئة RetroAchievements",
@@ -187,16 +117,6 @@
   "raApiKeyHint": "احصل على مفتاحك من retroachievements.org/settings",
   "raHashChecking": "جارٍ التحقق من التجزئة...",
   "raHashFound": "✅ مدعوم — {title} ({count} إنجازات)",
-  "@raHashFound": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "raHashNotFound": "⚠️ غير موجود في RetroAchievements",
   "raSaveCredentials": "حفظ",
   "navPatch": "باتش",
@@ -204,13 +124,6 @@
   "navPlugins": "الإضافات",
   "mediaTypeTitle": "نوع وسائط غير معروف",
   "mediaTypeBody": "نوع الوسائط غير معروف: هل هذه اللعبة قرص CD أم DVD؟\n\nالملف: {file}",
-  "@mediaTypeBody": {
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
   "mediaCd": "CD",
   "mediaDvd": "DVD",
   "commonCancel": "إلغاء",
@@ -227,45 +140,14 @@
   "pluginsDropSubtitle": "ثبّت أدوات ROM وامتدادات وصيغ مخصصة",
   "pluginsBrowse": "تصفح ملف ‎.orplug",
   "pluginsInstalledHeading": "الإضافات المثبتة ({count})",
-  "@pluginsInstalledHeading": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "pluginsEmptyTitle": "لا توجد إضافات مثبتة بعد",
   "pluginsEmptyBody": "أفلت حزمة ‎.orplug أعلاه أو استكشف إضافات المجتمع في المتجر.",
   "pluginsUninstall": "إزالة التثبيت",
   "pluginsUninstallTitle": "إزالة تثبيت الإضافة",
   "pluginsUninstallBody": "هل أنت متأكد من إزالة تثبيت \"{name}\" ({id})؟",
-  "@pluginsUninstallBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "id": {
-        "type": "String"
-      }
-    }
-  },
   "pluginsInstallFailed": "فشل التثبيت",
   "pluginsAlreadyInstalled": "{name} مثبتة بالفعل",
-  "@pluginsAlreadyInstalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "pluginsInstalledToast": "تم تثبيت {name}",
-  "@pluginsInstalledToast": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "storeTitle": "سوق الإضافات",
   "storeRefresh": "تحديث الكتالوج",
   "storeSubtitleLive": "إضافات رسمية ومن المجتمع، تُقدَّم مباشرة من المتجر.",
@@ -283,21 +165,7 @@
   "storeVerifiedPublisher": "ناشر موثّق",
   "storeInstalled": "مثبتة",
   "storeByPublisher": "بواسطة {name}",
-  "@storeByPublisher": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "storeCoreMin": "النواة ≥ {version}",
-  "@storeCoreMin": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "deepLinkTitle": "تثبيت إضافة من رابط؟",
   "deepLinkBody": "يريد رابط ‎openrom:// تثبيت إضافة. راجعه قبل المتابعة.",
   "deepLinkPlugin": "الإضافة",
@@ -309,13 +177,6 @@
   "deepLinkVerified": "يتم التحقق من التنزيل مقابل SHA-256 المنشور قبل التثبيت.",
   "deepLinkNotFoundTitle": "الإضافة غير موجودة",
   "deepLinkNotFoundBody": "لم يتم العثور على إضافة بالمعرّف \"{id}\" في كتالوج المتجر.",
-  "@deepLinkNotFoundBody": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
   "studioTitle": "استوديو إنشاء ‎.orplug المرئي",
   "studioIntro": "ابدأ إضافة جديدة أو افتح مجلد مشروع موجود.",
   "studioNew": "جديد",
@@ -348,16 +209,6 @@
   "studioValidate": "تحقق",
   "studioBuildPackage": "بناء ‎.orplug",
   "studioLastBuild": "آخر بناء: {path} · sha256 {sha}",
-  "@studioLastBuild": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      },
-      "sha": {
-        "type": "String"
-      }
-    }
-  },
   "studioCopyMarketplace": "نسخ JSON الخاص بالمتجر",
   "studioMarketplaceCopied": "تم نسخ JSON الخاص بالمتجر",
   "studioManifestValid": "البيان صالح",
@@ -366,13 +217,6 @@
   "studioArchive": "الأرشيف",
   "studioSize": "الحجم",
   "studioSizeBytes": "{bytes} بايت",
-  "@studioSizeBytes": {
-    "placeholders": {
-      "bytes": {
-        "type": "int"
-      }
-    }
-  },
   "studioMarketplaceEntry": "إدخال المتجر (الصقه في كتالوج المتجر):",
   "studioCopyJson": "نسخ JSON",
   "studioNewProjectTitle": "اختر مكان إنشاء الإضافة",
@@ -388,37 +232,9 @@
   "themeImportShort": "استيراد ‎.orskin",
   "themeExportShort": "تصدير ‎.orskin",
   "themeImportFailed": "فشل الاستيراد: {error}",
-  "@themeImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "themeExportFailed": "فشل التصدير: {error}",
-  "@themeExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "themeImported": "تم استيراد السمة \"{name}\"",
-  "@themeImported": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "themeExported": "تم التصدير إلى {path}",
-  "@themeExported": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
   "themePickColor": "اختر لونًا",
   "themeHue": "تدرّج اللون",
   "themeSaturation": "التشبع",
@@ -461,50 +277,12 @@
   "settingsHasheousSub": "يتعرّف على الألعاب بإرسال SHA-1 الخاص بـ ROM إلى hasheous.org. معطّل افتراضيًا؛ يُرسل تجزئة ملفك فقط.",
   "batchTitle": "اكتملت الدفعة! 🎉",
   "batchSaved": "لقد وفّرت {amount}",
-  "@batchSaved": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "batchSavedDetail": "(تقليل بنسبة {percent}) عبر {count} {count, plural, =1{لعبة} other{ألعاب}}!",
-  "@batchSavedDetail": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "batchAllProcessed": "تمت معالجة {count} {count, plural, =1{ملف} other{ملفات}} بنجاح!",
-  "@batchAllProcessed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "batchAwesome": "رائع!",
   "hasheousUnknown": "عنوان غير معروف",
   "hasheousMore": "+ {count} أخرى",
-  "@hasheousMore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "hasheousVerifiedIn": "موثّق في {source}",
-  "@hasheousVerifiedIn": {
-    "placeholders": {
-      "source": {
-        "type": "String"
-      }
-    }
-  },
   "hasheousNoMatch": "لم يتم العثور على تطابق في قواعد بيانات الحفظ.",
   "toolsTabCue": "محرر CUE",
   "toolsTabRenamer": "إعادة تسمية ROM",
@@ -536,13 +314,6 @@
   "toolsLiveLog": "السجل المباشر",
   "toolsNoActivity": "لا يوجد نشاط بعد.",
   "themeSaved": "تم حفظ السمة \"{name}\"!",
-  "@themeSaved": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "toolsClearCompleted": "مسح المكتمل",
   "toolsOpenCue": "فتح ‎.cue",
   "toolsSave": "حفظ",
@@ -555,13 +326,6 @@
   "toolsArcadeManagerTitle": "مدير الأركيد / MAME",
   "toolsAuditingCollection": "جارٍ تدقيق المجموعة…",
   "toolsAuditFailed": "فشل التدقيق: {error}",
-  "@toolsAuditFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "toolsSelectFolder": "اختيار مجلد",
   "toolsImportDat": "استيراد DAT",
   "toolsRomCollectionFolder": "مجلد مجموعة ROM",
@@ -574,61 +338,16 @@
   "toolsRegionPriorityOrder": "ترتيب أولوية المنطقة",
   "toolsDatImported": "تم استيراد DAT بنجاح",
   "toolsImportFailed": "فشل الاستيراد: {error}",
-  "@toolsImportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "toolsScanning": "جارٍ الفحص...",
   "toolsScanFailed": "فشل الفحص: {error}",
-  "@toolsScanFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "toolsSimulating": "جارٍ المحاكاة...",
   "toolsRenaming": "جارٍ إعادة التسمية...",
   "toolsFilesWouldBeRenamed": "ستُعاد تسمية {count} ملفات (تشغيل تجريبي)",
-  "@toolsFilesWouldBeRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "toolsFilesRenamed": "تمت إعادة تسمية {count} ملفات بنجاح",
-  "@toolsFilesRenamed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "toolsRenameFailed": "فشلت إعادة التسمية: {error}",
-  "@toolsRenameFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "toolsPreviewRename": "معاينة إعادة التسمية",
   "toolsRename": "إعادة تسمية",
   "toolsResultsSummary": "النتائج: {matched} مطابق · {unmatched} غير مطابق",
-  "@toolsResultsSummary": {
-    "placeholders": {
-      "matched": {
-        "type": "int"
-      },
-      "unmatched": {
-        "type": "int"
-      }
-    }
-  },
   "toolsMissingChdDisks": "أقراص CHD المفقودة",
   "toolsRequiredChdImage": "صورة CHD مطلوبة",
   "settingsPerformance": "الأداء",
@@ -659,34 +378,6 @@
   "pluginUiExitCode": "رمز الخروج: {code}",
   "pluginUiScriptWarning": "تشغّل هذه الإضافة نصًا برمجيًا خارج بيئة OpenROM المعزولة. شغّل الإضافات التي تثق بها فقط.",
   "pluginUiUnsupported": "عنصر واجهة غير مدعوم: {type}",
-  "@pluginRunSuccess": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginRunFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@pluginUiExitCode": {
-    "placeholders": {
-      "code": {
-        "type": "int"
-      }
-    }
-  },
-  "@pluginUiUnsupported": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "patcherOutputNaming": "اسم الإخراج",
   "patcherNamingSuffix": "لاحقة (_patched)",
   "patcherNamingPatched": "(patched)",
@@ -701,16 +392,16 @@
   "patcherBatchRun": "بناء الباتشات",
   "patcherBatchResults": "نتائج الدفعة",
   "patcherBatchSummary": "تم البناء: {built} • فشل: {failed}",
-  "@patcherBatchSummary": {
-    "placeholders": {
-      "built": {
-        "type": "int"
-      },
-      "failed": {
-        "type": "int"
-      }
-    }
-  },
+  "patcherAutoDetected": "auto-detected",
+  "patcherSspWarning": "SSP patches modify the BIN file directly. Make a backup copy before patching!",
+  "patcherOriginalRom": "Original ROM (Source)",
+  "patcherModifiedRom": "Modified ROM (Target)",
+  "patcherOutputPatchFile": "Output Patch File",
+  "patcherCreateButton": "Create Patch",
+  "patcherBuildTab": "Build Patch",
+  "patcherBuildSuccess": "Patch Created Successfully!",
+  "patcherSelectOutputFile": "Select Output File",
+  "patcherSelectPatchOutputFile": "Select Patch Output File",
   "presetTitle": "إعداد مسبق للمحاكي",
   "presetNone": "لا شيء",
   "presetNoneDesc": "استخدم الصيغة المحددة في الإعدادات.",
@@ -792,6 +483,325 @@
       },
       "failed": {
         "type": "String"
+      }
+    }
+  },
+  "@convertButtonWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@patcherQueueSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@compressorButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@m3uSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@cueGeneratorSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@binMergerDetected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@binMergerSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@headerRemoverSuccess": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@raHashFound": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@mediaTypeBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsUninstallBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsAlreadyInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@storeByPublisher": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@storeCoreMin": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@deepLinkNotFoundBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioLastBuild": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "@studioSizeBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "@themeImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@batchSaved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@batchSavedDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@batchAllProcessed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hasheousMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@hasheousVerifiedIn": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "@themeSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsAuditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsScanFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsFilesWouldBeRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@toolsFilesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@toolsRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@toolsResultsSummary": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "unmatched": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginRunSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginRunFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginUiExitCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginUiUnsupported": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "@patcherBatchSummary": {
+    "placeholders": {
+      "built": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
       }
     }
   }
