@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (e.g., 3.5.0)"
+        description: "Version (e.g., 5.0.0)"
         required: true
-        default: "3.5.0"
+        default: "5.0.0"
       publish:
         description: "Attach the bundle to the GitHub release"
         type: boolean
@@ -18,7 +18,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Version (e.g., 3.5.0)"
+        description: "Version (e.g., 5.0.0)"
         required: true
         type: string
       publish:
@@ -39,7 +39,6 @@ jobs:
   flatpak:
     name: Build Flatpak
     runs-on: ubuntu-22.04
-
     steps:
       - name: Checkout OpenROM
         uses: actions/checkout@v7
@@ -52,103 +51,64 @@ jobs:
         run: |
           sed -i 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "${{ inputs.core_version }}"/' core/include/openrom.h
 
-      - name: Patch pubspec version
-        run: |
-          sed -i "s/^version: .*/version: ${{ inputs.version }}+1/" gui/pubspec.yaml
-
-      - name: Install Linux build dependencies
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            clang \
-            cmake \
-            ninja-build \
-            pkg-config \
-            libgtk-3-dev \
-            flatpak \
-            flatpak-builder \
-            elfutils
+          sudo apt-get install -y cmake ninja-build pkg-config qtbase5-dev qttools5-dev qttools5-dev-tools python3 flatpak flatpak-builder elfutils libfuse2
+
+      - name: Fetch Linux tools
+        run: bash scripts/fetch-binaries.sh --os linux --arch x86_64 --dest assets/linux/x86_64
+
+      - name: Build Qt Widgets app
+        run: |
+          cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5 -DOPENROM_BUILD_TESTS=OFF
+          cmake --build gui/build --parallel
+          cmake --install gui/build --prefix "$PWD/AppDir/usr"
+          install -Dm755 gui/build/core/openrom AppDir/usr/bin/openrom
+          install -Dm644 VERSION AppDir/usr/bin/VERSION
+          cp -r themes AppDir/usr/bin/themes
+          cp -r assets AppDir/usr/bin/assets
+          install -Dm644 assets/icons/icon.png AppDir/usr/share/icons/hicolor/256x256/apps/io.github.M5Devs.OpenROM.png
+          install -Dm644 flatpak/io.github.M5Devs.OpenROM.desktop AppDir/usr/share/applications/io.github.M5Devs.OpenROM.desktop
+          install -Dm644 flatpak/io.github.M5Devs.OpenROM.metainfo.xml AppDir/usr/share/metainfo/io.github.M5Devs.OpenROM.metainfo.xml
+          for tool in chdman ecm unecm maxcso nintool xdelta3; do
+            install -Dm755 "assets/linux/x86_64/$tool" "AppDir/usr/bin/$tool"
+          done
+
+      - name: Deploy Qt runtime
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage -O linuxdeploy-plugin-qt
+          chmod +x linuxdeploy linuxdeploy-plugin-qt
+          export QMAKE=/usr/lib/qt5/bin/qmake
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          ./linuxdeploy --appdir AppDir --plugin qt
+
+      - name: Stage Flatpak bundle inputs
+        run: |
+          mkdir -p flatpak-build/bundle/bin flatpak-build/bundle/lib flatpak-build/bundle/plugins flatpak-build/bundle/i18n
+          cp -a AppDir/usr/bin/. flatpak-build/bundle/bin/
+          cp -a AppDir/usr/lib/. flatpak-build/bundle/lib/
+          cp -a AppDir/usr/plugins/. flatpak-build/bundle/plugins/
+          cp -a AppDir/usr/share/OpenROM/i18n/. flatpak-build/bundle/i18n/
+          test -x flatpak-build/bundle/bin/OpenROM-GUI
+          test -x flatpak-build/bundle/bin/openrom
+          test -f flatpak-build/bundle/plugins/platforms/libqxcb.so
 
       - name: Configure Flathub
         run: |
-          sudo flatpak --system remote-add --if-not-exists \
-            flathub \
-            https://flathub.org/repo/flathub.flatpakrepo
-
-          sudo flatpak --system update -y
-
-      - name: Install Flatpak SDK and runtimes
-        run: |
+          sudo flatpak --system remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak --system install -y --noninteractive flathub \
             org.freedesktop.Sdk/x86_64/26.08 \
             org.freedesktop.Sdk.Locale/x86_64/26.08 \
             org.freedesktop.Platform/x86_64/26.08 \
             org.freedesktop.Platform.Locale/x86_64/26.08
 
-      - name: Verify Flatpak SDK installation
-        run: |
-          sudo flatpak --system list --runtime
-          sudo flatpak --system info org.freedesktop.Sdk//26.08
-          sudo flatpak --system info org.freedesktop.Platform//26.08
-
-      - name: Fetch binaries from SourceForge
-        run: |
-          bash scripts/fetch-binaries.sh --os linux --arch x86_64 --dest assets/linux/x86_64
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Build C++ core
-        run: |
-          mkdir -p flatpak-build
-          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
-          cmake --build core/build --parallel
-          cp core/build/openrom flatpak-build/openrom
-
-      - name: Build Flutter Linux Bundle
-        run: |
-          cd gui
-          flutter pub get
-          OPENROM_CORE_LIB="$GITHUB_WORKSPACE/core/build/libopenrom.so" \
-            flutter build linux --release
-
-      - name: Prepare Flatpak Bundle Directory
-        run: |
-          mkdir -p flatpak-build/bundle
-          cp -r gui/build/linux/x64/release/bundle/. \
-            flatpak-build/bundle/
-
-      - name: Verify Flatpak build inputs
-        run: |
-          test -x flatpak-build/openrom
-          test -d flatpak-build/bundle
-          test -x flatpak-build/bundle/OpenROM-GUI
-          test -f io.github.M5Devs.OpenROM.yml
-          test -f flatpak/io.github.M5Devs.OpenROM.desktop
-          test -f flatpak/io.github.M5Devs.OpenROM.metainfo.xml
-          test -x flatpak/openrom-wrapper.sh
-          test -f assets/icons/icon.png
-
-          for tool in \
-            chdman \
-            ecm \
-            unecm \
-            maxcso \
-            nintool \
-            xdelta3; do
-            test -x "assets/linux/x86_64/$tool"
-          done
-
       - name: Build Flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: OpenROM-v${{ inputs.version }}.flatpak
           manifest-path: io.github.M5Devs.OpenROM.yml
-          # flatpak-builder runs: flatpak build-bundle <repo> <bundle> \
-          #   --runtime-repo=<repository-url> ...
           repository-url: https://flathub.org/repo/flathub.flatpakrepo
           build-dir: /tmp/openrom-flatpak/build
           repo-dir: /tmp/openrom-flatpak/repo
@@ -167,19 +127,16 @@ jobs:
     needs: flatpak
     if: inputs.publish
     runs-on: ubuntu-latest
-
     steps:
       - name: Download Flatpak artifact
         uses: actions/download-artifact@v8
         with:
           name: OpenROM_Flatpak
           path: dist
-
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ inputs.version }}
-          files: |
-            dist/OpenROM-v${{ inputs.version }}.flatpak
+          files: dist/OpenROM-v${{ inputs.version }}.flatpak
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

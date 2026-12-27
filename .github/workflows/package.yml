@@ -1,0 +1,269 @@
+name: Package OpenROM
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Application version
+        required: true
+        type: string
+      bins_ref:
+        description: OpenROM-bins ref
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows Qt 5.15.2
+    runs-on: windows-2022
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Qt 5.15.2 and OpenSSL
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: 5.15.2
+          host: windows
+          target: desktop
+          arch: win64_msvc2019_64
+          modules: qtbase qttools
+          tools: tools_openssl_x64
+          cache: true
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+      - name: Fetch Windows tools
+        shell: bash
+        run: bash scripts/fetch-binaries.sh --os windows --arch x86_64 --dest assets/windows
+      - name: Set version
+        shell: pwsh
+        run: |
+          "$env:RELEASE_VERSION" | Out-File -FilePath VERSION -Encoding utf8 -NoNewline
+          (Get-Content core/include/openrom.h) -replace '#define OPENROM_CORE_VERSION ".*"', "#define OPENROM_CORE_VERSION `"$env:RELEASE_VERSION`"" | Set-Content core/include/openrom.h
+      - name: Build Qt GUI and core
+        shell: pwsh
+        run: |
+          cmake -S gui -B gui/build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DOPENROM_QT_MAJOR=5
+          cmake --build gui/build --config Release --parallel
+      - name: Stage and deploy Qt runtime
+        shell: pwsh
+        run: |
+          $stage = "dist/release"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          $gui = "$PWD/gui/build/Release/OpenROM-GUI.exe"
+          Copy-Item $gui $stage
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime --no-translations --dir $stage $gui
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
+          Copy-Item gui/build/core/Release/openrom.exe $stage
+          Copy-Item gui/build/core/Release/openrom.dll $stage
+          Copy-Item VERSION $stage
+          Copy-Item -Recurse themes "$stage/themes"
+          Copy-Item -Recurse assets "$stage/assets"
+          Copy-Item -Recurse gui/build/i18n "$stage/i18n"
+          $openssl = Get-ChildItem "$env:QT_ROOT_DIR/../Tools" -Filter "libssl-1_1-x64.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($openssl) {
+            Copy-Item $openssl.FullName $stage
+            $crypto = Join-Path $openssl.DirectoryName "libcrypto-1_1-x64.dll"
+            if (Test-Path $crypto) { Copy-Item $crypto $stage }
+          }
+          if (-not (Test-Path "$stage/platforms/qwindows.dll")) { throw "Qt Windows platform plugin missing" }
+          $readme = "OpenROM v$env:RELEASE_VERSION - Windows`nRun OpenROM-GUI.exe or openrom.exe --help`nWindows 7 SP1 through Windows 11."
+          Set-Content "$stage/README.txt" $readme
+      - name: Install NSIS
+        run: choco install nsis imagemagick -y --no-progress
+      - name: Install NSIS EnVar plugin
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://nsis.sourceforge.io/mediawiki/images/7/7f/EnVar_plugin.zip" -OutFile EnVar.zip
+          Expand-Archive EnVar.zip EnVar
+          Copy-Item EnVar/Plugins/x86-unicode/EnVar.dll "C:/Program Files (x86)/NSIS/Plugins/x86-unicode/"
+      - name: Prepare installer assets
+        shell: pwsh
+        run: |
+          Get-Content SECURITY.md | Out-File SECURITY.txt -Encoding utf8
+          magick assets/icons/icon.png -resize 164x314 -background "#090910" -gravity center -extent 164x314 -type TrueColor -depth 24 BMP3:assets/icons/installer-sidebar.bmp
+          magick assets/icons/OpenROM-Banner.jpeg -resize 150x57 -type TrueColor -depth 24 BMP3:assets/icons/installer-header.bmp
+          magick assets/icons/icon.png -define icon:auto-resize=256,128,64,48,32,16 assets/icons/icon.ico
+      - name: Create Portable ZIP and Setup.exe
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist/release/*" -DestinationPath "OpenROM-v$env:RELEASE_VERSION`_Windows_Portable.zip"
+          $numeric = ($env:RELEASE_VERSION -split '-')[0] + ".0"
+          makensis "/DAPP_VERSION=$env:RELEASE_VERSION" "/DAPP_VERSION_NUMERIC=$numeric" openrom.nsi
+          New-Item -ItemType Directory -Force dist/cli | Out-Null
+          Copy-Item gui/build/core/Release/openrom.exe,gui/build/core/Release/openrom.dll dist/cli
+          Copy-Item -Recurse assets dist/cli/assets
+          $runtimes = Get-ChildItem dist/release -File | Where-Object { $_.Name -match '^(vcruntime|msvcp).*\.dll$' }
+          if (-not $runtimes) { throw "windeployqt did not stage the MSVC runtime required by the CLI archive" }
+          $runtimes | Copy-Item -Destination dist/cli
+          Set-Content dist/cli/README.txt "OpenROM C++17 CLI standalone for Windows x86_64`nRun openrom.exe --help"
+          Compress-Archive -Path "dist/cli/*" -DestinationPath "OpenROM-Core-v$env:RELEASE_VERSION`_Windows_x86_64.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_Windows
+          path: |
+            OpenROM-v${{ inputs.version }}_Windows_Portable.zip
+            OpenROM-v${{ inputs.version }}-Setup.exe
+            OpenROM-Core-v${{ inputs.version }}_Windows_x86_64.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }} Qt Widgets
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+            appimage_arch: x86_64
+            deploy_arch: x86_64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            appimage_arch: aarch64
+            deploy_arch: aarch64
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Qt and packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build qtbase5-dev qttools5-dev qttools5-dev-tools python3 wget file zip
+          if [ "$ARCH" = x86_64 ]; then sudo apt-get install -y libfuse2; fi
+      - name: Fetch Linux tools
+        run: bash scripts/fetch-binaries.sh --os linux --arch "$ARCH" --dest "assets/linux/$ARCH"
+      - name: Set version
+        run: |
+          echo "$RELEASE_VERSION" > VERSION
+          sed -i 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
+      - name: Build Qt GUI and core
+        run: |
+          cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5
+          cmake --build gui/build --parallel
+      - name: Create AppDir and CLI archive
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cmake --install gui/build --prefix "$PWD/AppDir/usr"
+          install -Dm755 gui/build/core/openrom AppDir/usr/bin/openrom
+          cp VERSION AppDir/usr/bin/VERSION
+          cp -r themes AppDir/usr/bin/themes
+          cp -r assets AppDir/usr/bin/assets
+          install -Dm644 assets/icons/icon.png AppDir/usr/share/icons/hicolor/256x256/apps/openrom.png
+          cat > AppDir/usr/share/applications/openrom.desktop <<'EOF'
+          [Desktop Entry]
+          Name=OpenROM
+          Exec=OpenROM-GUI %u
+          Icon=openrom
+          Type=Application
+          Categories=Utility;Game;
+          MimeType=x-scheme-handler/openrom;
+          EOF
+          mkdir -p release-core/assets/linux/"$ARCH"
+          cp gui/build/core/openrom release-core/openrom
+          cp -L gui/build/core/libopenrom.so.1 release-core/libopenrom.so.1
+          cp VERSION release-core/VERSION
+          cp "assets/linux/$ARCH/"{xdelta3,ecm,unecm} release-core/assets/linux/"$ARCH"/ 2>/dev/null || true
+          printf 'OpenROM C++17 CLI standalone for Linux %s\nRun ./openrom --help\n' "$ARCH" > release-core/README.txt
+          (cd release-core && zip -qr "../OpenROM-Core-v${RELEASE_VERSION}_Linux_${ARCH}.zip" .)
+      - name: Deploy Qt libraries into AppDir
+        run: |
+          suffix=""
+          if [ "$ARCH" = arm64 ]; then suffix="-aarch64"; fi
+          wget -q "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy${suffix}.AppImage" -O linuxdeploy
+          wget -q "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt${suffix}.AppImage" -O linuxdeploy-plugin-qt
+          chmod +x linuxdeploy linuxdeploy-plugin-qt
+          export QMAKE=/usr/lib/qt5/bin/qmake
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          ./linuxdeploy --appdir AppDir --plugin qt --output appimage
+          mv OpenROM*.AppImage "OpenROM-v${RELEASE_VERSION}_Linux_${ARCH}.AppImage"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_Linux_${{ matrix.arch }}
+          path: |
+            OpenROM-v${{ inputs.version }}_Linux_${{ matrix.arch }}.AppImage
+            OpenROM-Core-v${{ inputs.version }}_Linux_${{ matrix.arch }}.zip
+          if-no-files-found: error
+
+  macos:
+    name: macOS ${{ matrix.arch }} Qt Widgets
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            qt_version: "6.8.3"
+            qt_major: "6"
+          - arch: x86_64
+            runner: macos-15-intel
+            qt_version: "5.15.2"
+            qt_major: "5"
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      MATRIX_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Qt ${{ matrix.qt_version }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.qt_version }}
+          host: mac
+          target: desktop
+          arch: clang_64
+          modules: qtbase qttools
+          cache: true
+      - name: Fetch macOS tools
+        run: bash scripts/fetch-binaries.sh --os macos --arch "$MATRIX_ARCH" --dest "assets/macos/$MATRIX_ARCH"
+      - name: Set version
+        run: |
+          echo "$RELEASE_VERSION" > VERSION
+          sed -i '' -e 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
+      - name: Build and stage app
+        run: |
+          cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=${{ matrix.qt_major }} -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake --build gui/build --parallel
+          cmake --install gui/build --prefix "$PWD/stage"
+          APP=stage/OpenROM-GUI.app
+          install -Dm755 gui/build/core/openrom "$APP/Contents/MacOS/openrom"
+          cp -L gui/build/core/libopenrom.1.dylib "$APP/Contents/MacOS/libopenrom.1.dylib"
+          cp VERSION "$APP/Contents/MacOS/VERSION"
+          cp -r themes "$APP/Contents/MacOS/themes"
+          cp -r assets "$APP/Contents/MacOS/assets"
+          macdeployqt "$APP" -always-overwrite
+          otool -L "$APP/Contents/MacOS/OpenROM-GUI"
+          if otool -L "$APP/Contents/MacOS/OpenROM-GUI" | grep -E '/Users/runner|/tmp/'; then exit 1; fi
+          codesign --deep --force --sign - "$APP"
+          mkdir -p dmg_contents
+          cp -R "$APP" dmg_contents/OpenROM.app
+          hdiutil create -volname OpenROM -srcfolder dmg_contents -ov -format UDZO "OpenROM-v${RELEASE_VERSION}_macOS_${MATRIX_ARCH}.dmg"
+          mkdir -p cli/assets/macos/"$MATRIX_ARCH"
+          cp gui/build/core/openrom cli/openrom
+          cp -L gui/build/core/libopenrom.1.dylib cli/libopenrom.1.dylib
+          cp VERSION cli/VERSION
+          cp -r "assets/macos/$MATRIX_ARCH/." cli/assets/macos/"$MATRIX_ARCH"/
+          printf 'OpenROM C++17 CLI standalone for macOS %s\nRun ./openrom --help\n' "$MATRIX_ARCH" > cli/README.txt
+          (cd cli && zip -qr "../OpenROM-Core-v${RELEASE_VERSION}_macOS_${MATRIX_ARCH}.zip" .)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OpenROM_macOS_${{ matrix.arch }}
+          path: |
+            OpenROM-v${{ inputs.version }}_macOS_${{ matrix.arch }}.dmg
+            OpenROM-Core-v${{ inputs.version }}_macOS_${{ matrix.arch }}.zip
+          if-no-files-found: error
+
+  flatpak:
+    name: Linux Flatpak bundle
+    uses: ./.github/workflows/Flatpak.yml
+    with:
+      version: ${{ inputs.version }}
+      core_version: ${{ inputs.version }}
+      publish: false
+    permissions:
+      contents: write

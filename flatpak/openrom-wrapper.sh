@@ -1,5 +1,6 @@
 #!/bin/bash
 # OpenROM Flatpak launcher
-# openrom-core is on PATH via /app/bin — Flutter app calls it directly
 export PATH="/app/bin:$PATH"
-exec /app/OpenROM-GUI "$@"
+export LD_LIBRARY_PATH="/app/lib:/app/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_QPA_PLATFORM_PLUGIN_PATH="/app/plugins"
+exec /app/bin/OpenROM-GUI "$@"

@@ -1,10 +1,12 @@
 files:
-  - source: /gui/lib/l10n/app_en.arb
-    translation: /gui/lib/l10n/app_%locale%.arb
+  - source: /gui/i18n/openrom_en.ts
+    translation: /gui/i18n/openrom_%locale%.ts
     skip_untranslated_strings: true
     languages_mapping:
       locale:
-        es-ES: es
-        pt-BR: pt
-        zh-CN: zh
-        zh-TW: zh_TW
+        es: es
+        fr: fr
+        ja: ja
+        pt: pt
+        zh: zh
+        zh_TW: zh_TW

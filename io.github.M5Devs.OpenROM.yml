@@ -20,15 +20,13 @@ modules:
     buildsystem: simple
 
     build-commands:
-      # Install the pre-built Flutter bundle.
-      - mkdir -p /app
-      - cp -r flatpak-build/bundle/. /app/
-
-      # GUI launcher (desktop entry + default command) and the CLI.
+      # Install the self-contained Qt Widgets bundle.
+      - install -d /app/bin /app/lib /app/plugins /app/i18n
+      - cp -r flatpak-build/bundle/bin/. /app/bin/
+      - cp -r flatpak-build/bundle/lib/. /app/lib/
+      - cp -r flatpak-build/bundle/plugins/. /app/plugins/
+      - cp -r flatpak-build/bundle/i18n/. /app/i18n/
       - install -Dm755 flatpak/openrom-wrapper.sh /app/bin/openrom-gui
-      - install -Dm755 flatpak-build/openrom /app/bin/openrom
-      # The CLI links libopenrom.so.1; keep a copy beside it for $ORIGIN.
-      - install -Dm755 core/build/libopenrom.so.1 /app/bin/libopenrom.so.1
       - install -Dm644 VERSION /app/bin/VERSION
       - install -Dm644 VERSION /app/VERSION
 
@@ -56,6 +54,10 @@ modules:
           - .github
           - .flatpak-builder
           - dist
+          - AppDir
+          - stage
+          - dmg_contents
+          - release-core
+          - cli
           - gui/build
-          - gui/.dart_tool
-          - core/.dart_tool
+          - core/build
