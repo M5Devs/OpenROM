@@ -183,7 +183,6 @@ void WatchFolderDaemon::sweep_existing() {
 }
 
 void WatchFolderDaemon::start() {
-  stopped_.store(false);
   std::error_code ec;
   fs::create_directories(from_utf8(options_.input_dir), ec);
   fs::create_directories(from_utf8(options_.output_dir), ec);

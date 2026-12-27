@@ -24,6 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   how to grant access in Flatseal instead of silently ignoring the drop.
 
 ### Added
+- **Qt Widgets desktop UI (Phase 1).** Added the `gui_qt/` C++17 application
+  linked directly to `openrom`, with drag-and-drop conversion, emulator
+  presets, worker-thread processing, `.orskin` v2 QSS themes and eight Qt
+  translation catalogs. The Qt 5.15 build targets Windows 7 SP1; CI checks
+  both Qt 5 and Qt 6.
+- **Qt desktop Tools, Sync and Patcher (Phase 2).** Added worker-thread-backed
+  tabs for archive compression, M3U/CUE/BIN utilities, ROM headers/checksums,
+  hashes, DAT renaming/1G1R, arcade audits and watch folders; added handheld
+  storage estimation and convert-on-copy sync, plus single patching, ordered
+  patch queues and single/batch patch building. Core gained M3U generation,
+  SMD/N64 byte-order transforms and stoppable watch-folder handles.
 - **One-click emulator & handheld presets.** `--preset <id>` and the Converter
   preset selector now resolve per-console rules in the core:
   - `pcsx2` — PS2 disc images to CHD in DVD mode.

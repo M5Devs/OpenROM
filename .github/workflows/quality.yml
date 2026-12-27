@@ -102,3 +102,32 @@ jobs:
 
       - name: Test C++ core
         run: ctest --test-dir core/build --output-on-failure -C Release
+
+  qt-gui-checks:
+    name: Qt Widgets GUI checks (Qt ${{ matrix.qt }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        qt: [5, 6]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Qt and headless GUI dependencies
+        run: |
+          sudo apt-get update
+          if [ "${{ matrix.qt }}" = "5" ]; then
+            sudo apt-get install -y cmake qtbase5-dev qttools5-dev qttools5-dev-tools xvfb
+          else
+            sudo apt-get install -y cmake qt6-base-dev qt6-tools-dev qt6-tools-dev-tools xvfb
+          fi
+
+      - name: Configure Qt GUI
+        run: cmake -S gui_qt -B gui_qt/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Qt GUI and tests
+        run: cmake --build gui_qt/build --parallel
+
+      - name: Test Qt GUI
+        run: xvfb-run -a ctest --test-dir gui_qt/build --output-on-failure

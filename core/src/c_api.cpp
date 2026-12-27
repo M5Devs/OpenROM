@@ -1,11 +1,16 @@
 #include "openrom.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <map>
+#include <memory>
+#include <mutex>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "common.h"
@@ -25,6 +30,7 @@
 #include "renamer.h"
 #include "plugin.h"
 #include "watch_folder.h"
+#include "rom_tools.h"
 #include "nlohmann/json.hpp"
 
 namespace {
@@ -69,6 +75,38 @@ nlohmann::json scan_result_json(const openrom::RomScanResult& result) {
 
 std::string error_json(const std::string& message) {
   return nlohmann::json{{"error", message}}.dump();
+}
+
+struct WatchTask {
+  std::unique_ptr<openrom::WatchFolderDaemon> daemon;
+  std::thread thread;
+  std::atomic<bool> running{false};
+  OpenRomLogCallback log_callback = nullptr;
+  void* user_data = nullptr;
+  std::string error;
+};
+
+struct WatchRegistry {
+  std::mutex mutex;
+  std::map<OpenRomWatchHandle, std::shared_ptr<WatchTask>> tasks;
+  std::atomic<OpenRomWatchHandle> next_handle{1};
+
+  ~WatchRegistry() {
+    std::vector<std::shared_ptr<WatchTask>> running_tasks;
+    {
+      std::lock_guard<std::mutex> lock(mutex);
+      for (auto& entry : tasks) running_tasks.push_back(entry.second);
+      tasks.clear();
+    }
+    for (const auto& task : running_tasks) task->daemon->stop();
+    for (const auto& task : running_tasks)
+      if (task->thread.joinable()) task->thread.join();
+  }
+};
+
+WatchRegistry& watch_registry() {
+  static WatchRegistry registry;
+  return registry;
 }
 
 openrom::SemVer parse_core_version(const char* value) {
@@ -263,6 +301,54 @@ char* openrom_hash_file_json(const char* path) {
   } catch (const std::exception& e) {
     openrom::set_error(e.what());
     return dup_string(std::string("{\"error\":\"") + openrom::json_escape(e.what()) + "\"}");
+  }
+}
+
+int openrom_generate_m3u(const char* const* disc_paths, int disc_count,
+                         const char* output_dir, int relative_paths,
+                         char* out_path, size_t out_len) {
+  openrom::clear_error();
+  if (!disc_paths || disc_count <= 0 || !out_path || out_len == 0) {
+    openrom::set_error("disc_paths, disc_count and out_path are required");
+    return 0;
+  }
+  try {
+    std::vector<std::string> paths;
+    paths.reserve(static_cast<size_t>(disc_count));
+    for (int i = 0; i < disc_count; ++i) {
+      if (!disc_paths[i]) {
+        openrom::set_error("disc path must not be null");
+        return 0;
+      }
+      paths.emplace_back(disc_paths[i]);
+    }
+    const std::string playlist =
+        openrom::generate_m3u(paths, output_dir ? output_dir : "",
+                              relative_paths != 0);
+    copy_buf(out_path, out_len, playlist);
+    return 1;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return 0;
+  }
+}
+
+int openrom_transform_rom_file(const char* path, const char* output_dir,
+                               const char* operation, char* out_path,
+                               size_t out_len) {
+  openrom::clear_error();
+  if (!path || !operation || !out_path || out_len == 0) {
+    openrom::set_error("path, operation and out_path are required");
+    return 0;
+  }
+  try {
+    const std::string result = openrom::transform_rom_file(
+        path, output_dir ? output_dir : "", operation);
+    copy_buf(out_path, out_len, result);
+    return 1;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return 0;
   }
 }
 
@@ -1500,5 +1586,89 @@ int openrom_watch_folder_run(const char* input_dir, const char* output_dir,
   }
 }
 
+int openrom_watch_folder_start(const char* input_dir, const char* output_dir,
+                               const char* target_format,
+                               const char* compression, int verify,
+                               int delete_source, int settle_seconds, int simd,
+                               OpenRomLogCallback log_cb, void* user_data,
+                               OpenRomWatchHandle* out_handle) {
+  openrom::clear_error();
+  if (!input_dir || !output_dir || !out_handle) {
+    openrom::set_error("input_dir, output_dir and out_handle are required");
+    return 0;
+  }
+  *out_handle = 0;
+  try {
+    openrom::WatchFolderOptions options;
+    options.input_dir = input_dir;
+    options.output_dir = output_dir;
+    if (target_format && *target_format) options.target_format = target_format;
+    if (compression && *compression) options.compression = compression;
+    options.verify = verify != 0;
+    options.delete_source = delete_source != 0;
+    options.simd = simd != 0;
+    if (settle_seconds > 0) options.settle_seconds = settle_seconds;
+
+    auto task = std::make_shared<WatchTask>();
+    task->log_callback = log_cb;
+    task->user_data = user_data;
+    task->daemon = std::make_unique<openrom::WatchFolderDaemon>(options);
+    task->daemon->set_callbacks([task](const std::string& line) {
+      if (task->log_callback) task->log_callback(line.c_str(), task->user_data);
+    });
+    const OpenRomWatchHandle handle =
+        watch_registry().next_handle.fetch_add(1);
+    task->running.store(true);
+    {
+      std::lock_guard<std::mutex> lock(watch_registry().mutex);
+      watch_registry().tasks.emplace(handle, task);
+    }
+    try {
+      task->thread = std::thread([task] {
+        try {
+          task->daemon->start();
+        } catch (const std::exception& e) {
+          task->error = e.what();
+        } catch (...) {
+          task->error = "Unknown watch-folder error";
+        }
+        task->running.store(false);
+      });
+    } catch (...) {
+      std::lock_guard<std::mutex> lock(watch_registry().mutex);
+      watch_registry().tasks.erase(handle);
+      throw;
+    }
+    *out_handle = handle;
+    return 1;
+  } catch (const std::exception& e) {
+    openrom::set_error(e.what());
+    return 0;
+  }
+}
+
+int openrom_watch_folder_stop(OpenRomWatchHandle handle) {
+  std::shared_ptr<WatchTask> task;
+  {
+    std::lock_guard<std::mutex> lock(watch_registry().mutex);
+    const auto found = watch_registry().tasks.find(handle);
+    if (found == watch_registry().tasks.end()) return 0;
+    task = found->second;
+    task->daemon->stop();
+    if (task->running.load()) return 1;
+    watch_registry().tasks.erase(found);
+  }
+  if (task->thread.joinable()) task->thread.join();
+  if (!task->error.empty()) openrom::set_error(task->error);
+  return 1;
+}
+
+int openrom_watch_folder_is_running(OpenRomWatchHandle handle) {
+  std::lock_guard<std::mutex> lock(watch_registry().mutex);
+  const auto found = watch_registry().tasks.find(handle);
+  return found != watch_registry().tasks.end() && found->second->running.load()
+             ? 1
+             : 0;
+}
 
 }  // extern "C"
