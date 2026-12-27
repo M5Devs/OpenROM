@@ -467,6 +467,8 @@ Parts of OpenROM are inspired by or derived from the following third-party proje
 - **btimofeev/UniPatcher** (GPL-3.0) — reference for checksum fixers (SNES/GB/GBA/Mega Drive/SMS/N64) and header injection. See [btimofeev/UniPatcher](https://github.com/btimofeev/UniPatcher).
 - **bzip2 1.0.8** (BSD-style) — bundled decompressor/compressor used by the BSDiff patcher, vendored under `core/third_party/bz2/`. See [bzip2](https://sourceware.org/bzip2/).
 
+Package repository hosting is graciously provided by [Cloudsmith](https://cloudsmith.com).
+
 ## 🧪 Testing
 
 This project is tested with BrowserStack.
