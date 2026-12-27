@@ -9,7 +9,15 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets Network LinguistTools Test)
+set(OPENROM_QT_MAJOR "" CACHE STRING "Select Qt major version (5 or 6; empty auto-detects)")
+set_property(CACHE OPENROM_QT_MAJOR PROPERTY STRINGS "" "5" "6")
+find_package(QT NAMES Qt5 Qt6 REQUIRED COMPONENTS Widgets Network LinguistTools Test)
+if(NOT OPENROM_QT_MAJOR STREQUAL "")
+  if(NOT OPENROM_QT_MAJOR MATCHES "^[56]$")
+    message(FATAL_ERROR "OPENROM_QT_MAJOR must be 5 or 6")
+  endif()
+  set(QT_VERSION_MAJOR "${OPENROM_QT_MAJOR}")
+endif()
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Network LinguistTools Test)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
@@ -28,6 +36,14 @@ set(OPENROM_QT_SOURCES
   src/operation_worker.cpp
   src/operation_worker.h
   src/phase2_pages.cpp
+  src/plugin_store.cpp
+  src/plugin_store.h
+  src/plugin_action_panel.cpp
+  src/plugin_action_panel.h
+  src/plugin_hub_page.cpp
+  src/plugin_hub_page.h
+  src/settings_page.cpp
+  src/settings_page.h
   src/theme_engine.cpp
   src/theme_engine.h
   resources/openrom.qrc
@@ -112,6 +128,14 @@ add_executable(openrom-qt-tests tests/test_qt.cpp
   src/conversion_worker.cpp src/conversion_worker.h
   src/operation_worker.cpp src/operation_worker.h
   src/phase2_pages.cpp
+  src/plugin_store.cpp
+  src/plugin_store.h
+  src/plugin_action_panel.cpp
+  src/plugin_action_panel.h
+  src/plugin_hub_page.cpp
+  src/plugin_hub_page.h
+  src/settings_page.cpp
+  src/settings_page.h
   src/core_bridge.cpp src/core_bridge.h
   src/theme_engine.cpp src/theme_engine.h)
 target_include_directories(openrom-qt-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")

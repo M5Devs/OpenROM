@@ -17,6 +17,7 @@
 #include <QFont>
 #include <QHBoxLayout>
 #include <QJsonDocument>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
@@ -24,6 +25,12 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QEventLoop>
+#include <QTimer>
+#include <QUrlQuery>
 #include <QStackedWidget>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -89,6 +96,106 @@ QWidget* pathRow(QWidget* parent, QLineEdit** editOut, bool directory,
 
 QString coreText(const char* value) {
   return QString::fromUtf8(value ? value : "");
+}
+
+QByteArray fetchJson(const QNetworkRequest& request, const QByteArray* body,
+                     QString* error) {
+  QNetworkAccessManager manager;
+  QEventLoop loop;
+  QTimer timeout;
+  timeout.setSingleShot(true);
+  QNetworkReply* reply = body ? manager.post(request, *body) : manager.get(request);
+  QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+  QObject::connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
+  timeout.start(10000);
+  loop.exec();
+  if (reply->isRunning()) reply->abort();
+  const bool ok = reply->error() == QNetworkReply::NoError;
+  const QByteArray bytes = reply->readAll();
+  const QString replyError = reply->errorString();
+  reply->deleteLater();
+  if (!ok) {
+    if (error) *error = replyError;
+    return {};
+  }
+  if (error) error->clear();
+  return bytes;
+}
+
+QString lookupOnlineDatabases(const OpenRomHashResult& hash, bool hasheousEnabled,
+                              bool retroAchievementsEnabled,
+                              const QString& username, const QString& apiKey) {
+  QStringList details;
+  if (hasheousEnabled) {
+    QUrl url(QStringLiteral("https://hasheous.org/api/v1/Lookup/ByHash"));
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("returnAllSources"), QStringLiteral("true"));
+    query.addQueryItem(QStringLiteral("returnFields"), QStringLiteral("All"));
+    url.setQuery(query);
+    QNetworkRequest request(url);
+    request.setHeader(QNetworkRequest::ContentTypeHeader,
+                      QStringLiteral("application/json"));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                         QNetworkRequest::SameOriginRedirectPolicy);
+    const QJsonObject body{{QStringLiteral("shA1"), coreText(hash.sha1)},
+                           {QStringLiteral("mD5"), coreText(hash.md5)},
+                           {QStringLiteral("crc"), coreText(hash.crc32)}};
+    const QByteArray bodyBytes =
+        QJsonDocument(body).toJson(QJsonDocument::Compact);
+    QString error;
+    const QByteArray response = fetchJson(request, &bodyBytes, &error);
+    if (!error.isEmpty()) {
+      details.append(QStringLiteral("Hasheous lookup failed: %1").arg(error));
+    } else {
+      QJsonParseError parseError{};
+      const QJsonDocument document = QJsonDocument::fromJson(response, &parseError);
+      QJsonObject object;
+      if (document.isObject()) object = document.object();
+      else if (document.isArray() && !document.array().isEmpty())
+        object = document.array().first().toObject();
+      if (parseError.error != QJsonParseError::NoError || object.isEmpty()) {
+        details.append(QStringLiteral("Hasheous returned no match."));
+      } else {
+        const QString game = object.value(QStringLiteral("name")).toString();
+        const QString platform = object.value(QStringLiteral("platform"))
+                                     .toObject().value(QStringLiteral("name")).toString();
+        details.append(game.isEmpty()
+            ? QStringLiteral("Hasheous returned no match.")
+            : QStringLiteral("Hasheous: %1 (%2)").arg(game, platform));
+      }
+    }
+  }
+  if (retroAchievementsEnabled) {
+    if (username.trimmed().isEmpty() || apiKey.isEmpty()) {
+      details.append(QStringLiteral(
+          "RetroAchievements is enabled, but its username/API key are missing."));
+    } else {
+      QUrl url(QStringLiteral(
+          "https://retroachievements.org/API/API_GetGameInfoByMD5.php"));
+      QUrlQuery query;
+      query.addQueryItem(QStringLiteral("z"), username);
+      query.addQueryItem(QStringLiteral("y"), apiKey);
+      query.addQueryItem(QStringLiteral("m"), coreText(hash.md5));
+      url.setQuery(query);
+      QNetworkRequest request(url);
+      request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                           QNetworkRequest::SameOriginRedirectPolicy);
+      QString error;
+      const QByteArray response = fetchJson(request, nullptr, &error);
+      if (!error.isEmpty()) {
+        details.append(QStringLiteral("RetroAchievements lookup failed: %1").arg(error));
+      } else {
+        QJsonParseError parseError{};
+        const QJsonDocument document = QJsonDocument::fromJson(response, &parseError);
+        const QJsonObject object = document.isObject() ? document.object() : QJsonObject();
+        const QString title = object.value(QStringLiteral("Title")).toString();
+        details.append(parseError.error != QJsonParseError::NoError || title.isEmpty()
+            ? QStringLiteral("RetroAchievements: not found.")
+            : QStringLiteral("RetroAchievements: %1").arg(title));
+      }
+    }
+  }
+  return details.join(QLatin1Char('\n'));
 }
 }  // namespace
 
@@ -395,18 +502,31 @@ QWidget* MainWindow::createToolsPage() {
   QLineEdit* hashPath = nullptr;
   hashLayout->addRow(text("ROM file"), pathRow(hasher, &hashPath, false, text("Select ROM")));
   auto* hashButton = new QPushButton(text("Calculate CRC32 / MD5 / SHA-1 / SHA-256"), hasher);
+  hashButton->setObjectName(QStringLiteral("hashCalculateButton"));
   auto* hashResult = new QPlainTextEdit(hasher);
+  hashResult->setObjectName(QStringLiteral("romHashResult"));
+  hashResult->setToolTip(text("Sends the file SHA-1 to hasheous.org. Enable in Settings → Online Features."));
   hashResult->setReadOnly(true);
   hashLayout->addRow(hashButton);
   hashLayout->addRow(hashResult);
   connect(hashButton, &QPushButton::clicked, this, [this, hashPath, hashResult] {
     const QByteArray source = hashPath->text().toUtf8();
-    runOperation([source] {
+    const bool hasheousEnabled = m_hasheousEnabled;
+    const bool raEnabled = m_raEnabled;
+    const QString username = m_raUsername;
+    const QString apiKey = m_raApiKey;
+    runOperation([source, hasheousEnabled, raEnabled, username, apiKey] {
       OpenRomHashResult result{};
       requireCore(openrom_hash_file(source.constData(), &result));
-      return QStringLiteral("CRC32: %1\nMD5: %2\nSHA-1: %3\nSHA-256: %4\nSize: %5")
+      QString output = QStringLiteral("CRC32: %1\nMD5: %2\nSHA-1: %3\nSHA-256: %4\nSize: %5")
           .arg(coreText(result.crc32), coreText(result.md5), coreText(result.sha1),
                coreText(result.sha256), coreText(result.size_human));
+      if (hasheousEnabled || raEnabled) {
+        const QString lookups = lookupOnlineDatabases(
+            result, hasheousEnabled, raEnabled, username, apiKey);
+        if (!lookups.isEmpty()) output += QStringLiteral("\n\n") + lookups;
+      }
+      return output;
     }, hashResult);
   });
   tabs->addTab(hasher, text("ROM Hasher"));

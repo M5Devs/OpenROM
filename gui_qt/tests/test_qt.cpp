@@ -1,5 +1,9 @@
 #include "core_bridge.h"
 #include "main_window.h"
+#include "plugin_action_panel.h"
+#include "plugin_hub_page.h"
+#include "plugin_store.h"
+#include "settings_page.h"
 #include "theme_engine.h"
 
 #include <QApplication>
@@ -12,6 +16,18 @@
 #include <QDir>
 #include <QListWidget>
 #include <QPlainTextEdit>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QFileDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QComboBox>
+#include <QSettings>
+#include <QSignalSpy>
+#include <QStackedWidget>
+#include <QTimer>
+#include <QCheckBox>
 #include <QtTest>
 
 #include <fstream>
@@ -28,6 +44,10 @@ class OpenRomQtTests : public QObject {
   void syncBridgeReturnsStorageEstimate();
   void phaseTwoCoreToolsAndPatcherBridge();
   void arabicLocaleUsesRightToLeftLayout();
+  void pluginCatalogRequiresSafeDownloadMetadata();
+  void pluginActionPanelRendersV3AndRunsAction();
+  void themeEditorExportsSkinAndSettingsPersist();
+  void openRomDeepLinkRoutesToPluginMarketplace();
 };
 
 void OpenRomQtTests::skinManifestGeneratesQss() {
@@ -108,10 +128,13 @@ void OpenRomQtTests::phaseTwoPagesExposeToolsSyncAndPatcherTabs() {
   MainWindow window(QStringLiteral("en"));
   auto* tools = window.findChild<QTabWidget*>(QStringLiteral("toolsTabs"));
   auto* patcher = window.findChild<QTabWidget*>(QStringLiteral("patcherTabs"));
+  auto* plugins = window.findChild<QTabWidget*>(QStringLiteral("pluginHubTabs"));
   QVERIFY(tools);
   QVERIFY(patcher);
+  QVERIFY(plugins);
   QCOMPARE(tools->count(), 6);
   QCOMPARE(patcher->count(), 3);
+  QCOMPARE(plugins->count(), 3);
   QVERIFY(window.findChild<QWidget*>(QStringLiteral("syncPage")));
   QVERIFY(window.findChild<QListWidget*>(QStringLiteral("patchQueue")));
   QVERIFY(window.findChild<QPlainTextEdit*>(QStringLiteral("watchLog")));
@@ -181,7 +204,171 @@ void OpenRomQtTests::phaseTwoCoreToolsAndPatcherBridge() {
 void OpenRomQtTests::arabicLocaleUsesRightToLeftLayout() {
   MainWindow window(QStringLiteral("ar"));
   QCOMPARE(window.layoutDirection(), Qt::RightToLeft);
+  QVERIFY(window.findChild<QWidget*>(QStringLiteral("pluginHubTabs")));
+  QVERIFY(window.findChild<QWidget*>(QStringLiteral("settingsLocaleSelector")));
+  QCOMPARE(window.findChild<QWidget*>(QStringLiteral("settingsLocaleSelector"))
+               ->layoutDirection(),
+           Qt::RightToLeft);
   qApp->setLayoutDirection(Qt::LeftToRight);
+}
+
+void OpenRomQtTests::pluginCatalogRequiresSafeDownloadMetadata() {
+  const QByteArray payload = R"({
+    "plugins": [
+      {"id":"safe-plugin","name":"Safe Plugin","version":"1.0.0",
+       "category":"utility","description":"Example","publisherName":"Example",
+       "downloadUrl":"https://plugins.example/safe.orplug",
+       "sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "platforms":["windows","linux"]},
+      {"id":"insecure","name":"Insecure","version":"1.0.0",
+       "downloadUrl":"http://plugins.example/bad.orplug",
+       "sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+      {"id":"metadata-only","name":"Metadata only","version":"1.0.0"}
+    ]
+  })";
+  QList<PluginStoreEntry> entries;
+  QString error;
+  QVERIFY2(PluginStoreCatalog::parse(payload, &entries, &error), qPrintable(error));
+  QCOMPARE(entries.size(), 3);
+  QCOMPARE(entries.first().id, QStringLiteral("safe-plugin"));
+  QVERIFY(entries.first().installable);
+  QCOMPARE(entries.first().platforms.size(), 2);
+  QVERIFY(!entries.at(1).installable);
+  QVERIFY(!entries.at(2).installable);
+  QVERIFY(!PluginStoreCatalog::parse(QByteArray("{"), &entries, &error));
+  QVERIFY(!error.isEmpty());
+}
+
+void OpenRomQtTests::pluginActionPanelRendersV3AndRunsAction() {
+#ifdef _WIN32
+  QSKIP("V3 Python plugin action test currently runs on POSIX CI.");
+#else
+  QTemporaryDir directory;
+  QVERIFY(directory.isValid());
+  const QString pluginDir = directory.filePath(QStringLiteral("python-ui"));
+  QVERIFY(QDir().mkpath(QDir(pluginDir).filePath(QStringLiteral("scripts"))));
+  const QString scriptPath = QDir(pluginDir).filePath(QStringLiteral("scripts/verify.py"));
+  QFile script(scriptPath);
+  QVERIFY(script.open(QIODevice::WriteOnly));
+  QCOMPARE(script.write("import pathlib, sys\npathlib.Path(sys.argv[1]).write_text('|'.join(sys.argv[2:]))\n"),
+           qint64(81));
+  script.close();
+  const QString manifestPath = QDir(pluginDir).filePath(QStringLiteral("plugin.json"));
+  QFile manifest(manifestPath);
+  QVERIFY(manifest.open(QIODevice::WriteOnly));
+  const QByteArray manifestJson = R"({
+    "schemaVersion":3,"id":"python-ui","name":"Python UI","version":"1.0.0",
+    "publisher":{"id":"local","name":"Local"},
+    "actions":[{"id":"run","execution":{"kind":"python",
+      "runtime":{"name":"python","version":">=3.11"},
+      "entrypoint":"scripts/verify.py",
+      "args":[{"kind":"field","field":"report"},
+              {"kind":"literal","value":"--input"},
+              {"kind":"field","field":"input"}]}}],
+    "ui":{"title":"Python UI","tabs":[{"id":"main","label":"Main",
+      "sections":[{"title":"Fields","elements":[
+        {"type":"filePicker","id":"input","label":"Input","required":true},
+        {"type":"folderPicker","id":"folder","label":"Folder"},
+        {"type":"dropdown","id":"mode","label":"Mode","options":[
+          {"value":"fast","label":"Fast"}]},
+        {"type":"checkbox","id":"enabled","label":"Enabled"},
+        {"type":"textField","id":"report","label":"Report","required":true},
+        {"type":"note","text":"Local script"},
+        {"type":"button","id":"go","label":"Run","action":"run"}]}]}]}}
+  )";
+  QCOMPARE(manifest.write(manifestJson), qint64(manifestJson.size()));
+  manifest.close();
+
+  PluginActionPanel panel(directory.path(), QStringLiteral("python-ui"));
+  QString error;
+  QVERIFY2(panel.load(&error), qPrintable(error));
+  QCOMPARE(panel.findChild<QTabWidget*>(QStringLiteral("pluginUiTabs"))->count(), 1);
+  QVERIFY(panel.findChild<QLabel*>(QStringLiteral("pluginTrustWarning")));
+  auto* input = panel.findChild<QLineEdit*>(QStringLiteral("pluginField_input"));
+  auto* report = panel.findChild<QLineEdit*>(QStringLiteral("pluginField_report"));
+  QVERIFY(input);
+  QVERIFY(report);
+  const QString inputPath = directory.filePath(QStringLiteral("input.rom"));
+  const QString reportPath = directory.filePath(QStringLiteral("report.txt"));
+  QFile inputFile(inputPath);
+  QVERIFY(inputFile.open(QIODevice::WriteOnly));
+  inputFile.write("rom");
+  inputFile.close();
+  input->setText(inputPath);
+  report->setText(reportPath);
+
+  QSignalSpy completed(&panel, &PluginActionPanel::actionCompleted);
+  QTimer::singleShot(0, [] {
+    auto* warning = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    if (warning) {
+      for (QAbstractButton* button : warning->buttons()) {
+        if (button->text() == QStringLiteral("Run")) {
+          button->click();
+          return;
+        }
+      }
+    }
+  });
+  QTest::mouseClick(panel.findChild<QPushButton*>(QStringLiteral("pluginAction_run")),
+                    Qt::LeftButton);
+  QTRY_COMPARE_WITH_TIMEOUT(completed.count(), 1, 15000);
+  QVERIFY(completed.takeFirst().at(1).toBool());
+  QFile reportFile(reportPath);
+  QVERIFY(reportFile.open(QIODevice::ReadOnly));
+  QCOMPARE(reportFile.readAll(), QByteArray("--input|") + inputPath.toUtf8());
+#endif
+}
+
+void OpenRomQtTests::themeEditorExportsSkinAndSettingsPersist() {
+  QTemporaryDir settingsDir;
+  QTemporaryDir outputDir;
+  QVERIFY(settingsDir.isValid());
+  QVERIFY(outputDir.isValid());
+  QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
+                     settingsDir.path());
+  QSettings::setDefaultFormat(QSettings::IniFormat);
+  MainWindow window(QStringLiteral("en"));
+  auto* simdDefault =
+      window.findChild<QCheckBox*>(QStringLiteral("settingsSimdDefault"));
+  QVERIFY(simdDefault);
+  simdDefault->setChecked(true);
+  QCOMPARE(QSettings().value(QStringLiteral("conversion/simd")).toBool(), true);
+  auto* settingsLocale =
+      window.findChild<QComboBox*>(QStringLiteral("settingsLocaleSelector"));
+  QVERIFY(settingsLocale);
+  settingsLocale->setCurrentIndex(settingsLocale->findData(QStringLiteral("ar")));
+  QCOMPARE(QSettings().value(QStringLiteral("ui/locale")).toString(),
+           QStringLiteral("ar"));
+  QCOMPARE(window.layoutDirection(), Qt::RightToLeft);
+  auto* accent =
+      window.findChild<QLineEdit*>(QStringLiteral("themeEditorAccent"));
+  auto* preview =
+      window.findChild<QPushButton*>(QStringLiteral("themeEditorPreview"));
+  QVERIFY(accent);
+  QVERIFY(preview);
+  accent->setText(QStringLiteral("#123abc"));
+  QTest::mouseClick(preview, Qt::LeftButton);
+  QVERIFY(qApp->styleSheet().contains(QStringLiteral("#123abc")));
+
+  const QString skinPath = outputDir.filePath(QStringLiteral("custom.orskin"));
+  auto* settingsPage = window.findChild<SettingsPage*>();
+  QVERIFY(settingsPage);
+  QString exportError;
+  QVERIFY2(settingsPage->exportSkinBundle(skinPath, &exportError),
+           qPrintable(exportError));
+  QVERIFY(QFileInfo::exists(skinPath));
+  ThemeEngine theme;
+  QVERIFY(theme.loadSkin(skinPath).contains(QStringLiteral("#123abc")));
+}
+
+void OpenRomQtTests::openRomDeepLinkRoutesToPluginMarketplace() {
+  MainWindow window(QStringLiteral("en"));
+  auto* page = window.findChild<PluginHubPage*>();
+  auto* stack = window.findChild<QStackedWidget*>(QStringLiteral("mainPages"));
+  QVERIFY(page);
+  QVERIFY(stack);
+  window.handleDeepLink(QStringLiteral("openrom://plugin/sample-plugin"));
+  QCOMPARE(stack->currentWidget(), static_cast<QWidget*>(page));
 }
 
 QTEST_MAIN(OpenRomQtTests)

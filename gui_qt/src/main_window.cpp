@@ -2,6 +2,8 @@
 
 #include "conversion_worker.h"
 #include "operation_worker.h"
+#include "plugin_hub_page.h"
+#include "settings_page.h"
 #include "theme_engine.h"
 
 #include <QApplication>
@@ -20,6 +22,8 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QLineEdit>
@@ -49,13 +53,29 @@ QString text(const char* source) {
 
 MainWindow::MainWindow(QString initialLocale, QWidget* parent)
     : QMainWindow(parent), m_themeEngine(new ThemeEngine) {
+  QSettings settings;
+  m_pluginsDirectory =
+#ifdef _WIN32
+      QDir(qEnvironmentVariable("APPDATA", QDir::homePath()))
+          .absoluteFilePath(QStringLiteral("OpenROM/plugins"));
+#else
+      (QFileInfo(QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+                     .filePath(QStringLiteral("openrom"))).isDir()
+           ? QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+                 .absoluteFilePath(QStringLiteral("openrom/plugins"))
+           : QDir::home().absoluteFilePath(QStringLiteral(".openrom/plugins")));
+#endif
+  m_raEnabled = settings.value(QStringLiteral("online/retroAchievementsEnabled"), false).toBool();
+  m_raUsername = settings.value(QStringLiteral("online/retroAchievementsUsername")).toString();
+  m_hasheousEnabled = settings.value(QStringLiteral("online/hasheousEnabled"), false).toBool();
+  m_currentSkinPath = settings.value(QStringLiteral("ui/skinPath")).toString();
   setWindowTitle(QStringLiteral("OpenROM"));
   setWindowIcon(QIcon(QStringLiteral(":/openrom.png")));
   resize(1120, 740);
   setAcceptDrops(true);
-  buildUi();
   setLocale(initialLocale);
-  applyTheme(QStringLiteral("Gaming"));
+  buildUi();
+  applyTheme(m_themeSelector->currentText());
 }
 
 MainWindow::~MainWindow() {
@@ -101,9 +121,13 @@ void MainWindow::buildUi() {
   m_toolsNav = new QPushButton(sidebar);
   m_syncNav = new QPushButton(sidebar);
   m_patcherNav = new QPushButton(sidebar);
+  m_pluginsNav = new QPushButton(sidebar);
+  m_settingsNav = new QPushButton(sidebar);
   side->addWidget(m_toolsNav);
   side->addWidget(m_syncNav);
   side->addWidget(m_patcherNav);
+  side->addWidget(m_pluginsNav);
+  side->addWidget(m_settingsNav);
   side->addStretch(1);
   m_languageLabel = new QLabel(sidebar);
   side->addWidget(m_languageLabel);
@@ -119,11 +143,15 @@ void MainWindow::buildUi() {
   side->addWidget(m_themeLabel);
   m_themeSelector = new QComboBox(sidebar);
   m_themeSelector->addItems({"Gaming", "Cyberpunk", "Terminal", "Minimal"});
+  const QSettings settings;
+  m_themeSelector->setCurrentText(settings.value(QStringLiteral("ui/theme"),
+                                                  QStringLiteral("Gaming")).toString());
   side->addWidget(m_themeSelector);
   m_importThemeButton = new QPushButton(sidebar);
   side->addWidget(m_importThemeButton);
   m_wallpaperToggle = new QCheckBox(text("Enable wallpaper"), sidebar);
   m_wallpaperToggle->setToolTip(text("Disabled by default for low-end PCs."));
+  m_wallpaperToggle->setChecked(settings.value(QStringLiteral("ui/wallpaperEnabled"), false).toBool());
   side->addWidget(m_wallpaperToggle);
   shell->addWidget(sidebar);
 
@@ -132,6 +160,7 @@ void MainWindow::buildUi() {
   auto* contentLayout = new QVBoxLayout(content);
   contentLayout->setContentsMargins(0, 0, 0, 0);
   m_pages = new QStackedWidget(content);
+  m_pages->setObjectName(QStringLiteral("mainPages"));
   contentLayout->addWidget(m_pages);
   auto* converterPage = new QWidget(m_pages);
   auto* layout = new QVBoxLayout(converterPage);
@@ -187,6 +216,9 @@ void MainWindow::buildUi() {
   m_simdToggle = new QCheckBox(text("SIMD mode"), converterPage);
   m_verifyToggle = new QCheckBox(text("--verify-after"), converterPage);
   m_deleteToggle = new QCheckBox(text("--delete-source"), converterPage);
+  m_simdToggle->setChecked(settings.value(QStringLiteral("conversion/simd"), false).toBool());
+  m_verifyToggle->setChecked(settings.value(QStringLiteral("conversion/verifyAfter"), false).toBool());
+  m_deleteToggle->setChecked(settings.value(QStringLiteral("conversion/deleteSource"), false).toBool());
   toggles->addWidget(m_simdToggle);
   toggles->addWidget(m_verifyToggle);
   toggles->addWidget(m_deleteToggle);
@@ -223,6 +255,10 @@ void MainWindow::buildUi() {
   m_pages->addWidget(createToolsPage());
   m_pages->addWidget(createSyncPage());
   m_pages->addWidget(createPatcherPage());
+  m_pluginHub = new PluginHubPage(m_pluginsDirectory, m_pages);
+  m_pages->addWidget(m_pluginHub);
+  m_settingsPage = static_cast<SettingsPage*>(createSettingsPage());
+  m_pages->addWidget(m_settingsPage);
   shell->addWidget(content, 1);
   setCentralWidget(root);
 
@@ -242,13 +278,19 @@ void MainWindow::buildUi() {
   connect(m_toolsNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(1); });
   connect(m_syncNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(2); });
   connect(m_patcherNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(3); });
+  connect(m_pluginsNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(4); });
+  connect(m_settingsNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(5); });
   connect(m_logToggle, &QCheckBox::toggled, m_log, &QPlainTextEdit::setVisible);
   connect(m_themeSelector, &QComboBox::currentTextChanged,
           this, [this](const QString& preset) {
             m_currentSkinPath.clear();
+            QSettings().setValue(QStringLiteral("ui/theme"), preset);
+            QSettings().remove(QStringLiteral("ui/skinPath"));
+            if (m_settingsPage) m_settingsPage->selectTheme(preset);
             applyTheme(preset);
           });
-  connect(m_wallpaperToggle, &QCheckBox::toggled, this, [this] {
+  connect(m_wallpaperToggle, &QCheckBox::toggled, this, [this](bool enabled) {
+    QSettings().setValue(QStringLiteral("ui/wallpaperEnabled"), enabled);
     if (m_themeSelector->currentIndex() >= 0)
       applyTheme(m_themeSelector->currentText());
   });
@@ -266,14 +308,29 @@ void MainWindow::buildUi() {
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
       m_deleteToggle->setChecked(false);
   });
+  const auto persistDefaults = [this] {
+    QSettings settings;
+    settings.setValue(QStringLiteral("conversion/simd"), m_simdToggle->isChecked());
+    settings.setValue(QStringLiteral("conversion/verifyAfter"), m_verifyToggle->isChecked());
+    settings.setValue(QStringLiteral("conversion/deleteSource"), m_deleteToggle->isChecked());
+    if (m_settingsPage)
+      m_settingsPage->setDefaultToggles(m_simdToggle->isChecked(),
+          m_verifyToggle->isChecked(), m_deleteToggle->isChecked());
+  };
+  connect(m_simdToggle, &QCheckBox::toggled, this, [persistDefaults] { persistDefaults(); });
+  connect(m_verifyToggle, &QCheckBox::toggled, this, [persistDefaults] { persistDefaults(); });
+  connect(m_deleteToggle, &QCheckBox::toggled, this, [persistDefaults] { persistDefaults(); });
   retranslateUi();
 }
 
 void MainWindow::retranslateUi() {
+  if (!m_converterNav) return;
   m_converterNav->setText(text("Converter"));
   m_toolsNav->setText(text("Tools"));
   m_syncNav->setText(text("Handheld Sync"));
   m_patcherNav->setText(text("Patcher"));
+  m_pluginsNav->setText(text("Plugins"));
+  m_settingsNav->setText(text("Settings"));
   m_languageLabel->setText(text("Language"));
   m_themeLabel->setText(text("Theme"));
   m_importThemeButton->setText(text("Import .orskin"));
@@ -346,6 +403,7 @@ void MainWindow::setLocale(const QString& locale) {
     qApp->removeTranslator(&m_translator);
   m_translatorLoaded = false;
   m_locale = locale;
+  QSettings().setValue(QStringLiteral("ui/locale"), locale);
   const QString base = QStringLiteral("openrom_%1").arg(locale);
   const QStringList candidates = {
       QCoreApplication::applicationDirPath() + "/i18n/" + base + ".qm",
@@ -370,8 +428,69 @@ void MainWindow::setLocale(const QString& locale) {
       const QSignalBlocker blocker(m_localeSelector);
       m_localeSelector->setCurrentIndex(index);
     }
+    if (m_settingsPage) {
+      if (auto* selector = m_settingsPage->findChild<QComboBox*>(
+              QStringLiteral("settingsLocaleSelector"))) {
+        const int index = selector->findData(locale);
+        if (index >= 0 && selector->currentIndex() != index) {
+          const QSignalBlocker blocker(selector);
+          selector->setCurrentIndex(index);
+        }
+      }
+    }
   }
   retranslateUi();
+  if (m_pluginHub) m_pluginHub->retranslateUi();
+  if (m_settingsPage) m_settingsPage->retranslateUi();
+}
+
+QWidget* MainWindow::createSettingsPage() {
+  auto* page = new SettingsPage(m_themeEngine, m_locale, m_currentSkinPath, m_pages);
+  connect(page, &SettingsPage::localeChanged,
+          this, [this](const QString& locale) { setLocale(locale); });
+  connect(page, &SettingsPage::themeChanged, this, [this](const QString& theme) {
+    m_currentSkinPath.clear();
+    const int index = m_themeSelector->findText(theme);
+    if (index >= 0) m_themeSelector->setCurrentIndex(index);
+    applyTheme(theme);
+  });
+  connect(page, &SettingsPage::skinImported, this, [this](const QString& path) {
+    m_currentSkinPath = path;
+    applyTheme(m_themeSelector->currentText());
+  });
+  connect(page, &SettingsPage::defaultTogglesChanged, this,
+          [this](bool simd, bool verifyAfter, bool deleteSource) {
+            const QSignalBlocker simdBlocker(m_simdToggle);
+            const QSignalBlocker verifyBlocker(m_verifyToggle);
+            const QSignalBlocker deleteBlocker(m_deleteToggle);
+            m_simdToggle->setChecked(simd);
+            m_verifyToggle->setChecked(verifyAfter);
+            m_deleteToggle->setChecked(deleteSource);
+          });
+  connect(page, &SettingsPage::onlinePreferencesChanged, this,
+          [this](bool retroAchievements, bool hasheous, const QString& username,
+                 const QString& apiKey) {
+            m_raEnabled = retroAchievements;
+            m_hasheousEnabled = hasheous;
+            m_raUsername = username;
+            m_raApiKey = apiKey;
+          });
+  return page;
+}
+
+void MainWindow::handleDeepLink(const QString& urlText) {
+  const QUrl url(urlText);
+  if (url.scheme().compare(QStringLiteral("openrom"), Qt::CaseInsensitive) != 0)
+    return;
+  QString pluginId;
+  if (url.host().compare(QStringLiteral("plugin"), Qt::CaseInsensitive) == 0) {
+    pluginId = url.path().mid(1);
+  } else {
+    pluginId = url.host();
+  }
+  if (pluginId.isEmpty()) return;
+  m_pages->setCurrentWidget(m_pluginHub);
+  m_pluginHub->installById(pluginId);
 }
 
 void MainWindow::applyTheme(const QString& preset) {
@@ -394,6 +513,8 @@ void MainWindow::importSkin() {
   if (path.isEmpty()) return;
   try {
     m_currentSkinPath = path;
+    QSettings().setValue(QStringLiteral("ui/skinPath"), path);
+    if (m_settingsPage) m_settingsPage->setSkinPath(path);
     qApp->setStyleSheet(
         m_themeEngine->loadSkin(path, m_wallpaperToggle->isChecked()));
     m_log->appendPlainText(text("Skin applied: ") + path);

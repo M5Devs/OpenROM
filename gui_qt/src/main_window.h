@@ -19,12 +19,15 @@ class QStackedWidget;
 class QThread;
 class ThemeEngine;
 class QWidget;
+class PluginHubPage;
+class SettingsPage;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
  public:
   explicit MainWindow(QString initialLocale, QWidget* parent = nullptr);
   ~MainWindow() override;
+  void handleDeepLink(const QString& url);
 
  protected:
   void dragEnterEvent(QDragEnterEvent* event) override;
@@ -44,6 +47,7 @@ class MainWindow : public QMainWindow {
   QWidget* createToolsPage();
   QWidget* createSyncPage();
   QWidget* createPatcherPage();
+  QWidget* createSettingsPage();
   void appendOperationResult(bool success, const QString& message);
   static void watchLogCallback(const char* line, void* context);
   void applyTheme(const QString& preset);
@@ -71,6 +75,8 @@ class MainWindow : public QMainWindow {
   QPushButton* m_toolsNav = nullptr;
   QPushButton* m_syncNav = nullptr;
   QPushButton* m_patcherNav = nullptr;
+  QPushButton* m_pluginsNav = nullptr;
+  QPushButton* m_settingsNav = nullptr;
   QPushButton* m_importThemeButton = nullptr;
   QPushButton* m_clearButton = nullptr;
   QPushButton* m_outputBrowseButton = nullptr;
@@ -89,4 +95,11 @@ class MainWindow : public QMainWindow {
   QPushButton* m_browseButton = nullptr;
   QPushButton* m_folderButton = nullptr;
   QPushButton* m_convertButton = nullptr;
+  PluginHubPage* m_pluginHub = nullptr;
+  SettingsPage* m_settingsPage = nullptr;
+  QString m_pluginsDirectory;
+  QString m_raUsername;
+  QString m_raApiKey;
+  bool m_raEnabled = false;
+  bool m_hasheousEnabled = false;
 };

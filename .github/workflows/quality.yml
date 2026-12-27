@@ -124,7 +124,7 @@ jobs:
           fi
 
       - name: Configure Qt GUI
-        run: cmake -S gui_qt -B gui_qt/build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S gui_qt -B gui_qt/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=${{ matrix.qt }}
 
       - name: Build Qt GUI and tests
         run: cmake --build gui_qt/build --parallel

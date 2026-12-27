@@ -60,7 +60,9 @@ QString ThemeEngine::qssFromManifest(const QJsonObject& manifest,
       "QProgressBar { background-color: %5; border: 0; border-radius: 4px; }"
       "QProgressBar::chunk { background-color: %8; border-radius: 4px; }"
       "QPlainTextEdit { background-color: %10; color: %11; border: 0;"
-      " font-family: monospace; }");
+      " font-family: monospace; }"
+      "QLabel#pluginTrustWarning { color: #ffd166; background-color: #3a2b12;"
+      " border: 1px solid #8a641c; border-radius: 6px; padding: 8px; }");
   const QString values[] = {
       color(colors, "background", "#11131a"),
       color(colors, "text", "#f0f2f8"), font,
