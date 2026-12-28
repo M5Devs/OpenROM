@@ -77,6 +77,10 @@ jobs:
 
       - name: Deploy Qt runtime
         run: |
+          sed -i \
+            -e 's/^Exec=openrom-gui /Exec=OpenROM-GUI /' \
+            -e 's/^TryExec=openrom-gui$/TryExec=OpenROM-GUI/' \
+            AppDir/usr/share/applications/io.github.M5Devs.OpenROM.desktop
           wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy
           wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage -O linuxdeploy-plugin-qt
           chmod +x linuxdeploy linuxdeploy-plugin-qt
