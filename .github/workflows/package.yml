@@ -56,7 +56,7 @@ jobs:
       - name: Build Qt GUI and core
         shell: pwsh
         run: |
-          cmake -S gui -B gui/build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DOPENROM_QT_MAJOR=5
+          cmake -S gui -B gui/build -G "Visual Studio 17 2022" -A x64 -T v142 -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DOPENROM_QT_MAJOR=5
           cmake --build gui/build --config Release --parallel
       - name: Stage and deploy Qt runtime
         shell: pwsh
@@ -67,6 +67,18 @@ jobs:
           Copy-Item $gui $stage
           & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime --no-translations --dir $stage $gui
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio/Installer/vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) { throw "Visual Studio installation with MSVC tools was not found" }
+          $crtDir = Get-ChildItem "$vsPath/VC/Redist/MSVC" -Directory -Recurse -Filter "Microsoft.VC142.CRT" |
+            Where-Object { $_.FullName -match '\\x64\\Microsoft\.VC142\.CRT$' } |
+            Select-Object -First 1
+          if (-not $crtDir) { throw "MSVC v142 x64 runtime was not found" }
+          $crtDlls = Get-ChildItem $crtDir.FullName -Filter "*.dll" -File
+          if (-not $crtDlls) { throw "MSVC v142 runtime DLLs are missing" }
+          Copy-Item $crtDlls.FullName $stage
+          $crtManifest = Join-Path $crtDir.FullName "Microsoft.VC142.CRT.manifest"
+          if (Test-Path $crtManifest) { Copy-Item $crtManifest $stage }
           Copy-Item gui/build/core/Release/openrom.exe $stage
           Copy-Item gui/build/core/Release/openrom.dll $stage
           Copy-Item VERSION $stage
@@ -106,8 +118,10 @@ jobs:
           Copy-Item gui/build/core/Release/openrom.exe,gui/build/core/Release/openrom.dll dist/cli
           Copy-Item -Recurse assets dist/cli/assets
           $runtimes = Get-ChildItem dist/release -File | Where-Object { $_.Name -match '^(vcruntime|msvcp).*\.dll$' }
-          if (-not $runtimes) { throw "windeployqt did not stage the MSVC runtime required by the CLI archive" }
+          if (-not $runtimes) { throw "MSVC runtime DLLs are missing from the release stage" }
           $runtimes | Copy-Item -Destination dist/cli
+          $crtManifest = Get-ChildItem dist/release -File -Filter "Microsoft.VC142.CRT.manifest"
+          if ($crtManifest) { Copy-Item $crtManifest.FullName dist/cli }
           Set-Content dist/cli/README.txt "OpenROM C++17 CLI standalone for Windows x86_64`nRun openrom.exe --help"
           Compress-Archive -Path "dist/cli/*" -DestinationPath "OpenROM-Core-v$env:RELEASE_VERSION`_Windows_x86_64.zip"
       - uses: actions/upload-artifact@v7
