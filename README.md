@@ -473,6 +473,9 @@ Package repository hosting is graciously provided by [Cloudsmith](https://clouds
 
 This project is tested with BrowserStack.
 
+Cross-browser and real-device testing is provided by [BrowserStack](https://browserstack.com).
+
+
 
 ## 📄 License
 
