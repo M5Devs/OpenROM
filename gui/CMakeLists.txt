@@ -87,7 +87,7 @@ else()
   target_compile_options(OpenROM-GUI PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-set(OPENROM_LOCALES en ar es fr ja pt zh zh_TW)
+set(OPENROM_LOCALES en ar de es fr it ja pt ru tr zh zh_TW)
 set(OPENROM_QM_FILES)
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/i18n")
 foreach(locale IN LISTS OPENROM_LOCALES)

@@ -14,7 +14,7 @@ xvfb-run -a ctest --test-dir gui/build --output-on-failure
 
 Run the same configure command with `-DOPENROM_QT_MAJOR=6` to use Qt 6.
 Qt TS catalogs in `i18n/` are canonical and compile to `.qm` files during the
-build. Check all eight locale catalogs after editing:
+build. Check all twelve locale catalogs after editing:
 
 ```sh
 python3 scripts/check_qt_translations.py

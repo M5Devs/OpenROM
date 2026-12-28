@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Qt Widgets desktop UI (Phase 1).** Added the `gui/` C++17 application
   linked directly to `openrom`, with drag-and-drop conversion, emulator
-  presets, worker-thread processing, `.orskin` v2 QSS themes and eight Qt
+  presets, worker-thread processing, `.orskin` v2 QSS themes and Qt
   translation catalogs. The Qt 5.15 build targets Windows 7 SP1; CI checks
   both Qt 5 and Qt 6.
 - **Qt desktop Tools, Sync and Patcher (Phase 2).** Added worker-thread-backed
@@ -66,8 +66,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Qt desktop cutover (Phase 4).** Promoted the Qt Widgets client to the
   canonical `gui/` application, retired the Flutter desktop client, made the
-  eight Qt TS catalogs the translation source of truth, and migrated Windows,
+  Qt TS catalogs the translation source of truth, and migrated Windows,
   Linux, macOS, Flatpak and CI packaging to the Qt application.
+- **German, Italian, Russian and Turkish catalogs.** Four new Qt TS catalogs
+  (`de`, `it`, `ru`, `tr`) join the existing eight, bringing the desktop UI to
+  twelve locales. They ship with the English source text marked
+  `type="unfinished"` until Crowdin translations land, so selecting them
+  currently shows English. The translation checker, Crowdin config and
+  packaging now cover all twelve.
 - **Chinese localization (post-v4.5.0).** Traditional Chinese (Taiwan)
   and Simplified Chinese now cover the emulator presets, handheld sync and the
   Patcher screen, including its new tab labels, dialogs and warnings.

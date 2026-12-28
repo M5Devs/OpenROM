@@ -47,6 +47,7 @@ class OpenRomQtTests : public QObject {
   void syncBridgeReturnsStorageEstimate();
   void phaseTwoCoreToolsAndPatcherBridge();
   void arabicLocaleUsesRightToLeftLayout();
+  void localeSelectorsOfferEveryCatalog();
   void pluginCatalogRequiresSafeDownloadMetadata();
   void pluginActionPanelRendersV3AndRunsAction();
   void themeEditorExportsSkinAndSettingsPersist();
@@ -104,7 +105,8 @@ void OpenRomQtTests::translationsMatchQtCatalogs() {
   QVERIFY2(validator.waitForFinished(30000),
            qPrintable(validator.errorString()));
   QCOMPARE(validator.exitCode(), 0);
-  QVERIFY(validator.readAllStandardOutput().contains("8 locales, 469"));
+  QVERIFY(validator.readAllStandardOutput().contains(
+      "12 locales, 469 shared strings"));
 }
 
 void OpenRomQtTests::coreBridgeDetectsAndPlansPresets() {
@@ -267,6 +269,46 @@ void OpenRomQtTests::arabicLocaleUsesRightToLeftLayout() {
                ->layoutDirection(),
            Qt::RightToLeft);
   qApp->setLayoutDirection(Qt::LeftToRight);
+}
+
+void OpenRomQtTests::localeSelectorsOfferEveryCatalog() {
+  // Catalog files are the source of truth: every shipped .ts must be
+  // selectable, and no selector may offer a locale that has no catalog.
+  QDir i18nDir(QStringLiteral(OPENROM_REPO_ROOT) + QStringLiteral("/gui/i18n"));
+  QVERIFY2(i18nDir.exists(), qPrintable(i18nDir.absolutePath()));
+  QStringList expected;
+  const QStringList tsFiles =
+      i18nDir.entryList({QStringLiteral("openrom_*.ts")}, QDir::Files, QDir::Name);
+  for (const QString& file : tsFiles) {
+    QString locale = QFileInfo(file).completeBaseName();
+    locale.remove(QStringLiteral("openrom_"));
+    expected << locale;
+  }
+  QVERIFY(!expected.isEmpty());
+
+  const auto offered = [](const QComboBox* box) {
+    QStringList codes;
+    for (int i = 0; i < box->count(); ++i) codes << box->itemData(i).toString();
+    return codes;
+  };
+
+  MainWindow window(QStringLiteral("en"));
+  auto* mainSelector = window.findChild<QComboBox*>(QStringLiteral("mainLocaleSelector"));
+  QVERIFY(mainSelector);
+  QStringList mainCodes = offered(mainSelector);
+  mainCodes.sort();
+  QStringList sortedExpected = expected;
+  sortedExpected.sort();
+  QCOMPARE(mainCodes, sortedExpected);
+
+  ThemeEngine engine;
+  SettingsPage page(&engine, QStringLiteral("en"), QString());
+  auto* settingsSelector =
+      page.findChild<QComboBox*>(QStringLiteral("settingsLocaleSelector"));
+  QVERIFY(settingsSelector);
+  QStringList settingsCodes = offered(settingsSelector);
+  settingsCodes.sort();
+  QCOMPARE(settingsCodes, sortedExpected);
 }
 
 void OpenRomQtTests::pluginCatalogRequiresSafeDownloadMetadata() {

@@ -54,10 +54,14 @@ SettingsPage::SettingsPage(ThemeEngine* themeEngine, QString initialLocale,
   const QList<QPair<QString, QString>> locales = {
       {QStringLiteral("English"), QStringLiteral("en")},
       {QStringLiteral("العربية"), QStringLiteral("ar")},
+      {QStringLiteral("Deutsch"), QStringLiteral("de")},
       {QStringLiteral("Español"), QStringLiteral("es")},
       {QStringLiteral("Français"), QStringLiteral("fr")},
+      {QStringLiteral("Italiano"), QStringLiteral("it")},
       {QStringLiteral("日本語"), QStringLiteral("ja")},
       {QStringLiteral("Português"), QStringLiteral("pt")},
+      {QStringLiteral("Русский"), QStringLiteral("ru")},
+      {QStringLiteral("Türkçe"), QStringLiteral("tr")},
       {QStringLiteral("简体中文"), QStringLiteral("zh")},
       {QStringLiteral("繁體中文"), QStringLiteral("zh_TW")}};
   for (const auto& locale : locales) m_locale->addItem(locale.first, locale.second);

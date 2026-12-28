@@ -11,9 +11,9 @@ engine; the project is licensed GPL-3.0-only.
 | Path | What it is |
 |---|---|
 | `core/` | C++17 shared library (`openrom`), C ABI (`include/openrom.h`), CLI and native tests. Keep it headless and independent of the GUI. |
-| `gui/` | Canonical Qt Widgets application, CMake project, sources, tests, resources and eight Qt TS translation catalogs. |
+| `gui/` | Canonical Qt Widgets application, CMake project, sources, tests, resources and twelve Qt TS translation catalogs. |
 | `gui/src/` | Main shell, core bridge/workers, converter, tools, patcher, plugins, settings and theme engine. |
-| `gui/i18n/` | Canonical Qt TS catalogs: `en`, `ar`, `es`, `fr`, `ja`, `pt`, `zh`, `zh_TW`. |
+| `gui/i18n/` | Canonical Qt TS catalogs: `en`, `ar`, `de`, `es`, `fr`, `it`, `ja`, `pt`, `ru`, `tr`, `zh`, `zh_TW`. |
 | `core/src/` | Conversion, detection, compression, auditing, hashing, plugins, patching, renaming and other domain modules. |
 | `scripts/` | Build helpers, binary fetching and translation catalog checks. |
 | `packaging/chocolatey/`, `openrom.nsi`, `flatpak/`, `snap/` | Platform packaging and installers. |
@@ -23,7 +23,7 @@ engine; the project is licensed GPL-3.0-only.
 The GUI links `core/` via CMake and runs long operations on worker threads.
 Do not reintroduce Flutter, Dart FFI, or a CLI subprocess bridge. User-facing
 Qt strings use `tr(...)`; edit TS catalogs and run
-`python3 scripts/check_qt_translations.py` to check eight-locale/453-string
+`python3 scripts/check_qt_translations.py` to check twelve-locale/469-string
 parity. Arabic must retain right-to-left layout support.
 
 The `.orplug` plugin engine must remain shell-free (argv vector), confined to

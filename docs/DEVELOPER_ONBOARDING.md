@@ -11,7 +11,7 @@ C++17 core library.
 | `core/` | C++17 shared library, C ABI, CLI and core tests. |
 | `gui/` | Qt Widgets application, CMake project, resources and QTest suite. |
 | `gui/src/` | Main window, core bridge and workers, tools, patcher, plugins, settings and themes. |
-| `gui/i18n/` | Canonical Qt TS catalogs for eight supported locales. |
+| `gui/i18n/` | Canonical Qt TS catalogs for twelve supported locales. |
 | `scripts/check_qt_translations.py` | Verifies locale and placeholder parity. |
 | `themes/`, `assets/` | Theme definitions, icons and app assets. |
 | `.github/workflows/` | Quality, cross-platform package and release workflows. |
@@ -54,8 +54,8 @@ dependency; they do not produce release packages.
 The main shell and pages are in `gui/src/`. Reuse existing core bridge and
 worker patterns for long-running work. Use `tr(...)` for visible UI strings.
 The canonical translations live in `gui/i18n/openrom_<locale>.ts` for `en`,
-`ar`, `es`, `fr`, `ja`, `pt`, `zh` and `zh_TW`. Run the translation checker
-after updating catalogs; it enforces 453 shared strings and placeholder
+`ar`, `de`, `es`, `fr`, `it`, `ja`, `pt`, `ru`, `tr`, `zh` and `zh_TW`. Run the translation checker
+after updating catalogs; it enforces 469 shared strings and placeholder
 consistency. Arabic selection enables RTL layout.
 
 ## Core development guardrails

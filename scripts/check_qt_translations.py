@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_DIR = ROOT / "gui" / "i18n"
-LOCALES = ("en", "ar", "es", "fr", "ja", "pt", "zh", "zh_TW")
+LOCALES = ("en", "ar", "de", "es", "fr", "it", "ja", "pt", "ru", "tr", "zh", "zh_TW")
 EXPECTED_MESSAGES = 469
 
 
@@ -20,12 +20,16 @@ def parse_catalog(locale):
     for message in root.findall(".//message"):
         key = message.get("id")
         source = message.findtext("source", default="")
-        translation = message.findtext("translation", default="")
+        node = message.find("translation")
+        translation = node.text if node is not None and node.text else ""
+        # Catalogs shipped before translators fill them in keep the English
+        # source text marked unfinished; only the key set must match.
+        unfinished = node is not None and node.get("type") == "unfinished"
         if not key or key in messages:
             raise ValueError(f"{path}: missing or duplicate message id {key!r}")
-        if not source or not translation:
+        if not source or (not translation and not unfinished):
             raise ValueError(f"{path}: message {key} has empty source/translation")
-        messages[key] = (source, translation)
+        messages[key] = (source, translation, unfinished)
     return messages
 
 
@@ -76,7 +80,7 @@ def main():
                 raise ValueError(
                     f"{locale}: catalog keys differ (missing={missing}, extra={extra})"
                 )
-            for key, (english, translated) in messages.items():
+            for key, (english, translated, _) in messages.items():
                 expected = placeholders(english)
                 found = placeholders(translated)
                 if expected != found:
@@ -84,7 +88,14 @@ def main():
                         f"{locale}:{key}: placeholder mismatch "
                         f"(expected={sorted(expected)}, found={sorted(found)})"
                     )
-        print(f"{len(LOCALES)} locales, {len(source)} translated strings")
+        pending = sum(
+            1 for locale, messages in catalogs.items() if locale != "en"
+            for _, _, unfinished in messages.values() if unfinished
+        )
+        print(
+            f"{len(LOCALES)} locales, {len(source)} shared strings, "
+            f"{pending} awaiting translation"
+        )
         return 0
     except (OSError, ET.ParseError, ValueError) as error:
         print(f"Qt translation validation failed: {error}", file=sys.stderr)

@@ -132,10 +132,12 @@ void MainWindow::buildUi() {
   m_languageLabel = new QLabel(sidebar);
   side->addWidget(m_languageLabel);
   m_localeSelector = new QComboBox(sidebar);
+  m_localeSelector->setObjectName(QStringLiteral("mainLocaleSelector"));
   const QList<QPair<QString, QString>> locales = {
-      {"English", "en"}, {"العربية", "ar"}, {"Español", "es"},
-      {"Français", "fr"}, {"日本語", "ja"}, {"Português", "pt"},
-      {"简体中文", "zh"}, {"繁體中文", "zh_TW"}};
+      {"English", "en"}, {"العربية", "ar"}, {"Deutsch", "de"},
+      {"Español", "es"}, {"Français", "fr"}, {"Italiano", "it"},
+      {"日本語", "ja"}, {"Português", "pt"}, {"Русский", "ru"},
+      {"Türkçe", "tr"}, {"简体中文", "zh"}, {"繁體中文", "zh_TW"}};
   for (const auto& locale : locales)
     m_localeSelector->addItem(locale.first, locale.second);
   side->addWidget(m_localeSelector);
