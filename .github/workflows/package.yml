@@ -31,7 +31,6 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2019_64
-          modules: qtbase qttools
           tools: tools_openssl_x64
           cache: true
       - name: Setup MSBuild
@@ -173,7 +172,7 @@ jobs:
           (cd release-core && zip -qr "../OpenROM-Core-v${RELEASE_VERSION}_Linux_${ARCH}.zip" .)
       - name: Deploy Qt libraries into AppDir
         run: |
-          suffix=""
+          suffix="-x86_64"
           if [ "$ARCH" = arm64 ]; then suffix="-aarch64"; fi
           wget -q "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy${suffix}.AppImage" -O linuxdeploy
           wget -q "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt${suffix}.AppImage" -O linuxdeploy-plugin-qt
@@ -217,7 +216,6 @@ jobs:
           host: mac
           target: desktop
           arch: clang_64
-          modules: qtbase qttools
           cache: true
       - name: Fetch macOS tools
         run: bash scripts/fetch-binaries.sh --os macos --arch "$MATRIX_ARCH" --dest "assets/macos/$MATRIX_ARCH"
