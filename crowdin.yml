@@ -1,17 +1,11 @@
 files:
   - source: /gui/i18n/openrom_en.ts
-    translation: /gui/i18n/openrom_%locale%.ts
+    translation: /gui/i18n/openrom_%two_letters_code%.ts
     skip_untranslated_strings: true
     languages_mapping:
-      locale:
-        ar: ar
-        de: de
-        es: es
-        fr: fr
-        it: it
-        ja: ja
-        pt: pt
-        ru: ru
-        tr: tr
-        zh: zh
-        zh_TW: zh_TW
+      two_letters_code:
+        zh-CN: zh
+        zh-TW: zh_TW
+        es-ES: es
+        pt-PT: pt
+        pt-BR: pt
