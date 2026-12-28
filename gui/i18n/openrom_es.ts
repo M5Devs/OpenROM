@@ -2266,6 +2266,86 @@ Archivo: {file}</translation>
       <translation>Cancelar</translation>
       <extracomment>ARB key: cancel</extracomment>
     </message>
+    <message id="mameAuditButton">
+      <source>MAME / Arcade audit</source>
+      <translation>Auditoría MAME / Arcade</translation>
+      <extracomment>Qt audit button</extracomment>
+    </message>
+    <message id="mameAuditDetailsTitle">
+      <source>MAME / Arcade audit details</source>
+      <translation>Detalles de auditoría MAME / Arcade</translation>
+      <extracomment>Qt audit details dialog</extracomment>
+    </message>
+    <message id="mameAuditSummary">
+      <source>Total: %1 | Complete: %2 | Missing sets: %3 | Incomplete sets: %4 | Missing BIOS: %5 | Missing parents: %6 | Missing CHDs: %7</source>
+      <translation>Total: %1 | Completos: %2 | Sets ausentes: %3 | Sets incompletos: %4 | BIOS ausentes: %5 | Padres ausentes: %6 | CHD ausentes: %7</translation>
+      <extracomment>Qt audit summary</extracomment>
+    </message>
+    <message id="mameAuditGame">
+      <source>Game</source>
+      <translation>Juego</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditIssue">
+      <source>Issue</source>
+      <translation>Problema</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditMissingItem">
+      <source>Missing item</source>
+      <translation>Elemento ausente</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditExpectedCrc">
+      <source>Expected CRC32</source>
+      <translation>CRC32 esperado</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditActualCrc">
+      <source>Actual CRC32</source>
+      <translation>CRC32 actual</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditSourceSet">
+      <source>Source set</source>
+      <translation>Set de origen</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditRomChip">
+      <source>ROM chip</source>
+      <translation>Chip ROM</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditBiosDependency">
+      <source>BIOS dependency</source>
+      <translation>Dependencia de BIOS</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditParentSet">
+      <source>Parent set</source>
+      <translation>Set padre</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditChdDisk">
+      <source>CHD disk</source>
+      <translation>Disco CHD</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditMissingSet">
+      <source>Missing set</source>
+      <translation>Set ausente</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditNoDetails">
+      <source>No missing chips, dependencies, or disks were reported.</source>
+      <translation>No se notificaron chips, dependencias ni discos ausentes.</translation>
+      <extracomment>Qt audit empty state</extracomment>
+    </message>
+    <message id="mameAuditInvalidReport">
+      <source>The core returned an invalid audit report.</source>
+      <translation>El núcleo devolvió un informe de auditoría no válido.</translation>
+      <extracomment>Qt audit error</extracomment>
+    </message>
     <message id="close">
       <source>Close</source>
       <translation>Cerrar</translation>

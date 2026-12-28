@@ -21,9 +21,11 @@
 #include <QPushButton>
 #include <QFileDialog>
 #include <QDialogButtonBox>
+#include <QDialog>
 #include <QLabel>
 #include <QComboBox>
 #include <QSettings>
+#include <QTableWidget>
 #include <QSignalSpy>
 #include <QStackedWidget>
 #include <QTimer>
@@ -41,6 +43,7 @@ class OpenRomQtTests : public QObject {
   void translationsMatchQtCatalogs();
   void coreBridgeDetectsAndPlansPresets();
   void phaseTwoPagesExposeToolsSyncAndPatcherTabs();
+  void mameAuditDialogShowsMissingChipDetails();
   void syncBridgeReturnsStorageEstimate();
   void phaseTwoCoreToolsAndPatcherBridge();
   void arabicLocaleUsesRightToLeftLayout();
@@ -101,7 +104,7 @@ void OpenRomQtTests::translationsMatchQtCatalogs() {
   QVERIFY2(validator.waitForFinished(30000),
            qPrintable(validator.errorString()));
   QCOMPARE(validator.exitCode(), 0);
-  QVERIFY(validator.readAllStandardOutput().contains("8 locales, 453"));
+  QVERIFY(validator.readAllStandardOutput().contains("8 locales, 469"));
 }
 
 void OpenRomQtTests::coreBridgeDetectsAndPlansPresets() {
@@ -138,6 +141,60 @@ void OpenRomQtTests::phaseTwoPagesExposeToolsSyncAndPatcherTabs() {
   QVERIFY(window.findChild<QWidget*>(QStringLiteral("syncPage")));
   QVERIFY(window.findChild<QListWidget*>(QStringLiteral("patchQueue")));
   QVERIFY(window.findChild<QPlainTextEdit*>(QStringLiteral("watchLog")));
+}
+
+void OpenRomQtTests::mameAuditDialogShowsMissingChipDetails() {
+  QTemporaryDir directory;
+  QVERIFY(directory.isValid());
+  const QString romFolder = directory.filePath(QStringLiteral("roms"));
+  QVERIFY(QDir().mkpath(romFolder));
+  const QString datPath = directory.filePath(QStringLiteral("mame.xml"));
+  QFile dat(datPath);
+  QVERIFY(dat.open(QIODevice::WriteOnly));
+  dat.write(
+      "<?xml version=\"1.0\"?><datafile><header><name>Audit test</name></header>"
+      "<machine name=\"sample\"><description>Sample game</description>"
+      "<rom name=\"sample.bin\" size=\"1\" crc=\"1234abcd\"/>"
+      "</machine></datafile>");
+  dat.close();
+
+  MainWindow window(QStringLiteral("en"));
+  auto* folderPath = window.findChild<QLineEdit*>(QStringLiteral("datFolderPath"));
+  auto* datFilePath = window.findChild<QLineEdit*>(QStringLiteral("datFilePath"));
+  auto* auditButton = window.findChild<QPushButton*>(QStringLiteral("mameAuditButton"));
+  QVERIFY(folderPath);
+  QVERIFY(datFilePath);
+  QVERIFY(auditButton);
+  folderPath->setText(romFolder);
+  datFilePath->setText(datPath);
+
+  bool dialogShown = false;
+  bool missingChipShown = false;
+  QTimer dialogPoll;
+  connect(&dialogPoll, &QTimer::timeout, &window, [&] {
+    auto* dialog = window.findChild<QDialog*>(
+        QStringLiteral("mameAuditDetailsDialog"));
+    if (!dialog) return;
+    dialogShown = true;
+    auto* table = dialog->findChild<QTableWidget*>(
+        QStringLiteral("mameAuditDetailsTable"));
+    if (table) {
+      for (int row = 0; row < table->rowCount(); ++row) {
+        if (table->item(row, 0)->text() == QStringLiteral("sample") &&
+            table->item(row, 1)->text() == QStringLiteral("ROM chip") &&
+            table->item(row, 2)->text() == QStringLiteral("sample.bin") &&
+            table->item(row, 3)->text() == QStringLiteral("1234abcd")) {
+          missingChipShown = true;
+        }
+      }
+    }
+    dialog->accept();
+  });
+  dialogPoll.start(10);
+  QTest::mouseClick(auditButton, Qt::LeftButton);
+  QTRY_VERIFY(dialogShown);
+  dialogPoll.stop();
+  QVERIFY(missingChipShown);
 }
 
 void OpenRomQtTests::syncBridgeReturnsStorageEstimate() {

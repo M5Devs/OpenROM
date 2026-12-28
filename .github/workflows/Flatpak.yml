@@ -63,50 +63,40 @@ jobs:
         run: |
           cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5 -DOPENROM_BUILD_TESTS=OFF
           cmake --build gui/build --parallel
-          cmake --install gui/build --prefix "$PWD/AppDir/usr"
-          install -Dm755 gui/build/core/openrom AppDir/usr/bin/openrom
-          install -Dm644 VERSION AppDir/usr/bin/VERSION
-          cp -r themes AppDir/usr/bin/themes
-          cp -r assets AppDir/usr/bin/assets
-          install -Dm644 assets/icons/icon.png AppDir/usr/share/icons/hicolor/256x256/apps/io.github.M5Devs.OpenROM.png
-          install -Dm644 flatpak/io.github.M5Devs.OpenROM.desktop AppDir/usr/share/applications/io.github.M5Devs.OpenROM.desktop
-          install -Dm644 flatpak/io.github.M5Devs.OpenROM.metainfo.xml AppDir/usr/share/metainfo/io.github.M5Devs.OpenROM.metainfo.xml
+          cmake --install gui/build --prefix "$PWD/flatpak-build/bundle"
+          install -Dm755 gui/build/core/openrom flatpak-build/bundle/bin/openrom
+          install -Dm644 VERSION flatpak-build/bundle/bin/VERSION
+          cp -r themes flatpak-build/bundle/bin/themes
+          cp -r assets flatpak-build/bundle/bin/assets
           for tool in chdman ecm unecm maxcso nintool xdelta3; do
-            install -Dm755 "assets/linux/x86_64/$tool" "AppDir/usr/bin/$tool"
+            install -Dm755 "assets/linux/x86_64/$tool" "flatpak-build/bundle/bin/$tool"
           done
 
-      - name: Deploy Qt runtime
+      - name: Check shared Qt runtime linkage
         run: |
-          sed -i \
-            -e 's/^Exec=openrom-gui /Exec=OpenROM-GUI /' \
-            -e 's/^TryExec=openrom-gui$/TryExec=OpenROM-GUI/' \
-            AppDir/usr/share/applications/io.github.M5Devs.OpenROM.desktop
-          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy
-          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage -O linuxdeploy-plugin-qt
-          chmod +x linuxdeploy linuxdeploy-plugin-qt
-          export QMAKE=/usr/lib/qt5/bin/qmake
-          export APPIMAGE_EXTRACT_AND_RUN=1
-          ./linuxdeploy --appdir AppDir --plugin qt
+          test -x flatpak-build/bundle/bin/OpenROM-GUI
+          test -x flatpak-build/bundle/bin/openrom
+          test -e flatpak-build/bundle/bin/libopenrom.so.1
+          test -f flatpak-build/bundle/share/OpenROM/i18n/openrom_en.qm
+          if ldd flatpak-build/bundle/bin/OpenROM-GUI | grep -q "not found"; then
+            echo "OpenROM-GUI has an unresolved runtime dependency"
+            ldd flatpak-build/bundle/bin/OpenROM-GUI
+            exit 1
+          fi
 
       - name: Stage Flatpak bundle inputs
         run: |
-          mkdir -p flatpak-build/bundle/bin flatpak-build/bundle/lib flatpak-build/bundle/plugins flatpak-build/bundle/i18n
-          cp -a AppDir/usr/bin/. flatpak-build/bundle/bin/
-          cp -a AppDir/usr/lib/. flatpak-build/bundle/lib/
-          cp -a AppDir/usr/plugins/. flatpak-build/bundle/plugins/
-          cp -a AppDir/usr/share/OpenROM/i18n/. flatpak-build/bundle/i18n/
           test -x flatpak-build/bundle/bin/OpenROM-GUI
           test -x flatpak-build/bundle/bin/openrom
-          test -f flatpak-build/bundle/plugins/platforms/libqxcb.so
+          test -e flatpak-build/bundle/bin/libopenrom.so.1
+          test -f flatpak-build/bundle/share/OpenROM/i18n/openrom_en.qm
 
       - name: Configure Flathub
         run: |
           sudo flatpak --system remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak --system install -y --noninteractive flathub \
-            org.freedesktop.Sdk/x86_64/26.08 \
-            org.freedesktop.Sdk.Locale/x86_64/26.08 \
-            org.freedesktop.Platform/x86_64/26.08 \
-            org.freedesktop.Platform.Locale/x86_64/26.08
+            org.kde.Sdk/x86_64/5.15-25.08 \
+            org.kde.Platform/x86_64/5.15-25.08
 
       - name: Build Flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6

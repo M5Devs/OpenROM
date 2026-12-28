@@ -1,7 +1,7 @@
 app-id: io.github.M5Devs.OpenROM
-runtime: org.freedesktop.Platform
-runtime-version: "26.08"
-sdk: org.freedesktop.Sdk
+runtime: org.kde.Platform
+runtime-version: "5.15-25.08"
+sdk: org.kde.Sdk
 command: openrom-gui
 
 # AppStream metadata is shipped as a static file. Skipping the in-build compose
@@ -20,12 +20,10 @@ modules:
     buildsystem: simple
 
     build-commands:
-      # Install the self-contained Qt Widgets bundle.
-      - install -d /app/bin /app/lib /app/plugins /app/i18n
+      # Use Qt from the shared KDE runtime rather than bundling another copy.
+      - install -d /app/bin /app/share/OpenROM/i18n
       - cp -r flatpak-build/bundle/bin/. /app/bin/
-      - cp -r flatpak-build/bundle/lib/. /app/lib/
-      - cp -r flatpak-build/bundle/plugins/. /app/plugins/
-      - cp -r flatpak-build/bundle/i18n/. /app/i18n/
+      - cp -r flatpak-build/bundle/share/OpenROM/i18n/. /app/share/OpenROM/i18n/
       - install -Dm755 flatpak/openrom-wrapper.sh /app/bin/openrom-gui
       - install -Dm644 VERSION /app/bin/VERSION
       - install -Dm644 VERSION /app/VERSION

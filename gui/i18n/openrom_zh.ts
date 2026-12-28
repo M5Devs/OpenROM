@@ -2266,6 +2266,86 @@ File: {file}</source>
       <translation>取消</translation>
       <extracomment>ARB key: cancel</extracomment>
     </message>
+    <message id="mameAuditButton">
+      <source>MAME / Arcade audit</source>
+      <translation>MAME / 街机审计</translation>
+      <extracomment>Qt audit button</extracomment>
+    </message>
+    <message id="mameAuditDetailsTitle">
+      <source>MAME / Arcade audit details</source>
+      <translation>MAME / 街机审计详情</translation>
+      <extracomment>Qt audit details dialog</extracomment>
+    </message>
+    <message id="mameAuditSummary">
+      <source>Total: %1 | Complete: %2 | Missing sets: %3 | Incomplete sets: %4 | Missing BIOS: %5 | Missing parents: %6 | Missing CHDs: %7</source>
+      <translation>总计：%1 | 完整：%2 | 缺失集合：%3 | 不完整集合：%4 | 缺失 BIOS：%5 | 缺失父集合：%6 | 缺失 CHD：%7</translation>
+      <extracomment>Qt audit summary</extracomment>
+    </message>
+    <message id="mameAuditGame">
+      <source>Game</source>
+      <translation>游戏</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditIssue">
+      <source>Issue</source>
+      <translation>问题</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditMissingItem">
+      <source>Missing item</source>
+      <translation>缺失项目</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditExpectedCrc">
+      <source>Expected CRC32</source>
+      <translation>预期 CRC32</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditActualCrc">
+      <source>Actual CRC32</source>
+      <translation>实际 CRC32</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditSourceSet">
+      <source>Source set</source>
+      <translation>来源集合</translation>
+      <extracomment>Qt audit table header</extracomment>
+    </message>
+    <message id="mameAuditRomChip">
+      <source>ROM chip</source>
+      <translation>ROM 芯片</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditBiosDependency">
+      <source>BIOS dependency</source>
+      <translation>BIOS 依赖项</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditParentSet">
+      <source>Parent set</source>
+      <translation>父集合</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditChdDisk">
+      <source>CHD disk</source>
+      <translation>CHD 磁盘</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditMissingSet">
+      <source>Missing set</source>
+      <translation>缺失集合</translation>
+      <extracomment>Qt audit issue kind</extracomment>
+    </message>
+    <message id="mameAuditNoDetails">
+      <source>No missing chips, dependencies, or disks were reported.</source>
+      <translation>未报告缺失的芯片、依赖项或磁盘。</translation>
+      <extracomment>Qt audit empty state</extracomment>
+    </message>
+    <message id="mameAuditInvalidReport">
+      <source>The core returned an invalid audit report.</source>
+      <translation>核心返回了无效的审计报告。</translation>
+      <extracomment>Qt audit error</extracomment>
+    </message>
     <message id="close">
       <source>Close</source>
       <translation>关闭</translation>

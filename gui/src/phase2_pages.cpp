@@ -25,6 +25,9 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTableWidget>
+#include <QTableWidgetItem>
+#include <QHeaderView>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -68,6 +71,97 @@ QString jsonResult(char* raw) {
     throw std::runtime_error(document.object().value(QStringLiteral("error")).toString()
                                  .toUtf8().constData());
   return QString::fromUtf8(document.toJson(QJsonDocument::Indented));
+}
+
+void showMameAuditDetails(QWidget* parent, const QString& json) {
+  const QJsonDocument document = QJsonDocument::fromJson(json.toUtf8());
+  if (!document.isObject()) {
+    QMessageBox::warning(parent, text("MAME / Arcade audit"),
+                         text("The core returned an invalid audit report."));
+    return;
+  }
+
+  const QJsonObject report = document.object();
+  const QJsonArray games = report.value(QStringLiteral("games")).toArray();
+  auto* dialog = new QDialog(parent);
+  dialog->setObjectName(QStringLiteral("mameAuditDetailsDialog"));
+  dialog->setWindowTitle(text("MAME / Arcade audit details"));
+  dialog->resize(900, 520);
+  auto* layout = new QVBoxLayout(dialog);
+  auto* summary = new QLabel(
+      text("Total: %1 | Complete: %2 | Missing sets: %3 | Incomplete sets: %4 | "
+           "Missing BIOS: %5 | Missing parents: %6 | Missing CHDs: %7")
+          .arg(report.value(QStringLiteral("total_games")).toInt())
+          .arg(report.value(QStringLiteral("complete")).toInt())
+          .arg(report.value(QStringLiteral("missing_set")).toInt())
+          .arg(report.value(QStringLiteral("incomplete")).toInt())
+          .arg(report.value(QStringLiteral("missing_bios")).toInt())
+          .arg(report.value(QStringLiteral("missing_parent")).toInt())
+          .arg(report.value(QStringLiteral("missing_chd")).toInt()),
+      dialog);
+  summary->setObjectName(QStringLiteral("mameAuditSummary"));
+  layout->addWidget(summary);
+
+  auto* table = new QTableWidget(dialog);
+  table->setObjectName(QStringLiteral("mameAuditDetailsTable"));
+  table->setColumnCount(6);
+  table->setHorizontalHeaderLabels(
+      {text("Game"), text("Issue"), text("Missing item"),
+       text("Expected CRC32"), text("Actual CRC32"), text("Source set")});
+  table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+  table->horizontalHeader()->setStretchLastSection(true);
+  table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+  table->setSelectionBehavior(QAbstractItemView::SelectRows);
+  table->setAlternatingRowColors(true);
+
+  const auto addRow = [table](const QString& game, const QString& issue,
+                              const QString& item, const QString& expectedCrc = QString(),
+                              const QString& actualCrc = QString(),
+                              const QString& sourceSet = QString()) {
+    const int row = table->rowCount();
+    table->insertRow(row);
+    const QStringList values = {game, issue, item, expectedCrc, actualCrc, sourceSet};
+    for (int column = 0; column < values.size(); ++column)
+      table->setItem(row, column, new QTableWidgetItem(values.at(column)));
+  };
+  for (const QJsonValue& gameValue : games) {
+    const QJsonObject game = gameValue.toObject();
+    const QString name = game.value(QStringLiteral("name")).toString();
+    const auto addSimpleEntries = [&](const QString& key, const QString& issue) {
+      for (const QJsonValue& value : game.value(key).toArray()) {
+        const QJsonObject entry = value.toObject();
+        const QString item = entry.isEmpty()
+            ? value.toString()
+            : entry.value(QStringLiteral("name")).toString();
+        addRow(name, issue, item,
+               entry.value(QStringLiteral("expected_crc")).toString(),
+               entry.value(QStringLiteral("actual_crc")).toString(),
+               entry.value(QStringLiteral("from_set")).toString());
+      }
+    };
+    addSimpleEntries(QStringLiteral("missing_roms"), text("ROM chip"));
+    addSimpleEntries(QStringLiteral("missing_bios"), text("BIOS dependency"));
+    addSimpleEntries(QStringLiteral("missing_parents"), text("Parent set"));
+    addSimpleEntries(QStringLiteral("missing_disks"), text("CHD disk"));
+    if (game.value(QStringLiteral("status")).toString() == QStringLiteral("missing") &&
+        game.value(QStringLiteral("missing_roms")).toArray().isEmpty()) {
+      addRow(name, text("Missing set"), QString());
+    }
+  }
+
+  if (table->rowCount() == 0) {
+    auto* noDetails = new QLabel(
+        text("No missing chips, dependencies, or disks were reported."), dialog);
+    noDetails->setObjectName(QStringLiteral("mameAuditNoDetails"));
+    layout->addWidget(noDetails);
+  }
+  layout->addWidget(table, 1);
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
+  QObject::connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+  QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
+  layout->addWidget(buttons);
+  dialog->exec();
+  dialog->deleteLater();
 }
 
 QPushButton* addBrowseButton(QLineEdit* edit, QWidget* parent, bool directory,
@@ -538,10 +632,13 @@ QWidget* MainWindow::createToolsPage() {
   datLayout->addWidget(pathRow(datTools, &datFolder, true, text("Select ROM folder")));
   datLayout->addWidget(pathRow(datTools, &datFile, false, text("Select DAT file"),
                                text("DAT files (*.dat *.xml);;All files (*)")));
+  datFolder->setObjectName(QStringLiteral("datFolderPath"));
+  datFile->setObjectName(QStringLiteral("datFilePath"));
   auto* datButtons = new QHBoxLayout;
   auto* scanButton = new QPushButton(text("ROM Renamer (DAT, dry run)"), datTools);
   auto* cleanButton = new QPushButton(text("1G1R Cleaner"), datTools);
   auto* auditButton = new QPushButton(text("MAME / Arcade audit"), datTools);
+  auditButton->setObjectName(QStringLiteral("mameAuditButton"));
   auto* renameApply = new QCheckBox(text("Apply DAT renames"), datTools);
   auto* cleanApply = new QCheckBox(text("Apply 1G1R changes"), datTools);
   auto* moveDuplicates = new QCheckBox(text("Move duplicates"), datTools);
@@ -555,6 +652,7 @@ QWidget* MainWindow::createToolsPage() {
   datButtonsWidget->setLayout(datButtons);
   datLayout->addWidget(datButtonsWidget);
   auto* datOutput = new QPlainTextEdit(datTools);
+  datOutput->setObjectName(QStringLiteral("mameAuditOutput"));
   datOutput->setReadOnly(true);
   datLayout->addWidget(datOutput, 1);
   connect(scanButton, &QPushButton::clicked, this,
@@ -598,13 +696,16 @@ QWidget* MainWindow::createToolsPage() {
                                           apply ? 0 : 1, move));
     }, datOutput);
   });
-  connect(auditButton, &QPushButton::clicked, this, [this, datFolder, datFile, datOutput] {
+  connect(auditButton, &QPushButton::clicked, this,
+          [this, datFolder, datFile, datOutput] {
     const QByteArray folder = datFolder->text().toUtf8();
     const QByteArray dat = datFile->text().toUtf8();
     runOperation([folder, dat] {
       return jsonResult(openrom_mame_audit_json(dat.constData(), folder.constData(),
                                                  1, 1, 0, 1));
-    }, datOutput);
+    }, datOutput, [this](bool success, const QString& report) {
+      if (success) showMameAuditDetails(this, report);
+    });
   });
   tabs->addTab(datTools, text("DAT / Arcade"));
 

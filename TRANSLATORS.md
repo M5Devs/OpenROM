@@ -25,7 +25,7 @@ Check catalog parity before submitting:
 python3 scripts/check_qt_translations.py
 ```
 
-The check verifies that all catalogs contain the same 453 source strings and
+The check verifies that all catalogs contain the same 469 source strings and
 matching placeholders. Build the Qt application to compile `.ts` files into
 `.qm` catalogs with Qt LinguistTools. When Arabic is selected, the application
 sets right-to-left layout automatically.
