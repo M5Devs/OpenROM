@@ -5,7 +5,7 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v5.0.0] - 2026-12-28
 
 ### Fixed
 - **`--verify-after` no longer deletes the source.** Verification and source
@@ -24,6 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   how to grant access in Flatseal instead of silently ignoring the drop.
 
 ### Added
+- **Qt Widgets desktop UI (Phase 1).** Added the `gui/` C++17 application
+  linked directly to `openrom`, with drag-and-drop conversion, emulator
+  presets, worker-thread processing, `.orskin` v2 QSS themes and eight Qt
+  translation catalogs. The Qt 5.15 build targets Windows 7 SP1; CI checks
+  both Qt 5 and Qt 6.
+- **Qt desktop Tools, Sync and Patcher (Phase 2).** Added worker-thread-backed
+  tabs for archive compression, M3U/CUE/BIN utilities, ROM headers/checksums,
+  hashes, DAT renaming/1G1R, arcade audits and watch folders; added handheld
+  storage estimation and convert-on-copy sync, plus single patching, ordered
+  patch queues and single/batch patch building. Core gained M3U generation,
+  SMD/N64 byte-order transforms and stoppable watch-folder handles.
 - **One-click emulator & handheld presets.** `--preset <id>` and the Converter
   preset selector now resolve per-console rules in the core:
   - `pcsx2` — PS2 disc images to CHD in DVD mode.
@@ -53,9 +64,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Windows installer receives a four-part numeric version for `VIProductVersion`.
 
 ### Changed
+- **Qt desktop cutover (Phase 4).** Promoted the Qt Widgets client to the
+  canonical `gui/` application, retired the Flutter desktop client, made the
+  eight Qt TS catalogs the translation source of truth, and migrated Windows,
+  Linux, macOS, Flatpak and CI packaging to the Qt application.
 - **Chinese localization (post-v4.5.0).** Traditional Chinese (Taiwan)
   and Simplified Chinese now cover the emulator presets, handheld sync and the
   Patcher screen, including its new tab labels, dialogs and warnings.
+
+## [Unreleased]
 
 ## [v4.5.0] - 2026-12-11
 

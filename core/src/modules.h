@@ -32,6 +32,8 @@ BinMergeResult merge_bins(const std::string& cue_path, const std::string& output
 
 std::string detect_bin_mode(const std::string& bin_path);
 std::string generate_cue(const std::string& bin_path, const std::string& output_dir);
+std::string generate_m3u(const std::vector<std::string>& disc_paths,
+                         const std::string& output_dir, bool relative_paths);
 
 struct HeaderInfo {
   std::string system;

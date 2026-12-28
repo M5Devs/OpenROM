@@ -2,68 +2,15 @@ name: Quality Gate
 
 on:
   pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches:
+      - "**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  dart-and-flutter:
-    name: Dart and Flutter checks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Check version consistency
-        shell: bash
-        run: |
-          version="$(tr -d '[:space:]' < VERSION)"
-          test -n "$version"
-          grep -q "^version: $version+1$" gui/pubspec.yaml
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.1'
-          cache: true
-
-      # window_manager builds the cnativeapi native asset at test time, which
-      # shells out to pkg-config for GTK/X11 headers.
-      - name: Install Linux desktop test dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev
-
-      - name: Install GUI dependencies
-        working-directory: gui
-        run: flutter pub get
-
-      - name: Check GUI formatting
-        working-directory: gui
-        run: dart format --output=none --set-exit-if-changed .
-
-      # Flutter 3.50 deprecates package:flutter/material.dart in favour of
-      # package:material_ui/material_ui.dart. Those are info-level notices, so
-      # keep them non-fatal while warnings and errors still fail the gate.
-      - name: Analyze GUI
-        working-directory: gui
-        run: flutter analyze --no-fatal-infos
-
-      - name: Build C++ core for FFI tests
-        run: |
-          cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
-          cmake --build core/build --parallel
-
-      - name: Test GUI
-        working-directory: gui
-        env:
-          OPENROM_LIB_PATH: ${{ github.workspace }}/core/build/libopenrom.so
-        run: flutter test
-
   cpp-core-checks:
     name: C++ core checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -74,31 +21,36 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Configure C++ core
         run: cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
-
       - name: Build C++ core
         run: cmake --build core/build --parallel --config Release
-
       - name: Test C++ core
         run: ctest --test-dir core/build --output-on-failure -C Release
 
-  # macOS hosted runners are frequently unavailable and can hang for the full
-  # queue timeout. Run this job on demand; Release.yml still builds macOS.
-  cpp-core-checks-macos:
-    name: C++ core checks (macos-latest)
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+  qt-gui-checks:
+    name: Qt Widgets GUI checks (Qt ${{ matrix.qt }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        qt: [5, 6]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      - name: Configure C++ core
-        run: cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build C++ core
-        run: cmake --build core/build --parallel --config Release
-
-      - name: Test C++ core
-        run: ctest --test-dir core/build --output-on-failure -C Release
+      - name: Install Qt and headless GUI dependencies
+        run: |
+          sudo apt-get update
+          if [ "${{ matrix.qt }}" = "5" ]; then
+            sudo apt-get install -y cmake qtbase5-dev qttools5-dev qttools5-dev-tools xvfb
+          else
+            sudo apt-get install -y cmake qt6-base-dev qt6-tools-dev qt6-tools-dev-tools xvfb
+          fi
+      - name: Check Qt catalogs
+        run: python3 scripts/check_qt_translations.py
+      - name: Configure Qt GUI
+        run: cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=${{ matrix.qt }}
+      - name: Build Qt GUI and tests
+        run: cmake --build gui/build --parallel
+      - name: Test Qt GUI
+        run: xvfb-run -a ctest --test-dir gui/build --output-on-failure

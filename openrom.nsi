@@ -90,6 +90,8 @@ FunctionEnd
 Section "OpenROM GUI" SecGUI
   SectionIn RO
   SetOutPath "$INSTDIR"
+  ; dist\release contains the Qt runtime deployment, Windows platform plugin,
+  ; GUI, CLI and bundled tools staged by the reusable package workflow.
   File /r "dist\release\*.*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 

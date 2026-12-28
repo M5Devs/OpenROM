@@ -18,11 +18,12 @@ extern "C" {
 #  define OPENROM_CORE_API __attribute__((visibility("default")))
 #endif
 
-#define OPENROM_CORE_VERSION "4.5.0"
+#define OPENROM_CORE_VERSION "5.0.0"
 #define OPENROM_PATH_MAX 1024
 
 typedef void (*OpenRomProgressCallback)(double percent, void* user_data);
 typedef void (*OpenRomLogCallback)(const char* line, void* user_data);
+typedef uint64_t OpenRomWatchHandle;
 
 typedef struct OpenRomFileInfo {
   char format[32];
@@ -153,6 +154,17 @@ OPENROM_CORE_API int openrom_hash_file(const char* path, OpenRomHashResult* out)
 OPENROM_CORE_API int openrom_hash_file_ex(const char* path, OpenRomHashResult* out,
                                            OpenRomProgressCallback cb, void* user_data);
 OPENROM_CORE_API char* openrom_hash_file_json(const char* path);
+OPENROM_CORE_API int openrom_generate_m3u(const char* const* disc_paths,
+                                          int disc_count,
+                                          const char* output_dir,
+                                          int relative_paths,
+                                          char* out_path,
+                                          size_t out_len);
+OPENROM_CORE_API int openrom_transform_rom_file(const char* path,
+                                                 const char* output_dir,
+                                                 const char* operation,
+                                                 char* out_path,
+                                                 size_t out_len);
 
 OPENROM_CORE_API int openrom_merge_bins(const char* cue_path, const char* output_dir,
                                          OpenRomBinMergeResult* out);
@@ -345,6 +357,13 @@ OPENROM_CORE_API int openrom_watch_folder_run(
     const char* input_dir, const char* output_dir, const char* target_format,
     const char* compression, int verify, int delete_source, int settle_seconds,
     int simd);
+OPENROM_CORE_API int openrom_watch_folder_start(
+    const char* input_dir, const char* output_dir, const char* target_format,
+    const char* compression, int verify, int delete_source,
+    int settle_seconds, int simd, OpenRomLogCallback log_cb,
+    void* user_data, OpenRomWatchHandle* out_handle);
+OPENROM_CORE_API int openrom_watch_folder_stop(OpenRomWatchHandle handle);
+OPENROM_CORE_API int openrom_watch_folder_is_running(OpenRomWatchHandle handle);
 
 #ifdef __cplusplus
 }

@@ -1,41 +1,32 @@
-# OpenROM GUI (`gui/`)
+# OpenROM Qt Widgets UI
 
-Flutter desktop frontend for [OpenROM](../README.md). The GUI is a thin
-presentation layer over the pure-Dart engine in [`core/`](../core): it detects
-files, builds conversion jobs, and streams JSON progress from the compiled
-`openrom-core` binary through `lib/services/core_bridge.dart`.
+The legacy-friendly Qt Widgets client links directly to the C++17 `openrom`
+library. Qt 5.15 is the preferred Windows 7 SP1 build; the same CMake project
+also supports Qt 6. The interface uses Widgets and QSS rather than QML/OpenGL.
 
-## Run
+Configure, build, and run the headless tests from the repository root:
 
-```bash
-flutter pub get
-flutter run -d linux    # or windows / macos
+```sh
+cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5
+cmake --build gui/build --parallel
+xvfb-run -a ctest --test-dir gui/build --output-on-failure
 ```
 
-The GUI looks for `openrom-core` next to its executable, then on `PATH`. For
-local development, build it from `core/`:
+Run the same configure command with `-DOPENROM_QT_MAJOR=6` to use Qt 6.
+Qt TS catalogs in `i18n/` are canonical and compile to `.qm` files during the
+build. Check all eight locale catalogs after editing:
 
-```bash
-cd ../core
-dart pub get
-dart compile exe bin/openrom.dart -o ../openrom-core
+```sh
+python3 scripts/check_qt_translations.py
 ```
 
-## Verify
+The `.qm` translations are built with Qt LinguistTools. The optional wallpaper
+layer is off by default; animated wallpapers and other heavy effects are not
+enabled.
 
-```bash
-dart format --output=none --set-exit-if-changed .
-flutter analyze --no-fatal-infos
-flutter test
-```
-
-On Linux, `flutter test` needs GTK/X11 headers for `window_manager`'s
-`cnativeapi` native asset:
-
-```bash
-sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev clang pkg-config
-```
-
-See [AGENTS.md](../AGENTS.md) for architecture, localization, and release
-conventions, and [docs/DEVELOPER_ONBOARDING.md](../docs/DEVELOPER_ONBOARDING.md)
-for the full walkthrough.
+The Tools hub, Handheld Sync and Patcher screens call the `openrom` C ABI from
+background Qt workers. Tool operations include archive management, disc
+playlist/CUE/BIN utilities, header/checksum and byte-order tools, hashing,
+DAT-based cleanup/auditing and watch folders. Handheld Sync supports a dry-run
+storage estimate before conversion; patch workflows include ordered patch
+queues and batch patch creation.

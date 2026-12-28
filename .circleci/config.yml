@@ -29,35 +29,25 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Install Flutter build dependencies
+          name: Install Qt 5, Qt 6, and headless GUI dependencies
           command: |
             sudo apt-get update
-            sudo apt-get install -y build-essential clang cmake git libgtk-3-dev libx11-dev libxi-dev ninja-build pkg-config unzip xz-utils
+            sudo apt-get install -y build-essential cmake ninja-build python3 xvfb \
+              qtbase5-dev qttools5-dev qttools5-dev-tools \
+              qt6-base-dev qt6-tools-dev qt6-tools-dev-tools
       - run:
-          name: Install Flutter
+          name: Check Qt catalogs
+          command: python3 scripts/check_qt_translations.py
+      - run:
+          name: Build and test GUI with Qt 5 and Qt 6
           command: |
-            git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$HOME/flutter"
-            echo 'export PATH="$HOME/flutter/bin:$PATH"' >> "$BASH_ENV"
-      - run:
-          name: Build core for GUI tests
-          command: |
-            cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
-            cmake --build core/build --parallel
-      - run:
-          name: Install GUI dependencies
-          command: cd gui && flutter pub get
-      - run:
-          name: Check GUI formatting
-          command: cd gui && dart format --output=none --set-exit-if-changed .
-      - run:
-          name: Analyze GUI
-          command: cd gui && flutter analyze --no-fatal-infos
-      - run:
-          name: Build GUI
-          command: cd gui && flutter build linux --release
-      - run:
-          name: Test GUI
-          command: cd gui && OPENROM_LIB_PATH="$PWD/../core/build/libopenrom.so" flutter test
+            for qt in 5 6; do
+              build_dir="gui/build-qt${qt}"
+              cmake -S gui -B "$build_dir" -G Ninja \
+                -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR="$qt"
+              cmake --build "$build_dir" --parallel
+              xvfb-run -a ctest --test-dir "$build_dir" --output-on-failure
+            done
 
 workflows:
   main:

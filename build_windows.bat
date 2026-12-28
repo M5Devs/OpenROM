@@ -1,25 +1,23 @@
 @echo off
+setlocal
+
 if exist bins (
     echo === Verifying OpenROM-bins checksums ===
     pushd bins
-    powershell -Command "Get-Content checksums.sha256 | ForEach-Object { $line = $_; $parts = $line -split '  '; if ($parts.Length -eq 2) { $hash = $parts[0].Trim(); $file = $parts[1].Trim(); if (Test-Path $file) { $actual = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLower(); if ($actual -ne $hash) { Write-Error 'Checksum mismatch'; throw 'Checksum error' } } } }"
+    powershell -NoProfile -Command "$ErrorActionPreference = 'Stop'; Get-Content checksums.sha256 | ForEach-Object { $parts = $_ -split '  '; if ($parts.Length -eq 2) { $expected = $parts[0].Trim(); $file = $parts[1].Trim(); if (-not (Test-Path $file)) { throw \"Missing $file\" }; if ((Get-FileHash -Algorithm SHA256 $file).Hash.ToLower() -ne $expected) { throw \"Checksum mismatch: $file\" } } }"
+    if errorlevel 1 (
+        popd
+        exit /b 1
+    )
     popd
-    if errorlevel 1 goto fail
 )
-echo === Building OpenROM C++ Core ===
-cmake -S core -B core\build -DCMAKE_BUILD_TYPE=Release
-cmake --build core\build --config Release --parallel
-set OPENROM_CORE_LIB=%CD%\core\build\Release\openrom.dll
 
-echo === Building OpenROM Flutter UI ===
-cd gui
-call flutter pub get
-call flutter build windows --release
-cd ..
+echo === Building OpenROM Qt Widgets UI and C++ Core ===
+if "%OPENROM_QT_MAJOR%"=="" set OPENROM_QT_MAJOR=5
+cmake -S gui -B gui\build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=%OPENROM_QT_MAJOR%
+if errorlevel 1 exit /b 1
+cmake --build gui\build --config Release --parallel
+if errorlevel 1 exit /b 1
 
-echo === Build Complete ===
-
-goto ok
-:fail
-call
-:ok
+echo === Build complete: gui\build\Release\OpenROM-GUI.exe ===
+endlocal

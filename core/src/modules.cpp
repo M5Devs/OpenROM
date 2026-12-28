@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <limits>
 #include <regex>
 #include <sstream>
 #include <stdexcept>
@@ -281,6 +282,60 @@ std::string generate_cue(const std::string& bin_path, const std::string& output_
   const std::string body = content.str();
   out.write(body.data(), static_cast<std::streamsize>(body.size()));
   return cue_path;
+}
+
+std::string generate_m3u(const std::vector<std::string>& disc_paths,
+                         const std::string& output_dir, bool relative_paths) {
+  if (disc_paths.empty())
+    throw std::runtime_error("Select at least one disc image.");
+  struct Disc {
+    fs::path path;
+    int number;
+  };
+  const std::regex disc_number(R"((?:disc|disk|cd)[\s_-]*(\d+))",
+                               std::regex::icase);
+  std::vector<Disc> discs;
+  discs.reserve(disc_paths.size());
+  for (size_t i = 0; i < disc_paths.size(); ++i) {
+    const fs::path path = from_utf8(disc_paths[i]);
+    if (!fs::is_regular_file(path))
+      throw std::runtime_error("Disc image not found: " + disc_paths[i]);
+    std::smatch match;
+    const std::string name = to_utf8(path.filename());
+    int number = std::numeric_limits<int>::max();
+    if (std::regex_search(name, match, disc_number))
+      number = std::stoi(match[1].str());
+    discs.push_back({path, number});
+  }
+  std::stable_sort(discs.begin(), discs.end(), [](const Disc& a, const Disc& b) {
+    return a.number < b.number;
+  });
+
+  std::string stem = base_stem(to_utf8(discs.front().path.filename()));
+  stem = std::regex_replace(stem, disc_number, "");
+  stem = std::regex_replace(stem, std::regex(R"(\(\s*\))"), "");
+  stem = trim(stem);
+  if (stem.empty()) stem = base_stem(to_utf8(discs.front().path.filename()));
+  const fs::path directory = output_dir.empty()
+      ? fs::weakly_canonical(discs.front().path).parent_path()
+      : from_utf8(output_dir);
+  std::error_code ec;
+  fs::create_directories(directory, ec);
+  if (ec) throw std::runtime_error("Cannot create M3U output folder: " + ec.message());
+  const fs::path playlist = directory / from_utf8(stem + ".m3u");
+  std::ofstream output(playlist, std::ios::binary | std::ios::trunc);
+  if (!output) throw std::runtime_error("Cannot write M3U playlist: " + to_utf8(playlist));
+  const fs::path playlist_directory = fs::weakly_canonical(directory);
+  for (const Disc& disc : discs) {
+    fs::path entry = fs::weakly_canonical(disc.path);
+    if (relative_paths) {
+      const fs::path relative = entry.lexically_relative(playlist_directory);
+      if (!relative.empty()) entry = relative;
+    }
+    output << to_utf8(entry) << '\n';
+  }
+  if (!output) throw std::runtime_error("Failed writing M3U playlist: " + to_utf8(playlist));
+  return to_utf8(playlist);
 }
 
 namespace {

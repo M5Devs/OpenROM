@@ -388,26 +388,26 @@ All tools are open source and verifiable. See [SECURITY.md](SECURITY.md) for SHA
 ## 🚀 Building from Source
 
 ### Requirements
-- **Dart 3.14+** and **Flutter 3.50+** (stable channel; CI pins Flutter 3.50.1)
-- **Linux:** GTK/X11 headers for the desktop build and tests:
-  `sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev clang pkg-config`
+- **C++17 compiler** and **CMake 3.16+**
+- **Qt 5.15 or Qt 6** with Widgets, Network, LinguistTools and Test modules
+- **Linux headless tests:** `xvfb`
 - **7Z support (optional):** `p7zip-full` (`7z`) on Linux, `sevenzip` (`7zz`) on macOS, or 7-Zip on Windows
 
-### Run Flutter UI from source
+### Build and run the Qt UI from source
 ```bash
 git clone https://github.com/M5Devs/OpenROM
 cd OpenROM
 
-# Build the C++ core (shared library + CLI)
-cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
-cmake --build core/build --parallel
+# Configure and build the Qt Widgets app and linked C++ core
+cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5
+cmake --build gui/build --parallel
 
-# Run Flutter UI against the local core
-cd gui
-flutter pub get
-OPENROM_CORE_LIB="$PWD/../core/build/libopenrom.so" \
-  flutter run -d linux   # or windows / macos
+# Run (Linux)
+./gui/build/OpenROM-GUI
 ```
+
+Use `-DOPENROM_QT_MAJOR=6` to build with Qt 6. The GUI links directly to the
+core library and keeps conversion work off the UI thread.
 
 ### Build release packages
 ```bash
