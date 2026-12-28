@@ -24,15 +24,25 @@ jobs:
       RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install Qt 5.15.2 and OpenSSL
+      - name: Install Qt 5.15.2
         uses: jurplel/install-qt-action@v4
         with:
           version: 5.15.2
           host: windows
           target: desktop
           arch: win64_msvc2019_64
-          tools: tools_openssl_x64
           cache: true
+      - name: Install OpenSSL 1.1.1w runtime
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "Win64OpenSSL_Light-1_1_1w.exe"
+          Invoke-WebRequest "https://slproweb.com/download/Win64OpenSSL_Light-1_1_1w.exe" -OutFile $installer
+          $sha256 = (Get-FileHash $installer -Algorithm SHA256).Hash
+          if ($sha256 -ne "82FC564EFC673BE043DAC12BAEFC5F4D3276A7E11B222D0F948A70C7367DD162") {
+            throw "OpenSSL installer SHA-256 verification failed"
+          }
+          $process = Start-Process -FilePath $installer -ArgumentList @("/silent", "/sp-", "/suppressmsgboxes", "/DIR=C:\OpenSSL") -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "OpenSSL installer failed with exit code $($process.ExitCode)" }
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
       - name: Fetch Windows tools
@@ -63,11 +73,10 @@ jobs:
           Copy-Item -Recurse themes "$stage/themes"
           Copy-Item -Recurse assets "$stage/assets"
           Copy-Item -Recurse gui/build/i18n "$stage/i18n"
-          $openssl = Get-ChildItem "$env:QT_ROOT_DIR/../Tools" -Filter "libssl-1_1-x64.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($openssl) {
-            Copy-Item $openssl.FullName $stage
-            $crypto = Join-Path $openssl.DirectoryName "libcrypto-1_1-x64.dll"
-            if (Test-Path $crypto) { Copy-Item $crypto $stage }
+          foreach ($dll in @("libssl-1_1-x64.dll", "libcrypto-1_1-x64.dll")) {
+            $opensslDll = "C:\OpenSSL\bin\$dll"
+            if (-not (Test-Path $opensslDll)) { throw "OpenSSL runtime missing: $dll" }
+            Copy-Item $opensslDll $stage
           }
           if (-not (Test-Path "$stage/platforms/qwindows.dll")) { throw "Qt Windows platform plugin missing" }
           $readme = "OpenROM v$env:RELEASE_VERSION - Windows`nRun OpenROM-GUI.exe or openrom.exe --help`nWindows 7 SP1 through Windows 11."
