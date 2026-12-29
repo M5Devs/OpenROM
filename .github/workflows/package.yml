@@ -12,6 +12,13 @@ on:
         required: false
         type: string
         default: main
+    secrets:
+      SENTRY_DSN:
+        required: false
+      SENTRY_AUTH_TOKEN:
+        required: false
+      SENTRY_ORG:
+        required: false
 
 permissions:
   contents: write
@@ -22,6 +29,9 @@ jobs:
     runs-on: windows-2022
     env:
       RELEASE_VERSION: ${{ inputs.version }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Qt 5.15.2
@@ -56,8 +66,12 @@ jobs:
       - name: Build Qt GUI and core
         shell: pwsh
         run: |
-          cmake -S gui -B gui/build -G "Visual Studio 17 2022" -A x64 -T v142 -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DOPENROM_QT_MAJOR=5
+          cmake -S gui -B gui/build -G "Visual Studio 17 2022" -A x64 -T v142 -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DOPENROM_QT_MAJOR=5 -DOPENROM_SENTRY_DSN="$env:SENTRY_DSN"
           cmake --build gui/build --config Release --parallel
+      - name: Upload debug symbols to Sentry
+        if: ${{ env.SENTRY_AUTH_TOKEN != '' && env.SENTRY_ORG != '' }}
+        shell: pwsh
+        run: npx --yes @sentry/cli debug-files upload --org "$env:SENTRY_ORG" --project openrom-native gui/build
       - name: Stage and deploy Qt runtime
         shell: pwsh
         run: |
@@ -151,12 +165,15 @@ jobs:
     env:
       RELEASE_VERSION: ${{ inputs.version }}
       ARCH: ${{ matrix.arch }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Qt and packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build qtbase5-dev qttools5-dev qttools5-dev-tools python3 wget file zip
+          sudo apt-get install -y cmake ninja-build qtbase5-dev qttools5-dev qttools5-dev-tools python3 wget file zip libcurl4-openssl-dev
           if [ "$ARCH" = x86_64 ]; then sudo apt-get install -y libfuse2; fi
       - name: Fetch Linux tools
         run: bash scripts/fetch-binaries.sh --os linux --arch "$ARCH" --dest "assets/linux/$ARCH"
@@ -166,8 +183,11 @@ jobs:
           sed -i 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
       - name: Build Qt GUI and core
         run: |
-          cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5
+          cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5 -DOPENROM_SENTRY_DSN="$SENTRY_DSN"
           cmake --build gui/build --parallel
+      - name: Upload debug symbols to Sentry
+        if: ${{ env.SENTRY_AUTH_TOKEN != '' && env.SENTRY_ORG != '' }}
+        run: npx --yes @sentry/cli debug-files upload --org "$SENTRY_ORG" --project openrom-native gui/build
       - name: Create AppDir and CLI archive
         run: |
           mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
@@ -230,6 +250,9 @@ jobs:
     env:
       RELEASE_VERSION: ${{ inputs.version }}
       MATRIX_ARCH: ${{ matrix.arch }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Qt ${{ matrix.qt_version }}
@@ -248,7 +271,7 @@ jobs:
           sed -i '' -e 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
       - name: Build and stage app
         run: |
-          cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=${{ matrix.qt_major }} -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=${{ matrix.qt_major }} -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DOPENROM_SENTRY_DSN="$SENTRY_DSN"
           cmake --build gui/build --parallel
           cmake --install gui/build --prefix "$PWD/stage"
           APP=stage/OpenROM-GUI.app
@@ -271,6 +294,9 @@ jobs:
           cp -r "assets/macos/$MATRIX_ARCH/." cli/assets/macos/"$MATRIX_ARCH"/
           printf 'OpenROM C++17 CLI standalone for macOS %s\nRun ./openrom --help\n' "$MATRIX_ARCH" > cli/README.txt
           (cd cli && zip -qr "../OpenROM-Core-v${RELEASE_VERSION}_macOS_${MATRIX_ARCH}.zip" .)
+      - name: Upload debug symbols to Sentry
+        if: ${{ env.SENTRY_AUTH_TOKEN != '' && env.SENTRY_ORG != '' }}
+        run: npx --yes @sentry/cli debug-files upload --org "$SENTRY_ORG" --project openrom-native gui/build
       - uses: actions/upload-artifact@v7
         with:
           name: OpenROM_macOS_${{ matrix.arch }}
@@ -286,5 +312,6 @@ jobs:
       version: ${{ inputs.version }}
       core_version: ${{ inputs.version }}
       publish: false
+    secrets: inherit
     permissions:
       contents: write

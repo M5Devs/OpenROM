@@ -182,6 +182,7 @@ not supported and fail fast.
 ### 🌐 Online Features (Optional)
 - **Auto-update check** — Checks GitHub on startup for a newer version. Disabled by default, enable in Settings.
 - **RetroAchievements hash check** — Verifies if your ROM is supported before converting. Requires a free retroachievements.org account. Disabled by default.
+- **Anonymous crash reports (Sentry)** — Strictly opt-in and off by default. Sends only the OpenROM version, OS/architecture, and anonymized stack traces. File paths, ROM names, usernames, and command-line arguments are scrubbed before sending. Enable or disable any time in Settings → Privacy.
 - All online features are opt-in. No data is ever collected without explicit user consent.
 
 ---
@@ -390,6 +391,7 @@ All tools are open source and verifiable. See [SECURITY.md](SECURITY.md) for SHA
 ### Requirements
 - **C++17 compiler** and **CMake 3.16+**
 - **Qt 5.15 or Qt 6** with Widgets, Network, LinguistTools and Test modules
+- **Sentry transport (Linux):** `libcurl4-openssl-dev`
 - **Linux headless tests:** `xvfb`
 - **7Z support (optional):** `p7zip-full` (`7z`) on Linux, `sevenzip` (`7zz`) on macOS, or 7-Zip on Windows
 
@@ -408,6 +410,12 @@ cmake --build gui/build --parallel
 
 Use `-DOPENROM_QT_MAJOR=6` to build with Qt 6. The GUI links directly to the
 core library and keeps conversion work off the UI thread.
+
+The build fetches `getsentry/sentry-native` (0.17.8) for opt-in crash
+reporting. `OPENROM_SENTRY_DSN` defaults to empty, so local builds never
+initialize Sentry and make no network calls. Release builds pass the DSN at
+configure time, for example
+`-DOPENROM_SENTRY_DSN="https://<key>@<org>.ingest.sentry.io/<project>"`.
 
 ### Build release packages
 ```bash

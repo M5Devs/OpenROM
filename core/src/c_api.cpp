@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "common.h"
+#include "crash_reporting.h"
 #include "checksum.h"
 #include "detector.h"
 #include "hash.h"
@@ -123,6 +124,34 @@ extern "C" {
 const char* openrom_version(void) { return OPENROM_CORE_VERSION; }
 
 void openrom_free_string(char* value) { std::free(value); }
+
+int openrom_crash_reporting_enabled(void) {
+  return openrom::crash_reporting_enabled() ? 1 : 0;
+}
+
+void openrom_set_crash_reporting_enabled(int enabled) {
+  openrom::set_crash_reporting_enabled(enabled != 0);
+}
+
+int openrom_crash_reporting_asked(void) {
+  return openrom::crash_reporting_asked() ? 1 : 0;
+}
+
+void openrom_set_crash_reporting_asked(int asked) {
+  openrom::set_crash_reporting_asked(asked != 0);
+}
+
+int openrom_crash_reporting_configured(void) {
+  return openrom::crash_reporting_configured() ? 1 : 0;
+}
+
+int openrom_init_crash_reporting(void) {
+  return openrom::init_crash_reporting() ? 1 : 0;
+}
+
+void openrom_shutdown_crash_reporting(void) {
+  openrom::shutdown_crash_reporting();
+}
 
 const char* openrom_last_error(void) { return openrom::g_last_error.c_str(); }
 

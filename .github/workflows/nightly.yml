@@ -46,6 +46,7 @@ jobs:
     with:
       version: ${{ needs.version.outputs.version }}
       bins_ref: main
+    secrets: inherit
     permissions:
       contents: write
 

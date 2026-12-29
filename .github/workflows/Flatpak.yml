@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (e.g., 5.0.0)"
+        description: "Version (e.g., 5.1.0)"
         required: true
-        default: "5.0.0"
+        default: "5.1.0"
       publish:
         description: "Attach the bundle to the GitHub release"
         type: boolean
@@ -18,7 +18,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Version (e.g., 5.0.0)"
+        description: "Version (e.g., 5.1.0)"
         required: true
         type: string
       publish:
@@ -31,6 +31,13 @@ on:
         required: false
         type: string
         default: ""
+    secrets:
+      SENTRY_DSN:
+        required: false
+      SENTRY_AUTH_TOKEN:
+        required: false
+      SENTRY_ORG:
+        required: false
 
 permissions:
   contents: write
@@ -39,6 +46,10 @@ jobs:
   flatpak:
     name: Build Flatpak
     runs-on: ubuntu-22.04
+    env:
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
     steps:
       - name: Checkout OpenROM
         uses: actions/checkout@v7
@@ -54,14 +65,14 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build pkg-config qtbase5-dev qttools5-dev qttools5-dev-tools python3 flatpak flatpak-builder elfutils libfuse2
+          sudo apt-get install -y cmake ninja-build pkg-config qtbase5-dev qttools5-dev qttools5-dev-tools python3 flatpak flatpak-builder elfutils libfuse2 libcurl4-openssl-dev
 
       - name: Fetch Linux tools
         run: bash scripts/fetch-binaries.sh --os linux --arch x86_64 --dest assets/linux/x86_64
 
       - name: Build Qt Widgets app
         run: |
-          cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5 -DOPENROM_BUILD_TESTS=OFF
+          cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=5 -DOPENROM_BUILD_TESTS=OFF -DOPENROM_SENTRY_DSN="$SENTRY_DSN"
           cmake --build gui/build --parallel
           cmake --install gui/build --prefix "$PWD/flatpak-build/bundle"
           install -Dm755 gui/build/core/openrom flatpak-build/bundle/bin/openrom

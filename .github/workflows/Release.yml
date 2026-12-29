@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (e.g., 5.0.0)"
+        description: "Version (e.g., 5.1.0)"
         required: true
-        default: "5.0.0"
+        default: "5.1.0"
       bins_ref:
         description: OpenROM-bins ref
         required: false
@@ -21,6 +21,7 @@ jobs:
     with:
       version: ${{ inputs.version }}
       bins_ref: ${{ inputs.bins_ref }}
+    secrets: inherit
     permissions:
       contents: write
 

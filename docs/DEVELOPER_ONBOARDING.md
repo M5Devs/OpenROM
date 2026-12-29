@@ -55,7 +55,7 @@ The main shell and pages are in `gui/src/`. Reuse existing core bridge and
 worker patterns for long-running work. Use `tr(...)` for visible UI strings.
 The canonical translations live in `gui/i18n/openrom_<locale>.ts` for `en`,
 `ar`, `de`, `es`, `fr`, `it`, `ja`, `pt`, `ru`, `tr`, `zh` and `zh_TW`. Run the translation checker
-after updating catalogs; it enforces 469 shared strings and placeholder
+after updating catalogs; it enforces 477 shared strings and placeholder
 consistency. Arabic selection enables RTL layout.
 
 ## Core development guardrails

@@ -23,10 +23,23 @@ namespace {
 
 const std::map<std::string, std::string>& default_config() {
   static const std::map<std::string, std::string> values = {
-      {"chdman", ""},  {"chdman-simd", ""}, {"maxcso", ""},
-      {"ecm", ""},     {"unecm", ""},       {"nintool", ""},
-      {"xdelta3", ""}, {"simd", "false"},   {"patch_output_naming", "suffix"}};
+      {"chdman", ""},
+      {"chdman-simd", ""},
+      {"maxcso", ""},
+      {"ecm", ""},
+      {"unecm", ""},
+      {"nintool", ""},
+      {"xdelta3", ""},
+      {"simd", "false"},
+      {"patch_output_naming", "suffix"},
+      {crash_prefs::kCrashReportingEnabled, "false"},
+      {crash_prefs::kCrashReportingAsked, "false"}};
   return values;
+}
+
+std::optional<std::map<std::string, std::string>>& config_cache() {
+  static std::optional<std::map<std::string, std::string>> cache;
+  return cache;
 }
 
 std::string executable_dir() {
@@ -169,7 +182,7 @@ std::string default_bundled_path(const std::string& tool) {
 }
 
 std::map<std::string, std::string> load_config() {
-  static std::optional<std::map<std::string, std::string>> cache;
+  auto& cache = config_cache();
   if (cache) return *cache;
   std::map<std::string, std::string> config = default_config();
   std::ifstream in(from_utf8(config_file_path()), std::ios::binary);
@@ -202,12 +215,20 @@ bool save_config(const std::map<std::string, std::string>& config) {
                       std::ios::binary | std::ios::trunc);
     if (!out) return false;
     out << json.dump(4);
-    return static_cast<bool>(out);
+    if (!out) return false;
+    config_cache() = config;
+    return true;
   } catch (const std::exception& e) {
     std::cerr << "[OpenROM] Warning: Could not save config: " << e.what()
               << "\n";
     return false;
   }
+}
+
+bool set_config_value(const std::string& key, const std::string& value) {
+  std::map<std::string, std::string> config = load_config();
+  config[key] = value;
+  return save_config(config);
 }
 
 std::string get_tool_path(const std::string& tool) {

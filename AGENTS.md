@@ -23,7 +23,7 @@ engine; the project is licensed GPL-3.0-only.
 The GUI links `core/` via CMake and runs long operations on worker threads.
 Do not reintroduce Flutter, Dart FFI, or a CLI subprocess bridge. User-facing
 Qt strings use `tr(...)`; edit TS catalogs and run
-`python3 scripts/check_qt_translations.py` to check twelve-locale/469-string
+`python3 scripts/check_qt_translations.py` to check twelve-locale/477-string
 parity. Arabic must retain right-to-left layout support.
 
 The `.orplug` plugin engine must remain shell-free (argv vector), confined to

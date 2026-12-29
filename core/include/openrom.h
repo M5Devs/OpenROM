@@ -18,7 +18,7 @@ extern "C" {
 #  define OPENROM_CORE_API __attribute__((visibility("default")))
 #endif
 
-#define OPENROM_CORE_VERSION "5.0.0"
+#define OPENROM_CORE_VERSION "5.1.0"
 #define OPENROM_PATH_MAX 1024
 
 typedef void (*OpenRomProgressCallback)(double percent, void* user_data);
@@ -134,6 +134,18 @@ typedef struct OpenRomCompressionResult {
 OPENROM_CORE_API const char* openrom_version(void);
 OPENROM_CORE_API void openrom_free_string(char* value);
 OPENROM_CORE_API const char* openrom_last_error(void);
+
+/// Strict opt-in crash reporting. Both flags are persisted in config.json and
+/// default to off. Returns 1 when set/enabled, 0 otherwise.
+OPENROM_CORE_API int openrom_crash_reporting_enabled(void);
+OPENROM_CORE_API void openrom_set_crash_reporting_enabled(int enabled);
+OPENROM_CORE_API int openrom_crash_reporting_asked(void);
+OPENROM_CORE_API void openrom_set_crash_reporting_asked(int asked);
+/// 1 when this build has a non-empty compiled-in DSN.
+OPENROM_CORE_API int openrom_crash_reporting_configured(void);
+/// Initializes Sentry only when reporting is enabled and a DSN is present.
+OPENROM_CORE_API int openrom_init_crash_reporting(void);
+OPENROM_CORE_API void openrom_shutdown_crash_reporting(void);
 
 /// Returned by `openrom_semver_compare` when a version string is not parseable.
 #define OPENROM_SEMVER_INVALID (-2147483647 - 1)
