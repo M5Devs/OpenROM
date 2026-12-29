@@ -2,13 +2,19 @@ name: Runner probe
 on: push
 permissions: {}
 jobs:
-  macos-26:
-    runs-on: macos-26
-    timeout-minutes: 5
+  qt-universal:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
     steps:
-      - run: uname -m
-  macos-14:
-    runs-on: macos-14
-    timeout-minutes: 5
-    steps:
-      - run: uname -m
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: mac
+          target: desktop
+          arch: clang_64
+          cache: true
+      - name: Inspect Qt architectures
+        run: |
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          lipo -info "$QT_ROOT_DIR/lib/QtCore.framework/QtCore"
+          lipo -info "$QT_ROOT_DIR/lib/QtWidgets.framework/QtWidgets"
