@@ -6,6 +6,7 @@
 class QCheckBox;
 class QComboBox;
 class QFormLayout;
+class QLabel;
 class QLineEdit;
 class ThemeEngine;
 
@@ -30,6 +31,7 @@ class SettingsPage : public QWidget {
   void onlinePreferencesChanged(bool retroAchievements, bool hasheous,
                                 const QString& username,
                                 const QString& apiKey);
+  void crashReportingChanged(bool enabled);
 
  private:
   QJsonObject themeManifest() const;
@@ -43,6 +45,8 @@ class SettingsPage : public QWidget {
   QCheckBox* m_deleteSource = nullptr;
   QCheckBox* m_retroAchievements = nullptr;
   QCheckBox* m_hasheous = nullptr;
+  QCheckBox* m_crashReporting = nullptr;
+  QLabel* m_crashDescription = nullptr;
   QLineEdit* m_raUsername = nullptr;
   QLineEdit* m_raApiKey = nullptr;
   QLineEdit* m_skinName = nullptr;

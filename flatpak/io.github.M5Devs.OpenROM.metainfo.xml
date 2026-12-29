@@ -92,6 +92,11 @@
   </screenshots>
 
   <releases>
+    <release version="5.1.0" date="2026-12-29">
+      <description>
+        <p>Adds strictly opt-in, privacy-scrubbed crash reporting, uses a Windows 7 SP1-safe crash backend, and stabilizes nightly version strings.</p>
+      </description>
+    </release>
     <release version="5.0.0" date="2026-12-28">
       <description>
         <p>Native Qt Widgets desktop application with Qt 5 and Qt 6 support, an updated packaging pipeline, and eight canonical Qt translation catalogs.</p>

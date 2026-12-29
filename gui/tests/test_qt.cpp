@@ -1,5 +1,6 @@
 #include "core_bridge.h"
 #include "main_window.h"
+#include "openrom.h"
 #include "plugin_action_panel.h"
 #include "plugin_hub_page.h"
 #include "plugin_store.h"
@@ -8,6 +9,7 @@
 
 #include <QApplication>
 #include <QFile>
+#include <QGroupBox>
 #include <QJsonDocument>
 #include <QProcess>
 #include <QTemporaryDir>
@@ -51,6 +53,7 @@ class OpenRomQtTests : public QObject {
   void pluginCatalogRequiresSafeDownloadMetadata();
   void pluginActionPanelRendersV3AndRunsAction();
   void themeEditorExportsSkinAndSettingsPersist();
+  void settingsPersistCrashReportingToggle();
   void openRomDeepLinkRoutesToPluginMarketplace();
 };
 
@@ -106,7 +109,7 @@ void OpenRomQtTests::translationsMatchQtCatalogs() {
            qPrintable(validator.errorString()));
   QCOMPARE(validator.exitCode(), 0);
   QVERIFY(validator.readAllStandardOutput().contains(
-      "12 locales, 469 shared strings"));
+      "12 locales, 477 shared strings"));
 }
 
 void OpenRomQtTests::coreBridgeDetectsAndPlansPresets() {
@@ -458,6 +461,34 @@ void OpenRomQtTests::themeEditorExportsSkinAndSettingsPersist() {
   QVERIFY(QFileInfo::exists(skinPath));
   ThemeEngine theme;
   QVERIFY(theme.loadSkin(skinPath).contains(QStringLiteral("#123abc")));
+}
+
+void OpenRomQtTests::settingsPersistCrashReportingToggle() {
+  const int previousEnabled = openrom_crash_reporting_enabled();
+  const int previousAsked = openrom_crash_reporting_asked();
+  openrom_set_crash_reporting_enabled(0);
+  openrom_set_crash_reporting_asked(0);
+
+  ThemeEngine theme;
+  SettingsPage page(&theme, QStringLiteral("en"), QString());
+  auto* toggle = page.findChild<QCheckBox*>(
+      QStringLiteral("settingsCrashReporting"));
+  QVERIFY(toggle);
+  QVERIFY(page.findChild<QGroupBox*>(QStringLiteral("settingsPrivacyGroup")));
+  QVERIFY(!toggle->isChecked());
+
+  QSignalSpy changed(&page, &SettingsPage::crashReportingChanged);
+  toggle->setChecked(true);
+  QCOMPARE(openrom_crash_reporting_enabled(), 1);
+  QCOMPARE(openrom_crash_reporting_asked(), 1);
+  QCOMPARE(changed.count(), 1);
+
+  toggle->setChecked(false);
+  QCOMPARE(openrom_crash_reporting_enabled(), 0);
+  QCOMPARE(changed.count(), 2);
+
+  openrom_set_crash_reporting_enabled(previousEnabled);
+  openrom_set_crash_reporting_asked(previousAsked);
 }
 
 void OpenRomQtTests::openRomDeepLinkRoutesToPluginMarketplace() {

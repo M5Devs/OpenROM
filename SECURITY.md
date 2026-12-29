@@ -7,7 +7,8 @@ OpenROM is a local desktop application. This document covers our security practi
 ## Privacy
 
 ### What We Collect
-Nothing. OpenROM does not collect, transmit, or store any personal data.
+Nothing by default. OpenROM does not collect, transmit, or store any personal
+data unless you explicitly opt in to crash reporting.
 
 ### What Stays on Your Device
 | What | Where | Why |
@@ -36,6 +37,25 @@ by default and requiring explicit user opt-in:
 - Hasheous hash lookup (hasheous.org API — only the ROM SHA-1 is sent)
 None of these features collect personal data. No telemetry,
 no analytics, no cloud sync — ever.
+
+### Crash Reporting (Sentry, strictly opt-in)
+
+Crash reporting is **off by default** and only runs after you enable it. On
+first launch OpenROM asks once; the answer is stored as
+`crash_reporting_enabled` in `config.json` and can be changed at any time under
+**Settings → Privacy**.
+
+When enabled, a crash report sent to Sentry contains only:
+
+- the OpenROM version;
+- the operating system and CPU architecture;
+- anonymized stack traces.
+
+A `before_send` hook removes file paths, ROM filenames, usernames and
+command-line arguments before anything leaves your machine. The `user`,
+`request`, `breadcrumbs`, `extra`, `tags`, `modules` and `debug_meta` sections
+are dropped entirely. Local builds without a compiled-in DSN never initialize
+the SDK and make zero network calls.
 
 ---
 

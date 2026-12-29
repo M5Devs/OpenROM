@@ -5,6 +5,26 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v5.1.0] - 2026-12-29
+
+### Added
+- **Strictly opt-in crash reporting (Sentry).** Off by default and initialized
+  only when `crash_reporting_enabled` is true and a DSN was compiled in. A
+  first-launch consent prompt and a Settings → Privacy toggle control the
+  preference. The `before_send` hook removes file paths, ROM names, usernames
+  and command-line arguments, sending only the OpenROM version, OS/architecture
+  and anonymized stack traces.
+- `getsentry/sentry-native` 0.17.8 via `FetchContent`, using a Windows 7
+  SP1-safe `inproc` backend and `winhttp` transport.
+
+### Changed
+- `OPENROM_SENTRY_DSN` is supplied at configure time; builds without it never
+  initialize the SDK and make zero network calls.
+- Nightly `-nightly...` versions no longer break CMake: `project(VERSION ...)`
+  uses the numeric `X.Y.Z` prefix while the full string is exposed as
+  `OPENROM_QT_VERSION`.
+- New Qt strings across all twelve translation catalogs (477 shared strings).
+
 ## [v5.0.0] - 2026-12-28
 
 ### Fixed

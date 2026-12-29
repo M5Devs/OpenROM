@@ -21,6 +21,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Install sentry-native dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
       - name: Configure C++ core
         run: cmake -S core -B core/build -DCMAKE_BUILD_TYPE=Release
       - name: Build C++ core
@@ -42,9 +45,9 @@ jobs:
         run: |
           sudo apt-get update
           if [ "${{ matrix.qt }}" = "5" ]; then
-            sudo apt-get install -y cmake qtbase5-dev qttools5-dev qttools5-dev-tools xvfb
+            sudo apt-get install -y cmake qtbase5-dev qttools5-dev qttools5-dev-tools xvfb libcurl4-openssl-dev
           else
-            sudo apt-get install -y cmake qt6-base-dev qt6-tools-dev qt6-tools-dev-tools xvfb
+            sudo apt-get install -y cmake qt6-base-dev qt6-tools-dev qt6-tools-dev-tools xvfb libcurl4-openssl-dev
           fi
       - name: Check Qt catalogs
         run: python3 scripts/check_qt_translations.py

@@ -1,10 +1,14 @@
 #include "main_window.h"
+#include "openrom.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QCoreApplication>
 #include <QIcon>
 #include <QLocale>
 #include <QDesktopServices>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QSettings>
 #include <QUrl>
 
@@ -35,6 +39,41 @@ int main(int argc, char* argv[]) {
   const QString locale = QSettings().value(QStringLiteral("ui/locale"),
                                             fallbackLocale).toString();
   MainWindow window(locale);
+
+  // Strict opt-in: ask once, and only ever start Sentry when the user opted in
+  // and the build carries a DSN.
+  if (openrom_crash_reporting_asked() == 0) {
+    QMessageBox consent(&window);
+    consent.setWindowTitle(
+        QCoreApplication::translate("OpenROM", "Crash Reporting"));
+    consent.setIcon(QMessageBox::Question);
+    consent.setText(
+        QCoreApplication::translate("OpenROM", "Help improve OpenROM?"));
+    consent.setInformativeText(QCoreApplication::translate(
+        "OpenROM",
+        "Send anonymous crash reports? Reports include only the OpenROM "
+        "version, operating system, architecture, and anonymized stack "
+        "traces. File paths, ROM names, usernames, and command-line arguments "
+        "are removed. You can change this later in Settings → Privacy."));
+    QPushButton* noThanks = consent.addButton(
+        QCoreApplication::translate("OpenROM", "No thanks"),
+        QMessageBox::RejectRole);
+    QPushButton* enable = consent.addButton(
+        QCoreApplication::translate("OpenROM", "Enable Crash Reporting"),
+        QMessageBox::AcceptRole);
+    consent.setDefaultButton(noThanks);
+    consent.exec();
+    const bool optedIn = consent.clickedButton() == enable;
+    openrom_set_crash_reporting_enabled(optedIn ? 1 : 0);
+    openrom_set_crash_reporting_asked(1);
+    // The settings page was built before the prompt, so sync its toggle.
+    if (auto* toggle = window.findChild<QCheckBox*>(
+            QStringLiteral("settingsCrashReporting"))) {
+      toggle->setChecked(optedIn);
+    }
+  }
+  openrom_init_crash_reporting();
+
   OpenRomUrlHandler urlHandler(&window);
   QDesktopServices::setUrlHandler(QStringLiteral("openrom"), &urlHandler,
                                   "openUrl");

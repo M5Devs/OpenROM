@@ -146,6 +146,25 @@ SettingsPage::SettingsPage(ThemeEngine* themeEngine, QString initialLocale,
   onlineLayout->addWidget(m_hasheous);
   root->addWidget(online);
 
+  auto* privacyGroup = new QGroupBox(text("Privacy"), this);
+  privacyGroup->setObjectName(QStringLiteral("settingsPrivacyGroup"));
+  auto* privacyLayout = new QVBoxLayout(privacyGroup);
+  m_crashReporting = new QCheckBox(
+      text("Send anonymous crash reports (Sentry)"), privacyGroup);
+  m_crashReporting->setObjectName(QStringLiteral("settingsCrashReporting"));
+  m_crashReporting->setChecked(openrom_crash_reporting_enabled() != 0);
+  m_crashDescription = new QLabel(
+      text("Off by default. Only the OpenROM version, operating system, "
+           "architecture, and anonymized stack traces are sent. File paths, "
+           "ROM names, usernames, and command-line arguments are removed."),
+      privacyGroup);
+  m_crashDescription->setObjectName(
+      QStringLiteral("settingsCrashReportingDescription"));
+  m_crashDescription->setWordWrap(true);
+  privacyLayout->addWidget(m_crashReporting);
+  privacyLayout->addWidget(m_crashDescription);
+  root->addWidget(privacyGroup);
+
   auto* editor = new QGroupBox(text("Theme Editor"), this);
   editor->setObjectName(QStringLiteral("settingsThemeEditorGroup"));
   auto* editorLayout = new QVBoxLayout(editor);
@@ -273,6 +292,15 @@ SettingsPage::SettingsPage(ThemeEngine* themeEngine, QString initialLocale,
           this, [this] { persistOnlinePreferences(); });
   connect(m_raApiKey, &QLineEdit::textChanged,
           this, [this] { persistOnlinePreferences(); });
+  connect(m_crashReporting, &QCheckBox::toggled, this, [this](bool checked) {
+    openrom_set_crash_reporting_enabled(checked ? 1 : 0);
+    openrom_set_crash_reporting_asked(1);
+    if (checked)
+      openrom_init_crash_reporting();
+    else
+      openrom_shutdown_crash_reporting();
+    emit crashReportingChanged(checked);
+  });
   connect(preview, &QPushButton::clicked, this, [this] {
     qApp->setStyleSheet(m_themeEngine->qssFromManifest(themeManifest()));
   });
@@ -331,6 +359,8 @@ void SettingsPage::retranslateUi() {
       ->setTitle(text("Online Features"));
   findChild<QGroupBox*>(QStringLiteral("settingsThemeEditorGroup"))
       ->setTitle(text("Theme Editor"));
+  findChild<QGroupBox*>(QStringLiteral("settingsPrivacyGroup"))
+      ->setTitle(text("Privacy"));
   const auto setFieldLabel = [](QFormLayout* form, QWidget* field,
                                 const QString& value) {
     if (auto* label = qobject_cast<QLabel*>(form->labelForField(field)))
@@ -348,6 +378,11 @@ void SettingsPage::retranslateUi() {
   m_retroAchievements->setText(text("Enable RetroAchievements hash check"));
   m_hasheous->setText(text("Enable Hasheous hash lookup"));
   m_hasheous->setToolTip(text("Identifies games by transmitting the ROM SHA-1 to hasheous.org. Off by default; only your file hash is sent."));
+  m_crashReporting->setText(text("Send anonymous crash reports (Sentry)"));
+  m_crashDescription->setText(
+      text("Off by default. Only the OpenROM version, operating system, "
+           "architecture, and anonymized stack traces are sent. File paths, "
+           "ROM names, usernames, and command-line arguments are removed."));
   setFieldLabel(m_editorForm, m_skinName, text("Theme Name"));
   setFieldLabel(m_editorForm, m_background, text("Background"));
   setFieldLabel(m_editorForm, m_surface, text("Surface"));
