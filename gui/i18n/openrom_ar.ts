@@ -2351,5 +2351,45 @@ File: {file}</source>
       <translation>إغلاق</translation>
       <extracomment>ARB key: close</extracomment>
     </message>
+    <message id="crashReportingTitle">
+      <source>Crash Reporting</source>
+      <translation type="unfinished">Crash Reporting</translation>
+      <extracomment>ARB key: crashReportingTitle</extracomment>
+    </message>
+    <message id="crashReportingPrompt">
+      <source>Help improve OpenROM?</source>
+      <translation type="unfinished">Help improve OpenROM?</translation>
+      <extracomment>ARB key: crashReportingPrompt</extracomment>
+    </message>
+    <message id="crashReportingConsentBody">
+      <source>Send anonymous crash reports? Reports include only the OpenROM version, operating system, architecture, and anonymized stack traces. File paths, ROM names, usernames, and command-line arguments are removed. You can change this later in Settings → Privacy.</source>
+      <translation type="unfinished">Send anonymous crash reports? Reports include only the OpenROM version, operating system, architecture, and anonymized stack traces. File paths, ROM names, usernames, and command-line arguments are removed. You can change this later in Settings → Privacy.</translation>
+      <extracomment>ARB key: crashReportingConsentBody</extracomment>
+    </message>
+    <message id="crashReportingNoThanks">
+      <source>No thanks</source>
+      <translation type="unfinished">No thanks</translation>
+      <extracomment>ARB key: crashReportingNoThanks</extracomment>
+    </message>
+    <message id="crashReportingEnable">
+      <source>Enable Crash Reporting</source>
+      <translation type="unfinished">Enable Crash Reporting</translation>
+      <extracomment>ARB key: crashReportingEnable</extracomment>
+    </message>
+    <message id="settingsPrivacyGroup">
+      <source>Privacy</source>
+      <translation type="unfinished">Privacy</translation>
+      <extracomment>ARB key: settingsPrivacyGroup</extracomment>
+    </message>
+    <message id="settingsCrashReporting">
+      <source>Send anonymous crash reports (Sentry)</source>
+      <translation type="unfinished">Send anonymous crash reports (Sentry)</translation>
+      <extracomment>ARB key: settingsCrashReporting</extracomment>
+    </message>
+    <message id="settingsCrashReportingDescription">
+      <source>Off by default. Only the OpenROM version, operating system, architecture, and anonymized stack traces are sent. File paths, ROM names, usernames, and command-line arguments are removed.</source>
+      <translation type="unfinished">Off by default. Only the OpenROM version, operating system, architecture, and anonymized stack traces are sent. File paths, ROM names, usernames, and command-line arguments are removed.</translation>
+      <extracomment>ARB key: settingsCrashReportingDescription</extracomment>
+    </message>
   </context>
 </TS>
