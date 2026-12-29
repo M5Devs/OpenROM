@@ -240,7 +240,7 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-15
+            runner: macos-15-intel
             qt_version: "6.8.3"
             qt_major: "6"
           - arch: x86_64
@@ -271,7 +271,7 @@ jobs:
           sed -i '' -e 's/^#define OPENROM_CORE_VERSION ".*"/#define OPENROM_CORE_VERSION "'"$RELEASE_VERSION"'"/' core/include/openrom.h
       - name: Build and stage app
         run: |
-          cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=${{ matrix.qt_major }} -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DOPENROM_SENTRY_DSN="$SENTRY_DSN"
+          cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=${{ matrix.qt_major }} -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DOPENROM_SENTRY_DSN="$SENTRY_DSN" -DCMAKE_OSX_ARCHITECTURES="$MATRIX_ARCH"
           cmake --build gui/build --parallel
           cmake --install gui/build --prefix "$PWD/stage"
           APP=stage/OpenROM-GUI.app

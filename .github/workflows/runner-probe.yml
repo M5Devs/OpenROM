@@ -2,10 +2,11 @@ name: Runner probe
 on: push
 permissions: {}
 jobs:
-  qt-universal:
+  macos-arm64-cross:
     runs-on: macos-15-intel
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v7
       - uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
@@ -13,8 +14,21 @@ jobs:
           target: desktop
           arch: clang_64
           cache: true
-      - name: Inspect Qt architectures
+      - name: Fetch macOS arm64 tools
+        run: bash scripts/fetch-binaries.sh --os macos --arch arm64 --dest assets/macos/arm64
+      - name: Cross-build arm64
         run: |
-          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
-          lipo -info "$QT_ROOT_DIR/lib/QtCore.framework/QtCore"
-          lipo -info "$QT_ROOT_DIR/lib/QtWidgets.framework/QtWidgets"
+          cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=6 -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DCMAKE_OSX_ARCHITECTURES=arm64
+          cmake --build gui/build --parallel
+          file gui/build/OpenROM-GUI
+          lipo -info gui/build/OpenROM-GUI
+      - name: Package arm64 app
+        run: |
+          cmake --install gui/build --prefix "$PWD/stage"
+          APP=stage/OpenROM-GUI.app
+          install -Dm755 gui/build/core/openrom "$APP/Contents/MacOS/openrom"
+          cp -L gui/build/core/libopenrom.1.dylib "$APP/Contents/MacOS/libopenrom.1.dylib"
+          macdeployqt "$APP" -always-overwrite
+          file "$APP/Contents/MacOS/OpenROM-GUI" "$APP/Contents/MacOS/openrom"
+          otool -L "$APP/Contents/MacOS/OpenROM-GUI"
+          codesign --deep --force --sign - "$APP"
