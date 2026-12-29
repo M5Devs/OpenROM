@@ -20,8 +20,8 @@ jobs:
         run: |
           cmake -S gui -B gui/build -DCMAKE_BUILD_TYPE=Release -DOPENROM_QT_MAJOR=6 -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DCMAKE_OSX_ARCHITECTURES=arm64
           cmake --build gui/build --parallel
-          file gui/build/OpenROM-GUI
-          lipo -info gui/build/OpenROM-GUI
+          file gui/build/OpenROM-GUI.app/Contents/MacOS/OpenROM-GUI
+          lipo -info gui/build/OpenROM-GUI.app/Contents/MacOS/OpenROM-GUI
       - name: Package arm64 app
         run: |
           cmake --install gui/build --prefix "$PWD/stage"
