@@ -1,0 +1,14 @@
+name: Runner probe
+on: push
+permissions: {}
+jobs:
+  macos-26:
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - run: uname -m
+  macos-14:
+    runs-on: macos-14
+    timeout-minutes: 5
+    steps:
+      - run: uname -m
