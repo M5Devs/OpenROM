@@ -1,18 +1,6 @@
 version: 2
 updates:
 
-
-  # Flutter dependencies (pubspec.yaml)
-  - package-ecosystem: "pub"
-    directory: "/gui"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 3
-    labels:
-      - "dependencies"
-      - "flutter"
-
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
