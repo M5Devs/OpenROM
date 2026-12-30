@@ -69,6 +69,11 @@ void CoreBridge::progressCallback(double percent, void* context) {
   emit bridge->progressChanged(percent);
 }
 
+void CoreBridge::logCallback(const char* line, void* context) {
+  CoreBridge* bridge = static_cast<CoreBridge*>(context);
+  if (bridge && line) emit bridge->logMessage(QString::fromUtf8(line));
+}
+
 bool CoreBridge::convert(const QString& path,
                          const ConversionSettings& settings, QString* error) {
   const QByteArray input = path.toUtf8();
@@ -80,13 +85,13 @@ bool CoreBridge::convert(const QString& path,
   options.delete_source = settings.deleteSource ? 1 : 0;
   options.simd = settings.simd ? 1 : 0;
   OpenRomConversionResult result{};
-  const bool ok = openrom_convert(input.constData(), output.constData(), &options,
-                                  &result, progressCallback, this) != 0;
+  const bool ok = openrom_convert_with_log(
+                      input.constData(), output.constData(), &options, &result,
+                      progressCallback, logCallback, this) != 0;
   if (!ok) {
     if (error) *error = QString::fromUtf8(result.error);
     return false;
   }
   if (error) error->clear();
-  emit logMessage(QStringLiteral("Converted %1").arg(path));
   return true;
 }

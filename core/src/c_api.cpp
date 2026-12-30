@@ -742,10 +742,11 @@ int openrom_organize_folder(const char* frontend, const char* source_folder,
   }
 }
 
-int openrom_convert(const char* input, const char* output_dir,
-                    const OpenRomConversionOptions* options,
-                    OpenRomConversionResult* out, OpenRomProgressCallback cb,
-                    void* user_data) {
+int openrom_convert_with_log(const char* input, const char* output_dir,
+                             const OpenRomConversionOptions* options,
+                             OpenRomConversionResult* out,
+                             OpenRomProgressCallback cb,
+                             OpenRomLogCallback log_cb, void* user_data) {
   openrom::clear_error();
   if (!input || !output_dir || !out) {
     openrom::set_error("input, output_dir and out must not be null");
@@ -767,7 +768,10 @@ int openrom_convert(const char* input, const char* output_dir,
       job.simd = options->simd != 0;
     }
     openrom::Converter converter(
-        nullptr, nullptr,
+        nullptr,
+        [log_cb, user_data](const std::string& line) {
+          if (log_cb) log_cb(line.c_str(), user_data);
+        },
         [cb, user_data](openrom::ConversionJob&, double percent) {
           if (cb) cb(percent, user_data);
         });
@@ -785,6 +789,14 @@ int openrom_convert(const char* input, const char* output_dir,
     copy_buf(out->error, sizeof(out->error), e.what());
     return 0;
   }
+}
+
+int openrom_convert(const char* input, const char* output_dir,
+                    const OpenRomConversionOptions* options,
+                    OpenRomConversionResult* out, OpenRomProgressCallback cb,
+                    void* user_data) {
+  return openrom_convert_with_log(input, output_dir, options, out, cb, nullptr,
+                                  user_data);
 }
 
 int openrom_patch(const char* patch_path, const char* rom_path,

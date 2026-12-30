@@ -46,6 +46,16 @@ std::string make_mock_tool(const testutil::fs::path& dir,
   return script.string();
 }
 
+struct LogCapture {
+  std::vector<std::string> lines;
+};
+
+void capture_log(const char* line, void* user_data) {
+  if (line && user_data) {
+    static_cast<LogCapture*>(user_data)->lines.push_back(line);
+  }
+}
+
 std::vector<uint8_t> make_ips_patch() {
   std::vector<uint8_t> patch = {'P', 'A', 'T', 'C', 'H'};
   patch.push_back(0);
@@ -124,6 +134,29 @@ TEST_CASE("C ABI conversion uses the resolved tool") {
                           &options, &result, nullptr, nullptr));
   CHECK(result.success == 1);
   CHECK(result.original_size == 2048);
+  unset_env("OPENROM_MAXCSO");
+}
+
+TEST_CASE("C ABI conversion streams live logs through the callback") {
+  testutil::TempDir tmp("c_api_convert_log");
+  const auto iso = tmp.path / "game.iso";
+  testutil::write_bytes(iso, std::vector<uint8_t>(2048, 0));
+  const std::string mock = make_mock_tool(tmp.path, "mock_maxcso_log");
+  set_env("OPENROM_MAXCSO", mock);
+
+  OpenRomConversionOptions options{};
+  options.target_format = "CSO";
+  options.compression = "Normal";
+  OpenRomConversionResult result{};
+  LogCapture capture;
+  REQUIRE(openrom_convert_with_log(iso.string().c_str(), tmp.path.string().c_str(),
+                                   &options, &result, nullptr, capture_log,
+                                   &capture));
+  CHECK(result.success == 1);
+  std::string text;
+  for (const auto& line : capture.lines) text += line + "\n";
+  CHECK(text.find("[ROUTE] ISO -> CSO") != std::string::npos);
+  CHECK(text.find("[CMD]") != std::string::npos);
   unset_env("OPENROM_MAXCSO");
 }
 #endif  // _WIN32

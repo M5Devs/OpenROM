@@ -41,4 +41,5 @@ class CoreBridge : public QObject {
 
  private:
   static void progressCallback(double percent, void* context);
+  static void logCallback(const char* line, void* context);
 };

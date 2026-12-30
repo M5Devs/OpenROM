@@ -452,7 +452,7 @@ void MainWindow::buildUi() {
   connect(m_progressThrottle, &QTimer::timeout, this, &MainWindow::flushProgress);
   m_logThrottle = new QTimer(this);
   m_logThrottle->setSingleShot(true);
-  m_logThrottle->setInterval(90);
+  m_logThrottle->setInterval(100);
   connect(m_logThrottle, &QTimer::timeout, this, &MainWindow::flushLogBuffer);
 
   m_converterNav->setChecked(true);

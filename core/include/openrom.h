@@ -281,6 +281,12 @@ OPENROM_CORE_API int openrom_convert(const char* input, const char* output_dir,
                                      const OpenRomConversionOptions* options,
                                      OpenRomConversionResult* out,
                                      OpenRomProgressCallback cb, void* user_data);
+/// Same as openrom_convert, plus live tool output through `log_cb`. The
+/// callback receives one line at a time and may run on the calling thread.
+OPENROM_CORE_API int openrom_convert_with_log(
+    const char* input, const char* output_dir,
+    const OpenRomConversionOptions* options, OpenRomConversionResult* out,
+    OpenRomProgressCallback cb, OpenRomLogCallback log_cb, void* user_data);
 OPENROM_CORE_API int openrom_patch(const char* patch_path, const char* rom_path,
                                    const char* output_path, int ignore_checksum,
                                    OpenRomPatchResult* out);

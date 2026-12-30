@@ -1,3 +1,4 @@
+#include "conversion_worker.h"
 #include "core_bridge.h"
 #include "main_window.h"
 #include "openrom.h"
@@ -48,6 +49,7 @@ class OpenRomQtTests : public QObject {
   void orsSkinArchiveLoads();
   void translationsMatchQtCatalogs();
   void coreBridgeDetectsAndPlansPresets();
+  void conversionWorkerStreamsDetailedLogs();
   void phaseTwoPagesExposeToolsSyncAndPatcherTabs();
   void shellUsesIconSidebarAndFriendlyLabels();
   void themeQuickActionCyclesThemes();
@@ -137,6 +139,62 @@ void OpenRomQtTests::coreBridgeDetectsAndPlansPresets() {
                              &target, &error),
            qPrintable(error));
   QCOMPARE(target, QStringLiteral("CHD"));
+}
+
+void OpenRomQtTests::conversionWorkerStreamsDetailedLogs() {
+#ifdef _WIN32
+  QSKIP("The mock tool is a POSIX shell script.");
+#else
+  QTemporaryDir directory;
+  QVERIFY(directory.isValid());
+  const QString scriptPath = directory.filePath(QStringLiteral("mock_maxcso"));
+  QFile script(scriptPath);
+  QVERIFY(script.open(QIODevice::WriteOnly));
+  script.write(
+      "#!/bin/sh\n"
+      "echo 'mock stdout: encoding image'\n"
+      "echo 'mock stderr: warning line' >&2\n"
+      "out=\"\"\n"
+      "prev=\"\"\n"
+      "for a in \"$@\"; do\n"
+      "  if [ \"$prev\" = \"-o\" ]; then out=\"$a\"; fi\n"
+      "  prev=\"$a\"\n"
+      "done\n"
+      "if [ -n \"$out\" ]; then printf 'mock-cso-data' > \"$out\"; fi\n"
+      "exit 0\n");
+  script.close();
+  QVERIFY(script.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                QFileDevice::ExeOwner | QFileDevice::ReadGroup |
+                                QFileDevice::ExeGroup | QFileDevice::ReadOther |
+                                QFileDevice::ExeOther));
+  qputenv("OPENROM_MAXCSO", scriptPath.toUtf8());
+
+  const QString fixture = QStringLiteral(OPENROM_REPO_ROOT) +
+                          QStringLiteral("/core/tests/fixtures/smoke.iso");
+  ConversionSettings settings;
+  settings.outputDirectory = directory.path();
+  settings.targetFormat = QStringLiteral("CSO");
+  settings.preset = QStringLiteral("manual");
+  ConversionWorker worker({fixture}, settings);
+  QSignalSpy logSpy(&worker, &ConversionWorker::logMessage);
+  QSignalSpy finishedSpy(&worker, &ConversionWorker::finished);
+  worker.run();
+
+  QCOMPARE(finishedSpy.count(), 1);
+  QVERIFY(finishedSpy.first().at(0).toBool());
+  QVERIFY(logSpy.count() > 0);
+  QString text;
+  for (const QList<QVariant>& args : logSpy) text += args.at(0).toString() + QLatin1Char('\n');
+  QVERIFY2(text.contains(QStringLiteral("[ROUTE] ISO -> CSO")), qPrintable(text));
+  QVERIFY2(text.contains(QStringLiteral("[CMD]")), qPrintable(text));
+  QVERIFY2(text.contains(QStringLiteral("mock stdout: encoding image")),
+           qPrintable(text));
+  QVERIFY2(text.contains(QStringLiteral("[stderr] mock stderr: warning line")),
+           qPrintable(text));
+  QVERIFY2(text.contains(QStringLiteral("[OUTPUT]")), qPrintable(text));
+  QVERIFY2(text.contains(QStringLiteral("[SIZE] Input")), qPrintable(text));
+  qunsetenv("OPENROM_MAXCSO");
+#endif
 }
 
 void OpenRomQtTests::phaseTwoPagesExposeToolsSyncAndPatcherTabs() {

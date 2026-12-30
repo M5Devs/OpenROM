@@ -96,6 +96,40 @@ bool contains(const std::vector<std::string>& values, const std::string& value) 
   return false;
 }
 
+std::string joined(const std::vector<std::string>& values) {
+  std::string result;
+  for (const auto& value : values) result += value + "\n";
+  return result;
+}
+
+std::string make_mock_verbose_chdman(const testutil::fs::path& dir) {
+  const auto script = dir / "mock_chdman_log";
+  std::ofstream out(script, std::ios::binary | std::ios::trunc);
+  out << "#!/bin/sh\n"
+         "if [ \"$1\" = \"verify\" ]; then\n"
+         "  echo 'Raw SHA1 verification successful'\n"
+         "  exit 0\n"
+         "fi\n"
+         "echo 'Creating CHD from source'\n"
+         "echo 'warning: sample stderr line' >&2\n"
+         "out=\"\"\n"
+         "prev=\"\"\n"
+         "for a in \"$@\"; do\n"
+         "  if [ \"$prev\" = \"-o\" ]; then out=\"$a\"; fi\n"
+         "  prev=\"$a\"\n"
+         "done\n"
+         "if [ -n \"$out\" ]; then printf 'fake-chd-data' > \"$out\"; fi\n"
+         "exit 0\n";
+  out.close();
+  std::error_code ec;
+  testutil::fs::permissions(script,
+                            testutil::fs::perms::owner_exec |
+                                testutil::fs::perms::group_exec |
+                                testutil::fs::perms::others_exec,
+                            testutil::fs::perm_options::add, ec);
+  return script.string();
+}
+
 }  // namespace
 
 TEST_CASE("CSO pins --block=2048 for every compression level") {
@@ -291,6 +325,76 @@ TEST_CASE("CHD magic routes CD and DVD platforms correctly") {
   unset_env("OPENROM_CHDMAN");
 }
 
+TEST_CASE("conversion logs route, command, output, size and verify status") {
+  testutil::TempDir tmp("converter_detailed_log");
+  const auto iso = tmp.path / "ps2_game.iso";
+  std::vector<uint8_t> data(0x9000, 0);
+  std::memcpy(data.data() + 0x8000, "PLAYSTATION", 11);
+  testutil::write_bytes(iso, data);
+  const std::string mock = make_mock_verbose_chdman(tmp.path);
+  set_env("OPENROM_CHDMAN", mock);
+
+  std::vector<std::string> logs;
+  ConversionJob job;
+  job.filepath = iso.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CHD";
+  job.media = "dvd";
+  job.verify_after = true;
+  Converter converter(nullptr, [&](const std::string& line) {
+    logs.push_back(line);
+  });
+  REQUIRE(converter.convert(job));
+  CHECK(job.status == "Done");
+  CHECK(job.original_size == static_cast<int64_t>(data.size()));
+  CHECK(job.output_size == 13);
+
+  const std::string text = joined(logs);
+  CHECK(text.find("[ROUTE] ISO -> CHD") != std::string::npos);
+  CHECK(text.find("[CMD]") != std::string::npos);
+  CHECK(text.find("mock_chdman_log createdvd") != std::string::npos);
+  CHECK(text.find("Creating CHD from source") != std::string::npos);
+  CHECK(text.find("[stderr] warning: sample stderr line") != std::string::npos);
+  CHECK(text.find("[OUTPUT] " + (tmp.path / "ps2_game.chd").string()) !=
+        std::string::npos);
+  CHECK(text.find("[SIZE] Input 36.0 KB -> Output 13.0 B") != std::string::npos);
+  CHECK(text.find("[VERIFY] Verify passed") != std::string::npos);
+  unset_env("OPENROM_CHDMAN");
+}
+
+TEST_CASE("CUE conversion reports paired BIN size and route") {
+  testutil::TempDir tmp("converter_cue_size");
+  const auto bin = tmp.path / "game.bin";
+  std::vector<uint8_t> data(2352 * 40, 0);
+  std::memcpy(data.data() + 0x1100, "PLAYSTATION", 11);
+  testutil::write_bytes(bin, data);
+  const auto cue = tmp.path / "game.cue";
+  const std::string cue_text =
+      "FILE \"game.bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n";
+  {
+    std::ofstream out(cue, std::ios::binary | std::ios::trunc);
+    out << cue_text;
+  }
+  const std::string mock = make_mock_verbose_chdman(tmp.path);
+  set_env("OPENROM_CHDMAN", mock);
+
+  std::vector<std::string> logs;
+  ConversionJob job;
+  job.filepath = cue.string();
+  job.output_dir = tmp.path.string();
+  job.target_format = "CHD";
+  job.media = "cd";
+  Converter converter(nullptr, [&](const std::string& line) {
+    logs.push_back(line);
+  });
+  REQUIRE(converter.convert(job));
+  CHECK(job.original_size ==
+        static_cast<int64_t>(data.size() + cue_text.size()));
+  CHECK(joined(logs).find("[ROUTE] CUE -> CHD") != std::string::npos);
+  CHECK(joined(logs).find("[SIZE] Input 91.9 KB") != std::string::npos);
+  unset_env("OPENROM_CHDMAN");
+}
+
 TEST_CASE("SIMD selects chdman-simd on x86_64 with fallback") {
   testutil::TempDir tmp("converter_simd");
   const auto iso = tmp.path / "ps1_game.iso";
@@ -383,10 +487,14 @@ TEST_CASE("failed verification preserves the source") {
   job.target_format = "CHD";
   job.media = "dvd";
   job.verify_after = true;
-  Converter converter;
+  std::vector<std::string> logs;
+  Converter converter(nullptr, [&](const std::string& line) {
+    logs.push_back(line);
+  });
   CHECK_FALSE(converter.convert(job));
   CHECK(job.status == "Failed");
   CHECK(testutil::fs::exists(iso));
+  CHECK(joined(logs).find("[VERIFY] Verify failed") != std::string::npos);
   unset_env("OPENROM_CHDMAN");
 }
 

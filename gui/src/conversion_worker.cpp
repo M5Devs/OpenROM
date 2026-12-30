@@ -18,7 +18,7 @@ void ConversionWorker::publishProgress(double percent) {
 
 void ConversionWorker::emitLog(const QString& message) {
   m_logBuffer.append(message);
-  if (m_logBuffer.size() >= 40 || m_logTimer.elapsed() >= 75) flushLogs();
+  if (m_logBuffer.size() >= 120 || m_logTimer.elapsed() >= 100) flushLogs();
 }
 
 void ConversionWorker::flushLogs() {

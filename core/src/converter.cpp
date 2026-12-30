@@ -4,6 +4,7 @@
 #include <cctype>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <map>
 #include <optional>
 #include <regex>
@@ -197,11 +198,18 @@ bool Converter::convert(ConversionJob& job) {
   // --verify / --verify-after / --delete-source all require a successful
   // integrity check. --delete-source implies verification so a source is
   // never removed just because the encoder exited 0.
-  if (ok && (job.verify || job.verify_after || job.delete_source)) {
-    ok = verify_output(job);
-    if (!ok && job.error.empty()) {
-      job.error = "Integrity verification failed; source files preserved.";
-      log(job, "[ERROR] " + job.error);
+  const bool verification_requested =
+      job.verify || job.verify_after || job.delete_source;
+  if (verification_requested) {
+    if (!ok) {
+      log(job, "[VERIFY] Verify failed: conversion did not complete");
+    } else {
+      ok = verify_output(job);
+      log(job, ok ? "[VERIFY] Verify passed" : "[VERIFY] Verify failed");
+      if (!ok && job.error.empty()) {
+        job.error = "Integrity verification failed; source files preserved.";
+        log(job, "[ERROR] " + job.error);
+      }
     }
   }
 
@@ -213,7 +221,27 @@ bool Converter::convert(ConversionJob& job) {
     else log(job, "[WARN] Could not remove all source files: " + job.error);
   }
 
-  if (ok) job.output_size = measure_outputs(job);
+  const int64_t measured_output = measure_outputs(job);
+  if (!job.output_paths.empty()) {
+    for (const auto& output : job.output_paths) {
+      const int64_t output_bytes =
+          static_cast<int64_t>(path_size(from_utf8(output)));
+      log(job, "[OUTPUT] " + output + " (" + human_bytes(output_bytes) + ")");
+    }
+    const int64_t saved_bytes = job.original_size - measured_output;
+    const double saved_percent =
+        job.original_size > 0
+            ? static_cast<double>(saved_bytes) /
+                  static_cast<double>(job.original_size) * 100.0
+            : 0.0;
+    std::ostringstream size_line;
+    size_line << "[SIZE] Input " << human_bytes(job.original_size)
+              << " -> Output " << human_bytes(measured_output) << " | saved "
+              << human_bytes(saved_bytes) << " (" << std::fixed
+              << std::setprecision(1) << saved_percent << "%)";
+    log(job, size_line.str());
+  }
+  if (ok) job.output_size = measured_output;
   job.status = ok ? "Done" : "Failed";
   cleanup(job);
   return ok;
@@ -360,6 +388,16 @@ bool Converter::dispatch(ConversionJob& job) {
 
   const std::string fmt = info.format;
   const std::string tgt = upper_ascii(job.target_format);
+
+  // CUE files are only a few hundred bytes; include the paired BIN so the
+  // input size in the final summary reflects the disc image, not the cue sheet.
+  job.original_size = info.size_bytes;
+  if (fmt == "CUE" && info.paired_bin) {
+    job.original_size +=
+        static_cast<int64_t>(path_size(from_utf8(*info.paired_bin)));
+  }
+  log(job, "[ROUTE] " + fmt + " -> " + tgt + " (platform: " +
+               (info.platform.empty() ? "unknown" : info.platform) + ")");
 
   if (fmt == "ECM") return from_ecm(job, job.filepath, tgt);
 
@@ -619,7 +657,7 @@ bool Converter::run_command(ConversionJob& job,
   }
 
   std::ostringstream preview;
-  preview << "  cmd:";
+  preview << "  [CMD]";
   for (size_t i = 0; i < args.size(); ++i) {
     preview << ' ' << (i == 0 ? basename(tool_path) : args[i]);
   }
@@ -629,11 +667,11 @@ bool Converter::run_command(ConversionJob& job,
   const std::vector<std::string> rest(args.begin() + 1, args.end());
   const ProcessResult result = run_process(
       tool, rest,
-      [&](const std::string& line, bool /*is_stderr*/) {
+      [&](const std::string& line, bool is_stderr) {
         const std::string trimmed = trim_right(line);
         if (trimmed.empty()) return;
         last_line = trimmed;
-        log(job, "  " + trimmed);
+        log(job, std::string("  ") + (is_stderr ? "[stderr] " : "") + trimmed);
         const auto pct = parse_progress_line(trimmed);
         if (pct.has_value()) {
           job.progress = std::clamp(*pct, 0.0, 100.0);
