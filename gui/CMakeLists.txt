@@ -53,6 +53,8 @@ set(OPENROM_QT_SOURCES
   src/settings_page.h
   src/theme_engine.cpp
   src/theme_engine.h
+  src/ui_icons.cpp
+  src/ui_icons.h
   resources/openrom.qrc
 )
 
@@ -145,7 +147,9 @@ add_executable(openrom-qt-tests tests/test_qt.cpp
   src/settings_page.cpp
   src/settings_page.h
   src/core_bridge.cpp src/core_bridge.h
-  src/theme_engine.cpp src/theme_engine.h)
+  src/theme_engine.cpp src/theme_engine.h
+  src/ui_icons.cpp src/ui_icons.h
+  resources/openrom.qrc)
 target_include_directories(openrom-qt-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(openrom-qt-tests PRIVATE
   openrom

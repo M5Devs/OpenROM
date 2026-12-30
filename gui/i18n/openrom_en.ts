@@ -2391,5 +2391,60 @@ File: {file}</translation>
       <translation>Off by default. Only the OpenROM version, operating system, architecture, and anonymized stack traces are sent. File paths, ROM names, usernames, and command-line arguments are removed.</translation>
       <extracomment>ARB key: settingsCrashReportingDescription</extracomment>
     </message>
+    <message id="converterTitle">
+      <source>Converter</source>
+      <translation>Converter</translation>
+      <extracomment>ARB key: converterTitle</extracomment>
+    </message>
+    <message id="presetLabel">
+      <source>Preset</source>
+      <translation>Preset</translation>
+      <extracomment>ARB key: presetLabel</extracomment>
+    </message>
+    <message id="targetFormatLabel">
+      <source>Target format</source>
+      <translation>Target format</translation>
+      <extracomment>ARB key: targetFormatLabel</extracomment>
+    </message>
+    <message id="browseRoms">
+      <source>Browse ROMs…</source>
+      <translation>Browse ROMs…</translation>
+      <extracomment>ARB key: browseRoms</extracomment>
+    </message>
+    <message id="browseFolder">
+      <source>Browse folder…</source>
+      <translation>Browse folder…</translation>
+      <extracomment>ARB key: browseFolder</extracomment>
+    </message>
+    <message id="clearList">
+      <source>Clear list</source>
+      <translation>Clear list</translation>
+      <extracomment>ARB key: clearList</extracomment>
+    </message>
+    <message id="outputFolder">
+      <source>Output folder</source>
+      <translation>Output folder</translation>
+      <extracomment>ARB key: outputFolder</extracomment>
+    </message>
+    <message id="showTerminalLog">
+      <source>Show terminal log</source>
+      <translation>Show terminal log</translation>
+      <extracomment>ARB key: showTerminalLog</extracomment>
+    </message>
+    <message id="themeTooltip">
+      <source>Theme</source>
+      <translation>Theme</translation>
+      <extracomment>ARB key: themeTooltip</extracomment>
+    </message>
+    <message id="enableWallpaper">
+      <source>Enable wallpaper</source>
+      <translation>Enable wallpaper</translation>
+      <extracomment>ARB key: enableWallpaper</extracomment>
+    </message>
+    <message id="wallpaperLowEndTooltip">
+      <source>Disabled by default for low-end PCs.</source>
+      <translation>Disabled by default for low-end PCs.</translation>
+      <extracomment>ARB key: wallpaperLowEndTooltip</extracomment>
+    </message>
   </context>
 </TS>

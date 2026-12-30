@@ -7,20 +7,39 @@
 #include <QFontDatabase>
 #include <QJsonDocument>
 #include <QJsonValue>
-#include <QUrl>
+#include <QPair>
 #include <QRegularExpression>
 #include <QTemporaryDir>
+#include <QUrl>
+#include <QVector>
 
 #include "openrom.h"
 
 #include <stdexcept>
 
 namespace {
-QString color(const QJsonObject& colors, const QString& key,
-              const QString& fallback) {
-  const QString value = colors.value(key).toString();
-  static const QRegularExpression valid(QStringLiteral("^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"));
-  return valid.match(value).hasMatch() ? value : fallback;
+QColor mix(const QColor& first, const QColor& second, qreal amount) {
+  const qreal keep = 1.0 - amount;
+  return QColor::fromRgbF(first.redF() * keep + second.redF() * amount,
+                          first.greenF() * keep + second.greenF() * amount,
+                          first.blueF() * keep + second.blueF() * amount,
+                          first.alphaF() * keep + second.alphaF() * amount);
+}
+
+QString rgba(const QColor& value, int alphaPercent) {
+  return QStringLiteral("rgba(%1,%2,%3,%4%)")
+      .arg(value.red())
+      .arg(value.green())
+      .arg(value.blue())
+      .arg(alphaPercent);
+}
+
+QColor jsonColor(const QJsonObject& object, const QString& key,
+                 const QColor& fallback) {
+  const QString value = object.value(key).toString();
+  if (value.isEmpty()) return fallback;
+  const QColor parsed(value);
+  return parsed.isValid() ? parsed : fallback;
 }
 
 QString esc(QString value) {
@@ -28,9 +47,24 @@ QString esc(QString value) {
   value.replace('\'', QStringLiteral("\\'"));
   return value;
 }
+}  // namespace
+
+ThemeEngine::ThemeEngine() {
+  m_lastColors.background = QColor(QStringLiteral("#11131a"));
+  m_lastColors.surface = QColor(QStringLiteral("#202430"));
+  m_lastColors.sidebar = QColor(QStringLiteral("#191c26"));
+  m_lastColors.card = QColor(QStringLiteral("#202430"));
+  m_lastColors.border = QColor(QStringLiteral("#343947"));
+  m_lastColors.accent = QColor(QStringLiteral("#7c5cff"));
+  m_lastColors.accentSecondary = QColor(QStringLiteral("#967dff"));
+  m_lastColors.text = QColor(QStringLiteral("#f0f2f8"));
+  m_lastColors.textMuted = QColor(QStringLiteral("#a0a5b5"));
+  m_lastColors.terminalBg = QColor(QStringLiteral("#0a0c11"));
+  m_lastColors.terminalText = QColor(QStringLiteral("#a9f5bd"));
+  m_lastColors.radius = 12;
+  m_lastColors.font = QStringLiteral("Segoe UI");
 }
 
-ThemeEngine::ThemeEngine() = default;
 ThemeEngine::~ThemeEngine() = default;
 
 QString ThemeEngine::qssFromManifest(const QJsonObject& manifest,
@@ -39,41 +73,317 @@ QString ThemeEngine::qssFromManifest(const QJsonObject& manifest,
   const QJsonObject colors = manifest.value("colors").toObject();
   const QJsonObject ui = manifest.value("ui").toObject();
   const QJsonObject legacy = manifest.value("openrom").toObject();
+
+  const QColor background = jsonColor(colors, QStringLiteral("background"),
+                                      QColor(QStringLiteral("#11131a")));
+  const bool lightSurface = background.lightnessF() > 0.55;
+  const QColor text = jsonColor(
+      colors, QStringLiteral("text"),
+      QColor(lightSurface ? QStringLiteral("#1b1f27") : QStringLiteral("#f0f2f8")));
+  const QColor surface = jsonColor(
+      colors, QStringLiteral("surface"),
+      mix(background, lightSurface ? QColor(QStringLiteral("#000000"))
+                                   : QColor(QStringLiteral("#ffffff")),
+          0.08));
+  const QColor card = jsonColor(colors, QStringLiteral("card"), surface);
+  const QColor border = jsonColor(
+      colors, QStringLiteral("border"),
+      mix(surface, text, lightSurface ? 0.12 : 0.16));
+  const QColor accent = jsonColor(colors, QStringLiteral("accent"),
+                                  QColor(QStringLiteral("#7c5cff")));
+  const QColor accentSecondary = jsonColor(
+      colors, QStringLiteral("accentSecondary"), mix(accent, text, 0.18));
+  const QColor textMuted = jsonColor(
+      colors, QStringLiteral("textMuted"), mix(text, background, 0.48));
+  const QColor sidebar = jsonColor(
+      legacy, QStringLiteral("sidebarBg"), mix(background, card, 0.4));
+  const QColor terminalBg = jsonColor(
+      legacy, QStringLiteral("terminalBg"),
+      mix(background, QColor(QStringLiteral("#000000")), 0.82));
+  const QColor terminalText = jsonColor(
+      legacy, QStringLiteral("terminalText"), QColor(QStringLiteral("#a9f5bd")));
+
   const qreal radius = qBound(0.0,
-      ui.value("borderRadius").toDouble(manifest.value("borderRadius").toDouble(12.0)),
+      ui.value(QStringLiteral("borderRadius"))
+          .toDouble(manifest.value(QStringLiteral("borderRadius")).toDouble(12.0)),
       24.0);
-  QString font = legacy.value("fontFamily").toString(QStringLiteral("Segoe UI"));
+  QString font = legacy.value(QStringLiteral("fontFamily"))
+                     .toString(QStringLiteral("Segoe UI"));
   static const QRegularExpression validFont(
       QStringLiteral("^[\\p{L}\\p{N} _.-]{1,80}$"));
   if (!validFont.match(font).hasMatch()) font = QStringLiteral("Segoe UI");
-  QString result = QStringLiteral(
-      "QWidget { background-color: %1; color: %2; font-family: \"%3\"; }"
-      "QMainWindow, QDialog { background-color: %1; }"
-      "QFrame#sidebar { background-color: %4; }"
-      "QFrame#card, QGroupBox { background-color: %5; border: 1px solid %6;"
-      " border-radius: %7px; }"
-      "QPushButton { background-color: %8; color: %2; border: 0;"
-      " border-radius: %7px; padding: 8px 14px; }"
-      "QPushButton:hover { background-color: %9; }"
-      "QLineEdit, QComboBox, QListWidget { background-color: %5;"
-      " border: 1px solid %6; border-radius: %7px; padding: 6px; }"
-      "QProgressBar { background-color: %5; border: 0; border-radius: 4px; }"
-      "QProgressBar::chunk { background-color: %8; border-radius: 4px; }"
-      "QPlainTextEdit { background-color: %10; color: %11; border: 0;"
-      " font-family: monospace; }"
-      "QLabel#pluginTrustWarning { color: #ffd166; background-color: #3a2b12;"
-      " border: 1px solid #8a641c; border-radius: 6px; padding: 8px; }");
-  const QString values[] = {
-      color(colors, "background", "#11131a"),
-      color(colors, "text", "#f0f2f8"), font,
-      color(legacy, "sidebarBg", "#191c26"),
-      color(colors, "card", color(colors, "surface", "#202430")),
-      color(colors, "border", "#343947"),
-      QString::number(radius), color(colors, "accent", "#7c5cff"),
-      color(colors, "accentSecondary", "#967dff"),
-      color(legacy, "terminalBg", "#0a0c11"),
-      color(legacy, "terminalText", "#a9f5bd")};
-  for (const QString& value : values) result = result.arg(value);
+
+  const QColor hover = mix(card, text, 0.07);
+  const QColor pressed = mix(card, background, 0.32);
+  const QColor borderStrong = mix(border, text, 0.2);
+  const QColor disabled = mix(text, background, 0.58);
+  const QColor inputBg = mix(card, background, 0.24);
+  const QColor onAccent = accent.lightnessF() > 0.62
+                              ? QColor(QStringLiteral("#101216"))
+                              : QColor(QStringLiteral("#ffffff"));
+  const QColor accentPressed = mix(accent, background, 0.2);
+  const QString chevron = text.lightnessF() > 0.55
+                              ? QStringLiteral("url(:/icons/chevron-dark.png)")
+                              : QStringLiteral("url(:/icons/chevron-light.png)");
+
+  m_lastColors.background = background;
+  m_lastColors.surface = surface;
+  m_lastColors.sidebar = sidebar;
+  m_lastColors.card = card;
+  m_lastColors.border = border;
+  m_lastColors.accent = accent;
+  m_lastColors.accentSecondary = accentSecondary;
+  m_lastColors.text = text;
+  m_lastColors.textMuted = textMuted;
+  m_lastColors.terminalBg = terminalBg;
+  m_lastColors.terminalText = terminalText;
+  m_lastColors.radius = static_cast<int>(radius);
+  m_lastColors.font = font;
+
+  QString result = QString::fromUtf8(R"QSS(
+QWidget {
+  background-color: @bg@;
+  color: @text@;
+  font-family: "@font@";
+  font-size: 10pt;
+}
+QMainWindow, QDialog { background-color: @bg@; }
+QLabel { background: transparent; }
+QFrame#sidebar {
+  background-color: @sidebar@;
+  border-right: 1px solid @border@;
+}
+QFrame#header {
+  background-color: @bg@;
+  border-bottom: 1px solid @border@;
+}
+QLabel#brandTitle {
+  font-size: 18pt;
+  font-weight: 700;
+  color: @text@;
+}
+QLabel#brandSubtitle {
+  color: @muted@;
+  font-size: 8.5pt;
+}
+QLabel#pageTitle {
+  font-size: 20pt;
+  font-weight: 700;
+}
+QLabel#sectionTitle {
+  font-size: 10pt;
+  font-weight: 600;
+}
+QLabel#mutedLabel, QLabel#dropSubHint { color: @muted@; }
+QFrame#card, QGroupBox {
+  background-color: @card@;
+  border: 1px solid @border@;
+  border-radius: @radius@px;
+}
+QFrame#card QLabel { background: transparent; }
+QGroupBox {
+  margin-top: 12px;
+  padding: 12px;
+}
+QGroupBox::title {
+  subcontrol-origin: margin;
+  subcontrol-position: top left;
+  left: 12px;
+  padding: 0 4px;
+  color: @muted@;
+}
+QPushButton {
+  background-color: @card@;
+  color: @text@;
+  border: 1px solid @border@;
+  border-radius: @radius@px;
+  padding: 7px 14px;
+}
+QPushButton:hover {
+  background-color: @hover@;
+  border-color: @borderStrong@;
+}
+QPushButton:pressed { background-color: @pressed@; }
+QPushButton:disabled {
+  color: @disabled@;
+  background-color: @card@;
+  border-color: @border@;
+}
+QPushButton#navButton {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+}
+QPushButton#navButton:hover { background-color: @navHover@; }
+QPushButton#navButton:checked {
+  background-color: @accentSoft@;
+  border-left: 3px solid @accent@;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+QPushButton#primaryButton {
+  background-color: @accent@;
+  color: @onAccent@;
+  border: 0;
+  font-weight: 700;
+  padding: 9px 20px;
+}
+QPushButton#primaryButton:hover { background-color: @accentSecondary@; }
+QPushButton#primaryButton:pressed { background-color: @accentPressed@; }
+QPushButton#secondaryButton {
+  background: transparent;
+  border: 1px solid @accent@;
+  color: @accent@;
+}
+QPushButton#secondaryButton:hover { background-color: @accentSoft@; }
+QPushButton#ghostButton {
+  background: transparent;
+  border: 1px solid transparent;
+  color: @muted@;
+  padding: 6px 10px;
+}
+QPushButton#ghostButton:hover {
+  color: @text@;
+  background-color: @hover@;
+  border-color: @border@;
+}
+QPushButton#dropZone {
+  background-color: @card@;
+  border: 1px dashed @borderStrong@;
+  border-radius: @radius@px;
+  padding: 20px;
+  text-align: center;
+}
+QPushButton#dropZone:hover {
+  border-color: @accent@;
+  background-color: @hover@;
+}
+QLineEdit, QComboBox, QListWidget, QPlainTextEdit {
+  background-color: @inputBg@;
+  border: 1px solid @border@;
+  border-radius: @radius@px;
+  padding: 6px 8px;
+  selection-background-color: @accent@;
+  selection-color: @onAccent@;
+}
+QLineEdit:focus, QComboBox:focus, QListWidget:focus, QPlainTextEdit:focus {
+  border-color: @accent@;
+}
+QComboBox { padding-right: 24px; }
+QComboBox::drop-down {
+  subcontrol-origin: padding;
+  subcontrol-position: top right;
+  width: 22px;
+  border: 0;
+  background: transparent;
+}
+QComboBox::down-arrow {
+  image: @chevron@;
+  width: 10px;
+  height: 6px;
+}
+QComboBox QAbstractItemView {
+  background-color: @card@;
+  border: 1px solid @border@;
+  border-radius: 6px;
+  padding: 4px;
+  selection-background-color: @accentSoft@;
+  selection-color: @text@;
+  outline: 0;
+}
+QCheckBox { background: transparent; spacing: 8px; }
+QCheckBox::indicator {
+  width: 16px;
+  height: 16px;
+  border: 1px solid @borderStrong@;
+  border-radius: 4px;
+  background-color: @inputBg@;
+}
+QCheckBox::indicator:hover { border-color: @accent@; }
+QCheckBox::indicator:checked {
+  background-color: @accent@;
+  border-color: @accent@;
+  image: url(:/icons/check-white.png);
+}
+QListWidget#romList { padding: 6px; }
+QListWidget#romList::item {
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+QListWidget#romList::item:hover { background-color: @hover@; }
+QListWidget#romList::item:selected {
+  background-color: @accentSoft@;
+  color: @text@;
+}
+QProgressBar {
+  background-color: @inputBg@;
+  border: 0;
+  border-radius: 4px;
+  min-height: 8px;
+  max-height: 8px;
+  color: transparent;
+}
+QProgressBar::chunk { background-color: @accent@; border-radius: 4px; }
+QPlainTextEdit#conversionLog {
+  background-color: @terminalBg@;
+  color: @terminalText@;
+  border: 1px solid @border@;
+  font-family: monospace;
+}
+QScrollBar:vertical {
+  background: transparent;
+  width: 10px;
+  margin: 2px;
+}
+QScrollBar::handle:vertical {
+  background-color: @borderStrong@;
+  border-radius: 4px;
+  min-height: 24px;
+}
+QScrollBar::handle:vertical:hover { background-color: @muted@; }
+QToolTip {
+  background-color: @card@;
+  color: @text@;
+  border: 1px solid @border@;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+QStatusBar {
+  background-color: @sidebar@;
+  color: @muted@;
+  border-top: 1px solid @border@;
+}
+QMenuBar, QMenu { background-color: @card@; color: @text@; }
+QMenu::item:selected { background-color: @accentSoft@; }
+)QSS");
+
+  const QVector<QPair<QString, QString>> replacements = {
+      {QStringLiteral("@bg@"), background.name()},
+      {QStringLiteral("@text@"), text.name()},
+      {QStringLiteral("@font@"), esc(font)},
+      {QStringLiteral("@sidebar@"), sidebar.name()},
+      {QStringLiteral("@border@"), border.name()},
+      {QStringLiteral("@muted@"), textMuted.name()},
+      {QStringLiteral("@card@"), card.name()},
+      {QStringLiteral("@radius@"), QString::number(radius, 'f', 0)},
+      {QStringLiteral("@hover@"), hover.name()},
+      {QStringLiteral("@pressed@"), pressed.name()},
+      {QStringLiteral("@borderStrong@"), borderStrong.name()},
+      {QStringLiteral("@disabled@"), disabled.name()},
+      {QStringLiteral("@accent@"), accent.name()},
+      {QStringLiteral("@accentSecondary@"), accentSecondary.name()},
+      {QStringLiteral("@accentPressed@"), accentPressed.name()},
+      {QStringLiteral("@accentSoft@"), rgba(accent, 16)},
+      {QStringLiteral("@navHover@"), rgba(text, 7)},
+      {QStringLiteral("@onAccent@"), onAccent.name()},
+      {QStringLiteral("@inputBg@"), inputBg.name()},
+      {QStringLiteral("@terminalBg@"), terminalBg.name()},
+      {QStringLiteral("@terminalText@"), terminalText.name()},
+      {QStringLiteral("@chevron@"), chevron}};
+  for (const auto& replacement : replacements)
+    result.replace(replacement.first, replacement.second);
+
   if (enableWallpaper && !wallpaperPath.isEmpty() &&
       QFileInfo(wallpaperPath).isFile() &&
       QFileInfo(wallpaperPath).suffix().compare("gif", Qt::CaseInsensitive) != 0) {
@@ -91,22 +401,25 @@ QString ThemeEngine::builtInQss(const QString& preset) const {
   if (preset.compare("cyberpunk", Qt::CaseInsensitive) == 0) {
     colors = {{"background", "#100b18"}, {"surface", "#20142c"},
               {"accent", "#ff2ea6"}, {"accentSecondary", "#00e5ff"},
-              {"text", "#f8eaff"}, {"border", "#59305b"}};
+              {"text", "#f8eaff"}, {"textMuted", "#b69ac9"},
+              {"border", "#59305b"}};
     extra = {{"sidebarBg", "#170f20"}, {"terminalBg", "#090711"},
              {"terminalText", "#00e5ff"}, {"fontFamily", "Consolas"}};
   } else if (preset.compare("terminal", Qt::CaseInsensitive) == 0) {
     colors = {{"background", "#080b08"}, {"surface", "#111711"},
-              {"accent", "#41d66f"}, {"text", "#d4f5d8"},
-              {"textMuted", "#90a993"}, {"border", "#263a29"}};
+              {"accent", "#41d66f"}, {"accentSecondary", "#7df29b"},
+              {"text", "#d4f5d8"}, {"textMuted", "#90a993"},
+              {"border", "#263a29"}};
     extra = {{"sidebarBg", "#0b100c"}, {"terminalBg", "#050705"},
              {"terminalText", "#68f08c"}, {"fontFamily", "Consolas"}};
   } else if (preset.compare("minimal", Qt::CaseInsensitive) == 0) {
-    colors = {{"background", "#17191d"}, {"surface", "#22252a"},
-              {"accent", "#78a9ff"}, {"text", "#f0f1f3"},
-              {"textMuted", "#a4a8b0"}, {"border", "#30343b"}};
-    extra = {{"sidebarBg", "#1c1f24"}, {"terminalBg", "#101216"},
+    colors = {{"background", "#f4f6fb"}, {"surface", "#ffffff"},
+              {"accent", "#3b6cf6"}, {"accentSecondary", "#5b86ff"},
+              {"text", "#1b1f27"}, {"textMuted", "#687085"},
+              {"border", "#d9deea"}};
+    extra = {{"sidebarBg", "#eef1f8"}, {"terminalBg", "#101216"},
              {"terminalText", "#b7d2ff"}, {"fontFamily", "Arial"}};
-    radius = QStringLiteral("6");
+    radius = QStringLiteral("8");
   } else {
     colors = {{"background", "#11131a"}, {"surface", "#202430"},
               {"accent", "#7c5cff"}, {"accentSecondary", "#967dff"},

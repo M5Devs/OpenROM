@@ -7,6 +7,7 @@
 #include "theme_engine.h"
 
 #include <QApplication>
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
@@ -15,6 +16,7 @@
 #include <QDropEvent>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFont>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -22,6 +24,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
+#include <QPixmap>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QProgressBar>
@@ -29,7 +32,9 @@
 #include <QLineEdit>
 #include <QStackedWidget>
 #include <QSignalBlocker>
+#include <QSizePolicy>
 #include <QStatusBar>
+#include <QStyle>
 #include <QThread>
 #include <QTimer>
 #include <QTextEdit>
@@ -71,7 +76,8 @@ MainWindow::MainWindow(QString initialLocale, QWidget* parent)
   m_currentSkinPath = settings.value(QStringLiteral("ui/skinPath")).toString();
   setWindowTitle(QStringLiteral("OpenROM"));
   setWindowIcon(QIcon(QStringLiteral(":/openrom.png")));
-  resize(1120, 740);
+  resize(1180, 760);
+  setMinimumSize(980, 640);
   setAcceptDrops(true);
   setLocale(initialLocale);
   buildUi();
@@ -104,34 +110,60 @@ void MainWindow::buildUi() {
   shell->setContentsMargins(0, 0, 0, 0);
   shell->setSpacing(0);
 
-  auto* sidebar = new QFrame(root);
-  sidebar->setObjectName(QStringLiteral("sidebar"));
-  sidebar->setFixedWidth(220);
-  auto* side = new QVBoxLayout(sidebar);
-  side->setContentsMargins(18, 24, 18, 18);
-  auto* brand = new QLabel(QStringLiteral("OPENROM"), sidebar);
-  QFont brandFont = brand->font();
-  brandFont.setBold(true);
-  brandFont.setPointSize(16);
-  brand->setFont(brandFont);
-  side->addWidget(brand);
-  m_converterNav = new QPushButton(sidebar);
-  m_converterNav->setMinimumHeight(42);
-  side->addWidget(m_converterNav);
-  m_toolsNav = new QPushButton(sidebar);
-  m_syncNav = new QPushButton(sidebar);
-  m_patcherNav = new QPushButton(sidebar);
-  m_pluginsNav = new QPushButton(sidebar);
-  m_settingsNav = new QPushButton(sidebar);
-  side->addWidget(m_toolsNav);
-  side->addWidget(m_syncNav);
-  side->addWidget(m_patcherNav);
-  side->addWidget(m_pluginsNav);
-  side->addWidget(m_settingsNav);
+  m_sidebar = new QFrame(root);
+  m_sidebar->setObjectName(QStringLiteral("sidebar"));
+  m_sidebar->setFixedWidth(64);
+  auto* side = new QVBoxLayout(m_sidebar);
+  side->setContentsMargins(8, 12, 8, 12);
+  side->setSpacing(6);
+
+  m_sidebarBrand = new QLabel(m_sidebar);
+  m_sidebarBrand->setObjectName(QStringLiteral("brandMark"));
+  m_sidebarBrand->setFixedSize(40, 40);
+  m_sidebarBrand->setAlignment(Qt::AlignCenter);
+  side->addWidget(m_sidebarBrand, 0, Qt::AlignHCenter);
+  side->addSpacing(6);
+
+  m_navGroup = new QButtonGroup(this);
+  m_navGroup->setExclusive(true);
+  const auto addNav = [&](NavIcon kind, QPushButton*& button) {
+    button = new QPushButton(m_sidebar);
+    button->setObjectName(QStringLiteral("navButton"));
+    button->setCheckable(true);
+    button->setFixedSize(44, 44);
+    button->setIconSize(QSize(20, 20));
+    button->setCursor(Qt::PointingHandCursor);
+    button->setFocusPolicy(Qt::NoFocus);
+    m_navGroup->addButton(button, m_navButtons.size());
+    m_navButtons.append(button);
+    m_navIcons.append(kind);
+    side->addWidget(button, 0, Qt::AlignHCenter);
+  };
+  addNav(NavIcon::Converter, m_converterNav);
+  addNav(NavIcon::Tools, m_toolsNav);
+  addNav(NavIcon::Sync, m_syncNav);
+  addNav(NavIcon::Patcher, m_patcherNav);
+  addNav(NavIcon::Plugins, m_pluginsNav);
+  addNav(NavIcon::Settings, m_settingsNav);
   side->addStretch(1);
-  m_languageLabel = new QLabel(sidebar);
-  side->addWidget(m_languageLabel);
-  m_localeSelector = new QComboBox(sidebar);
+
+  m_themeQuickButton = new QPushButton(m_sidebar);
+  m_themeQuickButton->setObjectName(QStringLiteral("navButton"));
+  m_themeQuickButton->setFixedSize(44, 44);
+  m_themeQuickButton->setIconSize(QSize(20, 20));
+  m_themeQuickButton->setCursor(Qt::PointingHandCursor);
+  m_themeQuickButton->setFocusPolicy(Qt::NoFocus);
+  side->addWidget(m_themeQuickButton, 0, Qt::AlignHCenter);
+  m_aboutButton = new QPushButton(m_sidebar);
+  m_aboutButton->setObjectName(QStringLiteral("navButton"));
+  m_aboutButton->setFixedSize(44, 44);
+  m_aboutButton->setIconSize(QSize(20, 20));
+  m_aboutButton->setCursor(Qt::PointingHandCursor);
+  m_aboutButton->setFocusPolicy(Qt::NoFocus);
+  side->addWidget(m_aboutButton, 0, Qt::AlignHCenter);
+
+  const QSettings settings;
+  m_localeSelector = new QComboBox(m_sidebar);
   m_localeSelector->setObjectName(QStringLiteral("mainLocaleSelector"));
   const QList<QPair<QString, QString>> locales = {
       {"English", "en"}, {"العربية", "ar"}, {"Deutsch", "de"},
@@ -140,61 +172,52 @@ void MainWindow::buildUi() {
       {"Türkçe", "tr"}, {"简体中文", "zh"}, {"繁體中文", "zh_TW"}};
   for (const auto& locale : locales)
     m_localeSelector->addItem(locale.first, locale.second);
-  side->addWidget(m_localeSelector);
-  m_themeLabel = new QLabel(sidebar);
-  side->addWidget(m_themeLabel);
-  m_themeSelector = new QComboBox(sidebar);
+  m_localeSelector->hide();
+  m_themeSelector = new QComboBox(m_sidebar);
   m_themeSelector->addItems({"Gaming", "Cyberpunk", "Terminal", "Minimal"});
-  const QSettings settings;
   m_themeSelector->setCurrentText(settings.value(QStringLiteral("ui/theme"),
                                                   QStringLiteral("Gaming")).toString());
-  side->addWidget(m_themeSelector);
-  m_importThemeButton = new QPushButton(sidebar);
-  side->addWidget(m_importThemeButton);
-  m_wallpaperToggle = new QCheckBox(text("Enable wallpaper"), sidebar);
+  m_themeSelector->hide();
+  m_importThemeButton = new QPushButton(m_sidebar);
+  m_importThemeButton->hide();
+  m_wallpaperToggle = new QCheckBox(text("Enable wallpaper"), m_sidebar);
   m_wallpaperToggle->setToolTip(text("Disabled by default for low-end PCs."));
-  m_wallpaperToggle->setChecked(settings.value(QStringLiteral("ui/wallpaperEnabled"), false).toBool());
-  side->addWidget(m_wallpaperToggle);
-  shell->addWidget(sidebar);
+  m_wallpaperToggle->setChecked(
+      settings.value(QStringLiteral("ui/wallpaperEnabled"), false).toBool());
+  m_wallpaperToggle->hide();
 
   auto* content = new QFrame(root);
   content->setObjectName(QStringLiteral("content"));
   auto* contentLayout = new QVBoxLayout(content);
   contentLayout->setContentsMargins(0, 0, 0, 0);
-  m_pages = new QStackedWidget(content);
-  m_pages->setObjectName(QStringLiteral("mainPages"));
-  contentLayout->addWidget(m_pages);
-  auto* converterPage = new QWidget(m_pages);
-  auto* layout = new QVBoxLayout(converterPage);
-  layout->setContentsMargins(34, 28, 34, 26);
-  layout->setSpacing(14);
-  m_title = new QLabel(converterPage);
-  QFont titleFont = m_title->font();
-  titleFont.setBold(true);
-  titleFont.setPointSize(22);
-  m_title->setFont(titleFont);
-  layout->addWidget(m_title);
-  m_dropHint = new QLabel(converterPage);
-  m_dropHint->setMinimumHeight(68);
-  m_dropHint->setAlignment(Qt::AlignCenter);
-  m_dropHint->setStyleSheet(QStringLiteral("border: 1px dashed #555d70;"));
-  layout->addWidget(m_dropHint);
+  contentLayout->setSpacing(0);
 
-  auto* browseRow = new QHBoxLayout;
-  m_browseButton = new QPushButton(converterPage);
-  m_folderButton = new QPushButton(converterPage);
-  m_clearButton = new QPushButton(converterPage);
-  browseRow->addWidget(m_browseButton);
-  browseRow->addWidget(m_folderButton);
-  browseRow->addStretch(1);
-  browseRow->addWidget(m_clearButton);
-  layout->addLayout(browseRow);
-  m_fileList = new QListWidget(converterPage);
-  m_fileList->setMinimumHeight(110);
-  layout->addWidget(m_fileList, 1);
+  m_header = new QFrame(content);
+  m_header->setObjectName(QStringLiteral("header"));
+  m_header->setFixedHeight(74);
+  auto* header = new QHBoxLayout(m_header);
+  header->setContentsMargins(22, 10, 22, 10);
+  header->setSpacing(10);
+  m_headerBrand = new QLabel(m_header);
+  m_headerBrand->setFixedSize(32, 32);
+  m_headerBrand->setAlignment(Qt::AlignCenter);
+  header->addWidget(m_headerBrand);
+  auto* brandText = new QVBoxLayout;
+  brandText->setSpacing(0);
+  m_brandTitle = new QLabel(m_header);
+  m_brandTitle->setObjectName(QStringLiteral("brandTitle"));
+  m_brandSubtitle = new QLabel(m_header);
+  m_brandSubtitle->setObjectName(QStringLiteral("brandSubtitle"));
+  brandText->addWidget(m_brandTitle);
+  brandText->addWidget(m_brandSubtitle);
+  header->addLayout(brandText);
+  header->addStretch(1);
 
-  auto* options = new QHBoxLayout;
-  m_presetSelector = new QComboBox(converterPage);
+  m_presetLabel = new QLabel(m_header);
+  m_presetLabel->setObjectName(QStringLiteral("mutedLabel"));
+  m_presetSelector = new QComboBox(m_header);
+  m_presetSelector->setObjectName(QStringLiteral("presetSelector"));
+  m_presetSelector->setMinimumWidth(132);
   m_presetSelector->addItem(text("Manual"), "manual");
   m_presetSelector->addItem("PCSX2", "pcsx2");
   m_presetSelector->addItem("DuckStation", "duckstation");
@@ -203,21 +226,104 @@ void MainWindow::buildUi() {
   m_presetSelector->addItem("EmuDeck", "emudeck");
   m_presetSelector->addItem("RetroDECK", "retrodeck");
   m_presetSelector->addItem("Batocera", "batocera");
-  m_formatSelector = new QComboBox(converterPage);
+  header->addWidget(m_presetLabel);
+  header->addWidget(m_presetSelector);
+  m_formatLabel = new QLabel(m_header);
+  m_formatLabel->setObjectName(QStringLiteral("mutedLabel"));
+  m_formatSelector = new QComboBox(m_header);
+  m_formatSelector->setObjectName(QStringLiteral("formatSelector"));
+  m_formatSelector->setMinimumWidth(104);
   m_formatSelector->addItems({"CHD", "CSO", "ZSO", "RVZ", "ISO", "CISO",
                               "WBFS", "GCZ", "NKit.ISO"});
-  m_presetLabel = new QLabel(converterPage);
-  options->addWidget(m_presetLabel);
-  options->addWidget(m_presetSelector, 1);
-  m_formatLabel = new QLabel(converterPage);
-  options->addWidget(m_formatLabel);
-  options->addWidget(m_formatSelector, 1);
-  layout->addLayout(options);
+  header->addWidget(m_formatLabel);
+  header->addWidget(m_formatSelector);
 
+  m_browseButton = new QPushButton(m_header);
+  m_browseButton->setObjectName(QStringLiteral("secondaryButton"));
+  m_browseButton->setMinimumHeight(38);
+  m_convertButton = new QPushButton(m_header);
+  m_convertButton->setObjectName(QStringLiteral("primaryButton"));
+  m_convertButton->setMinimumWidth(118);
+  m_convertButton->setMinimumHeight(38);
+  QFont ctaFont = m_convertButton->font();
+  ctaFont.setBold(true);
+  ctaFont.setCapitalization(QFont::AllUppercase);
+  m_convertButton->setFont(ctaFont);
+  header->addWidget(m_browseButton);
+  header->addWidget(m_convertButton);
+  contentLayout->addWidget(m_header);
+
+  m_pages = new QStackedWidget(content);
+  m_pages->setObjectName(QStringLiteral("mainPages"));
+  contentLayout->addWidget(m_pages, 1);
+
+  auto* converterPage = new QWidget(m_pages);
+  auto* layout = new QVBoxLayout(converterPage);
+  layout->setContentsMargins(26, 18, 26, 20);
+  layout->setSpacing(14);
+  m_title = new QLabel(converterPage);
+  m_title->setObjectName(QStringLiteral("pageTitle"));
+  layout->addWidget(m_title);
+
+  m_dropZone = new QPushButton(converterPage);
+  m_dropZone->setObjectName(QStringLiteral("dropZone"));
+  m_dropZone->setMinimumHeight(220);
+  m_dropZone->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+  m_dropZone->setCursor(Qt::PointingHandCursor);
+  m_dropZone->setFocusPolicy(Qt::NoFocus);
+  auto* drop = new QVBoxLayout(m_dropZone);
+  drop->setContentsMargins(24, 18, 24, 18);
+  drop->setSpacing(6);
+  drop->setAlignment(Qt::AlignCenter);
+  m_mascot = new QLabel(m_dropZone);
+  m_mascot->setObjectName(QStringLiteral("mascot"));
+  m_mascot->setAttribute(Qt::WA_TransparentForMouseEvents);
+  m_mascot->setFixedSize(96, 96);
+  m_mascot->setAlignment(Qt::AlignCenter);
+  m_mascot->setPixmap(QPixmap(QStringLiteral(":/openrom.png"))
+                          .scaled(96, 96, Qt::KeepAspectRatio,
+                                  Qt::SmoothTransformation));
+  m_dropHint = new QLabel(m_dropZone);
+  m_dropHint->setObjectName(QStringLiteral("dropHint"));
+  m_dropHint->setAttribute(Qt::WA_TransparentForMouseEvents);
+  m_dropHint->setAlignment(Qt::AlignCenter);
+  m_dropSubHint = new QLabel(m_dropZone);
+  m_dropSubHint->setObjectName(QStringLiteral("dropSubHint"));
+  m_dropSubHint->setAttribute(Qt::WA_TransparentForMouseEvents);
+  m_dropSubHint->setAlignment(Qt::AlignCenter);
+  drop->addWidget(m_mascot, 0, Qt::AlignHCenter);
+  drop->addWidget(m_dropHint);
+  drop->addWidget(m_dropSubHint);
+  layout->addWidget(m_dropZone, 1);
+
+  m_fileList = new QListWidget(converterPage);
+  m_fileList->setObjectName(QStringLiteral("romList"));
+  m_fileList->setMinimumHeight(180);
+  m_fileList->setVisible(false);
+  layout->addWidget(m_fileList, 1);
+
+  auto* browseRow = new QHBoxLayout;
+  m_folderButton = new QPushButton(converterPage);
+  m_folderButton->setObjectName(QStringLiteral("secondaryButton"));
+  m_clearButton = new QPushButton(converterPage);
+  m_clearButton->setObjectName(QStringLiteral("ghostButton"));
+  browseRow->addWidget(m_folderButton);
+  browseRow->addStretch(1);
+  browseRow->addWidget(m_clearButton);
+  layout->addLayout(browseRow);
+
+  auto* optionsCard = new QFrame(converterPage);
+  optionsCard->setObjectName(QStringLiteral("card"));
+  auto* optionsLayout = new QVBoxLayout(optionsCard);
+  optionsLayout->setContentsMargins(16, 14, 16, 14);
+  optionsLayout->setSpacing(12);
   auto* toggles = new QHBoxLayout;
-  m_simdToggle = new QCheckBox(text("SIMD mode"), converterPage);
-  m_verifyToggle = new QCheckBox(text("--verify-after"), converterPage);
-  m_deleteToggle = new QCheckBox(text("--delete-source"), converterPage);
+  m_simdToggle = new QCheckBox(text("SIMD mode"), optionsCard);
+  m_simdToggle->setObjectName(QStringLiteral("simdToggle"));
+  m_verifyToggle = new QCheckBox(text("Verify after conversion"), optionsCard);
+  m_verifyToggle->setObjectName(QStringLiteral("verifyToggle"));
+  m_deleteToggle = new QCheckBox(text("Delete source after conversion"), optionsCard);
+  m_deleteToggle->setObjectName(QStringLiteral("deleteToggle"));
   m_simdToggle->setChecked(settings.value(QStringLiteral("conversion/simd"), false).toBool());
   m_verifyToggle->setChecked(settings.value(QStringLiteral("conversion/verifyAfter"), false).toBool());
   m_deleteToggle->setChecked(settings.value(QStringLiteral("conversion/deleteSource"), false).toBool());
@@ -225,31 +331,39 @@ void MainWindow::buildUi() {
   toggles->addWidget(m_verifyToggle);
   toggles->addWidget(m_deleteToggle);
   toggles->addStretch(1);
-  layout->addLayout(toggles);
+  optionsLayout->addLayout(toggles);
 
   auto* outputRow = new QHBoxLayout;
-  m_outputLabel = new QLabel(QDir::homePath() + QStringLiteral("/OpenROM"), converterPage);
-  m_outputBrowseButton = new QPushButton(converterPage);
-  m_outputTitle = new QLabel(converterPage);
+  m_outputTitle = new QLabel(optionsCard);
+  m_outputTitle->setObjectName(QStringLiteral("sectionTitle"));
+  m_outputLabel = new QLabel(QDir::homePath() + QStringLiteral("/OpenROM"), optionsCard);
+  m_outputLabel->setObjectName(QStringLiteral("mutedLabel"));
+  m_outputLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  m_outputBrowseButton = new QPushButton(optionsCard);
+  m_outputBrowseButton->setObjectName(QStringLiteral("secondaryButton"));
   outputRow->addWidget(m_outputTitle);
   outputRow->addWidget(m_outputLabel, 1);
   outputRow->addWidget(m_outputBrowseButton);
-  layout->addLayout(outputRow);
-  m_progress = new QProgressBar(converterPage);
+  optionsLayout->addLayout(outputRow);
+
+  m_progress = new QProgressBar(optionsCard);
+  m_progress->setObjectName(QStringLiteral("conversionProgress"));
   m_progress->setRange(0, 100);
   m_progress->setValue(0);
-  layout->addWidget(m_progress);
+  m_progress->setTextVisible(false);
+  optionsLayout->addWidget(m_progress);
   auto* bottom = new QHBoxLayout;
-  m_logToggle = new QCheckBox(text("Show terminal log"), converterPage);
-  m_convertButton = new QPushButton(converterPage);
-  m_convertButton->setMinimumHeight(42);
+  m_logToggle = new QCheckBox(text("Show terminal log"), optionsCard);
+  m_logToggle->setObjectName(QStringLiteral("logToggle"));
   bottom->addWidget(m_logToggle);
   bottom->addStretch(1);
-  bottom->addWidget(m_convertButton);
-  layout->addLayout(bottom);
+  optionsLayout->addLayout(bottom);
+  layout->addWidget(optionsCard);
+
   m_log = new QPlainTextEdit(converterPage);
+  m_log->setObjectName(QStringLiteral("conversionLog"));
   m_log->setReadOnly(true);
-  m_log->setMaximumBlockCount(1000);
+  m_log->setMaximumBlockCount(2000);
   m_log->setVisible(false);
   m_log->setMinimumHeight(120);
   layout->addWidget(m_log);
@@ -261,14 +375,19 @@ void MainWindow::buildUi() {
   m_pages->addWidget(m_pluginHub);
   m_settingsPage = static_cast<SettingsPage*>(createSettingsPage());
   m_pages->addWidget(m_settingsPage);
+
+  shell->addWidget(m_sidebar);
   shell->addWidget(content, 1);
   setCentralWidget(root);
 
   connect(m_browseButton, &QPushButton::clicked, this, &MainWindow::browseFiles);
+  connect(m_dropZone, &QPushButton::clicked, this, &MainWindow::browseFiles);
   connect(m_folderButton, &QPushButton::clicked, this, &MainWindow::browseFolder);
   connect(m_clearButton, &QPushButton::clicked, this, [this] {
     m_paths.clear();
     m_fileList->clear();
+    m_progress->setValue(0);
+    updateEmptyState();
   });
   connect(m_outputBrowseButton, &QPushButton::clicked, this, [this] {
     const QString dir = QFileDialog::getExistingDirectory(this, text("Output folder"),
@@ -276,12 +395,16 @@ void MainWindow::buildUi() {
     if (!dir.isEmpty()) m_outputLabel->setText(dir);
   });
   connect(m_convertButton, &QPushButton::clicked, this, &MainWindow::startConversion);
-  connect(m_converterNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(0); });
-  connect(m_toolsNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(1); });
-  connect(m_syncNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(2); });
-  connect(m_patcherNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(3); });
-  connect(m_pluginsNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(4); });
-  connect(m_settingsNav, &QPushButton::clicked, this, [this] { m_pages->setCurrentIndex(5); });
+  connect(m_navGroup, QOverload<int>::of(&QButtonGroup::idClicked),
+          this, &MainWindow::setActivePage);
+  connect(m_pages, &QStackedWidget::currentChanged, this, [this](int index) {
+    if (index >= 0 && index < m_navButtons.size()) {
+      const QSignalBlocker blocker(m_navGroup);
+      m_navButtons[index]->setChecked(true);
+    }
+  });
+  connect(m_themeQuickButton, &QPushButton::clicked, this, &MainWindow::cycleTheme);
+  connect(m_aboutButton, &QPushButton::clicked, this, &MainWindow::showAbout);
   connect(m_logToggle, &QCheckBox::toggled, m_log, &QPlainTextEdit::setVisible);
   connect(m_themeSelector, &QComboBox::currentTextChanged,
           this, [this](const QString& preset) {
@@ -322,50 +445,68 @@ void MainWindow::buildUi() {
   connect(m_simdToggle, &QCheckBox::toggled, this, [persistDefaults] { persistDefaults(); });
   connect(m_verifyToggle, &QCheckBox::toggled, this, [persistDefaults] { persistDefaults(); });
   connect(m_deleteToggle, &QCheckBox::toggled, this, [persistDefaults] { persistDefaults(); });
+
+  m_progressThrottle = new QTimer(this);
+  m_progressThrottle->setSingleShot(true);
+  m_progressThrottle->setInterval(80);
+  connect(m_progressThrottle, &QTimer::timeout, this, &MainWindow::flushProgress);
+  m_logThrottle = new QTimer(this);
+  m_logThrottle->setSingleShot(true);
+  m_logThrottle->setInterval(90);
+  connect(m_logThrottle, &QTimer::timeout, this, &MainWindow::flushLogBuffer);
+
+  m_converterNav->setChecked(true);
   retranslateUi();
+  updateEmptyState();
 }
 
 void MainWindow::retranslateUi() {
   if (!m_converterNav) return;
-  m_converterNav->setText(text("Converter"));
-  m_toolsNav->setText(text("Tools"));
-  m_syncNav->setText(text("Handheld Sync"));
-  m_patcherNav->setText(text("Patcher"));
-  m_pluginsNav->setText(text("Plugins"));
-  m_settingsNav->setText(text("Settings"));
-  m_languageLabel->setText(text("Language"));
-  m_themeLabel->setText(text("Theme"));
-  m_importThemeButton->setText(text("Import .orskin"));
-  m_wallpaperToggle->setText(text("Enable wallpaper"));
-  m_wallpaperToggle->setToolTip(text("Disabled by default for low-end PCs."));
+  m_converterNav->setToolTip(text("Converter"));
+  m_toolsNav->setToolTip(text("Tools"));
+  m_syncNav->setToolTip(text("Handheld Sync"));
+  m_patcherNav->setToolTip(text("ROM Patcher"));
+  m_pluginsNav->setToolTip(text("Plugins"));
+  m_settingsNav->setToolTip(text("Settings"));
+  m_themeQuickButton->setToolTip(text("Theme"));
+  m_aboutButton->setToolTip(text("About"));
+  m_brandTitle->setText(text("OpenROM"));
+  m_brandSubtitle->setText(text("Universal ROM Conversion Suite"));
   m_title->setText(text("Converter"));
-  m_dropHint->setText(text("Drop ROM files or folders here"));
-  m_browseButton->setText(text("Browse ROMs…"));
+  m_dropHint->setText(text("Drag & Drop ROM files here"));
+  m_dropSubHint->setText(text("or Click to browse"));
+  m_browseButton->setText(QStringLiteral("+ ") + text("Browse"));
   m_folderButton->setText(text("Browse folder…"));
   m_clearButton->setText(text("Clear list"));
   m_presetLabel->setText(text("Preset"));
   m_presetSelector->setItemText(0, text("Manual"));
   m_formatLabel->setText(text("Target format"));
   m_simdToggle->setText(text("SIMD mode"));
-  m_verifyToggle->setText(text("--verify-after"));
-  m_deleteToggle->setText(text("--delete-source"));
+  m_verifyToggle->setText(text("Verify after conversion"));
+  m_deleteToggle->setText(text("Delete source after conversion"));
   m_outputTitle->setText(text("Output"));
-  m_outputBrowseButton->setText(text("Output folder…"));
+  m_outputBrowseButton->setText(text("Output folder") + QStringLiteral("…"));
   m_logToggle->setText(text("Show terminal log"));
   m_convertButton->setText(text("Convert"));
+  if (m_importThemeButton) m_importThemeButton->setText(text("Import .orskin"));
+  if (m_wallpaperToggle) {
+    m_wallpaperToggle->setText(text("Enable wallpaper"));
+    m_wallpaperToggle->setToolTip(text("Disabled by default for low-end PCs."));
+  }
 }
 
 void MainWindow::runOperation(std::function<QString()> operation,
                               QPlainTextEdit* output,
-                              std::function<void(bool, const QString&)> completion) {
+                              std::function<void(bool, const QString&)> completion,
+                              bool reportResult) {
   if (m_operationThread) return;
   m_operationThread = new QThread(this);
   auto* worker = new OperationWorker(std::move(operation));
   worker->moveToThread(m_operationThread);
   connect(m_operationThread, &QThread::started, worker, &OperationWorker::run);
   connect(worker, &OperationWorker::finished, this,
-          [this, output, completion](bool success, const QString& message) {
-            appendOperationResult(success, message);
+          [this, output, completion, reportResult](bool success, const QString& message) {
+            if (reportResult) appendOperationResult(success, message);
             if (output) output->setPlainText(message);
             if (completion) completion(success, message);
           });
@@ -379,7 +520,8 @@ void MainWindow::runOperation(std::function<QString()> operation,
 }
 
 void MainWindow::appendOperationResult(bool success, const QString& message) {
-  m_log->appendPlainText((success ? text("Completed: ") : text("Error: ")) + message);
+  queueLog((success ? text("Completed: ") : text("Error: ")) + message);
+  flushLogBuffer();
   statusBar()->showMessage(message, success ? 10000 : 0);
   if (!success) QMessageBox::warning(this, text("OpenROM"), message);
   const QString prefix = QStringLiteral("WATCH_HANDLE:");
@@ -395,9 +537,87 @@ void MainWindow::watchLogCallback(const char* line, void* context) {
   if (!window || !line) return;
   const QString message = QString::fromUtf8(line);
   QMetaObject::invokeMethod(window, [window, message] {
-    if (auto* log = window->findChild<QPlainTextEdit*>(QStringLiteral("watchLog")))
-      log->appendPlainText(message);
+    window->queueLog(message);
   }, Qt::QueuedConnection);
+}
+
+void MainWindow::setActivePage(int index) {
+  if (m_pages && index >= 0 && index < m_pages->count())
+    m_pages->setCurrentIndex(index);
+}
+
+void MainWindow::cycleTheme() {
+  if (!m_themeSelector || m_themeSelector->count() == 0) return;
+  const int next = (m_themeSelector->currentIndex() + 1) % m_themeSelector->count();
+  m_themeSelector->setCurrentIndex(next);
+}
+
+void MainWindow::showAbout() {
+  QMessageBox::about(
+      this, text("OpenROM"),
+      QStringLiteral("OpenROM %1\n\n%2")
+          .arg(QCoreApplication::applicationVersion(),
+               text("Universal ROM Conversion Suite")));
+}
+
+void MainWindow::updateEmptyState() {
+  const bool empty = m_paths.isEmpty();
+  if (m_dropZone) m_dropZone->setVisible(empty);
+  if (m_fileList) m_fileList->setVisible(!empty);
+  if (m_clearButton) m_clearButton->setVisible(!empty);
+  updateConvertState();
+}
+
+void MainWindow::updateConvertState() {
+  if (m_convertButton)
+    m_convertButton->setEnabled(!m_paths.isEmpty() && m_thread == nullptr);
+}
+
+void MainWindow::updateThemeChrome() {
+  const ThemeColors colors = m_themeEngine->colors();
+  if (m_sidebarBrand)
+    m_sidebarBrand->setPixmap(makeHexagonLogo(36, colors.accent, colors.text));
+  if (m_headerBrand)
+    m_headerBrand->setPixmap(makeHexagonLogo(28, colors.accent, colors.text));
+  for (int i = 0; i < m_navButtons.size() && i < m_navIcons.size(); ++i)
+    m_navButtons[i]->setIcon(
+        makeNavIcon(m_navIcons[i], colors.textMuted, colors.accent));
+  if (m_themeQuickButton)
+    m_themeQuickButton->setIcon(
+        makeNavIcon(NavIcon::Theme, colors.textMuted, colors.accent));
+  if (m_aboutButton)
+    m_aboutButton->setIcon(
+        makeNavIcon(NavIcon::About, colors.textMuted, colors.accent));
+}
+
+void MainWindow::queueLog(const QString& message) {
+  if (!m_log || message.isEmpty()) return;
+  m_logBuffer.append(message);
+  if (m_logBuffer.size() >= 256) {
+    flushLogBuffer();
+    return;
+  }
+  if (m_logThrottle && !m_logThrottle->isActive()) m_logThrottle->start();
+}
+
+void MainWindow::flushLogBuffer() {
+  if (!m_log || m_logBuffer.isEmpty()) return;
+  const QString chunk = m_logBuffer.join(QLatin1Char('\n'));
+  m_logBuffer.clear();
+  m_log->appendPlainText(chunk);
+}
+
+void MainWindow::scheduleProgress(int percent) {
+  m_pendingProgress = qBound(0, percent, 100);
+  if (!m_progressThrottle) {
+    if (m_progress) m_progress->setValue(m_pendingProgress);
+    return;
+  }
+  if (!m_progressThrottle->isActive()) m_progressThrottle->start();
+}
+
+void MainWindow::flushProgress() {
+  if (m_progress) m_progress->setValue(m_pendingProgress);
 }
 
 void MainWindow::setLocale(const QString& locale) {
@@ -497,53 +717,60 @@ void MainWindow::handleDeepLink(const QString& urlText) {
 
 void MainWindow::applyTheme(const QString& preset) {
   if (!m_currentSkinPath.isEmpty()) {
-    try {
-      qApp->setStyleSheet(
-          m_themeEngine->loadSkin(m_currentSkinPath, m_wallpaperToggle->isChecked()));
+    if (m_operationThread) {
+      qApp->setStyleSheet(m_themeEngine->builtInQss(preset));
+      updateThemeChrome();
       return;
-    } catch (const std::exception& error) {
-      m_log->appendPlainText(QString::fromUtf8(error.what()));
-      m_currentSkinPath.clear();
     }
+    const QString skinPath = m_currentSkinPath;
+    const bool wallpaper =
+        m_wallpaperToggle && m_wallpaperToggle->isChecked();
+    runOperation(
+        [this, skinPath, wallpaper] {
+          return m_themeEngine->loadSkin(skinPath, wallpaper);
+        },
+        nullptr,
+        [this, preset](bool success, const QString& qss) {
+          if (success) {
+            qApp->setStyleSheet(qss);
+            statusBar()->showMessage(text("Skin applied: ") + m_currentSkinPath,
+                                     5000);
+          } else {
+            m_currentSkinPath.clear();
+            QSettings().remove(QStringLiteral("ui/skinPath"));
+            qApp->setStyleSheet(m_themeEngine->builtInQss(preset));
+            queueLog(qss);
+            flushLogBuffer();
+          }
+          updateThemeChrome();
+        },
+        false);
+    return;
   }
   qApp->setStyleSheet(m_themeEngine->builtInQss(preset));
+  updateThemeChrome();
 }
 
 void MainWindow::importSkin() {
   const QString path = QFileDialog::getOpenFileName(
       this, text("Import skin"), QString(), text("OpenROM skin (*.orskin)"));
   if (path.isEmpty()) return;
-  try {
-    m_currentSkinPath = path;
-    QSettings().setValue(QStringLiteral("ui/skinPath"), path);
-    if (m_settingsPage) m_settingsPage->setSkinPath(path);
-    qApp->setStyleSheet(
-        m_themeEngine->loadSkin(path, m_wallpaperToggle->isChecked()));
-    m_log->appendPlainText(text("Skin applied: ") + path);
-  } catch (const std::exception& error) {
-    m_currentSkinPath.clear();
-    QMessageBox::warning(this, text("Could not load skin"),
-                         QString::fromUtf8(error.what()));
-  }
+  m_currentSkinPath = path;
+  QSettings().setValue(QStringLiteral("ui/skinPath"), path);
+  if (m_settingsPage) m_settingsPage->setSkinPath(path);
+  applyTheme(m_themeSelector->currentText());
 }
 
 void MainWindow::appendPaths(const QStringList& paths) {
   for (const QString& path : paths) {
-    const QFileInfo info(path);
-    if (!info.exists() || !info.isReadable()) {
-      const bool flatpak = QFileInfo(QStringLiteral("/.flatpak-info")).exists();
-      QMessageBox::warning(
-          this, text("Path is not readable"),
-          flatpak ? text("The Flatpak sandbox cannot read this path. Grant "
-                         "filesystem access to the folder and try again.")
-                  : text("OpenROM cannot read this path: ") + path);
-      continue;
-    }
-    if (!m_paths.contains(info.absoluteFilePath())) {
-      m_paths.append(info.absoluteFilePath());
-      m_fileList->addItem(info.absoluteFilePath());
+    if (path.isEmpty()) continue;
+    const QString absolute = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    if (!m_paths.contains(absolute)) {
+      m_paths.append(absolute);
+      m_fileList->addItem(absolute);
     }
   }
+  updateEmptyState();
 }
 
 void MainWindow::browseFiles() {
@@ -566,26 +793,31 @@ void MainWindow::startConversion() {
   settings.simd = m_simdToggle->isChecked();
   settings.verifyAfter = m_verifyToggle->isChecked();
   settings.deleteSource = m_deleteToggle->isChecked();
+  m_pendingProgress = 0;
   m_progress->setValue(0);
   m_convertButton->setEnabled(false);
   m_thread = new QThread(this);
   auto* worker = new ConversionWorker(m_paths, settings);
   worker->moveToThread(m_thread);
   connect(m_thread, &QThread::started, worker, &ConversionWorker::run);
-  connect(worker, &ConversionWorker::progressChanged, m_progress,
-          [this](double percent) { m_progress->setValue(qBound(0, int(percent), 100)); });
-  connect(worker, &ConversionWorker::logMessage, m_log,
-          &QPlainTextEdit::appendPlainText);
+  connect(worker, &ConversionWorker::progressChanged, this,
+          [this](double percent) { scheduleProgress(int(percent)); });
+  connect(worker, &ConversionWorker::logMessage, this,
+          [this](const QString& message) { queueLog(message); });
   connect(worker, &ConversionWorker::finished, this,
           [this](bool success, const QString& message) {
-            m_log->appendPlainText(message);
+            flushProgress();
+            queueLog(message);
+            flushLogBuffer();
             if (!success) QMessageBox::warning(this, text("Conversion"), message);
-            m_convertButton->setEnabled(true);
           });
   connect(worker, &ConversionWorker::finished, m_thread, &QThread::quit);
   connect(m_thread, &QThread::finished, worker, &QObject::deleteLater);
   connect(m_thread, &QThread::finished, m_thread, &QObject::deleteLater);
-  connect(m_thread, &QThread::finished, this, [this] { m_thread = nullptr; });
+  connect(m_thread, &QThread::finished, this, [this] {
+    m_thread = nullptr;
+    updateConvertState();
+  });
   m_thread->start();
 }
 

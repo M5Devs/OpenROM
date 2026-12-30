@@ -1,5 +1,8 @@
 <RCC>
   <qresource prefix="/">
     <file alias="openrom.png">../../assets/icons/icon.png</file>
+    <file alias="icons/chevron-light.png">../../assets/icons/chevron-light.png</file>
+    <file alias="icons/chevron-dark.png">../../assets/icons/chevron-dark.png</file>
+    <file alias="icons/check-white.png">../../assets/icons/check-white.png</file>
   </qresource>
 </RCC>

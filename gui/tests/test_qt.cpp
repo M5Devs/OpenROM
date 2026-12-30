@@ -24,6 +24,10 @@
 #include <QFileDialog>
 #include <QDialogButtonBox>
 #include <QDialog>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
+#include <QUrl>
 #include <QLabel>
 #include <QComboBox>
 #include <QSettings>
@@ -45,6 +49,9 @@ class OpenRomQtTests : public QObject {
   void translationsMatchQtCatalogs();
   void coreBridgeDetectsAndPlansPresets();
   void phaseTwoPagesExposeToolsSyncAndPatcherTabs();
+  void shellUsesIconSidebarAndFriendlyLabels();
+  void themeQuickActionCyclesThemes();
+  void droppingRomShowsFileListAndEnablesConvert();
   void mameAuditDialogShowsMissingChipDetails();
   void syncBridgeReturnsStorageEstimate();
   void phaseTwoCoreToolsAndPatcherBridge();
@@ -109,7 +116,7 @@ void OpenRomQtTests::translationsMatchQtCatalogs() {
            qPrintable(validator.errorString()));
   QCOMPARE(validator.exitCode(), 0);
   QVERIFY(validator.readAllStandardOutput().contains(
-      "12 locales, 477 shared strings"));
+      "12 locales, 488 shared strings"));
 }
 
 void OpenRomQtTests::coreBridgeDetectsAndPlansPresets() {
@@ -146,6 +153,90 @@ void OpenRomQtTests::phaseTwoPagesExposeToolsSyncAndPatcherTabs() {
   QVERIFY(window.findChild<QWidget*>(QStringLiteral("syncPage")));
   QVERIFY(window.findChild<QListWidget*>(QStringLiteral("patchQueue")));
   QVERIFY(window.findChild<QPlainTextEdit*>(QStringLiteral("watchLog")));
+}
+
+void OpenRomQtTests::shellUsesIconSidebarAndFriendlyLabels() {
+  MainWindow window(QStringLiteral("en"));
+  const auto navButtons = window.findChildren<QPushButton*>(
+      QStringLiteral("navButton"));
+  QCOMPARE(navButtons.size(), 8);
+  int checked = 0;
+  for (QPushButton* button : navButtons) {
+    if (button->isCheckable() && button->isChecked()) ++checked;
+  }
+  QCOMPARE(checked, 1);
+
+  auto* dropZone = window.findChild<QPushButton*>(QStringLiteral("dropZone"));
+  auto* mascot = window.findChild<QLabel*>(QStringLiteral("mascot"));
+  auto* verify = window.findChild<QCheckBox*>(QStringLiteral("verifyToggle"));
+  auto* remove = window.findChild<QCheckBox*>(QStringLiteral("deleteToggle"));
+  auto* convert = window.findChild<QPushButton*>(QStringLiteral("primaryButton"));
+  auto* browse = window.findChild<QPushButton*>(QStringLiteral("secondaryButton"));
+  auto* fileList = window.findChild<QListWidget*>(QStringLiteral("romList"));
+  QVERIFY(dropZone);
+  QVERIFY(mascot);
+  QVERIFY(verify);
+  QVERIFY(remove);
+  QVERIFY(convert);
+  QVERIFY(browse);
+  QVERIFY(fileList);
+  QVERIFY(!dropZone->isHidden());
+  QVERIFY(!mascot->isHidden());
+  QVERIFY(fileList->isHidden());
+  QVERIFY(!verify->text().contains(QStringLiteral("--")));
+  QVERIFY(!remove->text().contains(QStringLiteral("--")));
+  QVERIFY(convert->text().contains(QStringLiteral("Convert")));
+  QVERIFY(browse->text().contains(QStringLiteral("Browse")));
+}
+
+void OpenRomQtTests::themeQuickActionCyclesThemes() {
+  QSettings settings;
+  settings.setValue(QStringLiteral("ui/theme"), QStringLiteral("Gaming"));
+  settings.remove(QStringLiteral("ui/skinPath"));
+  MainWindow window(QStringLiteral("en"));
+  const auto navButtons = window.findChildren<QPushButton*>(
+      QStringLiteral("navButton"));
+  QPushButton* themeButton = nullptr;
+  for (QPushButton* button : navButtons) {
+    if (button->toolTip() == QStringLiteral("Theme")) {
+      themeButton = button;
+      break;
+    }
+  }
+  QVERIFY(themeButton);
+  QTest::mouseClick(themeButton, Qt::LeftButton);
+  QCOMPARE(QSettings().value(QStringLiteral("ui/theme")).toString(),
+           QStringLiteral("Cyberpunk"));
+  QVERIFY(qApp->styleSheet().contains(QStringLiteral("#ff2ea6")));
+}
+
+void OpenRomQtTests::droppingRomShowsFileListAndEnablesConvert() {
+  const QString fixture = QStringLiteral(OPENROM_REPO_ROOT) +
+                          QStringLiteral("/core/tests/fixtures/smoke.iso");
+  QVERIFY(QFileInfo::exists(fixture));
+  MainWindow window(QStringLiteral("en"));
+  window.setAttribute(Qt::WA_DontShowOnScreen);
+  window.show();
+  QTest::qWait(20);
+  auto* convert = window.findChild<QPushButton*>(QStringLiteral("primaryButton"));
+  auto* fileList = window.findChild<QListWidget*>(QStringLiteral("romList"));
+  QVERIFY(convert);
+  QVERIFY(fileList);
+  QVERIFY(!convert->isEnabled());
+  QVERIFY(fileList->isHidden());
+
+  QMimeData mime;
+  mime.setUrls({QUrl::fromLocalFile(fixture)});
+  QDragEnterEvent enter(QPoint(20, 20), Qt::CopyAction, &mime, Qt::LeftButton,
+                        Qt::NoModifier);
+  QApplication::sendEvent(&window, &enter);
+  QDropEvent event(QPointF(20, 20), Qt::CopyAction, &mime, Qt::LeftButton,
+                   Qt::NoModifier);
+  QApplication::sendEvent(&window, &event);
+
+  QVERIFY(!fileList->isHidden());
+  QCOMPARE(fileList->count(), 1);
+  QVERIFY(convert->isEnabled());
 }
 
 void OpenRomQtTests::mameAuditDialogShowsMissingChipDetails() {

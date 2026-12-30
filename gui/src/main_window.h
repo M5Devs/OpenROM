@@ -1,15 +1,20 @@
 #pragma once
 
+#include <QList>
 #include <QMainWindow>
+#include <QStringList>
 #include <QTranslator>
 
 #include "openrom.h"
+#include "ui_icons.h"
 
-#include <functional>
 #include <atomic>
+#include <functional>
 
+class QButtonGroup;
 class QCheckBox;
 class QComboBox;
+class QFrame;
 class QLabel;
 class QListWidget;
 class QPlainTextEdit;
@@ -17,6 +22,7 @@ class QProgressBar;
 class QPushButton;
 class QStackedWidget;
 class QThread;
+class QTimer;
 class ThemeEngine;
 class QWidget;
 class PluginHubPage;
@@ -41,9 +47,20 @@ class MainWindow : public QMainWindow {
   void browseFiles();
   void browseFolder();
   void startConversion();
+  void setActivePage(int index);
+  void cycleTheme();
+  void showAbout();
+  void updateEmptyState();
+  void updateConvertState();
+  void updateThemeChrome();
+  void queueLog(const QString& message);
+  void flushLogBuffer();
+  void scheduleProgress(int percent);
+  void flushProgress();
   void runOperation(std::function<QString()> operation,
                     QPlainTextEdit* output = nullptr,
-                    std::function<void(bool, const QString&)> completion = {});
+                    std::function<void(bool, const QString&)> completion = {},
+                    bool reportResult = true);
   QWidget* createToolsPage();
   QWidget* createSyncPage();
   QWidget* createPatcherPage();
@@ -62,12 +79,18 @@ class MainWindow : public QMainWindow {
   ThemeEngine* m_themeEngine;
   QThread* m_thread = nullptr;
   QThread* m_operationThread = nullptr;
+  QFrame* m_sidebar = nullptr;
+  QFrame* m_header = nullptr;
+  QLabel* m_sidebarBrand = nullptr;
+  QLabel* m_headerBrand = nullptr;
+  QLabel* m_brandTitle = nullptr;
+  QLabel* m_brandSubtitle = nullptr;
   QStackedWidget* m_pages = nullptr;
   QLabel* m_title = nullptr;
   QLabel* m_dropHint = nullptr;
+  QLabel* m_dropSubHint = nullptr;
+  QLabel* m_mascot = nullptr;
   QLabel* m_outputLabel = nullptr;
-  QLabel* m_languageLabel = nullptr;
-  QLabel* m_themeLabel = nullptr;
   QLabel* m_presetLabel = nullptr;
   QLabel* m_formatLabel = nullptr;
   QLabel* m_outputTitle = nullptr;
@@ -77,6 +100,9 @@ class MainWindow : public QMainWindow {
   QPushButton* m_patcherNav = nullptr;
   QPushButton* m_pluginsNav = nullptr;
   QPushButton* m_settingsNav = nullptr;
+  QPushButton* m_themeQuickButton = nullptr;
+  QPushButton* m_aboutButton = nullptr;
+  QPushButton* m_dropZone = nullptr;
   QPushButton* m_importThemeButton = nullptr;
   QPushButton* m_clearButton = nullptr;
   QPushButton* m_outputBrowseButton = nullptr;
@@ -95,6 +121,13 @@ class MainWindow : public QMainWindow {
   QPushButton* m_browseButton = nullptr;
   QPushButton* m_folderButton = nullptr;
   QPushButton* m_convertButton = nullptr;
+  QButtonGroup* m_navGroup = nullptr;
+  QList<QPushButton*> m_navButtons;
+  QList<NavIcon> m_navIcons;
+  QTimer* m_progressThrottle = nullptr;
+  QTimer* m_logThrottle = nullptr;
+  int m_pendingProgress = 0;
+  QStringList m_logBuffer;
   PluginHubPage* m_pluginHub = nullptr;
   SettingsPage* m_settingsPage = nullptr;
   QString m_pluginsDirectory;

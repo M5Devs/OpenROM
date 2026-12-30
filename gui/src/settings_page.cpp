@@ -93,9 +93,9 @@ SettingsPage::SettingsPage(ThemeEngine* themeEngine, QString initialLocale,
   auto* defaultsLayout = new QVBoxLayout(defaults);
   m_simd = new QCheckBox(text("SIMD mode"), defaults);
   m_simd->setObjectName(QStringLiteral("settingsSimdDefault"));
-  m_verify = new QCheckBox(text("--verify-after"), defaults);
+  m_verify = new QCheckBox(text("Verify after conversion"), defaults);
   m_verify->setObjectName(QStringLiteral("settingsVerifyDefault"));
-  m_deleteSource = new QCheckBox(text("--delete-source"), defaults);
+  m_deleteSource = new QCheckBox(text("Delete source after conversion"), defaults);
   m_deleteSource->setObjectName(QStringLiteral("settingsDeleteDefault"));
   m_simd->setChecked(settings.value(QStringLiteral("conversion/simd"), false).toBool());
   m_verify->setChecked(settings.value(QStringLiteral("conversion/verifyAfter"), false).toBool());
@@ -227,25 +227,19 @@ SettingsPage::SettingsPage(ThemeEngine* themeEngine, QString initialLocale,
     const QString path = QFileDialog::getOpenFileName(this, text("Import .orskin"),
         QString(), QStringLiteral("OpenROM skin (*.orskin)"));
     if (path.isEmpty()) return;
-    try {
-      m_themeEngine->loadSkin(path, false);
-      m_initialSkin = path;
-      QSettings().setValue(QStringLiteral("ui/skinPath"), path);
-      const QString skinData = QStringLiteral("skin:") + path;
-      int index = m_theme->findData(skinData);
-      if (index < 0) {
-        m_theme->addItem(QStringLiteral("Imported: %1")
-                             .arg(QFileInfo(path).fileName()),
-                         skinData);
-        index = m_theme->count() - 1;
-      }
-      const QSignalBlocker blocker(m_theme);
-      m_theme->setCurrentIndex(index);
-      emit skinImported(path);
-    } catch (const std::exception& error) {
-      QMessageBox::warning(this, text("Theme Editor"),
-          QStringLiteral("Import failed: %1").arg(QString::fromUtf8(error.what())));
+    m_initialSkin = path;
+    QSettings().setValue(QStringLiteral("ui/skinPath"), path);
+    const QString skinData = QStringLiteral("skin:") + path;
+    int index = m_theme->findData(skinData);
+    if (index < 0) {
+      m_theme->addItem(QStringLiteral("Imported: %1")
+                           .arg(QFileInfo(path).fileName()),
+                       skinData);
+      index = m_theme->count() - 1;
     }
+    const QSignalBlocker blocker(m_theme);
+    m_theme->setCurrentIndex(index);
+    emit skinImported(path);
   });
   const auto defaultsChanged = [this] {
     QSettings settings;
@@ -371,8 +365,8 @@ void SettingsPage::retranslateUi() {
   findChild<QPushButton*>(QStringLiteral("settingsImportSkin"))
       ->setText(text("Import .orskin"));
   m_simd->setText(text("SIMD mode"));
-  m_verify->setText(text("--verify-after"));
-  m_deleteSource->setText(text("--delete-source"));
+  m_verify->setText(text("Verify after conversion"));
+  m_deleteSource->setText(text("Delete source after conversion"));
   findChild<QLabel*>(QStringLiteral("settingsOnlinePrivacy"))
       ->setText(text("All features are opt-in. No data is collected without your consent."));
   m_retroAchievements->setText(text("Enable RetroAchievements hash check"));
