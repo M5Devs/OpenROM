@@ -5,6 +5,41 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v5.2.0] - 2026-12-29
+
+### Added
+- **Unsigned MSIX package for the Microsoft Store.** Release builds now stage
+  `OpenROM-GUI.exe`, `openrom.exe`, `openrom.dll`, the Qt runtime, assets,
+  themes and bundled tools into `OpenROM-v5.2.0-x64.msix` with a
+  `runFullTrust` manifest. The package identity and publisher are
+  parameterized for Partner Center signing and submission.
+- **Live conversion terminal log.** The Show terminal log panel now streams
+  the resolved `[ROUTE]`, exact `[CMD]`, real tool stdout/stderr, exact
+  `[OUTPUT]` path, `[VERIFY]` result and `[SIZE]` input/output savings. Log
+  updates are batched every ~100 ms so conversion stays responsive.
+- **Translated MAME audit details.** The Arcade / MAME details dialog now
+  follows the selected locale across all twelve Qt catalogs.
+- **Twelve locales.** German, Italian, Russian and Turkish join the existing
+  eight catalogs, for 488 shared Qt strings across `en`, `ar`, `de`, `es`,
+  `fr`, `it`, `ja`, `pt`, `ru`, `tr`, `zh` and `zh_TW`.
+
+### Changed
+- **Qt Widgets shell polish.** Slim 64 px icon rail, the ROMeo mascot drop
+  zone, refreshed QSS and responsive conversion controls replace the old
+  dashboard styling.
+- **Flatpak runtime.** Switched to `org.kde.Platform`, producing a roughly
+  5.18 MB bundle — about 80% smaller than the previous GNOME runtime bundle.
+- **CUE input sizing.** Conversion summaries include the paired BIN size, so
+  CUE → CHD reports the real disc-image input instead of the tiny cue sheet.
+- **WinGet release wiring.** `Release.yml` now passes `WINGET_TOKEN` to the
+  reusable WinGet workflow explicitly instead of relying only on
+  `secrets: inherit`.
+
+### AI Disclosure
+- This release was prepared with AI assistance (OpenHands agent) on behalf of
+  the maintainer. All code was reviewed and all builds verified through the
+  project's Quality Gate before release.
+
 ## [v5.1.0] - 2026-12-29
 
 ### Added

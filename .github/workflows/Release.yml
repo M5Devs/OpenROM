@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (e.g., 5.1.0)"
+        description: "Version (e.g., 5.2.0)"
         required: true
-        default: "5.1.0"
+        default: "5.2.0"
       bins_ref:
         description: OpenROM-bins ref
         required: false
@@ -56,6 +56,7 @@ jobs:
           files: |
             artifacts/OpenROM_Windows/OpenROM-v${{ inputs.version }}_Windows_Portable.zip
             artifacts/OpenROM_Windows/OpenROM-v${{ inputs.version }}-Setup.exe
+            artifacts/OpenROM_Windows/OpenROM-v${{ inputs.version }}-x64.msix
             artifacts/OpenROM_Windows/OpenROM-Core-v${{ inputs.version }}_Windows_x86_64.zip
             artifacts/OpenROM_Linux_x86_64/OpenROM-v${{ inputs.version }}_Linux_x86_64.AppImage
             artifacts/OpenROM_Linux_x86_64/OpenROM-Core-v${{ inputs.version }}_Linux_x86_64.zip
@@ -77,4 +78,5 @@ jobs:
     uses: ./.github/workflows/winget.yml
     with:
       version: ${{ inputs.version }}
-    secrets: inherit
+    secrets:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}

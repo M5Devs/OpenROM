@@ -16,7 +16,7 @@ engine; the project is licensed GPL-3.0-only.
 | `gui/i18n/` | Canonical Qt TS catalogs: `en`, `ar`, `de`, `es`, `fr`, `it`, `ja`, `pt`, `ru`, `tr`, `zh`, `zh_TW`. |
 | `core/src/` | Conversion, detection, compression, auditing, hashing, plugins, patching, renaming and other domain modules. |
 | `scripts/` | Build helpers, binary fetching and translation catalog checks. |
-| `packaging/chocolatey/`, `openrom.nsi`, `flatpak/`, `snap/` | Platform packaging and installers. |
+| `packaging/chocolatey/`, `packaging/msix/`, `openrom.nsi`, `flatpak/`, `snap/` | Platform packaging and installers. |
 | `.github/workflows/` | Core/Qt quality checks, reusable cross-platform packaging and release automation. |
 | `themes/`, `assets/` | Themes, icons and images. Platform binaries under `assets/{linux,macos,windows}/` are fetched at build time. |
 
@@ -88,7 +88,7 @@ unknown without throwing.
 ## Release and versioning
 
 `VERSION` is the canonical version. Packaging workflows receive a version
-input, stage it at build time, then produce Windows portable ZIP/NSIS,
+input, stage it at build time, then produce Windows portable ZIP/NSIS/MSIX,
 Linux AppImage/CLI archives, macOS DMG/CLI archives and Flatpak artifacts.
 The release workflow is manual; nightly packaging runs from `main`.
 
@@ -97,6 +97,7 @@ Keep the following release data current when required:
 - `VERSION` and `CHANGELOG.md`
 - `flatpak/io.github.M5Devs.OpenROM.metainfo.xml`
 - `packaging/chocolatey/openrom.nuspec` and installer download URL
+- `packaging/msix/AppxManifest.xml` and the Store identity/publisher defaults
 - Snap metadata if Snap packaging remains supported
 
 Never move or recreate existing tags. Do not merge a PR, push to `main`, or

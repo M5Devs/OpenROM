@@ -138,12 +138,65 @@ jobs:
           if ($crtManifest) { Copy-Item $crtManifest.FullName dist/cli }
           Set-Content dist/cli/README.txt "OpenROM C++17 CLI standalone for Windows x86_64`nRun openrom.exe --help"
           Compress-Archive -Path "dist/cli/*" -DestinationPath "OpenROM-Core-v$env:RELEASE_VERSION`_Windows_x86_64.zip"
+      - name: Package unsigned MSIX for Microsoft Store
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME || 'M5Devs.OpenROM' }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=M5Devs' }}
+        run: |
+          $stage = "dist/msix"
+          Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item -Path "dist/release/*" -Destination $stage -Recurse -Force
+
+          $assetDir = Join-Path $stage "Assets"
+          New-Item -ItemType Directory -Force $assetDir | Out-Null
+          $icon = "assets/icons/icon.png"
+          foreach ($asset in @(
+            @("StoreLogo.png", 50, 50),
+            @("Square44x44Logo.png", 44, 44),
+            @("Square71x71Logo.png", 71, 71),
+            @("Square150x150Logo.png", 150, 150),
+            @("Square310x310Logo.png", 310, 310),
+            @("Wide310x150Logo.png", 310, 150),
+            @("SplashScreen.png", 620, 300)
+          )) {
+            $name, $width, $height = $asset
+            magick $icon -resize "${width}x${height}" -background "#090910" -gravity center -extent "${width}x${height}" (Join-Path $assetDir $name)
+            if ($LASTEXITCODE -ne 0) { throw "Failed to generate MSIX asset $name" }
+          }
+
+          $msixVersion = ($env:RELEASE_VERSION.TrimStart("v") -split "-")[0]
+          $parts = $msixVersion -split '\.'
+          while ($parts.Count -lt 4) { $parts += "0" }
+          $msixVersion = ($parts[0..3] -join ".")
+          if ($msixVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+            throw "Invalid MSIX version: $msixVersion"
+          }
+          $identityName = [System.Security.SecurityElement]::Escape($env:MSIX_IDENTITY_NAME)
+          $publisher = [System.Security.SecurityElement]::Escape($env:MSIX_PUBLISHER)
+          $manifest = Get-Content "packaging/msix/AppxManifest.xml" -Raw
+          $manifest = $manifest.Replace("__OPENROM_MSIX_IDENTITY_NAME__", $identityName)
+          $manifest = $manifest.Replace("__OPENROM_MSIX_PUBLISHER__", $publisher)
+          $manifest = $manifest.Replace("__OPENROM_MSIX_VERSION__", $msixVersion)
+          [System.IO.File]::WriteAllText((Join-Path $stage "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding($false)))
+
+          $sdkRoot = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $makeappx = Get-ChildItem $sdkRoot -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\makeappx.exe$' } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $makeappx) { throw "makeappx.exe was not found in the Windows SDK" }
+          $msix = "OpenROM-v$env:RELEASE_VERSION-x64.msix"
+          & $makeappx.FullName pack /d $stage /p $msix /o
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $msix)) { throw "makeappx failed to create $msix" }
       - uses: actions/upload-artifact@v7
         with:
           name: OpenROM_Windows
           path: |
             OpenROM-v${{ inputs.version }}_Windows_Portable.zip
             OpenROM-v${{ inputs.version }}-Setup.exe
+            OpenROM-v${{ inputs.version }}-x64.msix
             OpenROM-Core-v${{ inputs.version }}_Windows_x86_64.zip
           if-no-files-found: error
 

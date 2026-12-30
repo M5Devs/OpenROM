@@ -26,7 +26,7 @@
 
 > 🎮 Meet **ROMeo** — OpenROM's official mascot. Your friendly pixel-art cartridge companion for all things ROM.
 
-OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to replace every fragmented ROM tool out there. Convert, patch, compress, clean, and manage your ROM collection with a modern **Flutter desktop UI**, real-time terminal logging, smart platform detection, and a full headless CLI for automation — with optional online features that are always opt-in.
+OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to replace every fragmented ROM tool out there. Convert, patch, compress, clean, and manage your ROM collection with a modern **Qt Widgets desktop UI**, real-time terminal logging, smart platform detection, and a full headless CLI for automation — with optional online features that are always opt-in.
 
 ---
 
@@ -39,6 +39,7 @@ OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to
 |----------|---------------|-------------------|
 | 🪟 Windows (Installer) | [Windows Setup (.exe)](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 | 🪟 Windows (Portable) | [Windows Portable (.zip)](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
+| 🪟 Windows (MSIX) | [Microsoft Store MSIX](https://github.com/M5Devs/OpenROM/releases/latest) (unsigned; Store signs on upload) | — |
 | 🐧 Linux x86_64 | [Linux x86_64 AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI ZIP](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 | 🐧 Linux ARM64 | [Linux ARM64 AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI ZIP](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 | 🍎 macOS Apple Silicon | [macOS arm64 DMG](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
@@ -52,7 +53,7 @@ Install the latest release from the Windows Package Manager:
 winget install M5Dev.OpenROM
 ```
 
-Each release includes the **Flutter GUI** (`OpenROM-GUI`) and the **headless C++ CLI** (`openrom`).
+Each release includes the **Qt Widgets GUI** (`OpenROM-GUI`), the **headless C++ CLI** (`openrom`), and an unsigned **MSIX** package for Microsoft Store submission.
 
 🌐 **Website:** [openrom.dpdns.org](https://openrom.dpdns.org/) — the project home page with install commands, feature tour and downloads.
 
@@ -165,12 +166,12 @@ not supported and fail fast.
 - **GUI tab** — drag-and-drop, per-field copy buttons, and an illustrated Hasheous result card.
 
 ### 🖥️ UI & Workflow
-- **Gaming Dashboard UI** — Flutter-powered dark interface inspired by PS5/Xbox aesthetics, with ROM cards, platform badges, and real-time progress.
+- **Qt Widgets UI** — a dark, responsive interface with a slim icon rail, ROMeo mascot drop zone, ROM cards, platform badges, and real-time progress.
 - **Themeable** — Swap between built-in themes (Gaming Dashboard, Cyberpunk, Terminal, Minimal) or create your own via JSON.
 - **Real-time Terminal Log** — Live process output with timestamps, slides up during conversion.
 - **Drag & Drop** — Native drag and drop for files and folders.
-- **Full Headless CLI** — `openrom` for scripting and automation; the GUI shares the same C++ engine through FFI.
-- **8 Languages** — English, Arabic, Spanish, French, Japanese, Portuguese, Chinese (Simplified) and Chinese (Traditional).
+- **Full Headless CLI** — `openrom` for scripting and automation; the GUI links the same C++ engine directly.
+- **12 Languages** — English, Arabic, German, Spanish, French, Italian, Japanese, Portuguese, Russian, Turkish, Chinese (Simplified) and Chinese (Traditional).
 - **Privacy-first** — No telemetry, no analytics, no accounts. Optional online features (update checks, RetroAchievements) are opt-in and clearly disclosed.
 
 ### 🧩 Plugins & Extensions
@@ -327,7 +328,7 @@ openrom --plugin-pack ./my-tool --out ./my-tool-1.0.0.orplug
 # Resolve an openrom:// deep link (store install links)
 openrom --deeplink "openrom://install/my-tool"
 
-# JSON output (for scripting / Flutter IPC)
+# JSON output (for scripting and integrations)
 openrom --json --detect game.iso
 ```
 

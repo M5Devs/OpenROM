@@ -87,7 +87,7 @@ TEST_CASE("scrub_crash_event_json removes paths, ROMs, users and arguments") {
   EnvGuard env;
   const std::string event = R"json({
     "event_id": "abc123",
-    "release": "5.1.0",
+    "release": "5.2.0",
     "platform": "native",
     "user": {"id": "42", "username": "runneruser"},
     "request": {"url": "https://example.test/Game.iso"},
@@ -96,7 +96,7 @@ TEST_CASE("scrub_crash_event_json removes paths, ROMs, users and arguments") {
     "extra": {"rom": "D:\\roms\\Chrono Trigger.sfc"},
     "contexts": {
       "os": {"name": "Windows", "version": "10", "username": "runneruser"},
-      "runtime": {"name": "native", "version": "5.1.0"},
+      "runtime": {"name": "native", "version": "5.2.0"},
       "device": {"name": "workstation"}
     },
     "exception": {"values": [{
