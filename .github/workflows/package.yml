@@ -190,7 +190,10 @@ jobs:
           $manifest = Get-Content "packaging/msix/AppxManifest.xml" -Raw
           $manifest = $manifest.Replace('Name="M5Dev.OpenROM"', 'Name="' + $identityName + '"')
           $manifest = $manifest.Replace('Publisher="CN=DC2DC899-063E-4FE8-BEAB-E115D9D0216F"', 'Publisher="' + $publisher + '"')
-          $manifest = $manifest.Replace("__OPENROM_MSIX_VERSION__", $msixVersion)
+          $manifest = $manifest -replace 'Version="\d+\.\d+\.\d+\.0"', ('Version="' + $msixVersion + '"')
+          if (-not $manifest.Contains('Version="' + $msixVersion + '"')) {
+            throw "MSIX manifest version was not set to $msixVersion"
+          }
           foreach ($needle in @(
             'Executable="OpenROM-GUI.exe"',
             '<rescap:Capability Name="runFullTrust" />',

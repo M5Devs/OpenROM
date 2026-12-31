@@ -5,6 +5,42 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v5.3.0] - 2026-12-31
+
+### Added
+- **Modern card-based Qt Widgets UI.** Converter ROM rows, Patch Queue rows,
+  tools and settings now use structured cards with consistent spacing, clearer
+  metadata and responsive layouts.
+- **Responsive Plugin Store card grid.** Plugin cards preserve full route pills
+  across one or more flow rows and grow to show complete descriptions without
+  clipping.
+- **Full dedicated About page.** The sidebar About destination now opens an
+  in-app page with official Website, Marketplace, Documentation, Privacy &
+  Security, GitHub and OpenROMs links, plus Support & Donations, Credits and
+  License information.
+- **Microsoft Store and documentation assets.** The official `M5Dev.OpenROM`
+  MSIX identity ships with `5.3.0.0` package metadata, and six refreshed
+  `1920x1080` screenshots provide Store listing and documentation imagery.
+- **Dedicated Security & Privacy documentation.** `README.md` and `SECURITY.md`
+  now link the consolidated policy covering local data handling, opt-in online
+  features, crash-report scrubbing and bundled tools.
+
+### Changed
+- **Patch Queue cards.** Sequential patch entries show a format badge, filename
+  and inline remove button; move up, move down and remove rebuild the queue
+  without losing order.
+- **Converter ROM cards.** Dropped files and batch results use card rows with
+  size, format and remove controls.
+- **Plugin card layout.** Long descriptions no longer clip, and long route chains
+  wrap instead of overflowing their cards.
+- **Translation catalogs.** All twelve Qt locales remain in parity at 512 shared
+  strings, including the new About page and card UI text.
+
+### AI Disclosure
+- This release was prepared with AI assistance (OpenHands agent) on behalf of
+  the maintainer. All code was reviewed and all builds verified through the
+  project's Quality Gate before release.
+
 ## [v5.2.1] - 2026-12-31
 
 ### Fixed

@@ -92,6 +92,11 @@
   </screenshots>
 
   <releases>
+    <release version="5.3.0" date="2026-12-31">
+      <description>
+        <p>Modern card-based Qt Widgets UI, a full About page, responsive Plugin Store cards and patch-queue cards with inline removal.</p>
+      </description>
+    </release>
     <release version="5.2.1" date="2026-12-31">
       <description>
         <p>Official Microsoft Store MSIX identity, validated logo assets, and lower-cased package paths for Store submission.</p>

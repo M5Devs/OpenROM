@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Template for the unsigned Microsoft Store MSIX. package.yml replaces the
-  __OPENROM_MSIX_VERSION__ placeholder and may override the Store identity and
-  publisher with repository variables MSIX_IDENTITY_NAME and MSIX_PUBLISHER.
+  Identity Version with the release version and may override the Store identity
+  and publisher with repository variables MSIX_IDENTITY_NAME and MSIX_PUBLISHER.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -13,7 +13,7 @@
   <Identity
     Name="M5Dev.OpenROM"
     Publisher="CN=DC2DC899-063E-4FE8-BEAB-E115D9D0216F"
-    Version="__OPENROM_MSIX_VERSION__"
+    Version="5.3.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>
