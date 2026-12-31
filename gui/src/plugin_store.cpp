@@ -42,15 +42,24 @@ bool PluginStoreCatalog::parse(const QByteArray& json,
     entry.version = object.value(QStringLiteral("version")).toString();
     entry.category = object.value(QStringLiteral("category")).toString();
     entry.description = object.value(QStringLiteral("description")).toString();
+    entry.readme = object.value(QStringLiteral("readme")).toString();
     entry.publisher = object.value(QStringLiteral("publisherName")).toString();
     entry.downloadUrl = object.value(QStringLiteral("downloadUrl")).toString();
     entry.sha256 = object.value(QStringLiteral("sha256")).toString();
+    entry.icon = object.value(QStringLiteral("icon")).toString();
+    entry.downloads = object.value(QStringLiteral("downloads")).toInt();
     entry.publisherVerified =
         object.value(QStringLiteral("publisherVerified")).toBool();
-    const QJsonValue platforms = object.value(QStringLiteral("platforms"));
-    if (platforms.isArray()) {
-      for (const QJsonValue& platform : platforms.toArray())
-        if (platform.isString()) entry.platforms.append(platform.toString());
+    for (const auto& key : {QStringLiteral("platforms"), QStringLiteral("routes")}) {
+      const QJsonValue values = object.value(key);
+      if (!values.isArray()) continue;
+      for (const QJsonValue& value : values.toArray())
+        if (value.isString()) {
+          if (key == QStringLiteral("platforms"))
+            entry.platforms.append(value.toString());
+          else
+            entry.routes.append(value.toString());
+        }
     }
 
     const QUrl download(entry.downloadUrl);

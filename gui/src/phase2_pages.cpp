@@ -49,6 +49,21 @@ QString text(const char* source) {
   return QCoreApplication::translate("OpenROM", source);
 }
 
+void stylePrimaryAction(QPushButton* button) {
+  button->setProperty("role", QStringLiteral("primary"));
+  button->setMinimumHeight(36);
+  QFont font = button->font();
+  font.setBold(true);
+  font.setCapitalization(QFont::AllUppercase);
+  button->setFont(font);
+}
+
+void styleCompactPill(QPushButton* button) {
+  button->setProperty("role", QStringLiteral("pill"));
+  button->setCursor(Qt::PointingHandCursor);
+  button->setFocusPolicy(Qt::NoFocus);
+}
+
 void requireCore(int ok, const QString& fallback = QStringLiteral("Core operation failed")) {
   if (ok) return;
   char* error = openrom_last_error_copy();
@@ -296,17 +311,23 @@ QString lookupOnlineDatabases(const OpenRomHashResult& hash, bool hasheousEnable
 QWidget* MainWindow::createToolsPage() {
   auto* page = new QWidget(m_pages);
   page->setObjectName(QStringLiteral("toolsPage"));
-  auto* layout = new QVBoxLayout(page);
-  layout->setContentsMargins(28, 24, 28, 24);
-  auto* title = new QLabel(text("Tools"), page);
+  auto* outer = new QVBoxLayout(page);
+  outer->setContentsMargins(28, 24, 28, 24);
+  auto* content = new QWidget(page);
+  content->setObjectName(QStringLiteral("toolsContent"));
+  content->setMaximumWidth(1040);
+  auto* layout = new QVBoxLayout(content);
+  layout->setContentsMargins(0, 0, 0, 0);
+  auto* title = new QLabel(text("Tools"), content);
   QFont titleFont = title->font();
   titleFont.setPointSize(21);
   titleFont.setBold(true);
   title->setFont(titleFont);
   layout->addWidget(title);
-  auto* tabs = new QTabWidget(page);
+  auto* tabs = new QTabWidget(content);
   tabs->setObjectName(QStringLiteral("toolsTabs"));
   layout->addWidget(tabs, 1);
+  outer->addWidget(content, 1, Qt::AlignHCenter);
 
   auto* compressor = new QWidget(tabs);
   auto* compressorForm = new QFormLayout(compressor);
@@ -783,9 +804,14 @@ QWidget* MainWindow::createToolsPage() {
 QWidget* MainWindow::createSyncPage() {
   auto* page = new QWidget(m_pages);
   page->setObjectName(QStringLiteral("syncPage"));
-  auto* layout = new QVBoxLayout(page);
-  layout->setContentsMargins(28, 24, 28, 24);
-  auto* title = new QLabel(text("Handheld Sync — Convert on Copy"), page);
+  auto* outer = new QVBoxLayout(page);
+  outer->setContentsMargins(28, 24, 28, 24);
+  auto* content = new QWidget(page);
+  content->setObjectName(QStringLiteral("syncContent"));
+  content->setMaximumWidth(1040);
+  auto* layout = new QVBoxLayout(content);
+  layout->setContentsMargins(0, 0, 0, 0);
+  auto* title = new QLabel(text("Handheld Sync — Convert on Copy"), content);
   QFont titleFont = title->font();
   titleFont.setPointSize(21);
   titleFont.setBold(true);
@@ -794,32 +820,35 @@ QWidget* MainWindow::createSyncPage() {
   auto* form = new QFormLayout;
   QLineEdit* source = nullptr;
   QLineEdit* target = nullptr;
-  form->addRow(text("Source folder"), pathRow(page, &source, true, text("Select source folder")));
-  form->addRow(text("Target folder"), pathRow(page, &target, true, text("Select handheld folder")));
-  auto* frontend = new QComboBox(page);
+  form->addRow(text("Source folder"), pathRow(content, &source, true, text("Select source folder")));
+  form->addRow(text("Target folder"), pathRow(content, &target, true, text("Select handheld folder")));
+  auto* frontend = new QComboBox(content);
   frontend->addItems({"Flat", "EmuDeck", "RetroDECK", "Batocera", "ES-DE"});
   form->addRow(text("Frontend layout"), frontend);
-  auto* preferRa = new QCheckBox(text("Prefer RetroAchievements-compatible ROMs"), page);
-  auto* verify = new QCheckBox(text("--verify-after"), page);
-  auto* deleteSource = new QCheckBox(text("--delete-source"), page);
+  auto* preferRa = new QCheckBox(text("Prefer RetroAchievements-compatible ROMs"), content);
+  auto* verify = new QCheckBox(text("--verify-after"), content);
+  auto* deleteSource = new QCheckBox(text("--delete-source"), content);
   auto* toggles = new QHBoxLayout;
   toggles->addWidget(preferRa);
   toggles->addWidget(verify);
   toggles->addWidget(deleteSource);
-  auto* toggleWidget = new QWidget(page);
+  auto* toggleWidget = new QWidget(content);
   toggleWidget->setLayout(toggles);
   form->addRow(toggleWidget);
   layout->addLayout(form);
   auto* buttons = new QHBoxLayout;
-  auto* estimate = new QPushButton(text("Estimate storage"), page);
-  auto* sync = new QPushButton(text("Start sync"), page);
+  auto* estimate = new QPushButton(text("Estimate storage"), content);
+  auto* sync = new QPushButton(text("Start sync"), content);
+  sync->setObjectName(QStringLiteral("startSyncButton"));
+  stylePrimaryAction(sync);
   buttons->addWidget(estimate);
   buttons->addWidget(sync);
   layout->addLayout(buttons);
-  auto* result = new QPlainTextEdit(page);
+  auto* result = new QPlainTextEdit(content);
   result->setObjectName(QStringLiteral("syncResult"));
   result->setReadOnly(true);
   layout->addWidget(result, 1);
+  outer->addWidget(content, 1, Qt::AlignHCenter);
   auto runSync = [this, source, target, frontend, preferRa, verify, deleteSource, result](bool dryRun) {
     const QByteArray in = source->text().toUtf8();
     const QByteArray out = target->text().toUtf8();
@@ -854,17 +883,23 @@ QWidget* MainWindow::createSyncPage() {
 QWidget* MainWindow::createPatcherPage() {
   auto* page = new QWidget(m_pages);
   page->setObjectName(QStringLiteral("patcherPage"));
-  auto* layout = new QVBoxLayout(page);
-  layout->setContentsMargins(28, 24, 28, 24);
-  auto* title = new QLabel(text("Patcher"), page);
+  auto* outer = new QVBoxLayout(page);
+  outer->setContentsMargins(28, 24, 28, 24);
+  auto* content = new QWidget(page);
+  content->setObjectName(QStringLiteral("patcherContent"));
+  content->setMaximumWidth(1040);
+  auto* layout = new QVBoxLayout(content);
+  layout->setContentsMargins(0, 0, 0, 0);
+  auto* title = new QLabel(text("Patcher"), content);
   QFont titleFont = title->font();
   titleFont.setPointSize(21);
   titleFont.setBold(true);
   title->setFont(titleFont);
   layout->addWidget(title);
-  auto* tabs = new QTabWidget(page);
+  auto* tabs = new QTabWidget(content);
   tabs->setObjectName(QStringLiteral("patcherTabs"));
   layout->addWidget(tabs, 1);
+  outer->addWidget(content, 1, Qt::AlignHCenter);
 
   auto* apply = new QWidget(tabs);
   auto* applyForm = new QFormLayout(apply);
@@ -874,14 +909,18 @@ QWidget* MainWindow::createPatcherPage() {
                     pathRow(apply, &applyPatch, false, text("Select patch"),
                             text("Patch/archive files (*)")));
   auto* outputEdit = new QLineEdit(apply);
-  applyForm->addRow(text("Output path"), outputEdit);
   auto* outputBrowse = new QPushButton(text("Choose output…"), apply);
+  auto* outputRow = new QHBoxLayout;
+  outputRow->addWidget(outputEdit, 1);
+  outputRow->addWidget(outputBrowse);
+  auto* outputRowWidget = new QWidget(apply);
+  outputRowWidget->setLayout(outputRow);
+  applyForm->addRow(text("Output path"), outputRowWidget);
   connect(outputBrowse, &QPushButton::clicked, apply, [outputEdit, apply] {
     const QString path = QFileDialog::getSaveFileName(apply, text("Patch output"),
                                                        outputEdit->text());
     if (!path.isEmpty()) outputEdit->setText(path);
   });
-  applyForm->addRow(outputBrowse);
   auto* autoHeader = new QCheckBox(text("Auto strip and reinsert copier header"), apply);
   auto* fixChecksum = new QCheckBox(text("Fix checksum after patch"), apply);
   auto* overwrite = new QCheckBox(text("Overwrite output"), apply);
@@ -896,7 +935,14 @@ QWidget* MainWindow::createPatcherPage() {
   applyOptionsWidget->setLayout(applyOptions);
   applyForm->addRow(applyOptionsWidget);
   auto* applyButton = new QPushButton(text("Apply patch"), apply);
-  applyForm->addRow(applyButton);
+  applyButton->setObjectName(QStringLiteral("applyPatchButton"));
+  stylePrimaryAction(applyButton);
+  auto* applyActions = new QHBoxLayout;
+  applyActions->addWidget(applyButton);
+  applyActions->addStretch(1);
+  auto* applyActionsWidget = new QWidget(apply);
+  applyActionsWidget->setLayout(applyActions);
+  applyForm->addRow(applyActionsWidget);
   connect(applyButton, &QPushButton::clicked, this,
           [this, applyRom, applyPatch, outputEdit, autoHeader, fixChecksum, overwrite,
            outputMode] {
@@ -959,14 +1005,21 @@ QWidget* MainWindow::createPatcherPage() {
   queueList->setObjectName(QStringLiteral("patchQueue"));
   queueLayout->addWidget(queueList, 1);
   auto* queueControls = new QHBoxLayout;
-  auto* addPatch = new QPushButton(text("Add patches"), queue);
-  auto* moveUp = new QPushButton(text("Move up"), queue);
-  auto* moveDown = new QPushButton(text("Move down"), queue);
-  auto* removePatch = new QPushButton(text("Remove"), queue);
+  auto* addPatch = new QPushButton(QStringLiteral("+ ") + text("Add patches"), queue);
+  auto* moveUp = new QPushButton(QStringLiteral("↑ ") + text("Move up"), queue);
+  auto* moveDown = new QPushButton(QStringLiteral("↓ ") + text("Move down"), queue);
+  auto* removePatch = new QPushButton(QStringLiteral("× ") + text("Remove"), queue);
+  addPatch->setObjectName(QStringLiteral("addPatchesButton"));
+  moveUp->setObjectName(QStringLiteral("movePatchUpButton"));
+  moveDown->setObjectName(QStringLiteral("movePatchDownButton"));
+  removePatch->setObjectName(QStringLiteral("removePatchButton"));
+  for (QPushButton* button : {addPatch, moveUp, moveDown, removePatch})
+    styleCompactPill(button);
   queueControls->addWidget(addPatch);
   queueControls->addWidget(moveUp);
   queueControls->addWidget(moveDown);
   queueControls->addWidget(removePatch);
+  queueControls->addStretch(1);
   auto* queueControlWidget = new QWidget(queue);
   queueControlWidget->setLayout(queueControls);
   queueLayout->addWidget(queueControlWidget);
@@ -989,7 +1042,14 @@ QWidget* MainWindow::createPatcherPage() {
   queueOptionsWidget->setLayout(queueOptions);
   queueLayout->addWidget(queueOptionsWidget);
   auto* runQueue = new QPushButton(text("Run patch queue"), queue);
-  queueLayout->addWidget(runQueue);
+  runQueue->setObjectName(QStringLiteral("runPatchQueueButton"));
+  stylePrimaryAction(runQueue);
+  auto* runQueueRow = new QHBoxLayout;
+  runQueueRow->addWidget(runQueue);
+  runQueueRow->addStretch(1);
+  auto* runQueueWidget = new QWidget(queue);
+  runQueueWidget->setLayout(runQueueRow);
+  queueLayout->addWidget(runQueueWidget);
   connect(addPatch, &QPushButton::clicked, queue, [queueList, queue] {
     const QStringList files = QFileDialog::getOpenFileNames(
         queue, text("Add sequential patches"), QString(), text("Patch files (*)"));
@@ -1048,12 +1108,12 @@ QWidget* MainWindow::createPatcherPage() {
   buildForm->addRow(text("Modified ROM"), pathRow(build, &modified, false, text("Select modified")));
   buildOutput = new QLineEdit(build);
   auto* buildOutBrowse = new QPushButton(text("Choose output…"), build);
-  auto* outputRow = new QHBoxLayout;
-  outputRow->addWidget(buildOutput, 1);
-  outputRow->addWidget(buildOutBrowse);
-  auto* outputRowWidget = new QWidget(build);
-  outputRowWidget->setLayout(outputRow);
-  buildForm->addRow(text("Patch output / folder"), outputRowWidget);
+  auto* buildOutputRow = new QHBoxLayout;
+  buildOutputRow->addWidget(buildOutput, 1);
+  buildOutputRow->addWidget(buildOutBrowse);
+  auto* buildOutputRowWidget = new QWidget(build);
+  buildOutputRowWidget->setLayout(buildOutputRow);
+  buildForm->addRow(text("Patch output / folder"), buildOutputRowWidget);
   auto* buildFormat = new QComboBox(build);
   buildFormat->addItems({"IPS", "IPS32", "BPS", "UPS", "PPF", "EBP",
                          "APS (GBA)", "APS (N64)", "xdelta"});
@@ -1063,7 +1123,14 @@ QWidget* MainWindow::createPatcherPage() {
   auto* batchBuild = new QCheckBox(text("Build patches for multiple modified ROMs"), build);
   buildForm->addRow(batchBuild);
   auto* buildButton = new QPushButton(text("Build patch"), build);
-  buildForm->addRow(buildButton);
+  buildButton->setObjectName(QStringLiteral("buildPatchButton"));
+  stylePrimaryAction(buildButton);
+  auto* buildActions = new QHBoxLayout;
+  buildActions->addWidget(buildButton);
+  buildActions->addStretch(1);
+  auto* buildActionsWidget = new QWidget(build);
+  buildActionsWidget->setLayout(buildActions);
+  buildForm->addRow(buildActionsWidget);
   connect(buildOutBrowse, &QPushButton::clicked, build, [buildOutput, build, batchBuild] {
     const QString selected = batchBuild->isChecked()
         ? QFileDialog::getExistingDirectory(build, text("Select output folder"))

@@ -181,6 +181,96 @@ QFrame#card, QGroupBox {
   border-radius: @radius@px;
 }
 QFrame#card QLabel { background: transparent; }
+QFrame#pluginCard,
+QFrame#romCard {
+  background-color: @card@;
+  border: 1px solid @border@;
+  border-radius: @radius@px;
+}
+QFrame#pluginCard:hover {
+  border-color: @accent@;
+  background-color: @hover@;
+}
+QFrame#pluginEmptyCard {
+  background-color: @card@;
+  border: 1px solid @border@;
+  border-radius: @radius@px;
+}
+QFrame#pluginEmptyCard QLabel { background: transparent; }
+QLabel#pluginEmptyTitle { color: @muted@; font-size: 11pt; }
+QFrame#pluginCard QLabel, QFrame#romCard QLabel { background: transparent; }
+QLabel#pluginCardName {
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: @text@;
+}
+QLabel#pluginCardPublisher { color: @muted@; font-size: 9pt; }
+QLabel#pluginCardDescription {
+  color: @muted@;
+  font-size: 9pt;
+}
+QLabel#pluginCardDownloads { color: @muted@; font-size: 8.5pt; }
+QLabel#versionBadge, QLabel#verifiedBadge, QLabel#categoryChip,
+QLabel#installedBadge, QLabel#pluginRoutePill, QLabel#formatPill,
+QLabel#platformBadge {
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 8.5pt;
+  font-weight: 600;
+}
+QLabel#versionBadge {
+  background-color: @accentSoft@;
+  color: @accent@;
+}
+QLabel#verifiedBadge {
+  background-color: rgba(46, 204, 113, 22%);
+  color: #2ecc71;
+}
+QLabel#categoryChip, QLabel#installedBadge {
+  background-color: @inputBg@;
+  color: @muted@;
+}
+QLabel#pluginRoutePill {
+  background-color: @accentSoft@;
+  color: @accent@;
+  font-weight: 500;
+}
+QLabel#platformBadge {
+  background-color: @accentSoft@;
+  color: @accent@;
+  border: 1px solid @accent@;
+  font-size: 9pt;
+}
+QLabel#formatPill {
+  background-color: @inputBg@;
+  color: @text@;
+  border: 1px solid @border@;
+}
+QLabel#romCardName { font-size: 10.5pt; font-weight: 600; }
+QLabel#romCardSize { color: @muted@; font-size: 9pt; }
+QToolButton#romRemoveButton {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: @muted@;
+  font-size: 14pt;
+}
+QToolButton#romRemoveButton:hover {
+  background-color: @accentSoft@;
+  border-color: @accent@;
+  color: @accent@;
+}
+QPushButton[role="ghost"] {
+  background: transparent;
+  border: 1px solid @border@;
+  color: @muted@;
+  padding: 6px 12px;
+}
+QPushButton[role="ghost"]:hover {
+  color: @text@;
+  border-color: @borderStrong@;
+  background-color: @hover@;
+}
 QGroupBox {
   margin-top: 12px;
   padding: 12px;
@@ -222,21 +312,72 @@ QPushButton#navButton:checked {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
-QPushButton#primaryButton {
+QPushButton#primaryButton,
+QPushButton[role="primary"] {
   background-color: @accent@;
   color: @onAccent@;
   border: 0;
   font-weight: 700;
   padding: 9px 20px;
 }
-QPushButton#primaryButton:hover { background-color: @accentSecondary@; }
-QPushButton#primaryButton:pressed { background-color: @accentPressed@; }
-QPushButton#secondaryButton {
+QPushButton#primaryButton:hover,
+QPushButton[role="primary"]:hover { background-color: @accentSecondary@; }
+QPushButton#primaryButton:pressed,
+QPushButton[role="primary"]:pressed { background-color: @accentPressed@; }
+QPushButton#primaryButton:disabled,
+QPushButton[role="primary"]:disabled {
+  background-color: @border@;
+  color: @disabled@;
+}
+QPushButton#pluginInstallButton {
+  background-color: @accent@;
+  color: @onAccent@;
+  border: 0;
+  font-weight: 700;
+  padding: 7px 16px;
+}
+QPushButton#pluginInstallButton:hover { background-color: @accentSecondary@; }
+QPushButton#pluginInstallButton:pressed { background-color: @accentPressed@; }
+QPushButton#pluginInstallButton:disabled {
+  background-color: @border@;
+  color: @disabled@;
+}
+QPushButton#pluginDetailsButton {
+  background: transparent;
+  border: 1px solid @border@;
+  color: @muted@;
+  padding: 6px 12px;
+}
+QPushButton#pluginDetailsButton:hover {
+  color: @text@;
+  border-color: @borderStrong@;
+  background-color: @hover@;
+}
+QPushButton#secondaryButton,
+QPushButton[role="secondary"] {
   background: transparent;
   border: 1px solid @accent@;
   color: @accent@;
 }
-QPushButton#secondaryButton:hover { background-color: @accentSoft@; }
+QPushButton#secondaryButton:hover,
+QPushButton[role="secondary"]:hover { background-color: @accentSoft@; }
+QPushButton[role="pill"] {
+  background: transparent;
+  border: 1px solid @border@;
+  border-radius: 14px;
+  color: @muted@;
+  padding: 5px 13px;
+}
+QPushButton[role="pill"]:hover {
+  color: @text@;
+  border-color: @borderStrong@;
+  background-color: @hover@;
+}
+QPushButton[role="pill"]:checked {
+  background-color: @accentSoft@;
+  border-color: @accent@;
+  color: @accent@;
+}
 QPushButton#ghostButton {
   background: transparent;
   border: 1px solid transparent;
@@ -306,15 +447,48 @@ QCheckBox::indicator:checked {
   border-color: @accent@;
   image: url(:/icons/check-white.png);
 }
-QListWidget#romList { padding: 6px; }
-QListWidget#romList::item {
-  padding: 8px 10px;
-  border-radius: 6px;
+QListWidget#romList {
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
-QListWidget#romList::item:hover { background-color: @hover@; }
-QListWidget#romList::item:selected {
-  background-color: @accentSoft@;
+QListWidget#romList::item {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+QTabWidget::pane {
+  background: transparent;
+  border: 1px solid @border@;
+  border-radius: @radius@px;
+  top: -1px;
+}
+QTabBar::tab {
+  background: transparent;
+  color: @muted@;
+  padding: 8px 16px;
+  border-bottom: 2px solid transparent;
+  margin-right: 2px;
+}
+QTabBar::tab:hover { color: @text@; }
+QTabBar::tab:selected {
   color: @text@;
+  border-bottom-color: @accent@;
+}
+QScrollArea#pluginStoreScroll,
+QScrollArea#pluginCategoryScroll {
+  background: transparent;
+  border: 0;
+}
+QScrollArea#pluginStoreScroll > QWidget > QWidget,
+QScrollArea#pluginCategoryScroll > QWidget > QWidget {
+  background: transparent;
+}
+QTextBrowser#pluginReadmeView {
+  background-color: @inputBg@;
+  border: 1px solid @border@;
+  border-radius: @radius@px;
+  padding: 12px;
 }
 QProgressBar {
   background-color: @inputBg@;

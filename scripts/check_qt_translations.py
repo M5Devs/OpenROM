@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_DIR = ROOT / "gui" / "i18n"
 LOCALES = ("en", "ar", "de", "es", "fr", "it", "ja", "pt", "ru", "tr", "zh", "zh_TW")
-EXPECTED_MESSAGES = 488
+EXPECTED_MESSAGES = 495
 
 
 def parse_catalog(locale):

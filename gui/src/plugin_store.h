@@ -10,10 +10,14 @@ struct PluginStoreEntry {
   QString version;
   QString category;
   QString description;
+  QString readme;
   QString publisher;
   QString downloadUrl;
   QString sha256;
+  QString icon;
   QStringList platforms;
+  QStringList routes;
+  int downloads = 0;
   bool publisherVerified = false;
   bool installable = false;
 };

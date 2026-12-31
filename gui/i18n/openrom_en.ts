@@ -2446,5 +2446,40 @@ File: {file}</translation>
       <translation>Disabled by default for low-end PCs.</translation>
       <extracomment>ARB key: wallpaperLowEndTooltip</extracomment>
     </message>
+    <message id="pluginSearchPlaceholder">
+      <source>Search plugins…</source>
+      <translation>Search plugins…</translation>
+      <extracomment>ARB key: pluginSearchPlaceholder</extracomment>
+    </message>
+    <message id="pluginOpenWebStore">
+      <source>Open Web Store</source>
+      <translation>Open Web Store</translation>
+      <extracomment>ARB key: pluginOpenWebStore</extracomment>
+    </message>
+    <message id="pluginDownloadsLabel">
+      <source>Downloads</source>
+      <translation>Downloads</translation>
+      <extracomment>ARB key: pluginDownloadsLabel</extracomment>
+    </message>
+    <message id="pluginNoMatches">
+      <source>No plugins match your filters.</source>
+      <translation>No plugins match your filters.</translation>
+      <extracomment>ARB key: pluginNoMatches</extracomment>
+    </message>
+    <message id="pluginUnavailable">
+      <source>Unavailable</source>
+      <translation>Unavailable</translation>
+      <extracomment>ARB key: pluginUnavailable</extracomment>
+    </message>
+    <message id="folderLabel">
+      <source>Folder</source>
+      <translation>Folder</translation>
+      <extracomment>ARB key: folderLabel</extracomment>
+    </message>
+    <message id="addPatches">
+      <source>Add patches</source>
+      <translation>Add patches</translation>
+      <extracomment>ARB key: addPatches</extracomment>
+    </message>
   </context>
 </TS>

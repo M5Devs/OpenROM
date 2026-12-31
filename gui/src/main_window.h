@@ -44,6 +44,8 @@ class MainWindow : public QMainWindow {
   void retranslateUi();
   void setLocale(const QString& locale);
   void appendPaths(const QStringList& paths);
+  void removePath(const QString& path);
+  QWidget* createRomCard(const QString& path);
   void browseFiles();
   void browseFolder();
   void startConversion();

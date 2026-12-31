@@ -7,6 +7,7 @@
 
 #include <functional>
 
+class QButtonGroup;
 class QComboBox;
 class QCryptographicHash;
 class QLabel;
@@ -16,6 +17,7 @@ class QNetworkReply;
 class QPlainTextEdit;
 class QProgressBar;
 class QPushButton;
+class QScrollArea;
 class QTemporaryFile;
 class QThread;
 class QLineEdit;
@@ -38,7 +40,10 @@ class PluginHubPage : public QWidget {
   void fetchCatalog();
   void setCatalogData(const QByteArray& data);
   void applyFilters();
-  void showSelectedPlugin();
+  void rebuildCategoryPills();
+  QWidget* makePluginCard(const PluginStoreEntry& entry);
+  void showPluginDetails(const PluginStoreEntry& entry);
+  void selectInstalledPlugin(const QString& pluginId);
   void beginDownload(const PluginStoreEntry& entry);
   void finishDownload();
   void runCoreJsonTask(std::function<char*()> task,
@@ -57,14 +62,19 @@ class PluginHubPage : public QWidget {
   const qint64 m_maxDownloadBytes = 128LL * 1024LL * 1024LL;
   PluginStoreEntry m_pendingEntry;
   QThread* m_coreThread = nullptr;
-  QComboBox* m_categoryFilter = nullptr;
+  QLineEdit* m_search = nullptr;
   QComboBox* m_platformFilter = nullptr;
-  QListWidget* m_storeList = nullptr;
+  QButtonGroup* m_categoryGroup = nullptr;
+  QWidget* m_categoryPillsHost = nullptr;
+  QPushButton* m_allCategoryPill = nullptr;
+  QScrollArea* m_storeScroll = nullptr;
+  QWidget* m_storeGrid = nullptr;
   QListWidget* m_installedList = nullptr;
-  QLabel* m_storeDetails = nullptr;
   QLabel* m_status = nullptr;
-  QPushButton* m_installButton = nullptr;
+  QPushButton* m_openWebStore = nullptr;
   QPushButton* m_uninstallButton = nullptr;
+  QStringList m_categories;
+  QString m_category;
   QWidget* m_actionHost = nullptr;
   QPlainTextEdit* m_builderLog = nullptr;
   QLineEdit* m_builderName = nullptr;

@@ -3,21 +3,28 @@
 #include "plugin_action_panel.h"
 #include "openrom.h"
 
+#include <QButtonGroup>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QDesktopServices>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFrame>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLayout>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QLocale>
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -25,11 +32,14 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QScrollArea>
 #include <QStandardPaths>
 #include <QTabWidget>
 #include <QTemporaryFile>
+#include <QTextBrowser>
 #include <QThread>
 #include <QTimer>
+#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -39,6 +49,82 @@
 namespace {
 QString text(const char* source) {
   return QCoreApplication::translate("OpenROM", source);
+}
+
+class FlowLayout : public QLayout {
+ public:
+  explicit FlowLayout(QWidget* parent = nullptr, int margin = 0,
+                      int horizontalSpacing = 12, int verticalSpacing = 12)
+      : QLayout(parent),
+        m_horizontalSpacing(horizontalSpacing),
+        m_verticalSpacing(verticalSpacing) {
+    setContentsMargins(margin, margin, margin, margin);
+  }
+  ~FlowLayout() override {
+    while (QLayoutItem* item = takeAt(0)) delete item;
+  }
+
+  void addItem(QLayoutItem* item) override { m_items.append(item); }
+  int count() const override { return m_items.size(); }
+  QLayoutItem* itemAt(int index) const override { return m_items.value(index); }
+  QLayoutItem* takeAt(int index) override {
+    return index >= 0 && index < m_items.size() ? m_items.takeAt(index) : nullptr;
+  }
+  Qt::Orientations expandingDirections() const override { return {}; }
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int width) const override {
+    return doLayout(QRect(0, 0, width, 0), true);
+  }
+  QSize minimumSize() const override {
+    QSize size;
+    for (QLayoutItem* item : m_items) size = size.expandedTo(item->minimumSize());
+    return size;
+  }
+  QSize sizeHint() const override {
+    QSize size;
+    for (QLayoutItem* item : m_items) size = size.expandedTo(item->sizeHint());
+    return size;
+  }
+  void setGeometry(const QRect& rect) override {
+    QLayout::setGeometry(rect);
+    doLayout(rect, false);
+  }
+
+ private:
+  int doLayout(const QRect& rect, bool testOnly) const {
+    int x = rect.x();
+    int y = rect.y();
+    int lineHeight = 0;
+    for (QLayoutItem* item : m_items) {
+      QSize hint = item->sizeHint().expandedTo(item->minimumSize());
+      if (QWidget* widget = item->widget();
+          widget && widget->hasHeightForWidth())
+        hint.setHeight(qMax(hint.height(),
+                            widget->heightForWidth(rect.width())));
+      if (x + hint.width() > rect.right() && lineHeight > 0) {
+        x = rect.x();
+        y += lineHeight + m_verticalSpacing;
+        lineHeight = 0;
+      }
+      if (!testOnly)
+        item->setGeometry(QRect(QPoint(x, y), hint));
+      x += hint.width() + m_horizontalSpacing;
+      lineHeight = qMax(lineHeight, hint.height());
+    }
+    return y + lineHeight - rect.y();
+  }
+
+  QList<QLayoutItem*> m_items;
+  int m_horizontalSpacing = 12;
+  int m_verticalSpacing = 12;
+};
+
+QLabel* makePill(const QString& objectName, const QString& value, QWidget* parent) {
+  auto* label = new QLabel(value, parent);
+  label->setObjectName(objectName);
+  label->setTextFormat(Qt::PlainText);
+  label->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
+  return label;
 }
 
 const QUrl kCatalogUrls[] = {
@@ -96,36 +182,57 @@ void PluginHubPage::buildUi() {
 
   auto* store = new QWidget(tabs);
   auto* storeLayout = new QVBoxLayout(store);
-  auto* filterRow = new QHBoxLayout;
-  m_categoryFilter = new QComboBox(store);
-  m_categoryFilter->setObjectName(QStringLiteral("pluginCategoryFilter"));
-  m_categoryFilter->addItem(text("All"));
+  storeLayout->setContentsMargins(0, 10, 0, 0);
+  storeLayout->setSpacing(10);
+  auto* searchRow = new QHBoxLayout;
+  m_search = new QLineEdit(store);
+  m_search->setObjectName(QStringLiteral("pluginSearch"));
+  m_search->setPlaceholderText(text("Search plugins…"));
+  m_search->setClearButtonEnabled(true);
+  m_search->setMinimumHeight(36);
   m_platformFilter = new QComboBox(store);
   m_platformFilter->setObjectName(QStringLiteral("pluginPlatformFilter"));
+  m_platformFilter->setMinimumWidth(132);
   m_platformFilter->addItem(text("All"));
   auto* refresh = new QPushButton(text("Refresh catalogue"), store);
   refresh->setObjectName(QStringLiteral("pluginCatalogRefresh"));
-  filterRow->addWidget(m_categoryFilter);
-  filterRow->addWidget(m_platformFilter);
-  filterRow->addStretch(1);
-  filterRow->addWidget(refresh);
-  storeLayout->addLayout(filterRow);
-  auto* storeBody = new QHBoxLayout;
-  m_storeList = new QListWidget(store);
-  m_storeList->setObjectName(QStringLiteral("pluginStoreList"));
-  m_storeDetails = new QLabel(store);
-  m_storeDetails->setObjectName(QStringLiteral("pluginStoreDetails"));
-  m_storeDetails->setWordWrap(true);
-  m_storeDetails->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-  auto* detailPane = new QWidget(store);
-  auto* detailLayout = new QVBoxLayout(detailPane);
-  detailLayout->addWidget(m_storeDetails, 1);
-  m_installButton = new QPushButton(text("Install"), detailPane);
-  m_installButton->setObjectName(QStringLiteral("pluginInstallButton"));
-  detailLayout->addWidget(m_installButton);
-  storeBody->addWidget(m_storeList, 1);
-  storeBody->addWidget(detailPane, 2);
-  storeLayout->addLayout(storeBody, 1);
+  m_openWebStore = new QPushButton(text("Open Web Store"), store);
+  m_openWebStore->setObjectName(QStringLiteral("pluginOpenWebStore"));
+  m_openWebStore->setProperty("role", "secondary");
+  searchRow->addWidget(m_search, 1);
+  searchRow->addWidget(m_platformFilter);
+  searchRow->addWidget(refresh);
+  searchRow->addWidget(m_openWebStore);
+  storeLayout->addLayout(searchRow);
+
+  auto* categoryScroll = new QScrollArea(store);
+  categoryScroll->setObjectName(QStringLiteral("pluginCategoryScroll"));
+  categoryScroll->setWidgetResizable(true);
+  categoryScroll->setFrameShape(QFrame::NoFrame);
+  categoryScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+  categoryScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+  categoryScroll->setFixedHeight(46);
+  m_categoryPillsHost = new QWidget(categoryScroll);
+  m_categoryPillsHost->setObjectName(QStringLiteral("pluginCategoryPills"));
+  auto* categoryLayout = new QHBoxLayout(m_categoryPillsHost);
+  categoryLayout->setContentsMargins(0, 2, 0, 2);
+  categoryLayout->setSpacing(6);
+  categoryScroll->setWidget(m_categoryPillsHost);
+  storeLayout->addWidget(categoryScroll);
+
+  m_storeScroll = new QScrollArea(store);
+  m_storeScroll->setObjectName(QStringLiteral("pluginStoreScroll"));
+  m_storeScroll->setWidgetResizable(true);
+  m_storeScroll->setFrameShape(QFrame::NoFrame);
+  m_storeScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+  m_storeScroll->viewport()->setAutoFillBackground(false);
+  m_storeGrid = new QWidget(m_storeScroll);
+  m_storeGrid->setObjectName(QStringLiteral("pluginStoreGrid"));
+  m_storeGrid->setAutoFillBackground(false);
+  m_storeGrid->setStyleSheet(QStringLiteral("QWidget#pluginStoreGrid { background: transparent; }"));
+  new FlowLayout(m_storeGrid, 0, 12, 12);
+  m_storeScroll->setWidget(m_storeGrid);
+  storeLayout->addWidget(m_storeScroll, 1);
   tabs->addTab(store, text("Plugin Store 🌐🛒"));
 
   auto* installed = new QWidget(tabs);
@@ -147,7 +254,12 @@ void PluginHubPage::buildUi() {
   m_actionHost->setObjectName(QStringLiteral("pluginActionHost"));
   auto* actionLayout = new QVBoxLayout(m_actionHost);
   actionLayout->setContentsMargins(0, 0, 0, 0);
-  actionLayout->addWidget(new QLabel(QStringLiteral("Select an installed plugin."), m_actionHost));
+  auto* actionHint = new QLabel(text("Select an installed plugin."), m_actionHost);
+  actionHint->setObjectName(QStringLiteral("mutedLabel"));
+  actionHint->setAlignment(Qt::AlignCenter);
+  actionLayout->addStretch(1);
+  actionLayout->addWidget(actionHint);
+  actionLayout->addStretch(2);
   installedBody->addWidget(m_installedList, 1);
   installedBody->addWidget(m_actionHost, 2);
   installedLayout->addLayout(installedBody, 1);
@@ -194,20 +306,11 @@ void PluginHubPage::buildUi() {
   root->addWidget(m_status);
 
   connect(refresh, &QPushButton::clicked, this, &PluginHubPage::fetchCatalog);
-  connect(m_categoryFilter, QOverload<int>::of(&QComboBox::currentIndexChanged),
-          this, &PluginHubPage::applyFilters);
+  connect(m_search, &QLineEdit::textChanged, this, [this] { applyFilters(); });
   connect(m_platformFilter, QOverload<int>::of(&QComboBox::currentIndexChanged),
           this, &PluginHubPage::applyFilters);
-  connect(m_storeList, &QListWidget::currentRowChanged, this,
-          &PluginHubPage::showSelectedPlugin);
-  connect(m_installButton, &QPushButton::clicked, this, [this] {
-    const int row = m_storeList->currentRow();
-    if (row >= 0 && row < m_storeList->count()) {
-      const QString id = m_storeList->item(row)->data(Qt::UserRole).toString();
-      const auto entry = std::find_if(m_catalog.cbegin(), m_catalog.cend(),
-          [&id](const PluginStoreEntry& candidate) { return candidate.id == id; });
-      if (entry != m_catalog.cend()) beginDownload(*entry);
-    }
+  connect(m_openWebStore, &QPushButton::clicked, this, [] {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://store.openrom.dpdns.org")));
   });
   connect(refreshInstalledButton, &QPushButton::clicked,
           this, [this] { refreshInstalledList(); });
@@ -216,7 +319,17 @@ void PluginHubPage::buildUi() {
       if (QWidget* widget = item->widget()) widget->deleteLater();
       delete item;
     }
-    if (row < 0 || row >= m_installedList->count()) return;
+    if (row < 0 || row >= m_installedList->count()) {
+      auto* hint = new QLabel(text("Select an installed plugin."), m_actionHost);
+      hint->setObjectName(QStringLiteral("mutedLabel"));
+      hint->setAlignment(Qt::AlignCenter);
+      m_actionHost->layout()->addItem(
+          new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
+      m_actionHost->layout()->addWidget(hint);
+      m_actionHost->layout()->addItem(
+          new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
+      return;
+    }
     const QString id = m_installedList->item(row)->data(Qt::UserRole).toString();
     auto* panel = new PluginActionPanel(m_pluginsDirectory, id, m_actionHost);
     QString error;
@@ -301,7 +414,7 @@ void PluginHubPage::retranslateUi() {
   tabs->setTabText(1, text("Installed Plugins 📦"));
   tabs->setTabText(2, text("Create / Studio 🛠️"));
   m_uninstallButton->setText(text("Uninstall"));
-  m_categoryFilter->setItemText(0, text("All"));
+  m_search->setPlaceholderText(text("Search plugins…"));
   m_platformFilter->setItemText(0, text("All"));
   findChild<QPushButton*>(QStringLiteral("pluginCatalogRefresh"))
       ->setText(text("Refresh catalogue"));
@@ -311,7 +424,9 @@ void PluginHubPage::retranslateUi() {
   findChild<QPushButton*>(QStringLiteral("pluginBuilderValidate"))->setText(text("Validate"));
   findChild<QPushButton*>(QStringLiteral("pluginBuilderPack"))
       ->setText(text("Build .orplug"));
-  showSelectedPlugin();
+  if (m_openWebStore) m_openWebStore->setText(text("Open Web Store"));
+  rebuildCategoryPills();
+  applyFilters();
 }
 
 void PluginHubPage::fetchCatalog() {
@@ -366,24 +481,20 @@ void PluginHubPage::setCatalogData(const QByteArray& data) {
     m_status->setText(QStringLiteral("Invalid plugin catalog: %1").arg(error));
     return;
   }
-  QStringList categories;
+  m_categories.clear();
   QStringList platforms;
   for (const PluginStoreEntry& entry : m_catalog) {
-    if (!entry.category.isEmpty()) categories.append(entry.category);
+    if (!entry.category.isEmpty()) m_categories.append(entry.category);
     platforms.append(entry.platforms);
   }
-  categories.removeDuplicates();
+  m_categories.removeDuplicates();
   platforms.removeDuplicates();
-  const QString category = m_categoryFilter->currentData().toString();
   const QString platform = m_platformFilter->currentData().toString();
-  m_categoryFilter->clear();
-  m_categoryFilter->addItem(text("All"), QString());
-  for (const QString& value : categories) m_categoryFilter->addItem(value, value);
   m_platformFilter->clear();
   m_platformFilter->addItem(text("All"), QString());
   for (const QString& value : platforms) m_platformFilter->addItem(value, value);
-  m_categoryFilter->setCurrentIndex(qMax(0, m_categoryFilter->findData(category)));
   m_platformFilter->setCurrentIndex(qMax(0, m_platformFilter->findData(platform)));
+  rebuildCategoryPills();
   applyFilters();
   m_status->setText(QStringLiteral("Loaded %1 marketplace plugins.").arg(m_catalog.size()));
   if (!m_pendingPluginId.isEmpty()) {
@@ -393,55 +504,253 @@ void PluginHubPage::setCatalogData(const QByteArray& data) {
   }
 }
 
-void PluginHubPage::applyFilters() {
-  const QString category = m_categoryFilter->currentData().toString();
-  const QString platform = m_platformFilter->currentData().toString();
-  const int previous = m_storeList->currentRow();
-  m_storeList->clear();
-  for (const PluginStoreEntry& entry : m_catalog) {
-    if (!category.isEmpty() && entry.category != category) continue;
-    if (!platform.isEmpty() && !entry.platforms.contains(platform)) continue;
-    auto* item = new QListWidgetItem(
-        QStringLiteral("%1  (%2)%3").arg(entry.name, entry.version,
-            m_installedIds.contains(entry.id)
-                ? QStringLiteral("  — Installed") : QString()), m_storeList);
-    item->setData(Qt::UserRole, entry.id);
+void PluginHubPage::rebuildCategoryPills() {
+  if (!m_categoryPillsHost) return;
+  auto* layout = qobject_cast<QHBoxLayout*>(m_categoryPillsHost->layout());
+  if (!layout) return;
+  while (QLayoutItem* item = layout->takeAt(0)) {
+    if (QWidget* widget = item->widget()) widget->deleteLater();
+    delete item;
   }
-  if (m_storeList->count())
-    m_storeList->setCurrentRow(qBound(0, previous, m_storeList->count() - 1));
-  else
-    showSelectedPlugin();
+  if (m_categoryGroup) m_categoryGroup->deleteLater();
+  m_categoryGroup = new QButtonGroup(this);
+  m_categoryGroup->setExclusive(true);
+  m_allCategoryPill = nullptr;
+
+  const auto addPill = [&](const QString& label, const QString& value) {
+    auto* pill = new QPushButton(label, m_categoryPillsHost);
+    pill->setObjectName(QStringLiteral("pluginCategoryPill"));
+    pill->setProperty("role", "pill");
+    pill->setProperty("category", value);
+    pill->setCheckable(true);
+    pill->setCursor(Qt::PointingHandCursor);
+    pill->setFocusPolicy(Qt::NoFocus);
+    m_categoryGroup->addButton(pill);
+    layout->addWidget(pill);
+    if (value.isEmpty()) m_allCategoryPill = pill;
+    if (value == m_category) pill->setChecked(true);
+    connect(pill, &QPushButton::clicked, this, [this, value] {
+      m_category = value;
+      applyFilters();
+    });
+  };
+
+  addPill(text("All"), QString());
+  for (const QString& category : m_categories) addPill(category, category);
+  if (!m_category.isEmpty() && !m_categories.contains(m_category) &&
+      m_allCategoryPill)
+    m_allCategoryPill->setChecked(true);
+  layout->addStretch(1);
 }
 
-void PluginHubPage::showSelectedPlugin() {
-  const int row = m_storeList->currentRow();
-  if (row < 0 || row >= m_storeList->count()) {
-    m_storeDetails->clear();
-    m_installButton->setEnabled(false);
-    return;
+void PluginHubPage::applyFilters() {
+  if (!m_storeScroll) return;
+  const QString query = m_search ? m_search->text().trimmed() : QString();
+  const QString platform =
+      m_platformFilter ? m_platformFilter->currentData().toString() : QString();
+  QWidget* previous = m_storeScroll->takeWidget();
+  if (previous) previous->deleteLater();
+  m_storeGrid = new QWidget(m_storeScroll);
+  m_storeGrid->setObjectName(QStringLiteral("pluginStoreGrid"));
+  m_storeGrid->setAutoFillBackground(false);
+  m_storeGrid->setStyleSheet(QStringLiteral("QWidget#pluginStoreGrid { background: transparent; }"));
+  QList<PluginStoreEntry> matches;
+  for (const PluginStoreEntry& entry : m_catalog) {
+    if (!m_category.isEmpty() && entry.category != m_category) continue;
+    if (!platform.isEmpty() &&
+        !entry.platforms.contains(platform, Qt::CaseInsensitive))
+      continue;
+    const QString haystack =
+        QStringList{entry.name, entry.description, entry.category, entry.publisher,
+                    entry.platforms.join(QLatin1Char(' ')),
+                    entry.routes.join(QLatin1Char(' '))}
+            .join(QLatin1Char(' '));
+    if (!query.isEmpty() &&
+        !haystack.contains(query, Qt::CaseInsensitive))
+      continue;
+    matches.append(entry);
   }
-  const QString id = m_storeList->item(row)->data(Qt::UserRole).toString();
-  const auto found = std::find_if(m_catalog.cbegin(), m_catalog.cend(),
-      [&id](const PluginStoreEntry& candidate) { return candidate.id == id; });
-  if (found == m_catalog.cend()) return;
-  const PluginStoreEntry& entry = *found;
-  const QString verified = entry.publisherVerified
-      ? text("Verified publisher") : QStringLiteral("Publisher not verified");
-  m_storeDetails->setText(
-      QStringLiteral("<b>%1</b><br>Version %2<br>%3<br><br>%4<br><br>"
-                     "Publisher: %5 (%6)<br>Platforms: %7<br>SHA-256: %8<br>%9")
-          .arg(entry.name.toHtmlEscaped(), entry.version.toHtmlEscaped(),
-               entry.category.toHtmlEscaped(), entry.description.toHtmlEscaped(),
-               entry.publisher.toHtmlEscaped(), verified,
-               entry.platforms.join(QStringLiteral(", ")).toHtmlEscaped(),
-               entry.sha256.toHtmlEscaped(),
-               m_installedIds.contains(entry.id) ? text("Installed")
-                                                  : QStringLiteral("Available")));
-  m_installButton->setText(m_installedIds.contains(entry.id)
-                               ? text("Installed")
-                               : text("Install"));
-  m_installButton->setEnabled(entry.installable &&
-                              !m_installedIds.contains(entry.id));
+  if (matches.isEmpty()) {
+    auto* emptyLayout = new QVBoxLayout(m_storeGrid);
+    emptyLayout->addStretch(1);
+    auto* card = new QFrame(m_storeGrid);
+    card->setObjectName(QStringLiteral("pluginEmptyCard"));
+    card->setMinimumSize(420, 124);
+    card->setMaximumWidth(520);
+    auto* cardLayout = new QVBoxLayout(card);
+    cardLayout->setContentsMargins(28, 24, 28, 24);
+    auto* title = new QLabel(text("No plugins match your filters."), card);
+    title->setObjectName(QStringLiteral("pluginEmptyTitle"));
+    title->setAlignment(Qt::AlignCenter);
+    title->setWordWrap(true);
+    cardLayout->addWidget(title);
+    emptyLayout->addWidget(card, 0, Qt::AlignHCenter);
+    emptyLayout->addStretch(2);
+  } else {
+    auto* flow = new FlowLayout(m_storeGrid, 0, 12, 12);
+    for (const PluginStoreEntry& entry : matches)
+      flow->addWidget(makePluginCard(entry));
+  }
+  m_storeScroll->setWidget(m_storeGrid);
+}
+
+QWidget* PluginHubPage::makePluginCard(const PluginStoreEntry& entry) {
+  const bool installed = m_installedIds.contains(entry.id);
+  auto* card = new QFrame;
+  card->setObjectName(QStringLiteral("pluginCard"));
+  card->setProperty("pluginId", entry.id);
+  card->setProperty("installed", installed);
+  card->setFixedSize(300, 308);
+  auto* layout = new QVBoxLayout(card);
+  layout->setContentsMargins(15, 14, 15, 14);
+  layout->setSpacing(7);
+
+  auto* titleRow = new QHBoxLayout;
+  auto* name = new QLabel(entry.name, card);
+  name->setObjectName(QStringLiteral("pluginCardName"));
+  name->setWordWrap(true);
+  name->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+  auto* version = makePill(QStringLiteral("versionBadge"),
+                           QStringLiteral("v") + entry.version, card);
+  titleRow->addWidget(name, 1, Qt::AlignTop);
+  titleRow->addWidget(version, 0, Qt::AlignTop);
+  layout->addLayout(titleRow);
+
+  auto* publisherRow = new QHBoxLayout;
+  publisherRow->setSpacing(6);
+  auto* publisher = new QLabel(
+      entry.publisher.isEmpty() ? QStringLiteral("Unknown") : entry.publisher,
+      card);
+  publisher->setObjectName(QStringLiteral("pluginCardPublisher"));
+  publisherRow->addWidget(publisher);
+  if (entry.publisherVerified) {
+    auto* verified = makePill(QStringLiteral("verifiedBadge"),
+                              QStringLiteral("✓ ") + text("Verified"), card);
+    publisherRow->addWidget(verified);
+  }
+  publisherRow->addStretch(1);
+  layout->addLayout(publisherRow);
+
+  auto* metaRow = new QHBoxLayout;
+  metaRow->setSpacing(6);
+  if (!entry.category.isEmpty())
+    metaRow->addWidget(makePill(QStringLiteral("categoryChip"),
+                                entry.category, card));
+  if (installed)
+    metaRow->addWidget(makePill(QStringLiteral("installedBadge"),
+                                text("Installed"), card));
+  metaRow->addStretch(1);
+  layout->addLayout(metaRow);
+
+  auto* routeRow = new QHBoxLayout;
+  routeRow->setSpacing(5);
+  const int routeCount = qMin(3, entry.routes.size());
+  for (int i = 0; i < routeCount; ++i)
+    routeRow->addWidget(makePill(QStringLiteral("pluginRoutePill"),
+                                 entry.routes.at(i), card));
+  if (entry.routes.size() > routeCount)
+    routeRow->addWidget(makePill(QStringLiteral("pluginRoutePill"),
+        QStringLiteral("+%1").arg(entry.routes.size() - routeCount), card));
+  routeRow->addStretch(1);
+  layout->addLayout(routeRow);
+
+  auto* description = new QLabel(entry.description, card);
+  description->setObjectName(QStringLiteral("pluginCardDescription"));
+  description->setWordWrap(true);
+  description->setMinimumHeight(44);
+  description->setMaximumHeight(58);
+  description->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+  layout->addWidget(description);
+
+  auto* downloads = new QLabel(
+      QStringLiteral("↓ %1 %2")
+          .arg(QLocale().toString(entry.downloads), text("Downloads")),
+      card);
+  downloads->setObjectName(QStringLiteral("pluginCardDownloads"));
+  layout->addWidget(downloads);
+  layout->addStretch(1);
+
+  auto* actions = new QHBoxLayout;
+  actions->setSpacing(8);
+  auto* details = new QPushButton(text("Details"), card);
+  details->setObjectName(QStringLiteral("pluginDetailsButton"));
+  details->setProperty("role", "ghost");
+  details->setCursor(Qt::PointingHandCursor);
+  auto* install = new QPushButton(card);
+  install->setObjectName(QStringLiteral("pluginInstallButton"));
+  install->setProperty("role", "primary");
+  install->setMinimumHeight(34);
+  install->setCursor(Qt::PointingHandCursor);
+  if (installed) {
+    install->setText(text("Run"));
+    connect(install, &QPushButton::clicked, this,
+            [this, id = entry.id] { selectInstalledPlugin(id); });
+  } else if (entry.installable) {
+    install->setText(text("Install"));
+    connect(install, &QPushButton::clicked, this,
+            [this, entry] { beginDownload(entry); });
+  } else {
+    install->setText(text("Unavailable"));
+    install->setEnabled(false);
+  }
+  connect(details, &QPushButton::clicked, this,
+          [this, entry] { showPluginDetails(entry); });
+  actions->addWidget(details);
+  actions->addWidget(install, 1);
+  layout->addLayout(actions);
+  return card;
+}
+
+void PluginHubPage::showPluginDetails(const PluginStoreEntry& entry) {
+  QString markdown = QStringLiteral("# %1\n\n").arg(entry.name);
+  markdown += QStringLiteral("- **%1:** %2\n").arg(text("Version"), entry.version);
+  markdown += QStringLiteral("- **%1:** %2\n").arg(text("Publisher"),
+      entry.publisher.isEmpty() ? QStringLiteral("Unknown") : entry.publisher);
+  if (!entry.category.isEmpty())
+    markdown += QStringLiteral("- **%1:** %2\n").arg(text("Category"),
+                                                    entry.category);
+  if (!entry.platforms.isEmpty())
+    markdown += QStringLiteral("- **%1:** %2\n")
+                    .arg(QStringLiteral("Platforms"),
+                         entry.platforms.join(QStringLiteral(", ")));
+  if (!entry.routes.isEmpty())
+    markdown += QStringLiteral("- **%1:** %2\n")
+                    .arg(QStringLiteral("Routes"),
+                         entry.routes.join(QStringLiteral(", ")));
+  markdown += QStringLiteral("\n**SHA-256**\n\n```\n%1\n```\n\n---\n\n")
+                  .arg(entry.sha256);
+  markdown += entry.readme.isEmpty() ? entry.description : entry.readme;
+
+  QDialog dialog(this);
+  dialog.setObjectName(QStringLiteral("pluginDetailsDialog"));
+  dialog.setWindowTitle(entry.name + QStringLiteral(" — ") + text("Details"));
+  dialog.resize(780, 640);
+  auto* layout = new QVBoxLayout(&dialog);
+  auto* browser = new QTextBrowser(&dialog);
+  browser->setObjectName(QStringLiteral("pluginReadmeView"));
+  browser->setOpenExternalLinks(true);
+  browser->setMarkdown(markdown);
+  layout->addWidget(browser, 1);
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+  auto* storeButton =
+      buttons->addButton(text("Open Web Store"), QDialogButtonBox::ActionRole);
+  connect(storeButton, &QPushButton::clicked, &dialog, [] {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://store.openrom.dpdns.org")));
+  });
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  layout->addWidget(buttons);
+  dialog.exec();
+}
+
+void PluginHubPage::selectInstalledPlugin(const QString& pluginId) {
+  auto* tabs = findChild<QTabWidget*>(QStringLiteral("pluginHubTabs"));
+  if (tabs) tabs->setCurrentIndex(1);
+  for (int i = 0; i < m_installedList->count(); ++i) {
+    if (m_installedList->item(i)->data(Qt::UserRole).toString() == pluginId) {
+      m_installedList->setCurrentRow(i);
+      return;
+    }
+  }
 }
 
 void PluginHubPage::installById(const QString& pluginId) {
@@ -626,8 +935,8 @@ void PluginHubPage::refreshInstalledList(const QString& selectedId) {
           break;
         }
       }
-      applyFilters();
     }
+    applyFilters();
     if (!object.value(QStringLiteral("success")).toBool() &&
         !object.value(QStringLiteral("error")).toString().isEmpty())
       m_status->setText(object.value(QStringLiteral("error")).toString());

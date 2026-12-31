@@ -17,8 +17,10 @@
 #include <QTabWidget>
 #include <QFileInfo>
 #include <QDir>
+#include <QFrame>
 #include <QListWidget>
 #include <QPlainTextEdit>
+#include <QScrollArea>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
@@ -52,6 +54,7 @@ class OpenRomQtTests : public QObject {
   void conversionWorkerStreamsDetailedLogs();
   void phaseTwoPagesExposeToolsSyncAndPatcherTabs();
   void shellUsesIconSidebarAndFriendlyLabels();
+  void cardLayoutsUseStructuredWidgets();
   void themeQuickActionCyclesThemes();
   void droppingRomShowsFileListAndEnablesConvert();
   void mameAuditDialogShowsMissingChipDetails();
@@ -118,7 +121,7 @@ void OpenRomQtTests::translationsMatchQtCatalogs() {
            qPrintable(validator.errorString()));
   QCOMPARE(validator.exitCode(), 0);
   QVERIFY(validator.readAllStandardOutput().contains(
-      "12 locales, 488 shared strings"));
+      "12 locales, 495 shared strings"));
 }
 
 void OpenRomQtTests::coreBridgeDetectsAndPlansPresets() {
@@ -247,6 +250,42 @@ void OpenRomQtTests::shellUsesIconSidebarAndFriendlyLabels() {
   QVERIFY(browse->text().contains(QStringLiteral("Browse")));
 }
 
+void OpenRomQtTests::cardLayoutsUseStructuredWidgets() {
+  MainWindow window(QStringLiteral("en"));
+  auto* storeScroll = window.findChild<QScrollArea*>(
+      QStringLiteral("pluginStoreScroll"));
+  auto* storeGrid = window.findChild<QWidget*>(
+      QStringLiteral("pluginStoreGrid"));
+  auto* search = window.findChild<QLineEdit*>(QStringLiteral("pluginSearch"));
+  auto* categoryPills = window.findChild<QWidget*>(
+      QStringLiteral("pluginCategoryPills"));
+  auto* webStore = window.findChild<QPushButton*>(
+      QStringLiteral("pluginOpenWebStore"));
+  auto* settings = window.findChild<QWidget*>(
+      QStringLiteral("settingsContent"));
+  QVERIFY(storeScroll);
+  QVERIFY(storeGrid);
+  QVERIFY(search);
+  QVERIFY(!search->placeholderText().isEmpty());
+  QVERIFY(categoryPills);
+  QVERIFY(webStore);
+  QVERIFY(settings);
+  QVERIFY(settings->maximumWidth() <= 1040);
+
+  for (const char* name : {"toolsContent", "syncContent", "patcherContent"}) {
+    auto* content = window.findChild<QWidget*>(QString::fromLatin1(name));
+    QVERIFY2(content, name);
+    QVERIFY(content->maximumWidth() <= 1040);
+  }
+
+  for (const char* name : {"runPatchQueueButton", "applyPatchButton",
+                           "buildPatchButton", "startSyncButton"}) {
+    auto* button = window.findChild<QPushButton*>(QString::fromLatin1(name));
+    QVERIFY2(button, name);
+    QCOMPARE(button->property("role").toString(), QStringLiteral("primary"));
+  }
+}
+
 void OpenRomQtTests::themeQuickActionCyclesThemes() {
   QSettings settings;
   settings.setValue(QStringLiteral("ui/theme"), QStringLiteral("Gaming"));
@@ -295,6 +334,17 @@ void OpenRomQtTests::droppingRomShowsFileListAndEnablesConvert() {
   QVERIFY(!fileList->isHidden());
   QCOMPARE(fileList->count(), 1);
   QVERIFY(convert->isEnabled());
+  QWidget* card = fileList->itemWidget(fileList->item(0));
+  QVERIFY(card);
+  QCOMPARE(card->objectName(), QStringLiteral("romCard"));
+  QVERIFY(card->findChild<QLabel*>(QStringLiteral("platformBadge")));
+  QWidget* removeButton =
+      card->findChild<QWidget*>(QStringLiteral("romRemoveButton"));
+  QVERIFY(removeButton);
+  QTest::mouseClick(removeButton, Qt::LeftButton);
+  QCOMPARE(fileList->count(), 0);
+  QVERIFY(fileList->isHidden());
+  QVERIFY(!convert->isEnabled());
 }
 
 void OpenRomQtTests::mameAuditDialogShowsMissingChipDetails() {
@@ -467,10 +517,11 @@ void OpenRomQtTests::pluginCatalogRequiresSafeDownloadMetadata() {
   const QByteArray payload = R"({
     "plugins": [
       {"id":"safe-plugin","name":"Safe Plugin","version":"1.0.0",
-       "category":"utility","description":"Example","publisherName":"Example",
+       "category":"utility","description":"Example","readme":"# Safe",
+       "publisherName":"Example","downloads":1234,"icon":"safe.png",
        "downloadUrl":"https://plugins.example/safe.orplug",
        "sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-       "platforms":["windows","linux"]},
+       "platforms":["windows","linux"],"routes":["ISO -> WUA"]},
       {"id":"insecure","name":"Insecure","version":"1.0.0",
        "downloadUrl":"http://plugins.example/bad.orplug",
        "sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
@@ -484,6 +535,10 @@ void OpenRomQtTests::pluginCatalogRequiresSafeDownloadMetadata() {
   QCOMPARE(entries.first().id, QStringLiteral("safe-plugin"));
   QVERIFY(entries.first().installable);
   QCOMPARE(entries.first().platforms.size(), 2);
+  QCOMPARE(entries.first().routes, QStringList{QStringLiteral("ISO -> WUA")});
+  QCOMPARE(entries.first().downloads, 1234);
+  QCOMPARE(entries.first().readme, QStringLiteral("# Safe"));
+  QCOMPARE(entries.first().icon, QStringLiteral("safe.png"));
   QVERIFY(!entries.at(1).installable);
   QVERIFY(!entries.at(2).installable);
   QVERIFY(!PluginStoreCatalog::parse(QByteArray("{"), &entries, &error));

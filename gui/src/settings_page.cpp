@@ -43,8 +43,17 @@ SettingsPage::SettingsPage(ThemeEngine* themeEngine, QString initialLocale,
   auto* scroll = new QScrollArea(this);
   scroll->setWidgetResizable(true);
   scroll->setFrameShape(QFrame::NoFrame);
-  auto* content = new QWidget(scroll);
+  auto* holder = new QWidget(scroll);
+  auto* holderLayout = new QHBoxLayout(holder);
+  holderLayout->setContentsMargins(24, 20, 24, 20);
+  holderLayout->setSpacing(0);
+  auto* content = new QWidget(holder);
+  content->setObjectName(QStringLiteral("settingsContent"));
+  content->setMinimumWidth(640);
+  content->setMaximumWidth(1040);
   auto* root = new QVBoxLayout(content);
+  root->setContentsMargins(0, 0, 0, 0);
+  holderLayout->addWidget(content, 1, Qt::AlignHCenter);
   QSettings settings;
   auto* appearance = new QGroupBox(text("Settings"), this);
   appearance->setObjectName(QStringLiteral("settingsAppearanceGroup"));
@@ -199,7 +208,7 @@ SettingsPage::SettingsPage(ThemeEngine* themeEngine, QString initialLocale,
   editorLayout->addLayout(editorActions);
   root->addWidget(editor);
   root->addStretch(1);
-  scroll->setWidget(content);
+  scroll->setWidget(holder);
   outer->addWidget(scroll);
 
   connect(m_locale, QOverload<int>::of(&QComboBox::currentIndexChanged),

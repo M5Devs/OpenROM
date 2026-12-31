@@ -21,6 +21,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QLocale>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
@@ -39,6 +40,7 @@
 #include <QTimer>
 #include <QTextEdit>
 #include <QListWidgetItem>
+#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QJsonDocument>
@@ -53,6 +55,45 @@
 namespace {
 QString text(const char* source) {
   return QCoreApplication::translate("OpenROM", source);
+}
+
+QString compactPlatformLabel(const QString& platform) {
+  const QString value = platform.trimmed().toLower();
+  if (value.contains(QStringLiteral("playstation 2")) ||
+      value.contains(QStringLiteral("ps2"))) return QStringLiteral("PS2");
+  if (value.contains(QStringLiteral("playstation 3")) ||
+      value.contains(QStringLiteral("ps3"))) return QStringLiteral("PS3");
+  if (value.contains(QStringLiteral("playstation portable")) ||
+      value.contains(QStringLiteral("psp"))) return QStringLiteral("PSP");
+  if (value.contains(QStringLiteral("playstation")) ||
+      value.contains(QStringLiteral("ps1"))) return QStringLiteral("PS1");
+  if (value.contains(QStringLiteral("gamecube")) ||
+      value.contains(QStringLiteral("gc"))) return QStringLiteral("GC");
+  if (value.contains(QStringLiteral("wii u"))) return QStringLiteral("WiiU");
+  if (value.contains(QStringLiteral("wii"))) return QStringLiteral("Wii");
+  if (value.contains(QStringLiteral("dreamcast"))) return QStringLiteral("DC");
+  if (value.contains(QStringLiteral("saturn"))) return QStringLiteral("SAT");
+  if (value.contains(QStringLiteral("mega drive")) ||
+      value.contains(QStringLiteral("genesis"))) return QStringLiteral("GEN");
+  if (value.contains(QStringLiteral("super nintendo")) ||
+      value.contains(QStringLiteral("snes"))) return QStringLiteral("SNES");
+  if (value.contains(QStringLiteral("nintendo 64")) ||
+      value.contains(QStringLiteral("n64"))) return QStringLiteral("N64");
+  if (value.contains(QStringLiteral("game boy advance")) ||
+      value.contains(QStringLiteral("gba"))) return QStringLiteral("GBA");
+  if (value.contains(QStringLiteral("nintendo ds")) ||
+      value.contains(QStringLiteral("nds"))) return QStringLiteral("NDS");
+  if (value.contains(QStringLiteral("xbox"))) return QStringLiteral("Xbox");
+  if (value.isEmpty() || value == QStringLiteral("unknown"))
+    return QStringLiteral("ROM");
+  return platform.trimmed().left(5).toUpper();
+}
+
+QString compactSizeLabel(const OpenRomFileInfo& info, const QString& path) {
+  if (info.size_str[0]) return QString::fromUtf8(info.size_str);
+  const qint64 bytes = info.size_bytes > 0 ? info.size_bytes
+                                           : QFileInfo(path).size();
+  return QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeTraditionalFormat);
 }
 }
 
@@ -300,6 +341,11 @@ void MainWindow::buildUi() {
   m_fileList->setObjectName(QStringLiteral("romList"));
   m_fileList->setMinimumHeight(180);
   m_fileList->setVisible(false);
+  m_fileList->setFrameShape(QFrame::NoFrame);
+  m_fileList->setSelectionMode(QAbstractItemView::NoSelection);
+  m_fileList->setFocusPolicy(Qt::NoFocus);
+  m_fileList->setSpacing(6);
+  m_fileList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
   layout->addWidget(m_fileList, 1);
 
   auto* browseRow = new QHBoxLayout;
@@ -765,12 +811,88 @@ void MainWindow::appendPaths(const QStringList& paths) {
   for (const QString& path : paths) {
     if (path.isEmpty()) continue;
     const QString absolute = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-    if (!m_paths.contains(absolute)) {
-      m_paths.append(absolute);
-      m_fileList->addItem(absolute);
+    if (m_paths.contains(absolute)) continue;
+    m_paths.append(absolute);
+    auto* item = new QListWidgetItem;
+    item->setData(Qt::UserRole, absolute);
+    item->setSizeHint(QSize(0, 76));
+    m_fileList->addItem(item);
+    m_fileList->setItemWidget(item, createRomCard(absolute));
+  }
+  updateEmptyState();
+}
+
+void MainWindow::removePath(const QString& path) {
+  m_paths.removeAll(path);
+  for (int i = 0; i < m_fileList->count(); ++i) {
+    if (m_fileList->item(i)->data(Qt::UserRole).toString() == path) {
+      delete m_fileList->takeItem(i);
+      break;
     }
   }
   updateEmptyState();
+}
+
+QWidget* MainWindow::createRomCard(const QString& path) {
+  const QFileInfo file(path);
+  OpenRomFileInfo info{};
+  const bool detected = openrom_detect_file(path.toUtf8().constData(), &info) != 0;
+  const bool directory = file.isDir();
+  const QString format = directory
+      ? text("Folder")
+      : (detected && info.format[0] ? QString::fromUtf8(info.format)
+                                    : file.suffix().toUpper());
+  const QString platform = directory
+      ? text("Folder")
+      : compactPlatformLabel(detected ? QString::fromUtf8(info.platform)
+                                      : QString());
+  const QString size = directory
+      ? QStringLiteral("—")
+      : (detected ? compactSizeLabel(info, path)
+                  : QLocale().formattedDataSize(
+                        file.size(), 1, QLocale::DataSizeTraditionalFormat));
+
+  auto* card = new QFrame;
+  card->setObjectName(QStringLiteral("romCard"));
+  auto* layout = new QHBoxLayout(card);
+  layout->setContentsMargins(12, 10, 10, 10);
+  layout->setSpacing(12);
+
+  auto* badge = new QLabel(platform, card);
+  badge->setObjectName(QStringLiteral("platformBadge"));
+  badge->setAlignment(Qt::AlignCenter);
+  badge->setFixedSize(54, 38);
+  layout->addWidget(badge, 0, Qt::AlignVCenter);
+
+  auto* textColumn = new QVBoxLayout;
+  textColumn->setSpacing(4);
+  auto* name = new QLabel(file.fileName().isEmpty() ? path : file.fileName(), card);
+  name->setObjectName(QStringLiteral("romCardName"));
+  name->setToolTip(path);
+  name->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  textColumn->addWidget(name);
+  auto* metaRow = new QHBoxLayout;
+  metaRow->setSpacing(8);
+  auto* formatPill = new QLabel(format, card);
+  formatPill->setObjectName(QStringLiteral("formatPill"));
+  auto* sizeLabel = new QLabel(size, card);
+  sizeLabel->setObjectName(QStringLiteral("romCardSize"));
+  metaRow->addWidget(formatPill);
+  metaRow->addWidget(sizeLabel);
+  metaRow->addStretch(1);
+  textColumn->addLayout(metaRow);
+  layout->addLayout(textColumn, 1);
+
+  auto* remove = new QToolButton(card);
+  remove->setObjectName(QStringLiteral("romRemoveButton"));
+  remove->setText(QStringLiteral("×"));
+  remove->setToolTip(text("Remove"));
+  remove->setCursor(Qt::PointingHandCursor);
+  remove->setAutoRaise(true);
+  connect(remove, &QToolButton::clicked, this,
+          [this, path] { removePath(path); });
+  layout->addWidget(remove, 0, Qt::AlignVCenter);
+  return card;
 }
 
 void MainWindow::browseFiles() {
