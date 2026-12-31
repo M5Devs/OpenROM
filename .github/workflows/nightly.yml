@@ -95,6 +95,7 @@ jobs:
           files: |
             artifacts/OpenROM_Windows/OpenROM-v${{ needs.version.outputs.version }}_Windows_Portable.zip
             artifacts/OpenROM_Windows/OpenROM-v${{ needs.version.outputs.version }}-Setup.exe
+            artifacts/OpenROM_Windows/OpenROM-v${{ needs.version.outputs.version }}-x64.msix
             artifacts/OpenROM_Windows/OpenROM-Core-v${{ needs.version.outputs.version }}_Windows_x86_64.zip
             artifacts/OpenROM_Linux_x86_64/OpenROM-v${{ needs.version.outputs.version }}_Linux_x86_64.AppImage
             artifacts/OpenROM_Linux_x86_64/OpenROM-Core-v${{ needs.version.outputs.version }}_Linux_x86_64.zip

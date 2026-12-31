@@ -141,8 +141,8 @@ jobs:
       - name: Package unsigned MSIX for Microsoft Store
         shell: pwsh
         env:
-          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME || 'M5Devs.OpenROM' }}
-          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=M5Devs' }}
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME || 'M5Dev.OpenROM' }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=DC2DC899-063E-4FE8-BEAB-E115D9D0216F' }}
         run: |
           $stage = "dist/msix"
           Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
@@ -152,7 +152,7 @@ jobs:
           $assetDir = Join-Path $stage "Assets"
           New-Item -ItemType Directory -Force $assetDir | Out-Null
           $icon = "assets/icons/icon.png"
-          foreach ($asset in @(
+          $assets = @(
             @("StoreLogo.png", 50, 50),
             @("Square44x44Logo.png", 44, 44),
             @("Square71x71Logo.png", 71, 71),
@@ -160,25 +160,44 @@ jobs:
             @("Square310x310Logo.png", 310, 310),
             @("Wide310x150Logo.png", 310, 150),
             @("SplashScreen.png", 620, 300)
-          )) {
+          )
+          foreach ($asset in $assets) {
             $name, $width, $height = $asset
-            magick $icon -resize "${width}x${height}" -background "#090910" -gravity center -extent "${width}x${height}" (Join-Path $assetDir $name)
+            $path = Join-Path $assetDir $name
+            magick $icon -resize "${width}x${height}" -background "#090910" -gravity center -extent "${width}x${height}" $path
             if ($LASTEXITCODE -ne 0) { throw "Failed to generate MSIX asset $name" }
+            if (-not (Test-Path $path)) { throw "MSIX asset is missing: $name" }
+            $actual = (magick identify -format "%wx%h" $path).Trim()
+            if ($actual -ne "${width}x${height}") {
+              throw "MSIX asset $name is ${actual}, expected ${width}x${height}"
+            }
           }
 
           $msixVersion = ($env:RELEASE_VERSION.TrimStart("v") -split "-")[0]
-          $parts = $msixVersion -split '\.'
+          $parts = @($msixVersion -split '\.')
+          if ($parts.Count -lt 3 -or $parts.Count -gt 4) {
+            throw "MSIX version must have three or four components: $msixVersion"
+          }
           while ($parts.Count -lt 4) { $parts += "0" }
-          $msixVersion = ($parts[0..3] -join ".")
-          if ($msixVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') {
+          # Microsoft Store reserves the revision digit and requires it to be 0.
+          $parts[3] = "0"
+          $msixVersion = $parts -join "."
+          if ($msixVersion -notmatch '^\d+\.\d+\.\d+\.0$') {
             throw "Invalid MSIX version: $msixVersion"
           }
           $identityName = [System.Security.SecurityElement]::Escape($env:MSIX_IDENTITY_NAME)
           $publisher = [System.Security.SecurityElement]::Escape($env:MSIX_PUBLISHER)
           $manifest = Get-Content "packaging/msix/AppxManifest.xml" -Raw
-          $manifest = $manifest.Replace("__OPENROM_MSIX_IDENTITY_NAME__", $identityName)
-          $manifest = $manifest.Replace("__OPENROM_MSIX_PUBLISHER__", $publisher)
+          $manifest = $manifest.Replace('Name="M5Dev.OpenROM"', 'Name="' + $identityName + '"')
+          $manifest = $manifest.Replace('Publisher="CN=DC2DC899-063E-4FE8-BEAB-E115D9D0216F"', 'Publisher="' + $publisher + '"')
           $manifest = $manifest.Replace("__OPENROM_MSIX_VERSION__", $msixVersion)
+          foreach ($needle in @(
+            'Executable="OpenROM-GUI.exe"',
+            '<rescap:Capability Name="runFullTrust" />',
+            '<PublisherDisplayName>M5 Dev</PublisherDisplayName>'
+          )) {
+            if (-not $manifest.Contains($needle)) { throw "MSIX manifest is missing: $needle" }
+          }
           [System.IO.File]::WriteAllText((Join-Path $stage "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding($false)))
 
           $sdkRoot = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
