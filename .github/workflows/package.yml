@@ -1,6 +1,17 @@
 name: Package OpenROM
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Application version
+        required: true
+        type: string
+      bins_ref:
+        description: OpenROM-bins ref
+        required: false
+        type: string
+        default: main
   workflow_call:
     inputs:
       version:
@@ -193,6 +204,14 @@ jobs:
           $manifest = $manifest -replace 'Version="\d+\.\d+\.\d+\.0"', ('Version="' + $msixVersion + '"')
           if (-not $manifest.Contains('Version="' + $msixVersion + '"')) {
             throw "MSIX manifest version was not set to $msixVersion"
+          }
+          $minVersionMatch = [regex]::Match($manifest, '<TargetDeviceFamily\b[^>]*\bMinVersion="([^"]+)"')
+          if (-not $minVersionMatch.Success) {
+            throw "MSIX manifest is missing TargetDeviceFamily MinVersion"
+          }
+          $minVersion = [version]$minVersionMatch.Groups[1].Value
+          if ($minVersion -le ([version]"10.0.17134.0")) {
+            throw "MSIX MinVersion $minVersion must be greater than 10.0.17134.0"
           }
           foreach ($needle in @(
             'Executable="OpenROM-GUI.exe"',
