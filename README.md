@@ -183,7 +183,7 @@ not supported and fail fast.
 ### 🌐 Online Features (Optional)
 - **Auto-update check** — Checks GitHub on startup for a newer version. Disabled by default, enable in Settings.
 - **RetroAchievements hash check** — Verifies if your ROM is supported before converting. Requires a free retroachievements.org account. Disabled by default.
-- **Anonymous crash reports (Sentry)** — Strictly opt-in and off by default. Sends only the OpenROM version, OS/architecture, and anonymized stack traces. File paths, ROM names, usernames, and command-line arguments are scrubbed before sending. Enable or disable any time in Settings → Privacy.
+- **Anonymous crash reports (Sentry)** — Strictly opt-in and off by default. Sends only the OpenROM version, OS/architecture, and anonymized stack traces. File paths, ROM names, usernames, and command-line arguments are scrubbed before sending. Enable or disable any time in Settings → Privacy. See [SECURITY.md](SECURITY.md) for the full policy.
 - All online features are opt-in. No data is ever collected without explicit user consent.
 
 ---

@@ -1,6 +1,6 @@
 # Security & Privacy
 
-OpenROM is a local desktop application. This document covers our security practices, privacy policy, and bundled tool transparency.
+OpenROM is a local desktop application. This document covers our security practices, privacy policy, and bundled tool transparency. It is mirrored on the documentation site at [docs.openrom.dpdns.org/project/security](https://docs.openrom.dpdns.org/project/security/).
 
 ---
 
@@ -218,5 +218,5 @@ Each tool's license is also available at its source repository linked above.
 
 ---
 
-*Last updated: 2026-10-05*
+*Last updated: 2026-12-29*
 *M5 Dev — [github.com/M5Devs/OpenROM](https://github.com/M5Devs/OpenROM)*
