@@ -92,6 +92,11 @@
   </screenshots>
 
   <releases>
+    <release version="5.2.1" date="2026-12-31">
+      <description>
+        <p>Official Microsoft Store MSIX identity, validated logo assets, and lower-cased package paths for Store submission.</p>
+      </description>
+    </release>
     <release version="5.2.0" date="2026-12-29">
       <description>
         <p>Polished Qt Widgets shell, zero-lag live conversion logs, twelve locales, a smaller org.kde.Platform Flatpak, and unsigned MSIX packaging for the Microsoft Store.</p>

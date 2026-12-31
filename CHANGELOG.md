@@ -5,6 +5,28 @@ All notable changes to OpenROM are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v5.2.1] - 2026-12-31
+
+### Fixed
+- **Official Microsoft Store package identity.** The MSIX now uses the Partner
+  Center identity `M5Dev.OpenROM` and publisher
+  `CN=DC2DC899-063E-4FE8-BEAB-E115D9D0216F`, with `M5 Dev` as the display
+  publisher. Package versions are normalized to four parts with the Store
+  revision digit forced to `0`.
+- **MSIX logo validation.** Release packaging verifies every generated Store
+  logo exists at the exact required dimensions before MakeAppx runs.
+- **MSIX asset casing.** Manifest asset paths now match the lower-cased paths
+  stored by MakeAppx, so Store validation and sideloading resolve every logo.
+
+### Changed
+- Nightly releases now publish the generated `.msix` alongside the existing
+  Windows portable, installer, and Core CLI archives.
+
+### AI Disclosure
+- This release was prepared with AI assistance (OpenHands agent) on behalf of
+  the maintainer. All code was reviewed and all builds verified through the
+  project's Quality Gate before release.
+
 ## [v5.2.0] - 2026-12-29
 
 ### Added
