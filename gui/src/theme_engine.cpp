@@ -175,14 +175,32 @@ QLabel#sectionTitle {
   font-weight: 600;
 }
 QLabel#mutedLabel, QLabel#dropSubHint { color: @muted@; }
-QFrame#card, QGroupBox {
+QFrame#card, QFrame#aboutHeroCard, QGroupBox {
   background-color: @card@;
   border: 1px solid @border@;
   border-radius: @radius@px;
 }
-QFrame#card QLabel { background: transparent; }
+QFrame#card QLabel, QFrame#aboutHeroCard QLabel { background: transparent; }
+QLabel#aboutBuildLabel {
+  color: @muted@;
+  font-size: 9pt;
+}
+QLabel#aboutBadge {
+  background-color: @accentSoft@;
+  color: @accent@;
+  border: 1px solid @accent@;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 8.5pt;
+  font-weight: 600;
+}
+QLabel#aboutCredit {
+  color: @text@;
+  font-size: 9.5pt;
+}
 QFrame#pluginCard,
-QFrame#romCard {
+QFrame#romCard,
+QFrame#patchQueueCard {
   background-color: @card@;
   border: 1px solid @border@;
   border-radius: @radius@px;
@@ -198,7 +216,8 @@ QFrame#pluginEmptyCard {
 }
 QFrame#pluginEmptyCard QLabel { background: transparent; }
 QLabel#pluginEmptyTitle { color: @muted@; font-size: 11pt; }
-QFrame#pluginCard QLabel, QFrame#romCard QLabel { background: transparent; }
+QFrame#pluginCard QLabel, QFrame#romCard QLabel,
+QFrame#patchQueueCard QLabel { background: transparent; }
 QLabel#pluginCardName {
   font-size: 11.5pt;
   font-weight: 700;
@@ -248,14 +267,15 @@ QLabel#formatPill {
 }
 QLabel#romCardName { font-size: 10.5pt; font-weight: 600; }
 QLabel#romCardSize { color: @muted@; font-size: 9pt; }
-QToolButton#romRemoveButton {
+QLabel#patchQueueName { font-size: 10pt; font-weight: 600; }
+QToolButton#romRemoveButton, QToolButton#patchQueueRemoveButton {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 9px;
   color: @muted@;
   font-size: 14pt;
 }
-QToolButton#romRemoveButton:hover {
+QToolButton#romRemoveButton:hover, QToolButton#patchQueueRemoveButton:hover {
   background-color: @accentSoft@;
   border-color: @accent@;
   color: @accent@;

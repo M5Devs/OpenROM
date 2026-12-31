@@ -25,6 +25,7 @@ class QThread;
 class QTimer;
 class ThemeEngine;
 class QWidget;
+class AboutPage;
 class PluginHubPage;
 class SettingsPage;
 
@@ -34,6 +35,7 @@ class MainWindow : public QMainWindow {
   explicit MainWindow(QString initialLocale, QWidget* parent = nullptr);
   ~MainWindow() override;
   void handleDeepLink(const QString& url);
+  void addPatchQueuePaths(const QStringList& paths);
 
  protected:
   void dragEnterEvent(QDragEnterEvent* event) override;
@@ -51,7 +53,6 @@ class MainWindow : public QMainWindow {
   void startConversion();
   void setActivePage(int index);
   void cycleTheme();
-  void showAbout();
   void updateEmptyState();
   void updateConvertState();
   void updateThemeChrome();
@@ -88,6 +89,7 @@ class MainWindow : public QMainWindow {
   QLabel* m_brandTitle = nullptr;
   QLabel* m_brandSubtitle = nullptr;
   QStackedWidget* m_pages = nullptr;
+  AboutPage* m_aboutPage = nullptr;
   QLabel* m_title = nullptr;
   QLabel* m_dropHint = nullptr;
   QLabel* m_dropSubHint = nullptr;
@@ -109,6 +111,7 @@ class MainWindow : public QMainWindow {
   QPushButton* m_clearButton = nullptr;
   QPushButton* m_outputBrowseButton = nullptr;
   QListWidget* m_fileList = nullptr;
+  QListWidget* m_patchQueue = nullptr;
   QComboBox* m_localeSelector = nullptr;
   QComboBox* m_presetSelector = nullptr;
   QComboBox* m_formatSelector = nullptr;

@@ -28,6 +28,7 @@
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QHeaderView>
+#include <QToolButton>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -41,6 +42,7 @@
 #include <QThread>
 #include <QVBoxLayout>
 
+#include <functional>
 #include <stdexcept>
 #include <vector>
 
@@ -62,6 +64,47 @@ void styleCompactPill(QPushButton* button) {
   button->setProperty("role", QStringLiteral("pill"));
   button->setCursor(Qt::PointingHandCursor);
   button->setFocusPolicy(Qt::NoFocus);
+}
+
+QString patchFormatLabel(const QString& path) {
+  QString format = QFileInfo(path).suffix().toUpper();
+  if (format == QStringLiteral("XDELTA") || format == QStringLiteral("XDELTA3") ||
+      format == QStringLiteral("VCDIFF"))
+    return QStringLiteral("XDELTA");
+  return format.isEmpty() ? QStringLiteral("PATCH") : format;
+}
+
+QWidget* createPatchQueueCard(const QString& path, QWidget* parent,
+                              std::function<void()> remove) {
+  const QFileInfo file(path);
+  auto* card = new QFrame(parent);
+  card->setObjectName(QStringLiteral("patchQueueCard"));
+  card->setToolTip(path);
+  auto* layout = new QHBoxLayout(card);
+  layout->setContentsMargins(12, 8, 10, 8);
+  layout->setSpacing(12);
+
+  auto* format = new QLabel(patchFormatLabel(path), card);
+  format->setObjectName(QStringLiteral("formatPill"));
+  format->setAlignment(Qt::AlignCenter);
+  format->setMinimumWidth(58);
+  layout->addWidget(format, 0, Qt::AlignVCenter);
+
+  auto* name = new QLabel(file.fileName().isEmpty() ? path : file.fileName(), card);
+  name->setObjectName(QStringLiteral("patchQueueName"));
+  name->setToolTip(path);
+  name->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  layout->addWidget(name, 1, Qt::AlignVCenter);
+
+  auto* removeButton = new QToolButton(card);
+  removeButton->setObjectName(QStringLiteral("patchQueueRemoveButton"));
+  removeButton->setText(QStringLiteral("×"));
+  removeButton->setToolTip(text("Remove"));
+  removeButton->setCursor(Qt::PointingHandCursor);
+  removeButton->setAutoRaise(true);
+  QObject::connect(removeButton, &QToolButton::clicked, card, std::move(remove));
+  layout->addWidget(removeButton, 0, Qt::AlignVCenter);
+  return card;
 }
 
 void requireCore(int ok, const QString& fallback = QStringLiteral("Core operation failed")) {
@@ -880,6 +923,25 @@ QWidget* MainWindow::createSyncPage() {
   return page;
 }
 
+void MainWindow::addPatchQueuePaths(const QStringList& paths) {
+  if (!m_patchQueue) return;
+  for (const QString& path : paths) {
+    auto* item = new QListWidgetItem(m_patchQueue);
+    item->setData(Qt::UserRole, path);
+    item->setSizeHint(QSize(0, 58));
+    m_patchQueue->addItem(item);
+    m_patchQueue->setItemWidget(item, createPatchQueueCard(
+        path, m_patchQueue, [this, path] {
+          for (int i = 0; i < m_patchQueue->count(); ++i) {
+            if (m_patchQueue->item(i)->data(Qt::UserRole).toString() == path) {
+              delete m_patchQueue->takeItem(i);
+              break;
+            }
+          }
+        }));
+  }
+}
+
 QWidget* MainWindow::createPatcherPage() {
   auto* page = new QWidget(m_pages);
   page->setObjectName(QStringLiteral("patcherPage"));
@@ -1002,7 +1064,14 @@ QWidget* MainWindow::createPatcherPage() {
   QLineEdit* queueOutput = nullptr;
   queueLayout->addWidget(pathRow(queue, &queueRom, false, text("Select ROM")));
   auto* queueList = new QListWidget(queue);
+  m_patchQueue = queueList;
   queueList->setObjectName(QStringLiteral("patchQueue"));
+  queueList->setSelectionMode(QAbstractItemView::SingleSelection);
+  queueList->setSpacing(4);
+  queueList->setStyleSheet(QStringLiteral(
+      "QListWidget#patchQueue { background: transparent; border: 0; }"
+      "QListWidget#patchQueue::item { background: transparent; border: 0; }"
+      "QListWidget#patchQueue::item:selected { background: transparent; }"));
   queueLayout->addWidget(queueList, 1);
   auto* queueControls = new QHBoxLayout;
   auto* addPatch = new QPushButton(QStringLiteral("+ ") + text("Add patches"), queue);
@@ -1050,24 +1119,50 @@ QWidget* MainWindow::createPatcherPage() {
   auto* runQueueWidget = new QWidget(queue);
   runQueueWidget->setLayout(runQueueRow);
   queueLayout->addWidget(runQueueWidget);
-  connect(addPatch, &QPushButton::clicked, queue, [queueList, queue] {
+  const auto addQueueCard = [this](const QString& path) {
+    addPatchQueuePaths(QStringList{path});
+  };
+  const auto queuePaths = [queueList] {
+    QStringList paths;
+    for (int i = 0; i < queueList->count(); ++i)
+      paths.append(queueList->item(i)->data(Qt::UserRole).toString());
+    return paths;
+  };
+  const auto rebuildQueue = [queueList, addQueueCard](const QStringList& paths,
+                                                      int current) {
+    queueList->clear();
+    for (const QString& path : paths) addQueueCard(path);
+    if (current >= 0 && current < queueList->count())
+      queueList->setCurrentRow(current);
+  };
+  connect(addPatch, &QPushButton::clicked, queue, [queue, addQueueCard] {
     const QStringList files = QFileDialog::getOpenFileNames(
         queue, text("Add sequential patches"), QString(), text("Patch files (*)"));
-    for (const QString& file : files) queueList->addItem(file);
+    for (const QString& file : files) addQueueCard(file);
   });
-  connect(moveUp, &QPushButton::clicked, queue, [queueList] {
+  connect(moveUp, &QPushButton::clicked, queue,
+          [queueList, queuePaths, rebuildQueue] {
     const int row = queueList->currentRow();
-    if (row > 0) queueList->insertItem(row - 1, queueList->takeItem(row));
-    queueList->setCurrentRow(qMax(0, row - 1));
+    if (row <= 0) return;
+    QStringList paths = queuePaths();
+    paths.move(row, row - 1);
+    rebuildQueue(paths, row - 1);
   });
-  connect(moveDown, &QPushButton::clicked, queue, [queueList] {
+  connect(moveDown, &QPushButton::clicked, queue,
+          [queueList, queuePaths, rebuildQueue] {
     const int row = queueList->currentRow();
-    if (row >= 0 && row + 1 < queueList->count())
-      queueList->insertItem(row + 1, queueList->takeItem(row));
-    queueList->setCurrentRow(qMin(queueList->count() - 1, row + 1));
+    if (row < 0 || row + 1 >= queueList->count()) return;
+    QStringList paths = queuePaths();
+    paths.move(row, row + 1);
+    rebuildQueue(paths, row + 1);
   });
-  connect(removePatch, &QPushButton::clicked, queue, [queueList] {
-    delete queueList->takeItem(queueList->currentRow());
+  connect(removePatch, &QPushButton::clicked, queue,
+          [queueList, queuePaths, rebuildQueue] {
+    const int row = queueList->currentRow();
+    if (row < 0) return;
+    QStringList paths = queuePaths();
+    paths.removeAt(row);
+    rebuildQueue(paths, qMin(row, paths.size() - 1));
   });
   connect(queueOutputBrowse, &QPushButton::clicked, queue, [queueOutput, queue] {
     const QString selected = QFileDialog::getSaveFileName(queue, text("Patch output"),
@@ -1080,7 +1175,8 @@ QWidget* MainWindow::createPatcherPage() {
     std::vector<QByteArray> encoded;
     std::vector<const char*> paths;
     for (int i = 0; i < queueList->count(); ++i)
-      encoded.push_back(queueList->item(i)->text().toUtf8());
+      encoded.push_back(
+          queueList->item(i)->data(Qt::UserRole).toString().toUtf8());
     for (const QByteArray& path : encoded) paths.push_back(path.constData());
     const QByteArray rom = queueRom->text().toUtf8();
     const QByteArray output = queueOutput->text().toUtf8();

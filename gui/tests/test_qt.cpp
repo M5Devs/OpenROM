@@ -1,3 +1,4 @@
+#include "about_page.h"
 #include "conversion_worker.h"
 #include "core_bridge.h"
 #include "main_window.h"
@@ -35,6 +36,7 @@
 #include <QComboBox>
 #include <QSettings>
 #include <QTableWidget>
+#include <QToolButton>
 #include <QSignalSpy>
 #include <QStackedWidget>
 #include <QTimer>
@@ -55,6 +57,9 @@ class OpenRomQtTests : public QObject {
   void phaseTwoPagesExposeToolsSyncAndPatcherTabs();
   void shellUsesIconSidebarAndFriendlyLabels();
   void cardLayoutsUseStructuredWidgets();
+  void aboutPageShowsFullPageWithOfficialLinks();
+  void pluginCardsDoNotClipLongRoutesOrDescriptions();
+  void patchQueueRowsUseCardsAndInlineRemove();
   void themeQuickActionCyclesThemes();
   void droppingRomShowsFileListAndEnablesConvert();
   void mameAuditDialogShowsMissingChipDetails();
@@ -121,7 +126,7 @@ void OpenRomQtTests::translationsMatchQtCatalogs() {
            qPrintable(validator.errorString()));
   QCOMPARE(validator.exitCode(), 0);
   QVERIFY(validator.readAllStandardOutput().contains(
-      "12 locales, 495 shared strings"));
+      "12 locales, 512 shared strings"));
 }
 
 void OpenRomQtTests::coreBridgeDetectsAndPlansPresets() {
@@ -284,6 +289,130 @@ void OpenRomQtTests::cardLayoutsUseStructuredWidgets() {
     QVERIFY2(button, name);
     QCOMPARE(button->property("role").toString(), QStringLiteral("primary"));
   }
+}
+
+void OpenRomQtTests::aboutPageShowsFullPageWithOfficialLinks() {
+  MainWindow window(QStringLiteral("en"));
+  auto* about = window.findChild<AboutPage*>();
+  auto* stack = window.findChild<QStackedWidget*>(QStringLiteral("mainPages"));
+  QVERIFY(about);
+  QVERIFY(stack);
+  QPushButton* aboutButton = nullptr;
+  for (QPushButton* button :
+       window.findChildren<QPushButton*>(QStringLiteral("navButton"))) {
+    if (button->toolTip() == QStringLiteral("About")) {
+      aboutButton = button;
+      break;
+    }
+  }
+  QVERIFY(aboutButton);
+  QVERIFY(aboutButton->isCheckable());
+  QTest::mouseClick(aboutButton, Qt::LeftButton);
+  QCOMPARE(stack->currentWidget(), static_cast<QWidget*>(about));
+
+  auto* build = about->findChild<QLabel*>(QStringLiteral("aboutBuildLabel"));
+  QVERIFY(build);
+  QVERIFY(build->text().contains(QStringLiteral(OPENROM_QT_VERSION)));
+  QVERIFY(build->text().contains(QString::fromUtf8(openrom_version())));
+  QVERIFY(about->findChild<QGroupBox*>(QStringLiteral("aboutLinksGroup")));
+  QVERIFY(about->findChild<QGroupBox*>(QStringLiteral("aboutSupportGroup")));
+  QVERIFY(about->findChild<QGroupBox*>(QStringLiteral("aboutCreditsGroup")));
+
+  const QList<QPair<QString, QString>> links = {
+      {QStringLiteral("aboutLinkWebsite"), QStringLiteral("https://openrom.dpdns.org")},
+      {QStringLiteral("aboutLinkMarketplace"),
+       QStringLiteral("https://store.openrom.dpdns.org")},
+      {QStringLiteral("aboutLinkDocumentation"),
+       QStringLiteral("https://docs.openrom.dpdns.org")},
+      {QStringLiteral("aboutLinkPrivacy"),
+       QStringLiteral("https://docs.openrom.dpdns.org/project/security/")},
+      {QStringLiteral("aboutLinkGitHub"),
+       QStringLiteral("https://github.com/M5Devs/OpenROM")},
+      {QStringLiteral("aboutLinkOrganization"),
+       QStringLiteral("https://github.com/OpenROMs")}};
+  for (const auto& link : links) {
+    auto* button = about->findChild<QPushButton*>(link.first);
+    QVERIFY2(button, qPrintable(link.first));
+    QCOMPARE(button->property("aboutLinkUrl").toString(), link.second);
+  }
+  QVERIFY(about->findChild<QPushButton*>(QStringLiteral("aboutLinkSponsors"))
+              ->property("aboutLinkUrl").toString()
+              .startsWith(QStringLiteral("https://github.com/sponsors/")));
+  QVERIFY(about->findChild<QPushButton*>(QStringLiteral("aboutLinkDonatr"))
+              ->property("aboutLinkUrl").toString()
+              .startsWith(QStringLiteral("https://donatr.ee/")));
+  QCOMPARE(about->findChild<QPushButton*>(QStringLiteral("aboutLinkCommunity"))
+               ->property("aboutLinkUrl").toString(),
+           QStringLiteral("https://github.com/M5Devs/OpenROM/issues"));
+  QVERIFY(about->findChild<QPushButton*>(QStringLiteral("aboutLinkFunding")));
+}
+
+void OpenRomQtTests::pluginCardsDoNotClipLongRoutesOrDescriptions() {
+  ThemeEngine theme;
+  PluginHubPage page{QString()};
+  page.setStyleSheet(theme.builtInQss(QStringLiteral("Gaming")));
+  page.resize(1400, 820);
+  page.show();
+  const QByteArray payload = R"({
+    "plugins": [
+      {"id":"clip-check","name":"Nintendo 3DS Toolkit","version":"9.9.9",
+       "category":"Nintendo","publisherName":"M5 Dev","downloads":12345,
+       "description":"Decrypt, convert, rebuild, inspect, and verify Nintendo 3DS images. This intentionally long description must wrap onto several lines without losing its final words or clipping the card.",
+       "routes":["ISO -> WUA","WUD -> Loadiine","3DS -> 3DS-Decrypted"]}
+    ]
+  })";
+  page.setCatalogData(payload);
+  QTest::qWait(120);
+  const auto cards = page.findChildren<QFrame*>(QStringLiteral("pluginCard"));
+  QCOMPARE(cards.size(), 1);
+  auto* card = cards.first();
+  auto* description =
+      card->findChild<QLabel*>(QStringLiteral("pluginCardDescription"));
+  QVERIFY(description);
+  QVERIFY2(description->height() + 1 >=
+               description->heightForWidth(description->width()),
+           qPrintable(QStringLiteral("description %1px < required %2px")
+                          .arg(description->height())
+                          .arg(description->heightForWidth(description->width()))));
+  const auto routes =
+      card->findChildren<QLabel*>(QStringLiteral("pluginRoutePill"));
+  QCOMPARE(routes.size(), 3);
+  for (QLabel* route : routes) {
+    QVERIFY2(route->width() + 1 >= route->sizeHint().width(),
+             qPrintable(QStringLiteral("route '%1' %2px < %3px")
+                            .arg(route->text())
+                            .arg(route->width())
+                            .arg(route->sizeHint().width())));
+  }
+  page.hide();
+}
+
+void OpenRomQtTests::patchQueueRowsUseCardsAndInlineRemove() {
+  MainWindow window(QStringLiteral("en"));
+  window.show();
+  QTemporaryDir directory;
+  QVERIFY(directory.isValid());
+  const QString patchPath = directory.filePath(QStringLiteral("sample patch.bps"));
+  QFile patch(patchPath);
+  QVERIFY(patch.open(QIODevice::WriteOnly));
+  patch.write("BPS1");
+  patch.close();
+  auto* queue = window.findChild<QListWidget*>(QStringLiteral("patchQueue"));
+  QVERIFY(queue);
+  window.addPatchQueuePaths(QStringList{patchPath});
+  QCOMPARE(queue->count(), 1);
+  auto* card = queue->itemWidget(queue->item(0));
+  QVERIFY(card);
+  QCOMPARE(card->objectName(), QStringLiteral("patchQueueCard"));
+  QCOMPARE(queue->item(0)->data(Qt::UserRole).toString(), patchPath);
+  auto* format = card->findChild<QLabel*>(QStringLiteral("formatPill"));
+  QCOMPARE(format->text(), QStringLiteral("BPS"));
+  auto* remove = card->findChild<QToolButton*>(
+      QStringLiteral("patchQueueRemoveButton"));
+  QVERIFY(remove);
+  QTest::mouseClick(remove, Qt::LeftButton);
+  QCOMPARE(queue->count(), 0);
+  window.hide();
 }
 
 void OpenRomQtTests::themeQuickActionCyclesThemes() {

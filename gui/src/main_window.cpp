@@ -1,5 +1,6 @@
 #include "main_window.h"
 
+#include "about_page.h"
 #include "conversion_worker.h"
 #include "operation_worker.h"
 #include "plugin_hub_page.h"
@@ -197,6 +198,7 @@ void MainWindow::buildUi() {
   side->addWidget(m_themeQuickButton, 0, Qt::AlignHCenter);
   m_aboutButton = new QPushButton(m_sidebar);
   m_aboutButton->setObjectName(QStringLiteral("navButton"));
+  m_aboutButton->setCheckable(true);
   m_aboutButton->setFixedSize(44, 44);
   m_aboutButton->setIconSize(QSize(20, 20));
   m_aboutButton->setCursor(Qt::PointingHandCursor);
@@ -421,6 +423,9 @@ void MainWindow::buildUi() {
   m_pages->addWidget(m_pluginHub);
   m_settingsPage = static_cast<SettingsPage*>(createSettingsPage());
   m_pages->addWidget(m_settingsPage);
+  m_aboutPage = new AboutPage(m_pages);
+  m_navGroup->addButton(m_aboutButton, m_pages->count());
+  m_pages->addWidget(m_aboutPage);
 
   shell->addWidget(m_sidebar);
   shell->addWidget(content, 1);
@@ -450,7 +455,9 @@ void MainWindow::buildUi() {
     }
   });
   connect(m_themeQuickButton, &QPushButton::clicked, this, &MainWindow::cycleTheme);
-  connect(m_aboutButton, &QPushButton::clicked, this, &MainWindow::showAbout);
+  connect(m_aboutButton, &QPushButton::clicked, this, [this] {
+    if (m_aboutPage) setActivePage(m_pages->indexOf(m_aboutPage));
+  });
   connect(m_logToggle, &QCheckBox::toggled, m_log, &QPlainTextEdit::setVisible);
   connect(m_themeSelector, &QComboBox::currentTextChanged,
           this, [this](const QString& preset) {
@@ -598,14 +605,6 @@ void MainWindow::cycleTheme() {
   m_themeSelector->setCurrentIndex(next);
 }
 
-void MainWindow::showAbout() {
-  QMessageBox::about(
-      this, text("OpenROM"),
-      QStringLiteral("OpenROM %1\n\n%2")
-          .arg(QCoreApplication::applicationVersion(),
-               text("Universal ROM Conversion Suite")));
-}
-
 void MainWindow::updateEmptyState() {
   const bool empty = m_paths.isEmpty();
   if (m_dropZone) m_dropZone->setVisible(empty);
@@ -634,6 +633,7 @@ void MainWindow::updateThemeChrome() {
   if (m_aboutButton)
     m_aboutButton->setIcon(
         makeNavIcon(NavIcon::About, colors.textMuted, colors.accent));
+  if (m_aboutPage) m_aboutPage->setThemeColors(colors.accent, colors.text);
 }
 
 void MainWindow::queueLog(const QString& message) {
@@ -710,6 +710,7 @@ void MainWindow::setLocale(const QString& locale) {
   retranslateUi();
   if (m_pluginHub) m_pluginHub->retranslateUi();
   if (m_settingsPage) m_settingsPage->retranslateUi();
+  if (m_aboutPage) m_aboutPage->retranslateUi();
 }
 
 QWidget* MainWindow::createSettingsPage() {

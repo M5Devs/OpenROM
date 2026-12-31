@@ -2481,5 +2481,73 @@ File: {file}</translation>
       <translation>Add patches</translation>
       <extracomment>ARB key: addPatches</extracomment>
     </message>
+    <message id="aboutOfficialLinks">
+      <source>Official Links</source>
+      <translation>Official Links</translation>
+    </message>
+    <message id="aboutWebsite">
+      <source>Website</source>
+      <translation>Website</translation>
+    </message>
+    <message id="aboutMarketplace">
+      <source>Marketplace</source>
+      <translation>Marketplace</translation>
+    </message>
+    <message id="aboutDocumentation">
+      <source>Documentation</source>
+      <translation>Documentation</translation>
+    </message>
+    <message id="aboutPrivacySecurity">
+      <source>Privacy &amp; Security</source>
+      <translation>Privacy &amp; Security</translation>
+    </message>
+    <message id="aboutGitHub">
+      <source>GitHub</source>
+      <translation>GitHub</translation>
+    </message>
+    <message id="aboutOrganization">
+      <source>OpenROMs Org</source>
+      <translation>OpenROMs Org</translation>
+    </message>
+    <message id="aboutSupportTitle">
+      <source>Support &amp; Donations</source>
+      <translation>Support &amp; Donations</translation>
+    </message>
+    <message id="aboutSupportBody">
+      <source>OpenROM is free and open source. If it saves you time, you can support development.</source>
+      <translation>OpenROM is free and open source. If it saves you time, you can support development.</translation>
+    </message>
+    <message id="aboutGitHubSponsors">
+      <source>GitHub Sponsors</source>
+      <translation>GitHub Sponsors</translation>
+    </message>
+    <message id="aboutCommunitySupport">
+      <source>Community Support</source>
+      <translation>Community Support</translation>
+    </message>
+    <message id="aboutFundingOptions">
+      <source>Funding options</source>
+      <translation>Funding options</translation>
+    </message>
+    <message id="aboutCreditsTitle">
+      <source>Credits &amp; Open Source Attributions</source>
+      <translation>Credits &amp; Open Source Attributions</translation>
+    </message>
+    <message id="aboutCreditLead">
+      <source>M5 Dev — Lead development and design</source>
+      <translation>M5 Dev — Lead development and design</translation>
+    </message>
+    <message id="aboutCreditCommunity">
+      <source>OpenROM contributors — Code, translations, and testing</source>
+      <translation>OpenROM contributors — Code, translations, and testing</translation>
+    </message>
+    <message id="aboutCreditTools">
+      <source>Built with C++17, Qt, 7-Zip, maxcso, chdman, and nintool.</source>
+      <translation>Built with C++17, Qt, 7-Zip, maxcso, chdman, and nintool.</translation>
+    </message>
+    <message id="aboutCore">
+      <source>Core</source>
+      <translation>Core</translation>
+    </message>
   </context>
 </TS>

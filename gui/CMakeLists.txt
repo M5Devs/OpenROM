@@ -36,6 +36,8 @@ set(OPENROM_QT_SOURCES
   src/main.cpp
   src/main_window.cpp
   src/main_window.h
+  src/about_page.cpp
+  src/about_page.h
   src/core_bridge.cpp
   src/core_bridge.h
   src/conversion_worker.cpp
@@ -135,6 +137,7 @@ endif()
 enable_testing()
 add_executable(openrom-qt-tests tests/test_qt.cpp
   src/main_window.cpp src/main_window.h
+  src/about_page.cpp src/about_page.h
   src/conversion_worker.cpp src/conversion_worker.h
   src/operation_worker.cpp src/operation_worker.h
   src/phase2_pages.cpp
@@ -161,6 +164,7 @@ target_compile_definitions(openrom-qt-tests PRIVATE
   OPENROM_REPO_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
   OPENROM_TRANSLATION_CHECKER="${CMAKE_CURRENT_SOURCE_DIR}/../scripts/check_qt_translations.py"
   OPENROM_PYTHON="${Python3_EXECUTABLE}"
+  OPENROM_QT_VERSION="${OPENROM_APP_VERSION}"
 )
 add_dependencies(openrom-qt-tests openrom-translations)
 if(WIN32)

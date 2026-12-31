@@ -100,7 +100,7 @@ class FlowLayout : public QLayout {
       if (QWidget* widget = item->widget();
           widget && widget->hasHeightForWidth())
         hint.setHeight(qMax(hint.height(),
-                            widget->heightForWidth(rect.width())));
+                            widget->heightForWidth(hint.width())));
       if (x + hint.width() > rect.right() && lineHeight > 0) {
         x = rect.x();
         y += lineHeight + m_verticalSpacing;
@@ -600,7 +600,8 @@ QWidget* PluginHubPage::makePluginCard(const PluginStoreEntry& entry) {
   card->setObjectName(QStringLiteral("pluginCard"));
   card->setProperty("pluginId", entry.id);
   card->setProperty("installed", installed);
-  card->setFixedSize(300, 308);
+  card->setFixedWidth(300);
+  card->setMinimumHeight(330);
   auto* layout = new QVBoxLayout(card);
   layout->setContentsMargins(15, 14, 15, 14);
   layout->setSpacing(7);
@@ -642,23 +643,23 @@ QWidget* PluginHubPage::makePluginCard(const PluginStoreEntry& entry) {
   metaRow->addStretch(1);
   layout->addLayout(metaRow);
 
-  auto* routeRow = new QHBoxLayout;
-  routeRow->setSpacing(5);
+  auto* routeHost = new QWidget(card);
+  routeHost->setObjectName(QStringLiteral("pluginRouteHost"));
+  auto* routeFlow = new FlowLayout(routeHost, 0, 5, 5);
   const int routeCount = qMin(3, entry.routes.size());
   for (int i = 0; i < routeCount; ++i)
-    routeRow->addWidget(makePill(QStringLiteral("pluginRoutePill"),
-                                 entry.routes.at(i), card));
+    routeFlow->addWidget(makePill(QStringLiteral("pluginRoutePill"),
+                                  entry.routes.at(i), routeHost));
   if (entry.routes.size() > routeCount)
-    routeRow->addWidget(makePill(QStringLiteral("pluginRoutePill"),
-        QStringLiteral("+%1").arg(entry.routes.size() - routeCount), card));
-  routeRow->addStretch(1);
-  layout->addLayout(routeRow);
+    routeFlow->addWidget(makePill(QStringLiteral("pluginRoutePill"),
+        QStringLiteral("+%1").arg(entry.routes.size() - routeCount), routeHost));
+  layout->addWidget(routeHost);
 
   auto* description = new QLabel(entry.description, card);
   description->setObjectName(QStringLiteral("pluginCardDescription"));
   description->setWordWrap(true);
   description->setMinimumHeight(44);
-  description->setMaximumHeight(58);
+  description->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
   description->setAlignment(Qt::AlignTop | Qt::AlignLeft);
   layout->addWidget(description);
 

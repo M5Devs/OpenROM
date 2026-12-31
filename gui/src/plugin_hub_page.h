@@ -31,6 +31,7 @@ class PluginHubPage : public QWidget {
   void refreshInstalled();
   void installById(const QString& pluginId);
   void retranslateUi();
+  void setCatalogData(const QByteArray& data);
 
  signals:
   void pluginInstalled(const QString& pluginId);
@@ -38,7 +39,6 @@ class PluginHubPage : public QWidget {
  private:
   void buildUi();
   void fetchCatalog();
-  void setCatalogData(const QByteArray& data);
   void applyFilters();
   void rebuildCategoryPills();
   QWidget* makePluginCard(const PluginStoreEntry& entry);
