@@ -40,8 +40,10 @@ OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to
 </a>
 
 <a href="https://get.microsoft.com/installer/download/9mtfn564p8j3?referrer=appbadge" target="_self" >
-	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
 </a>
+
+**[Download every build at openrom.dpdns.org/download](https://openrom.dpdns.org/download)** — Windows 7 SP1–11, Linux and macOS, with live sizes and SHA-256 checksums.
 
 [![Open in winstall](https://winstall.app/badge.svg)](https://winstall.app/apps/M5Dev.OpenROM)
 
@@ -49,7 +51,7 @@ OpenROM is a free, open-source **Universal Retro Gaming Toolkit** — one app to
 |----------|---------------|-------------------|
 | 🪟 Windows (Installer) | [Windows Setup (.exe)](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 | 🪟 Windows (Portable) | [Windows Portable (.zip)](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
-| 🪟 Windows (MSIX) | [Microsoft Store MSIX](https://github.com/M5Devs/OpenROM/releases/latest) (unsigned; Store signs on upload) | — |
+| 🪟 Windows (Microsoft Store) | [Get it from Microsoft Store](https://apps.microsoft.com/detail/9MTFN564P8J3) (signed, auto-updating) | [All downloads](https://openrom.dpdns.org/download) |
 | 🐧 Linux x86_64 | [Linux x86_64 AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI ZIP](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 | 🐧 Linux ARM64 | [Linux ARM64 AppImage](https://github.com/M5Devs/OpenROM/releases/latest) · [Core CLI ZIP](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
 | 🍎 macOS Apple Silicon | [macOS arm64 DMG](https://github.com/M5Devs/OpenROM/releases/latest) | [Mirror](https://sourceforge.net/projects/openrom/files/latest/download) |
@@ -63,9 +65,11 @@ Install the latest release from the Windows Package Manager:
 winget install M5Dev.OpenROM
 ```
 
-Each release includes the **Qt Widgets GUI** (`OpenROM-GUI`), the **headless C++ CLI** (`openrom`), and an unsigned **MSIX** package for Microsoft Store submission.
+Each release includes the **Qt Widgets GUI** (`OpenROM-GUI`), the **headless C++ CLI** (`openrom`), and an unsigned **MSIX** package for offline/sideload installation. The signed, auto-updating build is on the [Microsoft Store](https://apps.microsoft.com/detail/9MTFN564P8J3).
 
-🌐 **Website:** [openrom.dpdns.org](https://openrom.dpdns.org/) — the project home page with install commands, feature tour and downloads.
+🌐 **Website:** [openrom.dpdns.org](https://openrom.dpdns.org/) — the project home page with the feature tour and Microsoft Store link.
+
+⬇️ **Downloads:** [openrom.dpdns.org/download](https://openrom.dpdns.org/download) — every Windows, Linux and macOS build with live version, file sizes and SHA-256 checksums.
 
 📖 **Guides & Docs:** [docs.openrom.dpdns.org](https://docs.openrom.dpdns.org/) — installation, format conversion, patching, CLI reference, Steam Deck and FAQs.
 
