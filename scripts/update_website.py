@@ -14,7 +14,7 @@ from pathlib import Path
 
 REDIRECT_TARGET = "https://openrom.dpdns.org/"
 STORE_URL = "https://store.openrom.dpdns.org/"
-DOWNLOAD_URL = "https://store.openrom.dpdns.org/download"
+DOWNLOAD_URL = "https://openrom.dpdns.org/download"
 DOCS_URL = "https://docs.openrom.dpdns.org/"
 
 OUTPUTS = (Path("index.html"), Path("docs/index.html"))
@@ -126,7 +126,7 @@ PAGE = """<!DOCTYPE html>
   <a class="cta" href="https://openrom.dpdns.org/">Continue to the website</a>
 
   <p class="links">
-    <a href="https://store.openrom.dpdns.org/download">Download</a> &middot;
+    <a href="https://openrom.dpdns.org/download">Download</a> &middot;
     <a href="https://store.openrom.dpdns.org/">Marketplace</a> &middot;
     <a href="https://docs.openrom.dpdns.org/">Documentation</a> &middot;
     <a href="https://github.com/M5Devs/OpenROM">GitHub</a>
@@ -135,7 +135,7 @@ PAGE = """<!DOCTYPE html>
   <p class="note">
     If the redirect does not start, follow the link above. SourceForge still hosts the release
     binaries and plugins, and every download is also available from the
-    <a href="https://store.openrom.dpdns.org/download">marketplace download page</a>.
+    <a href="https://openrom.dpdns.org/download">download page</a>.
   </p>
 
   <noscript>
